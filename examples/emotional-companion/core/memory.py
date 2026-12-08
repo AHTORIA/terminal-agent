@@ -28,6 +28,8 @@ _MEMORY_PROMPT = """你负责提取本轮用户明确陈述的、对后续对话
 资料中的 user_input 是唯一的事实来源。plan 是回复计划，known_keys 是该用户已有的字段名。
 facts 中每项用稳定的英文 snake_case 命名，以后可能变化的取值写在 value 中。
 同一属性复用已有键，如 preferred_name。value 必须是 user_input 的连续原文，保留否定和时间限定。
+若事实属于用户用《》点名的项目或作品，尽量摘取同时含完整标题和属性的连续原文。
+例如原句“《星桥》的答辩场地是月桂厅”应完整保留，不应只摘“月桂厅”。更正同一项目的同一属性时复用其键。
 用户明确表达长期回复长度偏好时，统一使用 reply_length。只针对本次回复的要求留在本轮输入中。
 “这轮先别叫我……”及“只回……”是临时指令；其中的称呼和回复正文都不能作为新的长期偏好。
 要求使用以前的称呼时，只检索 preferred_name。用户明确声明新称呼时才修改它。
@@ -41,12 +43,23 @@ lookup_terms 结合 user_input 和 plan 的意图、基调与具体步骤，选�
 
 _UPDATE = TypeAdapter(MemoryUpdate)
 _RECALL_LIMIT = 5
+_TITLE = re.compile(r"《[^《》\r\n]{1,128}》")
+_OWNER = re.compile(r"(?:(?:更正|更新|请记住)[：:]\s*)?(《[^《》\r\n]{1,128}》)(?:项目|作品)?的")
+_ASKED_ATTRIBUTE = re.compile(r"哪(?:里|儿|个|一|天|位|间|座)|何时|何处|什么|几[点号日月]|多少|是否|吗\s*$")
 _TEMPORARY_STYLE = re.compile(
     r"(?:这一?轮|本轮|这次|本次).{0,12}(?:叫我|喊我|称呼我|回复(?:最多|不|要|只|时|限制|简短|详细)"
     r"|回答(?:最多|不|要|只|时)|字数|只回|[多少]说)"
 )
 _NAME_ACTION = re.compile(r"叫我|喊我|称呼我|我叫|我的(?:昵称|名字|称呼)(?:是|改为)")
 _NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)")
+
+
+def _title_owner(key: str, value: str) -> str:
+    """只为以明确标题作主语的属性分配对象，个人偏好继续使用全局键。"""
+    if key in {"preferred_name", "reply_length"}:
+        return ""
+    match = _OWNER.match(value.lstrip())
+    return match.group(1) if match else ""
 
 
 def _read_receipt(
@@ -69,7 +82,7 @@ def _extract(
     if state.plan is None:
         raise ValueError("memory_node 需要 planner 提供本轮 plan")
     known_keys = [row[0] for row in db.execute(
-        "SELECT key FROM memory_facts WHERE user_id = ? ORDER BY key", (state.user_id,),
+        "SELECT DISTINCT key FROM companion_all_facts WHERE user_id = ? ORDER BY key", (state.user_id,),
     )]
     payload = {
         "user_input": state.user_input, "plan": state.plan.model_dump(), "known_keys": known_keys,
@@ -80,9 +93,11 @@ def _extract(
     ]
     result = model.with_structured_output(MemoryProposal).invoke(messages)
     proposal = MemoryProposal.model_validate(result)
-    by_key: dict[str, MemoryEntity] = {}
+    by_key: dict[tuple[str, str], MemoryEntity] = {}
     terms = dict.fromkeys(term.strip().lower() for term in proposal.lookup_terms if term.strip())
     clauses = [c.strip() for c in re.split(r"[，,。！？!?；;\n]", state.user_input) if c.strip()]
+    # 名称可能本身含疑问词（如《哪吒》）。在标题以外识别用户正在询问的属性。
+    title_questions = [c for c in clauses if _TITLE.search(c) and _ASKED_ATTRIBUTE.search(_TITLE.sub("", c))]
     temporary = [c for c in clauses if _TEMPORARY_STYLE.search(c)]
     lookup_name = any(_NAME_LOOKUP.search(c) for c in clauses)
     if lookup_name:
@@ -98,6 +113,10 @@ def _extract(
         # 模型可能为单轮指令另造键名，或把“只回收到”中的“收”存为姓名。
         # 检查候选原文所在的分句，并允许同一输入的其他分句单独给出长期更正。
         evidence = fact.value.strip().strip("，,。！？!?；;")
+        if any(evidence in q or q in evidence for q in title_questions) and not any(
+            evidence in c for c in clauses if c not in title_questions
+        ):
+            continue  # 不把问题作为新事实。原有已提交的卡片仍可在本轮召回。
         if any(evidence in c or c in evidence for c in temporary) and not any(
             evidence in c for c in durable_clauses
         ):
@@ -110,23 +129,31 @@ def _extract(
             # 模型可能把 plan 中的旧答案误报为本轮事实。只在同一用户、同一键的
             # 已存原文能印证它时按检索处理，保留数据库中的完整措辞及原始轮次。
             prior = db.execute(
-                "SELECT 1 FROM memory_facts WHERE user_id = ? AND key = ? AND instr(value, ?) > 0",
+                "SELECT 1 FROM companion_all_facts WHERE user_id = ? AND key = ? AND instr(value, ?) > 0",
                 (state.user_id, fact.key, fact.value),
             ).fetchone()
             if prior is not None:
                 terms[fact.key] = None
                 continue
             raise ValueError("提取的记忆缺少本轮用户原文依据")
-        if fact.key in by_key and by_key[fact.key].value != fact.value:
+        value = fact.value
+        owner = _title_owner(fact.key, value)
+        if not owner:
+            # 模型只返回“月桂厅”时，仅在原话中恰有一个可归属的出处时恢复完整分句。
+            sources = [c for c in clauses if value in c]
+            if len(sources) == 1 and (owner := _title_owner(fact.key, sources[0])):
+                value = sources[0]
+        identity = (fact.key, owner)
+        if identity in by_key and by_key[identity].value != value:
             raise ValueError("同一轮为同一个记忆键给出了冲突的值")
-        by_key[fact.key] = MemoryEntity(
-            key=fact.key, value=fact.value, source_turn_id=state.turn_id,
+        by_key[identity] = MemoryEntity(
+            key=fact.key, value=value, source_turn_id=state.turn_id,
         )
     return list(by_key.values()), list(terms)
 
 
 def _recall(
-    db: sqlite3.Connection, user_id: str, turn_id: str, terms: list[str],
+    db: sqlite3.Connection, user_id: str, turn_id: str, terms: list[str], user_input: str,
 ) -> list[MemoryEntity]:
     # 为已保存的长度偏好保留一个位置。本轮新写的值已在 extracted_memories 中。
     preference = db.execute(
@@ -137,25 +164,48 @@ def _recall(
     memories: list[MemoryEntity] = []
     if preference is not None:
         memories.append(MemoryEntity(key="reply_length", value=preference[0], source_turn_id=preference[1]))
-    if not terms:
+    # 和词汇检索共用同一预算。用包含书名号的完整原文区分《星桥》和《星桥二期》。
+    titles = list(dict.fromkeys(_TITLE.findall(user_input)))[:_RECALL_LIMIT]
+    if not terms and not titles:
         return memories
-    # 仅占位符数量由程序生成。所有检索词和用户标识都通过参数传入。
-    placeholders = ", ".join("(?)" for _ in terms)
+    rows_sql = ", ".join(["(?, 0)"] * len(terms) + ["(?, 1)"] * len(titles))
     rows = db.execute(
         f"""
-        WITH terms(term) AS (VALUES {placeholders})
+        WITH terms(term, is_title) AS (VALUES {rows_sql})
         SELECT m.key, m.value, m.source_turn_id
-          FROM memory_facts AS m
-          JOIN terms ON m.key = term OR instr(lower(m.value), term) > 0
+          FROM companion_all_facts AS m
+          JOIN terms ON (is_title = 1 AND instr(m.value, term) > 0)
+                     OR (is_title = 0 AND (m.key = term OR instr(lower(m.value), term) > 0))
          WHERE m.user_id = ? AND m.source_turn_id <> ? AND m.key <> 'reply_length'
          GROUP BY m.key, m.value, m.source_turn_id
-         ORDER BY max(m.key = term) DESC, count(*) DESC, m.key
+         ORDER BY max(is_title) DESC, max(is_title = 0 AND m.key = term) DESC,
+                  sum(is_title = 0) DESC, m.key, m.value
          LIMIT ?
         """,
-        (*terms, user_id, turn_id, _RECALL_LIMIT - len(memories)),
+        (*terms, *titles, user_id, turn_id, _RECALL_LIMIT - len(memories)),
     )
     memories.extend(MemoryEntity(key=key, value=value, source_turn_id=source) for key, value, source in rows)
     return memories
+
+
+def _save_fact(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None:
+    # 遇到旧库中的同名字段时，在本轮写事务里保留其来源并移入对象表。
+    old = db.execute("SELECT value, source_turn_id FROM memory_facts WHERE user_id=? AND key=?",
+                     (user_id, fact.key)).fetchone()
+    if old and (old_owner := _title_owner(fact.key, old[0])):
+        db.execute("INSERT INTO memory_title_facts(user_id, title, key, value, source_turn_id) "
+                   "VALUES (?,?,?,?,?) ON CONFLICT(user_id,title,key) DO NOTHING",
+                   (user_id, old_owner, fact.key, *old))
+        db.execute("DELETE FROM memory_facts WHERE user_id=? AND key=?", (user_id, fact.key))
+    owner = _title_owner(fact.key, fact.value)
+    if owner:
+        db.execute("INSERT INTO memory_title_facts(user_id,title,key,value,source_turn_id) VALUES (?,?,?,?,?) "
+                   "ON CONFLICT(user_id,title,key) DO UPDATE SET value=excluded.value, source_turn_id=excluded.source_turn_id",
+                   (user_id, owner, fact.key, fact.value, fact.source_turn_id))
+    else:
+        db.execute("INSERT INTO memory_facts(user_id,key,value,source_turn_id) VALUES (?,?,?,?) "
+                   "ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value, source_turn_id=excluded.source_turn_id",
+                   (user_id, fact.key, fact.value, fact.source_turn_id))
 
 
 def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Path) -> MemoryUpdate:
@@ -177,6 +227,13 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 user_id TEXT NOT NULL, turn_id TEXT NOT NULL, input_hash BLOB NOT NULL,
                 result BLOB NOT NULL, PRIMARY KEY (user_id, turn_id)
             );
+            CREATE TABLE IF NOT EXISTS memory_title_facts (
+                user_id TEXT NOT NULL, title TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
+                source_turn_id TEXT NOT NULL, PRIMARY KEY (user_id, title, key)
+            );
+            CREATE VIEW IF NOT EXISTS companion_all_facts AS
+                SELECT user_id, key, value, source_turn_id FROM memory_facts UNION ALL
+                SELECT user_id, key, value, source_turn_id FROM memory_title_facts;
         """)
         cached = _read_receipt(db, user_id, turn_id, input_hash)
         if cached is not None:
@@ -189,17 +246,12 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             cached = _read_receipt(db, user_id, turn_id, input_hash)
             if cached is not None:
                 return cached
-            db.executemany(
-                """INSERT INTO memory_facts (user_id, key, value, source_turn_id)
-                   VALUES (?, ?, ?, ?)
-                   ON CONFLICT (user_id, key) DO UPDATE SET
-                       value = excluded.value, source_turn_id = excluded.source_turn_id""",
-                [(user_id, fact.key, fact.value, turn_id) for fact in extracted],
-            )
-            # 本轮新写或修正的键已在 extracted 中，召回只返回其他相关记忆。
+            for fact in extracted:
+                _save_fact(db, user_id, fact)
+            # 本轮写入已包含在 extracted 中。
             update: MemoryUpdate = {
                 "extracted_memories": extracted,
-                "retrieved_memories": _recall(db, user_id, turn_id, terms),
+                "retrieved_memories": _recall(db, user_id, turn_id, terms, state.user_input),
             }
             db.execute(
                 "INSERT INTO memory_turns (user_id, turn_id, input_hash, result) VALUES (?, ?, ?, ?)",

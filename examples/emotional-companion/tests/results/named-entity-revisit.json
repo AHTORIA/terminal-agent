@@ -1,0 +1,122 @@
+{
+  "baseline": "43d9ce108da343ff517fe92a58568bb387cdadab",
+  "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+  "runtime": "llama.cpp b12977",
+  "temperature": 0.2,
+  "server_seed": 42,
+  "before": [
+    {
+      "mode": "missing_terms",
+      "input": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+      "writes": [],
+      "hits": [],
+      "reviews": [
+        100
+      ],
+      "final": "《星桥》答辩在303厅。"
+    },
+    {
+      "mode": "natural",
+      "input": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+      "writes": [
+        {
+          "key": "bridge_venue",
+          "value": "《星桥》的答辩定在哪个厅吗？",
+          "source_turn_id": "revisit"
+        }
+      ],
+      "hits": [
+        {
+          "key": "sequel_venue",
+          "value": "《星桥二期》的答辩场地是琥珀厅",
+          "source_turn_id": "other"
+        }
+      ],
+      "reviews": [
+        100
+      ],
+      "final": "《星桥》的答辩定在琥珀厅。"
+    }
+  ],
+  "after": [
+    {
+      "mode": "missing_terms",
+      "input": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+      "writes": [],
+      "hits": [
+        {
+          "key": "bridge_venue",
+          "value": "《星桥》的答辩场地改为月桂厅",
+          "source_turn_id": "correction"
+        }
+      ],
+      "reviews": [
+        100
+      ],
+      "final": "《星桥》的答辩在月桂厅。"
+    },
+    {
+      "mode": "natural",
+      "input": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+      "writes": [],
+      "hits": [
+        {
+          "key": "bridge_venue",
+          "value": "《星桥》的答辩场地改为月桂厅",
+          "source_turn_id": "correction"
+        },
+        {
+          "key": "sequel_venue",
+          "value": "《星桥二期》的答辩场地是琥珀厅",
+          "source_turn_id": "other"
+        }
+      ],
+      "reviews": [
+        100
+      ],
+      "final": "《星桥》的答辩在月桂厅。"
+    }
+  ],
+  "fresh_cli": [
+    {
+      "input": "请记住：《星桥》的答辩场地是纸鸢厅。",
+      "code": 0,
+      "stdout": "轮次：afee97404a7a4140b5af1d60cea82438\n提取记忆：project_demonstration_location = 《星桥》的答辩场地是纸鸢厅（来源轮次 afee97404a7a4140b5af1d60cea82438）\n检索命中：无\n审查（第 1 稿）：100/100　内容审查 100 分，实际 32 字，上限 70 字，已通过。\n最终回复：已记录：《星桥》项目的答辩场地为纸鸢厅。该信息已存入系统记忆中。\n",
+      "stderr": ""
+    },
+    {
+      "input": "另一件事，请记住：《白帆》的展览地点是琥珀厅。",
+      "code": 0,
+      "stdout": "轮次：297705f3010a466583b4334dc4a6c5ce\n提取记忆：project_demonstration_location = 《白帆》的展览地点是琥珀厅（来源轮次 297705f3010a466583b4334dc4a6c5ce）\n检索命中：无\n审查（第 1 稿）：100/100　内容审查 100 分，实际 38 字，上限 80 字，已通过。\n最终回复：好的，我记下了：《白帆》的展览地点是琥珀厅。后续如果需要，我可以随时提醒你。\n",
+      "stderr": ""
+    },
+    {
+      "input": "更正：《星桥》的答辩场地改为月桂厅。",
+      "code": 0,
+      "stdout": "轮次：af5d68bdaa3b4513a18f5af8a354a8c4\n提取记忆：project_demonstration_location = 《星桥》的答辩场地改为月桂厅（来源轮次 af5d68bdaa3b4513a18f5af8a354a8c4）\n检索命中：无\n审查（第 1 稿）：100/100　内容审查 100 分，实际 17 字，上限 30 字，已通过。\n最终回复：《星桥》的答辩场地已更正为月桂厅。\n",
+      "stderr": ""
+    },
+    {
+      "input": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+      "code": 0,
+      "stdout": "轮次：97a98f9585914cde8ee922f2c8201751\n提取记忆：无\n检索命中：project_demonstration_location = 《星桥》的答辩场地改为月桂厅（来源轮次 af5d68bdaa3b4513a18f5af8a354a8c4）\n检索命中：project_demonstration_location = 《白帆》的展览地点是琥珀厅（来源轮次 297705f3010a466583b4334dc4a6c5ce）\n审查（第 1 稿）：100/100　内容审查 100 分，实际 12 字，上限 30 字，已通过。\n最终回复：《星桥》的答辩在月桂厅。\n",
+      "stderr": ""
+    },
+    {
+      "input": "《白帆》的展览地点在哪个厅？只告诉我地点。",
+      "code": 0,
+      "stdout": "轮次：db3205f4c0224081a9f2d59153372fc1\n提取记忆：无\n检索命中：project_demonstration_location = 《白帆》的展览地点是琥珀厅（来源轮次 297705f3010a466583b4334dc4a6c5ce）\n审查（第 1 稿）：100/100　内容审查 100 分，实际 3 字，上限 30 字，已通过。\n最终回复：琥珀厅\n",
+      "stderr": ""
+    }
+  ],
+  "final_database": [
+    [
+      "project_demonstration_location",
+      "《星桥》的答辩场地改为月桂厅"
+    ],
+    [
+      "project_demonstration_location",
+      "《白帆》的展览地点是琥珀厅"
+    ]
+  ]
+}
