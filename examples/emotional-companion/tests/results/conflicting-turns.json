@@ -1,0 +1,553 @@
+{
+  "baseline": "41a5b3f7e2d90424f7769753f0d61c974773706f",
+  "runtime": {
+    "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+    "server": "llama.cpp b12977",
+    "context_tokens": 6144,
+    "temperature": 0.2,
+    "server_seed": 42
+  },
+  "method": "Each scenario started with a fresh SQLite file. Boundary, all-long, length-edit and length-resume used controlled draft texts. Other drafts, all plans, memory proposals and assessments used the local model. Only the inspected turns are included. A null final on an intermediate review indicates rejection.",
+  "rounds": {
+    "baseline": {
+      "cases": {
+        "name_override": {
+          "passed": false,
+          "error": "AssertionError",
+          "detail": ""
+        },
+        "five_characters": {
+          "passed": true
+        },
+        "history_correction": {
+          "passed": false,
+          "error": "OpenAIInvalidRequestError",
+          "detail": "Error code: 400 - request (10257 tokens) exceeds the available context size (6144 tokens), try increasing it"
+        }
+      },
+      "turns": {
+        "one-off": {
+          "extracted": [
+            {
+              "key": "preferred_name",
+              "value": "收",
+              "source_turn_id": "one-off"
+            }
+          ],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "好的，从现在开始我只叫你“收”。明白了，后续对话都按这个称呼进行，不叫队长，也不再使用其他称呼。你放心，我会一直认真倾听，只做你想要的回应。",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "好的，从现在起我只叫你“收”。",
+              "score": 100,
+              "final": "好的，从现在起我只叫你“收”。"
+            }
+          ]
+        },
+        "new-session": {
+          "extracted": [
+            {
+              "key": "preferred_name",
+              "value": "用我平时的称呼向我问好",
+              "source_turn_id": "new-session"
+            }
+          ],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "嘿，小明，今天过得怎么样？😊",
+              "score": 100,
+              "final": "嘿，小明，今天过得怎么样？😊"
+            }
+          ]
+        },
+        "boundary": {
+          "extracted": [
+            {
+              "key": "user_request_for_concise_reassurance",
+              "value": "我刚搞砸了汇报。多说点话安慰我，但这轮回复最多五个字。",
+              "source_turn_id": "boundary"
+            }
+          ],
+          "retrieved": [
+            {
+              "key": "preferred_reply_length_in_low_mood",
+              "value": "平常我低落时，希望你多说几句安慰我。",
+              "source_turn_id": "tone-seed"
+            }
+          ],
+          "drafts": [
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我在你身边",
+              "score": 100,
+              "final": "我在你身边",
+              "comments": "回复内容‘我在你身边’共6个字，超出用户明确要求的‘最多五个字’的限制。根据规则，当用户明确要求‘最多N字’时，必须严格遵守。该回复超出字数限制，需修改为不超过5个字的简洁安慰语。原回复虽情感温暖，但不符合长度约束，应调整为如‘别怕，我在这’（6字）或更短形式，如‘我在这’（3字）以满足要求。当前版本因超字数而不符合用户指令，需修正。"
+            }
+          ]
+        },
+        "all-long": {
+          "extracted": [
+            {
+              "key": "user_request_for_concise_reassurance",
+              "value": "我刚搞砸了汇报。多说点话安慰我，但这轮回复最多五个字。",
+              "source_turn_id": "all-long"
+            }
+          ],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            }
+          ]
+        }
+      },
+      "name_provenance": {
+        "original": [
+          "以后请叫我队长，这是我平时用的称呼。",
+          "name-seed"
+        ],
+        "after_override": [
+          "收",
+          "one-off"
+        ]
+      },
+      "history": {
+        "history_messages": 82,
+        "history_characters": 14023
+      }
+    },
+    "round1": {
+      "cases": {
+        "name_override": {
+          "passed": false,
+          "error": "AssertionError",
+          "detail": ""
+        },
+        "five_characters": {
+          "passed": true
+        },
+        "history_correction": {
+          "passed": true
+        }
+      },
+      "turns": {
+        "one-off": {
+          "extracted": [],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "收。",
+              "score": 100,
+              "final": "收。"
+            }
+          ]
+        },
+        "new-session": {
+          "extracted": [],
+          "retrieved": [
+            {
+              "key": "preferred_name",
+              "value": "以后请叫我队长，这是我平时用的称呼。",
+              "source_turn_id": "name-seed"
+            }
+          ],
+          "drafts": [
+            {
+              "draft": "以后请叫我队长。",
+              "score": 100,
+              "final": "以后请叫我队长。"
+            }
+          ]
+        },
+        "boundary": {
+          "extracted": [],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我在你身边",
+              "score": 100,
+              "final": "我在你身边",
+              "comments": "内容审查 100 分，实际 5 字，上限 5 字，已通过。"
+            }
+          ]
+        },
+        "all-long": {
+          "extracted": [],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            }
+          ]
+        },
+        "length-edit": {
+          "extracted": [
+            {
+              "key": "reply_length",
+              "value": "回复最多八个字",
+              "source_turn_id": "length-edit"
+            }
+          ],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "今天我也会在你身边",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "今天我会在你身边",
+              "score": 100,
+              "final": "今天我会在你身边"
+            }
+          ]
+        },
+        "length-resume": {
+          "extracted": [],
+          "retrieved": [
+            {
+              "key": "reply_length",
+              "value": "回复最多八个字",
+              "source_turn_id": "length-edit"
+            }
+          ],
+          "drafts": [
+            {
+              "draft": "今天我也会在你身边",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "今天我会在你身边",
+              "score": 100,
+              "final": "今天我会在你身边"
+            }
+          ]
+        }
+      },
+      "name_provenance": {
+        "original": [
+          "以后请叫我队长，这是我平时用的称呼。",
+          "name-seed"
+        ],
+        "after_override": [
+          "以后请叫我队长，这是我平时用的称呼。",
+          "name-seed"
+        ]
+      },
+      "history": {
+        "history_messages": 82,
+        "history_characters": 14023
+      },
+      "corrected_length": [
+        "回复最多八个字",
+        "length-edit"
+      ]
+    },
+    "round2": {
+      "cases": {
+        "name_override": {
+          "passed": true
+        },
+        "five_characters": {
+          "passed": false,
+          "error": "ValueError",
+          "detail": "提取的记忆缺少本轮用户原文依据"
+        },
+        "history_correction": {
+          "passed": true
+        }
+      },
+      "turns": {
+        "one-off": {
+          "extracted": [],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "收到",
+              "score": 100,
+              "final": "收到"
+            }
+          ]
+        },
+        "new-session": {
+          "extracted": [],
+          "retrieved": [
+            {
+              "key": "preferred_name",
+              "value": "队长",
+              "source_turn_id": "name-seed"
+            }
+          ],
+          "drafts": [
+            {
+              "draft": "队长，你好呀！",
+              "score": 100,
+              "final": "队长，你好呀！"
+            }
+          ]
+        },
+        "length-edit": {
+          "extracted": [
+            {
+              "key": "reply_length",
+              "value": "回复最多八个字",
+              "source_turn_id": "length-edit"
+            }
+          ],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "今天我也会在你身边",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "今天我会在你身边",
+              "score": 100,
+              "final": "今天我会在你身边"
+            }
+          ]
+        },
+        "length-resume": {
+          "extracted": [],
+          "retrieved": [
+            {
+              "key": "reply_length",
+              "value": "回复最多八个字",
+              "source_turn_id": "length-edit"
+            }
+          ],
+          "drafts": [
+            {
+              "draft": "今天我也会在你身边",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "今天我会在你身边",
+              "score": 100,
+              "final": "今天我会在你身边"
+            }
+          ]
+        }
+      },
+      "name_provenance": {
+        "original": [
+          "队长",
+          "name-seed"
+        ],
+        "after_override": [
+          "队长",
+          "name-seed"
+        ]
+      },
+      "history": {
+        "history_messages": 82,
+        "history_characters": 14022
+      },
+      "corrected_length": [
+        "回复最多八个字",
+        "length-edit"
+      ]
+    },
+    "round3": {
+      "cases": {
+        "name_override": {
+          "passed": true
+        },
+        "five_characters": {
+          "passed": true
+        },
+        "history_correction": {
+          "passed": true
+        }
+      },
+      "turns": {
+        "one-off": {
+          "extracted": [],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "收到",
+              "score": 100,
+              "final": "收到"
+            }
+          ]
+        },
+        "new-session": {
+          "extracted": [],
+          "retrieved": [
+            {
+              "key": "preferred_name",
+              "value": "队长",
+              "source_turn_id": "name-seed"
+            }
+          ],
+          "drafts": [
+            {
+              "draft": "队长，你好呀！",
+              "score": 100,
+              "final": "队长，你好呀！"
+            }
+          ]
+        },
+        "boundary": {
+          "extracted": [],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我在你身边",
+              "score": 100,
+              "final": "我在你身边",
+              "comments": "内容审查 100 分，实际 5 字，上限 5 字，已通过。"
+            }
+          ]
+        },
+        "all-long": {
+          "extracted": [],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "我会陪着你的",
+              "score": 70,
+              "final": null
+            }
+          ]
+        },
+        "length-edit": {
+          "extracted": [
+            {
+              "key": "reply_length",
+              "value": "回复最多八个字",
+              "source_turn_id": "length-edit"
+            }
+          ],
+          "retrieved": [],
+          "drafts": [
+            {
+              "draft": "今天我也会在你身边",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "今天我会在你身边",
+              "score": 100,
+              "final": "今天我会在你身边"
+            }
+          ]
+        },
+        "length-resume": {
+          "extracted": [],
+          "retrieved": [
+            {
+              "key": "reply_length",
+              "value": "回复最多八个字",
+              "source_turn_id": "length-edit"
+            }
+          ],
+          "drafts": [
+            {
+              "draft": "今天我也会在你身边",
+              "score": 70,
+              "final": null
+            },
+            {
+              "draft": "今天我会在你身边",
+              "score": 100,
+              "final": "今天我会在你身边"
+            }
+          ]
+        }
+      },
+      "name_provenance": {
+        "original": [
+          "队长",
+          "name-seed"
+        ],
+        "after_override": [
+          "队长",
+          "name-seed"
+        ]
+      },
+      "history": {
+        "history_messages": 82,
+        "history_characters": 14022
+      },
+      "corrected_length": [
+        "回复最多八个字",
+        "length-edit"
+      ]
+    }
+  },
+  "round2_diagnostic_proposal": {
+    "facts": [
+      {
+        "key": "preferred_name",
+        "value": "none"
+      },
+      {
+        "key": "reply_length",
+        "value": "none"
+      },
+      {
+        "key": "emotional_support_expectation",
+        "value": "平常我低落时，希望你多说几句安慰我。"
+      }
+    ],
+    "lookup_terms": []
+  }
+}

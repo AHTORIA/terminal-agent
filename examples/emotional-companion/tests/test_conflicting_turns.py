@@ -1,0 +1,122 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from langgraph.runtime import Runtime
+
+from core.graph import PlannerContext, build_graph, critic_node, memory_node
+from core.schema import AgentState, ChatMessage, ResponsePlan, TurnInput
+from test_critic_routes import ScriptedModel, structured
+
+
+class ConflictingTurnTests(unittest.TestCase):
+    plan = ResponsePlan(intent="陪伴", tone="温和", steps=["回应用户"])
+
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.database = Path(directory.name) / "history.sqlite3"
+
+    def memory(self, turn: str, text: str, facts: dict[str, str]):
+        proposal = structured("MemoryProposal", {
+            "facts": [{"key": k, "value": v} for k, v in facts.items()], "lookup_terms": [],
+        })
+        model = ScriptedModel(messages=iter([proposal]))
+        state = AgentState(user_id="a", turn_id=turn, user_input=text, plan=self.plan)
+        return memory_node(state, Runtime(context=PlannerContext(model, self.database)))
+
+    def test_temporary_name_and_recall_requests_cannot_overwrite_source(self) -> None:
+        self.memory("seed", "以后叫我队长。", {"preferred_name": "队长"})
+        transient = self.memory("pause", "这轮先别叫我队长，只回收到。", {"preferred_name": "收"})
+        self.assertEqual(transient["extracted_memories"], [])
+        query = "用我平时的称呼向我问好"
+        recalled = self.memory("fresh-session", query, {"preferred_name": query})
+        self.assertEqual(recalled["extracted_memories"], [])
+        actual, = recalled["retrieved_memories"]
+        self.assertEqual((actual.value, actual.source_turn_id), ("队长", "seed"))
+        corrected = self.memory("change", "这轮先别叫我队长。以后叫我阿岚。", {"preferred_name": "阿岚"})
+        self.assertEqual(corrected["extracted_memories"][0].value, "阿岚")
+
+    def test_one_off_style_is_not_persisted_under_a_new_key(self) -> None:
+        self.memory("seed", "以后回复最多30字。", {"reply_length": "以后回复最多30字"})
+        query = "我搞砸了汇报。多说点话，但这轮回复最多五个字。"
+        pause = self.memory("once", query, {"new_summary": query, "reply_length": "五个字"})
+        self.assertEqual(pause["extracted_memories"], [])
+        self.assertEqual(pause["retrieved_memories"][0].source_turn_id, "seed")
+        mixed = self.memory("both", "我的猫叫白雪。但本轮回复最多五个字。",
+                            {"pet_name": "白雪", "some_style": "五个字"})
+        self.assertEqual([m.key for m in mixed["extracted_memories"]], ["pet_name"])
+        trip = self.memory("trip", "这次回上海看猫。", {"trip": "回上海看猫"})
+        self.assertEqual(trip["extracted_memories"][0].value, "回上海看猫")
+
+    def test_literal_confirmation_rejects_partial_reply_despite_high_model_score(self) -> None:
+        cases = [
+            ("这轮别用称呼，只回收到。", "收。", "收到", False),
+            ("这轮别用称呼，只回收到。", "收到", "收到", True),
+            ("请只回复「辛苦了！」", "辛苦了", "辛苦了！", False),
+            ("如果我再提到加班，只回复「辛苦了！」", "好的", None, True),
+            ("别只回收到。", "我想听你继续说", None, True),
+            ("只回复五个字。", "我在你身边", None, True),
+        ]
+        for question, draft, literal, accepted in cases:
+            with self.subTest(question=question, draft=draft):
+                state = AgentState(user_id="a", turn_id="t", user_input=question, plan=self.plan,
+                                   draft_count=1, draft_response=draft)
+                verdict = structured("DraftAssessment", {"base_score": 100, "max_characters": None,
+                                                        "comments": "内容通过"})
+                model = ScriptedModel(messages=iter([verdict]))
+                update = critic_node(state, Runtime(context=PlannerContext(model)))
+                self.assertEqual(model.requests[-1].get("required_reply"), literal)
+                self.assertEqual(update["critic_feedback"].approved, accepted)
+                self.assertEqual(update["final_response"], draft if accepted else None)
+                if not accepted:
+                    self.assertIn(literal, update["critic_feedback"].comments)
+
+    def test_accepted_boundary_feedback_uses_the_server_count(self) -> None:
+        state = AgentState(user_id="a", turn_id="boundary", user_input="安慰我，最多五个字。",
+                           plan=self.plan, draft_count=1, draft_response="我在你身边")
+        verdict = structured("DraftAssessment", {"base_score": 100, "max_characters": 5,
+                                                "comments": "实际六个字，请重写。"})
+        update = critic_node(state, Runtime(context=PlannerContext(ScriptedModel(messages=iter([verdict])))))
+        self.assertEqual(update["final_response"], "我在你身边")
+        self.assertIn("实际 5 字，上限 5 字", update["critic_feedback"].comments)
+        self.assertNotIn("重写", update["critic_feedback"].comments)
+
+    def test_absence_markers_do_not_discard_real_facts_or_admit_inventions(self) -> None:
+        statement = "平常我低落时，希望你多说几句安慰我。"
+        update = self.memory("tone", statement, {"preferred_name": "none", "reply_length": "NULL",
+                                                "support": statement})
+        self.assertEqual([(m.key, m.value) for m in update["extracted_memories"]], [("support", statement)])
+        literal = self.memory("name", "以后叫我none。", {"preferred_name": "none"})
+        self.assertEqual(literal["extracted_memories"][0].value, "none")
+        with self.assertRaises(ValueError):
+            self.memory("retryable", statement, {"support": statement, "nickname": "未提到的名字"})
+        # 失败后可以重用同一轮次 ID；未验证的候选没有被放入回执。
+        retried = self.memory("retryable", statement, {"support": statement})
+        self.assertEqual(retried["extracted_memories"][0].value, statement)
+
+    def test_all_history_consumers_keep_the_same_suffix_and_current_input(self) -> None:
+        pair = [ChatMessage(role="user", content='最近的“引语”'), ChatMessage(role="assistant", content="收到")]
+        expected = [m.model_dump() for m in pair]
+        budget = len(json.dumps(expected, ensure_ascii=False).encode("utf-8"))
+        history = [ChatMessage(role="user", content="过往" * 9000),
+                   ChatMessage(role="assistant", content="旧回应"), *pair]
+        for allowance, suffix in [(budget, expected), (budget - 1, []), (0, [])]:
+            with self.subTest(allowance=allowance):
+                model = ScriptedModel(messages=iter([
+                    structured("ResponsePlan", self.plan.model_dump()),
+                    structured("MemoryProposal", {"facts": [], "lookup_terms": []}),
+                    "我在", structured("DraftAssessment", {"base_score": 95, "max_characters": None,
+                                                         "comments": "回应了用户"}),
+                ]))
+                request = TurnInput(user_id="a", turn_id=str(allowance), user_input="说句话陪陪我。",
+                                    chat_history=history)
+                result = build_graph().invoke(request, context=PlannerContext(model, self.database, allowance))
+                self.assertEqual(result["final_response"], "我在")
+                consumers = [p for p in model.requests if "chat_history" in p]
+                self.assertEqual(len(consumers), 3)
+                for payload in consumers:
+                    self.assertEqual(payload["chat_history"], suffix)
+                    self.assertEqual(payload["user_input"], request.user_input)
+                self.assertEqual(request.chat_history, history)
