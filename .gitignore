@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+.local/
+data/
+__pycache__/
+*.pyc
+*.gguf
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+*.log

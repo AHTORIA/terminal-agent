@@ -1,0 +1,4 @@
+langgraph==1.2.25
+openai==2.54.0
+pydantic==2.14.4
+python-dotenv==1.2.4
