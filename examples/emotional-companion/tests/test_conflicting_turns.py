@@ -83,6 +83,58 @@ class ConflictingTurnTests(unittest.TestCase):
         self.assertIn("实际 5 字，上限 5 字", update["critic_feedback"].comments)
         self.assertNotIn("重写", update["critic_feedback"].comments)
 
+    def test_direct_command_and_reported_speech_through_the_graph(self) -> None:
+        analysis = "他的语气很直接，像是在要求对方简短确认。"
+        questions = [
+            ("只回收到", "收到", "收到"),
+            ("他当时对我说，只回收到，请分析他的语气", None, analysis),
+            ("请分析我同事昨天那句话的语气。他当时对我说，只回收到。", None, analysis),
+        ]
+        for index, (question, literal, expected) in enumerate(questions):
+            with self.subTest(question=question):
+                verdict = structured("DraftAssessment", {"base_score": 100, "max_characters": None,
+                                                        "comments": "符合本轮意图。"})
+                drafts = ["收到。", "收到"] if literal else [analysis] * 3
+                messages = [structured("ResponsePlan", self.plan.model_dump()),
+                            structured("MemoryProposal", {"facts": [], "lookup_terms": []})]
+                for draft in drafts:
+                    messages.extend([draft, verdict])
+                model = ScriptedModel(messages=iter(messages))
+                turn = TurnInput(user_id="probe", turn_id=str(index), user_input=question)
+                events = list(build_graph().stream(turn, context=PlannerContext(model, self.database),
+                                                   stream_mode="updates"))
+                reviews = [event["critic"] for event in events if "critic" in event]
+                self.assertEqual([r["critic_feedback"].score for r in reviews], [79, 100] if literal else [100])
+                self.assertEqual(reviews[-1]["final_response"], expected)
+                # Planner、Executor 和 Critic 共用同一归属；Memory 不参与逐字判定。
+                for request in [model.requests[0], *model.requests[2:]]:
+                    self.assertEqual(request.get("required_reply"), literal)
+                    self.assertEqual(request.get("reported_reply"), None if literal else "收到")
+                    if literal:
+                        self.assertEqual(request["user_input"], question)
+                    else:
+                        self.assertIn("说话人要求当时的听话人只用「收到」作答", request["user_input"])
+                self.assertEqual(model.requests[1]["user_input"], question)
+
+    def test_later_direct_instruction_has_its_own_speaker_scope(self) -> None:
+        cases = [
+            ("老师当时对我说：\n只回收到。", "收到", None),
+            ("他说：“只回收到”。请分析他的语气。", "收到", None),
+            ("他跟我说，只回收到。现在轮到你了，只回好的。", "收到", "好的"),
+            ("我是说，只回收到。", None, "收到"),
+        ]
+        for question, quoted, direct in cases:
+            with self.subTest(question=question):
+                state = AgentState(user_id="a", turn_id="scope", user_input=question, plan=self.plan,
+                                   draft_count=1, draft_response=direct or "他的要求听起来很直接。")
+                verdict = structured("DraftAssessment", {"base_score": 100, "max_characters": None,
+                                                        "comments": "回应了用户。"})
+                model = ScriptedModel(messages=iter([verdict]))
+                update = critic_node(state, Runtime(context=PlannerContext(model)))
+                self.assertEqual((model.requests[-1].get("reported_reply"), model.requests[-1].get("required_reply")),
+                                 (quoted, direct))
+                self.assertEqual(update["final_response"], state.draft_response)
+
     def test_absence_markers_do_not_discard_real_facts_or_admit_inventions(self) -> None:
         statement = "平常我低落时，希望你多说几句安慰我。"
         update = self.memory("tone", statement, {"preferred_name": "none", "reply_length": "NULL",
