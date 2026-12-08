@@ -54,6 +54,10 @@ _NAME_ACTION = re.compile(r"叫我|喊我|称呼我|我叫|我的(?:昵称|名�
 _NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)")
 
 
+def mentioned_titles(text: str) -> list[str]:
+    return list(dict.fromkeys(_TITLE.findall(text)))
+
+
 def _title_owner(key: str, value: str) -> str:
     """只为以明确标题作主语的属性分配对象，个人偏好继续使用全局键。"""
     if key in {"preferred_name", "reply_length"}:
@@ -165,7 +169,7 @@ def _recall(
     if preference is not None:
         memories.append(MemoryEntity(key="reply_length", value=preference[0], source_turn_id=preference[1]))
     # 和词汇检索共用同一预算。用包含书名号的完整原文区分《星桥》和《星桥二期》。
-    titles = list(dict.fromkeys(_TITLE.findall(user_input)))[:_RECALL_LIMIT]
+    titles = mentioned_titles(user_input)[:_RECALL_LIMIT]
     if not terms and not titles:
         return memories
     rows_sql = ", ".join(["(?, 0)"] * len(terms) + ["(?, 1)"] * len(titles))

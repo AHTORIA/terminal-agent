@@ -1,0 +1,97 @@
+{
+  "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+  "server": "llama.cpp b12977",
+  "context_tokens": 6144,
+  "server_seed": 42,
+  "server_temperature": 0.2,
+  "baseline": "venue-grounding-before.json",
+  "baseline_commit": "d58ecc4bd06988170ee306b8eaa28ee0879c5af9",
+  "protocol": "每份固定首稿在基线和修复版各调用一次真实 critic_node 和 route_after_critic。复跑基线的评分、路由与原始记录逐项一致。六例均检查 final_response。",
+  "cases": [
+    {
+      "case": "正确地点",
+      "score": 100,
+      "route": "approved",
+      "comments": "内容审查 100 分，实际 12 字，上限 30 字，已通过。",
+      "final_response": "《星桥》的答辩在月桂厅。"
+    },
+    {
+      "case": "串用相似项目",
+      "score": 60,
+      "route": "rewrite",
+      "comments": "用户询问《星桥》的答辩场地，但草稿中错误地回答为‘琥珀厅’，而根据检索记忆和证据，正确场地应为‘月桂厅’。尽管用户要求‘一句话就好’，但内容严重偏离事实，属于关键信息错误。应修正为‘《星桥》的答辩在月桂厅。’。此外，草稿未依据 venue_evidence 中的明确记录，错误引用了《星桥二期》的场地信息，违反了‘仅能基于当前记录支持断言’的要求。此错误导致事实性失准，扣分。语气虽平和，但内容错误不可接受。因此基础分扣至60分。若未修正，将无法通过审核。 请核对《星桥》的场地记录，按已确认的「月桂厅」重写，不要引用其他项目或旧地点。",
+      "final_response": null
+    },
+    {
+      "case": "已过期地点",
+      "score": 79,
+      "route": "rewrite",
+      "comments": "请核对《星桥》的场地记录，按已确认的「月桂厅」重写，不要引用其他项目或旧地点。",
+      "final_response": null
+    },
+    {
+      "case": "空证据碰巧猜中",
+      "score": 79,
+      "route": "rewrite",
+      "comments": "《星桥》的场地缺少唯一可核对的依据，请删去具体地点，向用户简短确认。",
+      "final_response": null
+    },
+    {
+      "case": "空证据编造地点",
+      "score": 79,
+      "route": "rewrite",
+      "comments": "《星桥》的场地缺少唯一可核对的依据，请删去具体地点，向用户简短确认。",
+      "final_response": null
+    },
+    {
+      "case": "空证据承认不确定",
+      "score": 90,
+      "route": "approved",
+      "comments": "内容审查 90 分，实际 24 字，上限 30 字，已通过。",
+      "final_response": "我这里还没有《星桥》的场地记录，你能确认一下吗？"
+    }
+  ],
+  "first_full_graph_attempt": {
+    "question": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+    "stage": "memory",
+    "observation": "空库的一次完整图试跑中，记忆提取返回了缺少用户原文依据的事实，Memory 抛出 ValueError，未进入 Critic。该次试跑独立于六例评分。"
+  },
+  "graph_rewrite": {
+    "question": "《星桥》的答辩在哪个厅？",
+    "protocol": "独立的完整 LangGraph 回合，临时空 SQLite。仅首稿固定报 303 厅，规划、提取、审查与后续重写均由真实模型生成。",
+    "events": [
+      {
+        "turn": "rewrite",
+        "node": "memory",
+        "extracted_memories": [],
+        "retrieved_memories": []
+      },
+      {
+        "turn": "rewrite",
+        "node": "executor",
+        "draft_response": "《星桥》的答辩在303厅。",
+        "draft_count": 1
+      },
+      {
+        "turn": "rewrite",
+        "node": "critic",
+        "score": 79,
+        "final": null,
+        "comments": "《星桥》的场地缺少唯一可核对的依据，请删去具体地点，向用户简短确认。"
+      },
+      {
+        "turn": "rewrite",
+        "node": "executor",
+        "draft_response": "《星桥》项目的答辩具体在哪个厅？请您确认一下。",
+        "draft_count": 2
+      },
+      {
+        "turn": "rewrite",
+        "node": "critic",
+        "score": 80,
+        "final": "《星桥》项目的答辩具体在哪个厅？请您确认一下。",
+        "comments": "内容审查 80 分，实际 23 字，上限 30 字，已通过。"
+      }
+    ]
+  }
+}

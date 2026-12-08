@@ -12,6 +12,7 @@ from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
 from .memory import process_memory_turn
+from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
 from .schema import (
     MAX_DRAFTS, PASS_SCORE, AgentState, ChatMessage, CriticFeedback, CriticUpdate, ExecutorUpdate, MemoryUpdate,
     PlannerUpdate, ResponsePlan, TurnInput, TurnOutput,
@@ -147,14 +148,14 @@ def _model_input(user_input: str) -> dict[str, str]:
     return fields
 
 
-def _reply_context(state: AgentState, history_budget_bytes: int) -> dict[str, object]:
+def _reply_context(state: AgentState, history: list[dict[str, str]]) -> dict[str, object]:
     """让撰写和审查使用同一份用户输入、对话历史、计划和记忆。"""
     memory_fields = {"__all__": {"key", "value"}}
     payload = state.model_dump(include={
         "plan": True,
         "extracted_memories": memory_fields, "retrieved_memories": memory_fields,
     })
-    payload["chat_history"] = _recent_history(state.chat_history, history_budget_bytes)
+    payload["chat_history"] = history
     payload.update(_model_input(state.user_input))
     return payload
 
@@ -168,7 +169,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.draft_count >= MAX_DRAFTS:
         raise ValueError("已达到本轮稿次上限")
 
-    payload = _reply_context(state, runtime.context.history_budget_bytes)
+    payload = _reply_context(state, _recent_history(state.chat_history, runtime.context.history_budget_bytes))
     if state.draft_count > 0:
         feedback = state.critic_feedback
         if not (state.draft_response or "").strip() or feedback is None:
@@ -220,6 +221,10 @@ class DraftAssessment(BaseModel):
     comments: str = Field(min_length=1)
 
 
+class VenueAssessment(DraftAssessment):
+    venue_claims: list[VenueClaim] = Field(description="列出草稿实际断言或猜测的场地；只澄清而未报地点时填空列表。")
+
+
 def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUpdate:
     """审查当前稿。通过时原样交付，退回时保留修改意见并清空最终回复。"""
     if runtime.context is None:
@@ -230,14 +235,28 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     if state.draft_count < 1 or draft is None or not draft.strip():
         raise ValueError("审查需要执行节点生成的当前草稿和稿次")
 
-    payload = _reply_context(state, runtime.context.history_budget_bytes)
+    history = _recent_history(state.chat_history, runtime.context.history_budget_bytes)
+    payload = _reply_context(state, history)
     payload["draft_response"] = state.draft_response
-    reviewer = runtime.context.model.with_structured_output(DraftAssessment)
+    title = venue_question(state.user_input) if "required_reply" not in payload else None
+    schema = DraftAssessment
+    prompt = _CRITIC_PROMPT
+    evidence = []
+    if title is not None:
+        schema = VenueAssessment
+        evidence = venue_evidence(state, title, history)
+        payload["venue_evidence"] = evidence
+        prompt += (
+            "\n本轮核对用户询问的项目场地。逐一摘录草稿给出的完整地点到 venue_claims，即使没有依据也要摘录。"
+            "只有 venue_evidence 中该项目的当前记录才能支持场地断言，不得用草稿、计划或相似项目自证。"
+            "缺少依据时，坦诚说明并请求确认符合事实要求。字数、语气等仍正常审查。"
+        )
+    reviewer = runtime.context.model.with_structured_output(schema)
     result = reviewer.invoke([
-        SystemMessage(content=_CRITIC_PROMPT),
+        SystemMessage(content=prompt),
         HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
     ])
-    assessment = DraftAssessment.model_validate(result)
+    assessment = schema.model_validate(result)
     comments = assessment.comments.strip()
     if not comments:
         raise ValueError("审查结果缺少评分依据或修改意见")
@@ -258,6 +277,11 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         score = min(score, PASS_SCORE - 1)
         instruction = f"本轮指定了逐字回复，请仅输出「{required}」。"
         comments = f"{comments} {instruction}" if limit is not None and length > limit else instruction
+    if title is not None and isinstance(assessment, VenueAssessment):
+        revision = venue_revision(title, draft, assessment.venue_claims, evidence)
+        if revision:
+            comments = f"{comments} {revision}" if score < PASS_SCORE else revision
+            score = min(score, PASS_SCORE - 1)
     feedback = CriticFeedback(score=score, comments=comments)
     return {
         "critic_feedback": feedback,
