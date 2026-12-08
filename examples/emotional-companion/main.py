@@ -1,0 +1,140 @@
+"""多轮情感陪伴 CLI。模型配置使用 OPENAI_MODEL、OPENAI_API_KEY 和 OPENAI_BASE_URL。"""
+
+import argparse
+import getpass
+import os
+import sys
+from pathlib import Path
+from typing import Sequence
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from langchain_openai import ChatOpenAI
+from langgraph.graph.state import CompiledStateGraph
+from openai import APIConnectionError, APIStatusError
+from pydantic import SecretStr, ValidationError
+
+from core.graph import PlannerContext, build_graph
+from core.schema import AgentState, ChatMessage, CriticUpdate, MemoryEntity, TurnInput, TurnOutput
+
+
+def configured_model() -> ChatOpenAI:
+    name = os.getenv("OPENAI_MODEL", "").strip()
+    if not name:
+        raise ValueError("请设置 OPENAI_MODEL，指定服务提供的模型名。")
+    base_url = os.getenv("OPENAI_BASE_URL") or os.getenv("OPENAI_API_BASE")
+    key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not key:
+        if base_url and urlsplit(base_url).hostname in {"localhost", "127.0.0.1", "::1"}:
+            key = "local-no-auth"  # 兼容本机免鉴权服务及 SDK 的非空密钥要求
+        else:
+            raise ValueError("请通过 OPENAI_API_KEY 配置模型服务的密钥。")
+    return ChatOpenAI(
+        model=name, base_url=base_url, api_key=SecretStr(key),
+        use_responses_api=False, timeout=120, max_retries=1,
+    )
+
+
+def show_memories(label: str, memories: list[MemoryEntity]) -> None:
+    if not memories:
+        print(f"{label}：无")
+    for memory in memories:
+        print(f"{label}：{memory.key} = {memory.value}（来源轮次 {memory.source_turn_id}）")
+
+
+def run_turn(
+    graph: CompiledStateGraph[AgentState, PlannerContext, TurnInput, TurnOutput],
+    context: PlannerContext, turn: TurnInput, show_memory: bool,
+) -> str | None:
+    """只执行一次图，从同一次运行中取出各稿评分和最终审查结果。"""
+    if show_memory:
+        print(f"轮次：{turn.turn_id}")
+    last_review: CriticUpdate | None = None
+    draft_count = 0
+    for update in graph.stream(turn, context=context, stream_mode="updates"):
+        if "memory" in update and show_memory:
+            show_memories("提取记忆", update["memory"]["extracted_memories"])
+            show_memories("检索命中", update["memory"]["retrieved_memories"])
+        if "executor" in update:
+            draft_count = update["executor"]["draft_count"]
+        if "critic" in update:
+            last_review = update["critic"]
+            feedback = last_review["critic_feedback"]
+            print(f"审查（第 {draft_count} 稿）：{feedback.score}/100　{feedback.comments}")
+    if last_review is None:
+        raise RuntimeError("图已结束，但缺少审查结果。")
+    return last_review["final_response"]
+
+
+def error_summary(error: Exception) -> str:
+    # 供应商错误的原始响应可能包含密钥片段或提示词，终端仅显示诊断所需的信息。
+    if isinstance(error, APIStatusError):
+        return f"模型服务返回 HTTP {error.status_code}，请核对鉴权、模型名和结构化输出支持。"
+    if isinstance(error, APIConnectionError):
+        return "连接模型服务失败或超时，请核对服务地址与运行状态。"
+    if isinstance(error, ValidationError):
+        return "模型结果不符合节点的结构化输出契约。"
+    return f"本轮执行失败（{type(error).__name__}）。"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="情感陪伴多轮对话")
+    parser.add_argument("--user-id", default=getpass.getuser(), help="记忆所属用户，默认使用本机登录用户名")
+    parser.add_argument("--db", type=Path, default=Path("companion_memory.sqlite3"), help="SQLite 记忆库路径")
+    parser.add_argument("--show-memory", action="store_true", help="展示本轮提取、检索结果及来源轮次")
+    args = parser.parse_args(argv)
+    if not args.user_id.strip():
+        parser.error("--user-id 不能为空")
+    try:
+        context = PlannerContext(configured_model(), args.db)
+    except ValueError as error:
+        print(error_summary(error) if isinstance(error, ValidationError) else str(error), file=sys.stderr)
+        return 2
+
+    graph = build_graph()
+    history: list[ChatMessage] = []
+    pending: TurnInput | None = None
+    interactive = sys.stdin.isatty()
+    if interactive:
+        print("输入消息开始对话，/exit 退出。")
+    while True:
+        try:
+            text = input("你： " if interactive else "").strip()
+        except EOFError:
+            return int(pending is not None)
+        except KeyboardInterrupt:
+            return 130
+        if not text:
+            continue
+        if text == "/exit":
+            return int(pending is not None)
+        if text == "/retry":
+            if pending is None:
+                print("当前没有待重试的轮次。")
+                continue
+            turn = pending
+        else:
+            turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex,
+                             user_input=text, chat_history=history.copy())
+        try:
+            reply = run_turn(graph, context, turn, args.show_memory)
+        except KeyboardInterrupt:
+            return 130
+        except Exception as error:
+            print(error_summary(error), file=sys.stderr)
+            if not interactive:
+                return 1
+            pending = turn
+            print("输入 /retry 可用原轮次重试，也可以直接输入新消息。")
+            continue
+        pending = None
+        if reply is None:
+            print("最终回复：无（稿次已耗尽）。", flush=True)
+        else:
+            print(f"最终回复：{reply}", flush=True)
+            history.extend([ChatMessage(role="user", content=turn.user_input),
+                            ChatMessage(role="assistant", content=reply)])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

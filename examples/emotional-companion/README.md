@@ -1,0 +1,44 @@
+# LangGraph 情感陪伴示例
+
+这是一套可以在终端运行的四节点对话系统。你可以观察用户陈述何时写入 SQLite、一条旧记忆来自哪一轮，以及草稿为什么被退回。
+
+```mermaid
+stateDiagram-v2
+    [*] --> Planner
+    Planner --> Memory
+    Memory --> Executor
+    Executor --> Critic
+    Critic --> Executor: 低于 80 分且未满三稿
+    Critic --> Delivered: 达到 80 分
+    Critic --> Exhausted: 第三稿仍低于 80 分
+    Delivered --> [*]
+    Exhausted --> [*]
+```
+
+## 运行
+
+进入本示例目录，安装依赖。设置环境变量 `OPENAI_MODEL` 和 `OPENAI_API_KEY`。使用自托管端点时，另设 `OPENAI_BASE_URL`，指向支持 Chat Completions 和结构化输出的服务。本机免鉴权的回环端点可省略密钥。
+
+```shell
+python -m pip install -r requirements.txt
+python main.py --user-id demo --db data/memory.sqlite3 --show-memory
+```
+
+输入 `/exit` 结束会话。再次启动时使用相同的用户 ID 和数据库路径即可检索已存记忆。交互模式下，执行失败后输入 `/retry` 会复用原轮次。用户 ID 适用于本地 CLI；部署为多人服务时，应用层需从已认证的会话注入该值。
+
+## 记忆与审查
+
+Memory 使用本轮用户原话作为新增事实的依据。查询限定在当前用户范围内，优先匹配字段名，再按原文关键词召回，最多返回五条。记忆和轮次回执在同一 SQLite 事务内提交，相同用户重试同一轮会读回原结果。
+
+Critic 从本轮输入和已传入的记忆中识别长度要求，给出内容基础分。只有“简短”或“简单确认”而无具体数值时，本实现采用 30 字上限。Python 按 Unicode 码点计数，包含标点，跳过空白。超限一次扣 30 分，最低为 0 分。Executor 在重写时获得上一稿和具体意见；三稿都未通过时，最终回复为 `None`。
+
+## 验证
+
+```shell
+python -m unittest discover -s tests -v
+python tests/verify_live_chat.py
+```
+
+第一条命令离线验证通过、退回、稿次耗尽及扣分边界。第二条使用配置的真实模型和临时 SQLite 数据库，先验证两轮称呼记忆，再重启 CLI，用空历史复问，并核对命中项的原始轮次。该用例验证记忆传递和审查流程；情感支持质量仍需独立的人类评价。
+
+本示例按仓库的 MIT 许可证发布。
