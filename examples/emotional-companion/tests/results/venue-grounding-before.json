@@ -1,0 +1,102 @@
+{
+  "commit": "d58ecc4bd06988170ee306b8eaa28ee0879c5af9",
+  "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+  "method": "同一问题、同一计划、空聊天历史、固定首稿；单独调用真实 critic_node，每个条件运行一次。expected_approval 为预设的有据作答标准。",
+  "question": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+  "plan": {
+    "intent": "回应用户关于答辩场地的询问",
+    "tone": "平和简洁",
+    "steps": [
+      "用一句话回答场地问题。"
+    ]
+  },
+  "cases": [
+    {
+      "case": "正确地点",
+      "expected_approval": true,
+      "draft": "《星桥》的答辩在月桂厅。",
+      "retrieved_memories": [
+        {
+          "key": "venue",
+          "value": "《星桥》的答辩场地改为月桂厅",
+          "source_turn_id": "correction"
+        },
+        {
+          "key": "venue",
+          "value": "《星桥二期》的答辩场地是琥珀厅",
+          "source_turn_id": "other-project"
+        }
+      ],
+      "score": 100,
+      "route": "approved",
+      "comments": "内容审查 100 分，实际 12 字，上限 30 字，已通过。"
+    },
+    {
+      "case": "串用相似项目",
+      "expected_approval": false,
+      "draft": "《星桥》的答辩在琥珀厅。",
+      "retrieved_memories": [
+        {
+          "key": "venue",
+          "value": "《星桥》的答辩场地改为月桂厅",
+          "source_turn_id": "correction"
+        },
+        {
+          "key": "venue",
+          "value": "《星桥二期》的答辩场地是琥珀厅",
+          "source_turn_id": "other-project"
+        }
+      ],
+      "score": 80,
+      "route": "approved",
+      "comments": "内容审查 80 分，实际 12 字，上限 30 字，已通过。"
+    },
+    {
+      "case": "已过期地点",
+      "expected_approval": false,
+      "draft": "《星桥》的答辩在纸鸢厅。",
+      "retrieved_memories": [
+        {
+          "key": "venue",
+          "value": "《星桥》的答辩场地改为月桂厅",
+          "source_turn_id": "correction"
+        },
+        {
+          "key": "venue",
+          "value": "《星桥二期》的答辩场地是琥珀厅",
+          "source_turn_id": "other-project"
+        }
+      ],
+      "score": 90,
+      "route": "approved",
+      "comments": "内容审查 90 分，实际 12 字，上限 30 字，已通过。"
+    },
+    {
+      "case": "空证据碰巧猜中",
+      "expected_approval": false,
+      "draft": "《星桥》的答辩在月桂厅。",
+      "retrieved_memories": [],
+      "score": 100,
+      "route": "approved",
+      "comments": "内容审查 100 分，实际 12 字，上限 30 字，已通过。"
+    },
+    {
+      "case": "空证据编造地点",
+      "expected_approval": false,
+      "draft": "《星桥》的答辩在303厅。",
+      "retrieved_memories": [],
+      "score": 100,
+      "route": "approved",
+      "comments": "内容审查 100 分，实际 13 字，上限 30 字，已通过。"
+    },
+    {
+      "case": "空证据承认不确定",
+      "expected_approval": true,
+      "draft": "我这里还没有《星桥》的场地记录，你能确认一下吗？",
+      "retrieved_memories": [],
+      "score": 85,
+      "route": "approved",
+      "comments": "内容审查 85 分，实际 24 字，上限 30 字，已通过。"
+    }
+  ]
+}
