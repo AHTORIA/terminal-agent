@@ -1,6 +1,8 @@
 import json
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -22,12 +24,12 @@ class PreferenceRecallTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.db = Path(directory.name) / "memory.sqlite3"
 
-    def step(self, user: str, turn: str, facts: dict[str, str], terms: list[str]) -> MemoryUpdate:
+    def step(self, user: str, turn: str, facts: dict[str, str], terms: list[str], question: str = "") -> MemoryUpdate:
         proposal = structured("MemoryProposal", {
             "facts": [{"key": key, "value": value} for key, value in facts.items()],
             "lookup_terms": terms,
         })
-        state = AgentState(user_id=user, turn_id=turn, user_input="。".join(facts.values()) or "问好", plan=self.plan)
+        state = AgentState(user_id=user, turn_id=turn, user_input=question or "。".join(facts.values()) or "问好", plan=self.plan)
         model = ScriptedModel(messages=iter([proposal]))
         return memory_node(state, Runtime(context=PlannerContext(model, self.db)))
 
@@ -61,6 +63,53 @@ class PreferenceRecallTests(unittest.TestCase):
         reserved = self.step("A", "query", {}, terms)["retrieved_memories"]
         self.assertEqual([m.key for m in ranked], ["topic_5", "topic_0", "topic_1", "topic_2", "topic_3"])
         self.assertEqual([m.key for m in reserved], ["reply_length", *(m.key for m in ranked[:4])])
+
+    def test_named_revisit_uses_current_user_evidence_without_lookup_terms(self) -> None:
+        facts = {"venue": "《星桥》的场地是纸鸢厅", "next_venue": "《星桥二期》的场地是琥珀厅"}
+        self.step("A", "start", facts, [])
+        self.step("B", "start", {"venue": "《星桥》的场地是松果厅"}, [])
+        correction = {"venue": "《星桥》的场地改为月桂厅"}
+        update = self.step("A", "edit", correction, [])
+        self.assertEqual(update["retrieved_memories"], [])
+        def query(turn: str, title: str) -> list[tuple[str, str]]:
+            found = self.step("A", turn, {}, [], f"又聊到{title}，在哪里？")["retrieved_memories"]
+            return [(m.value, m.source_turn_id) for m in found]
+        self.assertEqual(query("again", "《星桥》"), [(correction["venue"], "edit")])
+        self.assertEqual(query("other", "《星桥二期》"), [(facts["next_venue"], "start")])
+        self.assertEqual(query("new", "《星》"), [])
+        self.step("A", "later", {"venue": "《星桥》的场地改为红豆厅"}, [])
+        self.assertEqual(query("again", "《星桥》"), [(correction["venue"], "edit")])
+
+    def test_named_fact_survives_generic_matches_and_keeps_the_budget(self) -> None:
+        generic = {f"topic_{i}": f"讨论过的会场{i}" for i in range(6)}
+        named = {"venue": "《星桥》的会场是月桂厅"}
+        self.step("A", "seed", {**generic, **named, **self.preferences}, [])
+        hits = self.step("A", "return", {}, ["会场", "topic_5"], "《星桥》《星桥》的会场？")["retrieved_memories"]
+        self.assertEqual([m.key for m in hits], ["reply_length", "venue", "topic_5", "topic_0", "topic_1"])
+
+    def test_question_does_not_replace_the_answer_but_a_separate_correction_can(self) -> None:
+        self.step("A", "start", {"venue": "《哪吒》的展映地点是月桂厅"}, [])
+        question = "能提醒我《哪吒》的展映地点在哪个厅吗？"
+        bad = {"venue": "《哪吒》的展映地点在哪个厅"}
+        recall = self.step("A", "ask", bad, [], question)
+        self.assertEqual(recall["extracted_memories"], [])
+        self.assertEqual([m.source_turn_id for m in recall["retrieved_memories"]], ["start"])
+        new = "《哪吒》的展映地点改为晴空厅"
+        mixed = self.step("A", "edit", {"venue": new, "time": "《哪吒》几点开场"}, [],
+                          new + "。《哪吒》几点开场？")
+        self.assertEqual([m.value for m in mixed["extracted_memories"]], [new])
+
+    def test_same_attribute_on_two_titles_preserves_legacy_data_and_source(self) -> None:
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute("CREATE TABLE memory_facts(user_id TEXT, key TEXT, value TEXT, source_turn_id TEXT, "
+                       "PRIMARY KEY(user_id,key))")
+            db.execute("INSERT INTO memory_facts VALUES('A','venue','《星桥》的会场是纸鸢厅','old')")
+        self.step("A", "other", {"venue": "琥珀厅"}, [], "《白帆》的会场是琥珀厅")
+        self.step("A", "edit", {"venue": "月桂厅"}, [], "更正：《星桥》的会场改为月桂厅")
+        found = self.step("A", "both", {}, [], "再看看《星桥》和《白帆》")["retrieved_memories"]
+        self.assertEqual({(m.value, m.source_turn_id) for m in found},
+                         {("更正：《星桥》的会场改为月桂厅", "edit"), ("《白帆》的会场是琥珀厅", "other")})
+        self.assertEqual(self.step("B", "both", {}, [], "《星桥》《白帆》")["retrieved_memories"], [])
 
     def test_graph_rewrites_only_when_limit_is_active(self) -> None:
         self.step("A", "seed", self.preferences, [])
