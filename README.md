@@ -132,6 +132,22 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 GitHub Actions runs the suite on pushes and pull requests using Ubuntu with Python 3.10 and 3.12, and Windows with Python 3.12. The workflow is also available for manual runs. [Workflow](.github/workflows/regression.yml) · [Test cases](tests/test_graph.py)
 
+## 记忆检索机制优化与 A/B 对照实验
+
+在[情感陪伴示例](examples/emotional-companion/)中，用户先说“请叫我青柚七号。以后回复不超过10字”，之后在一个空历史会话中要求用约定的称呼问好。原版依赖模型选择检索词；模型只查称呼时，Critic 就看不到数据库里的字数上限。新版会按当前用户精确读取长期偏好 `reply_length`，在最多 5 条检索结果中为它保留一个位置。本轮刚写入的偏好通过 `extracted_memories` 传递。
+
+用原版 `4c28d95` 和本次改动各跑三个条件。两组使用独立的临时 SQLite 库，预置相同的两条事实，固定计划、首稿和检索词 `["preferred_name"]`。以下分数与重写正文来自本机 Qwen3-4B-Instruct-2507（Q4_K_M），计数包含标点、忽略空白。[逐稿原始结果](examples/emotional-companion/tests/results/reply-length-ab.json)
+
+| 条件 | A · 只查模型选出的词 | B · 额外召回长期长度偏好 |
+| --- | --- | --- |
+| 上限 10 字，首稿 11 字 | 只召回称呼，100 分通过，交付超长稿 | 召回称呼和上限，100 − 30 = 70 分，打回重写；8 字新稿得 100 分并通过 |
+| 上限 10 字，首稿恰好 10 字 | 100 分通过 | 100 分通过 |
+| 用户本轮放宽到 50 字，首稿 11 字 | 100 分通过 | 读到旧偏好，本轮明确要求优先，100 分通过 |
+
+超长首稿是“青柚七号，见到你真高兴”，B 组最终交付“青柚七号，你好呀”。这组受控实验验证了从记忆召回到 Critic 判分、Executor 重写的路径。三个条件不能估计自然对话中的漏检率或用户满意度。
+
+CI 在 Ubuntu 和 Windows 上运行离线回归用例。真实模型实验独立运行，使用仓库提供的[对照脚本](examples/emotional-companion/tests/probe_reply_length.py)；其 `--example` 参数可选择要测量的示例源码版本。
+
 ## License
 
 The project source is available under the MIT License. Model weights and inference runtimes are obtained separately under their upstream licenses. [Project license](LICENSE) · [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) · [llama.cpp](https://github.com/ggml-org/llama.cpp)

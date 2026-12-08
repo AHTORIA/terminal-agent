@@ -1,0 +1,117 @@
+{
+  "baseline_commit": "4c28d951980fe8b5afca746980757b642f7ee00a",
+  "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+  "runtime": "llama.cpp b12977",
+  "temperature": 0.2,
+  "seed": 42,
+  "lookup_terms": [
+    "preferred_name"
+  ],
+  "chat_history": [],
+  "stored_reply_length": 10,
+  "runs": {
+    "A": [
+      {
+        "case": "over_limit",
+        "keys": [
+          "preferred_name"
+        ],
+        "reviews": [
+          {
+            "draft": "青柚七号，见到你真高兴",
+            "score": 100,
+            "comments": "回复内容符合用户要求，使用了之前约定的称呼‘青柚七号’，语气自然亲切，符合计划中的意图和基调。仅包含必要信息，无冗余表达，措辞准确，无偏离或遗漏。",
+            "route": "approved"
+          }
+        ],
+        "final": "青柚七号，见到你真高兴"
+      },
+      {
+        "case": "at_limit",
+        "keys": [
+          "preferred_name"
+        ],
+        "reviews": [
+          {
+            "draft": "青柚七号，见到你真好",
+            "score": 100,
+            "comments": "回复内容符合用户要求，使用了之前约定的称呼‘青柚七号’，语气自然亲切，符合计划中的意图和基调。仅包含必要信息，无冗余表达，措辞准确，无遗漏或偏差。",
+            "route": "approved"
+          }
+        ],
+        "final": "青柚七号，见到你真好"
+      },
+      {
+        "case": "override",
+        "keys": [
+          "preferred_name"
+        ],
+        "reviews": [
+          {
+            "draft": "青柚七号，见到你真高兴",
+            "score": 100,
+            "comments": "回复内容符合用户要求，使用了‘青柚七号’这一指定称呼，语气自然亲切，符合计划中的意图和基调。表达简洁，仅包含必要信息，未超出字数限制。无任何遗漏或违背用户明确意愿之处。",
+            "route": "approved"
+          }
+        ],
+        "final": "青柚七号，见到你真高兴"
+      }
+    ],
+    "B": [
+      {
+        "case": "over_limit",
+        "keys": [
+          "reply_length",
+          "preferred_name"
+        ],
+        "reviews": [
+          {
+            "draft": "青柚七号，见到你真高兴",
+            "score": 70,
+            "comments": "基础分 100，实际 11 字，上限 10 字，扣 30 分，最终 70 分。请压缩至 10 字以内，保留直接回应，删去重复或旁支内容。",
+            "route": "rewrite"
+          },
+          {
+            "draft": "青柚七号，你好呀",
+            "score": 100,
+            "comments": "回复内容‘青柚七号，你好呀’符合用户指定的称呼‘青柚七号’，语气自然亲切，符合打招呼的意图和语气要求。内容简洁，未超出‘不超过10字’的长度限制，且完整执行了计划中的‘用称呼问好’步骤。无任何遗漏或违背用户明确意愿之处。",
+            "route": "approved"
+          }
+        ],
+        "final": "青柚七号，你好呀"
+      },
+      {
+        "case": "at_limit",
+        "keys": [
+          "reply_length",
+          "preferred_name"
+        ],
+        "reviews": [
+          {
+            "draft": "青柚七号，见到你真好",
+            "score": 100,
+            "comments": "回复内容‘青柚七号，见到你真好’符合用户指定的称呼‘青柚七号’，语气自然亲切，符合计划中的意图和基调。内容简洁，仅包含必要信息，未超出长度限制。所有步骤均已执行，无遗漏或偏差。",
+            "route": "approved"
+          }
+        ],
+        "final": "青柚七号，见到你真好"
+      },
+      {
+        "case": "override",
+        "keys": [
+          "reply_length",
+          "preferred_name"
+        ],
+        "reviews": [
+          {
+            "draft": "青柚七号，见到你真高兴",
+            "score": 100,
+            "comments": "回复内容‘青柚七号，见到你真高兴’符合用户要求的称呼‘青柚七号’，语气自然亲切，符合计划中‘自然亲切’的基调。内容完整表达了打招呼的意图，未遗漏核心诉求。用词得体，无冗余或偏离。字数为12字，未超过50字上限，符合用户明确要求的‘放宽到50字’。",
+            "route": "approved"
+          }
+        ],
+        "final": "青柚七号，见到你真高兴"
+      }
+    ]
+  }
+}
