@@ -12,7 +12,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
-from .care import delivered_care, pending_care
+from .care import deferred_check_in, delivered_care, pending_care
 from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records
 from .local_tools import requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
@@ -65,7 +65,7 @@ reported_reply 表示说话人要求听话人给出的答复。“只回「X」�
 
 personal_fact_query：用户询问过去谈过的具体事实或个人信息时填 true。倾诉、问候、工具请求和寻求建议填 false。
 care_scope 只决定本轮能否顺带问候旧待办。用户暂停旧话题、提出具体任务或请求建议时选 skip；
-换题时计划只围绕接下来的任务，省去对已暂停话题的复述，包括“好的，不聊……”这样的确认。
+新请求本身已完整时，按本轮原话规划，不把旧待办当作新任务的背景或目标。换题时省去对已暂停话题的复述。
 用户主动聊起某件事的感受时选 same_topic，只允许跟进那件事；单纯问候、回来闲聊且没有指定话题时选 open_chat。拿不准就选 skip。
 intent：写清用户围绕什么事情希望得到什么。若指代或需求仍不清楚，指出待确认之处。
 tone：给出可以落实到措辞和节奏的基调，遵循用户明确表达的交流偏好。
@@ -199,6 +199,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.care_task:
         payload.pop("care_task", None)
         prompt += "\n请只简短回应当前消息。程序随后会附上基于待办原话的关怀问题。"
+    elif state.plan.care_scope == "skip":
+        prompt += "\n本轮跳过主动关怀。只处理用户当前请求，不从历史待办引出应用场景、追问或祝愿；用户已搁置的话题连同确认停聊的话一起省略。"
     if state.draft_count > 0:
         feedback = state.critic_feedback
         if not (state.draft_response or "").strip() or feedback is None:
@@ -359,6 +361,12 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         score = min(score, PASS_SCORE - 1)
         instruction = f"无依据时只回复「{NO_RECORD}」。" if personal else "删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
+    if required is None and state.stored_turn and state.plan.care_scope == "skip" and not state.care_task:
+        aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft)
+        if aside:
+            instruction = f"本轮跳过主动关怀。删除「{aside}」中对旧待办的回应，保留对当前请求的答复。"
+            comments = instruction if score >= PASS_SCORE else f"{comments} {instruction}"
+            score = min(score, PASS_SCORE - 1)
     feedback = CriticFeedback(score=score, comments=comments, Fact_Accuracy=accuracy)
     if feedback.approved and state.care_task and state.care_task.quote in draft:
         delivered_care(runtime.context.memory_db, state)

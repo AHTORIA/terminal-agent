@@ -11,8 +11,9 @@ from .schema import AgentState, CareTask, DataConflict
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
 _ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
 _NON_ASSERTION = re.compile(r"他|她|听说|如果|假如|不考|不去|取消|别记|不记|不要记|据说|是否|可能|[吗？?]")
-_PAUSE = re.compile(r"先别|别提|不想聊|先不聊|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
+_PAUSE = re.compile(r"先别|别提|不想聊|先不聊|先放一放|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
 _RETURN_GREETING = re.compile(r"我又?回?来[了啦][。！!~～]*")
+_CHECK_IN = re.compile(r"祝|顺利|加油|进展如何|感觉怎么样|还好吗|不聊|不谈|不提|不作讨论|不讨论|暂不关注|放一放")
 
 
 def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> list[CareTask]:
@@ -56,6 +57,16 @@ def retire_task(db: sqlite3.Connection, state: AgentState) -> None:
                    (state.user_id, matches[0][0]))
 
 
+def _due_rows(db: sqlite3.Connection, state: AgentState, today: date) -> sqlite3.Cursor:
+    return db.execute(
+        """SELECT t.key,f.value,f.source_turn_id,t.due_on FROM companion_tasks t
+           JOIN memory_facts f ON f.user_id=t.user_id AND f.key=t.key
+           WHERE t.user_id=? AND t.cancelled=0 AND f.source_turn_id<>? AND t.due_on BETWEEN ? AND ?
+           AND (t.delivered_turn IS NULL OR t.delivered_turn=?) ORDER BY t.due_on,t.key""",
+        (state.user_id, state.turn_id, today.isoformat(), (today+timedelta(days=1)).isoformat(), state.turn_id),
+    )
+
+
 def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
     scope = state.plan.care_scope if state.plan else "skip"
     open_chat = scope == "open_chat" or _RETURN_GREETING.fullmatch(state.user_input.strip()) is not None
@@ -63,16 +74,34 @@ def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
     if _PAUSE.search(state.user_input) or (not open_chat and not topic_keys):
         return None
     with closing(sqlite3.connect(path)) as db:
-        rows = db.execute(
-            """SELECT t.key,f.value,f.source_turn_id,t.due_on FROM companion_tasks t
-               JOIN memory_facts f ON f.user_id=t.user_id AND f.key=t.key
-               WHERE t.user_id=? AND t.cancelled=0 AND f.source_turn_id<>? AND t.due_on BETWEEN ? AND ?
-               AND (t.delivered_turn IS NULL OR t.delivered_turn=?) ORDER BY t.due_on,t.key""",
-            (state.user_id, state.turn_id, today.isoformat(), (today+timedelta(days=1)).isoformat(), state.turn_id),
-        )
-        for key, quote, source_turn, due_on in rows:
+        for key, quote, source_turn, due_on in _due_rows(db, state, today):
             if open_chat or key in topic_keys:
                 return CareTask(key=key, quote=quote, source_turn_id=source_turn, due_on=due_on)
+    return None
+
+
+def deferred_check_in(path: Path, state: AgentState, today: date, draft: str) -> str | None:
+    """Identify a check-in about a due task even when the writer added it from history."""
+    clauses = [part for part in re.findall(r"[^。！？!?\n]+[。！？!?]?", draft) if _CHECK_IN.search(part)]
+    if not clauses:
+        return None
+    with closing(sqlite3.connect(path)) as db:
+        for _, quote, _, _ in _due_rows(db, state, today):
+            subject = _DAY.sub("", quote).removeprefix("我")
+            anchors = {subject}
+            activity = _ACTIVITY.search(subject)
+            if activity:
+                anchors.add(activity[0])
+                if activity[0].startswith("考"):
+                    anchors.add("考试")
+                    course = activity[0].removeprefix("考")
+                    if len(course) >= 2:
+                        anchors.add(course)
+            if not _PAUSE.search(state.user_input) and any(word in state.user_input for word in anchors if word):
+                continue
+            for clause in clauses:
+                if any(word and word in clause for word in anchors):
+                    return clause.strip()
     return None
 
 

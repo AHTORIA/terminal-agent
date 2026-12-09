@@ -152,6 +152,32 @@ class V4Tests(unittest.TestCase):
         with closing(sqlite3.connect(self.db)) as db:
             self.assertEqual(db.execute("SELECT cancelled, delivered_turn FROM companion_tasks").fetchall(), [(0, "chat")])
 
+    def test_writer_cannot_reintroduce_deferred_check_in_after_answering(self):
+        self.memory(self.state.model_copy(update={"turn_id": "seed", "user_input": "我明天考高数"}))
+        turn = TurnInput(user_id="a", turn_id="lesson", user_input="帮我解释概率密度",
+                         chat_history=[{"role": "user", "content": "我明天考高数"}])
+        plan = structured("ResponsePlan", {**self.plan.model_dump(), "care_scope": "skip"})
+        memory = structured("MemoryProposal", {"facts": [], "lookup_terms": []})
+        answer = "积分给出落在该区间的概率。想看例题的话可以继续问我。"
+        aside = "祝你高数考试顺利！"
+        score = {"base_score": 95, "max_characters": None, "comments": "已解释概念"}
+        review = structured("DraftAssessment", score)
+        context = self.runtime(plan, memory, answer + aside, review, answer, review).context
+        self.assertEqual(build_graph().invoke(turn, context=context)["final_response"], answer)
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT cancelled, delivered_turn FROM companion_tasks").fetchall(), [(0, None)])
+
+    def test_requested_wish_about_same_activity_is_kept(self):
+        self.memory(self.state.model_copy(update={"turn_id": "seed", "user_input": "我明天有面试"}))
+        turn = TurnInput(user_id="a", turn_id="message", user_input="帮我给去面试的朋友写一句祝福。")
+        memory = structured("MemoryProposal", {"facts": [], "lookup_terms": []})
+        review = structured("DraftAssessment", {"base_score": 95, "max_characters": None, "comments": "通过"})
+        answer = "祝你面试顺利！"
+        context = self.runtime(structured("ResponsePlan", self.plan.model_dump()), memory, answer, review).context
+        self.assertEqual(build_graph().invoke(turn, context=context)["final_response"], answer)
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT cancelled, delivered_turn FROM companion_tasks").fetchall(), [(0, None)])
+
     def test_conflicting_extraction_falls_back_through_public_cli_turn(self):
         turn = TurnInput(user_id="a", turn_id="contradiction", user_input="我的代号是银杉。我的代号是花楸。")
         proposal = structured("MemoryProposal", {"facts": [{"key": "alias", "value": "银杉"},
