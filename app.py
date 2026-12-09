@@ -18,6 +18,7 @@ import streamlit as st
 from openai import APIStatusError
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from streamlit.errors import StreamlitSecretNotFoundError
+from web_music import Recording, player_reply
 
 # The root CLI has a different core package. Resolve the V4 implementation explicitly.
 PACKAGE = "examples.emotional-companion.core"
@@ -28,7 +29,7 @@ SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 SHORTCUTS = [
     ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq"),
-    ("听首歌", "我想放松一下，放首歌吧。", "music_note"),
+    ("听首歌", "放首歌吧。", "music_note"),
     ("记个提醒", "请帮我设置一个明天早上九点散步的提醒。", "notifications"),
 ]
 
@@ -160,11 +161,14 @@ def initialize() -> None:
         state.storage = TemporaryDirectory(prefix="echo-session-")
     if "history" not in state:
         state.history, state.events, state.pending, state.failure = [], [], None, ""
+    if "player_message" not in state:
+        state.player_message, state.recording = None, None
 
 
 def new_chat() -> None:
     state = st.session_state
     state.history, state.events, state.pending, state.failure = [], [], None, ""
+    state.player_message, state.recording = None, None
 
 
 def settings() -> dict[str, str]:
@@ -208,6 +212,12 @@ def publish(text: str, slot) -> None:
         bubble("assistant", text[:end] + "▍", slot)
         time.sleep(0.022)
     bubble("assistant", text, slot)
+
+
+def render_player(recording: Recording) -> None:
+    st.audio(str(recording.path), format="audio/ogg", autoplay=False)
+    st.caption(f"《{recording.title}》 · {recording.credit} · "
+               f"[录音来源]({recording.source}) · [CC BY-SA 2.0]({recording.license_url})")
 
 
 @st.cache_resource(show_spinner=False)
@@ -297,8 +307,10 @@ def main() -> None:
                 for index, (label, prompt, icon) in enumerate(SHORTCUTS):
                     if st.button(label, key=f"topic_{index}", icon=f":material/{icon}:", disabled=model is None):
                         choice = prompt
-        for message in state.history:
+        for index, message in enumerate(state.history):
             bubble(message.role, message.content)
+            if index == state.player_message and state.recording is not None:
+                render_player(state.recording)
         pending_slot, response_slot = st.empty(), st.empty()
         if state.pending:
             bubble("user", state.pending.user_input, pending_slot)
@@ -317,8 +329,17 @@ def main() -> None:
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
     response_slot.caption("正在准备回复…")
+    # Explicit media commands control the page. The model never supplies an audio URL.
+    previous = state.recording if state.player_message == len(state.history) - 1 else None
+    playback = player_reply(turn.user_input, previous)
     try:
-        reply = run_graph(turn, model, console)
+        if playback is None:
+            reply = run_graph(turn, model, console)
+        else:
+            reply = playback.text
+            event("Player", f"已提供《{playback.recording.title}》播放器" if playback.recording
+                  else "等待选择可播放的录音")
+            terminal(console)
     except Exception as error:
         state.failure = "本轮未完成。可以用原消息重试，或直接发送新消息。"
         if isinstance(error, APIStatusError):
@@ -337,6 +358,9 @@ def main() -> None:
         st.rerun()
     state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
                           schema.ChatMessage(role="assistant", content=reply)])
+    if playback is not None:
+        state.recording = playback.recording
+        state.player_message = len(state.history) - 1 if playback.recording else None
     state.pending = None
     publish(reply, response_slot)
     st.rerun()

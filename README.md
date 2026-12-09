@@ -15,6 +15,8 @@ A useful first experiment takes two sessions. Tell the assistant “I prefer sho
 
 **Echo Studio** brings the V4 graph into the browser with session-isolated SQLite memory, live node events, and typewriter playback after review. [Web entry point](app.py) · [Deploy on Streamlit Community Cloud with screenshots (中文)](docs/streamlit-cloud.md)
 
+在聊天页发送「今天想听帕萨卡利亚」，回复下方会出现原生播放器。接着说「直接听」即可继续使用同一首录音，点 ▶ 后开始播放。网页随项目提供一首完整的弦乐二重奏，也可用「听首歌」打开。[录音来源与授权](assets/audio/README.md)
+
 Run the upgraded companion from `examples/emotional-companion`. Personal recall uses quoted SQLite evidence, the Critic gates publication on `Fact_Accuracy`, and tool actions have per-turn receipts. A fifth LangGraph node can follow up on a dated task in a later conversation. Both music and reminders are local mocks. [Companion CLI, architecture and setup](examples/emotional-companion/README.md) · [CLI traces and SQLite observations](examples/emotional-companion/tests/results/v4-live.txt)
 
 ## Quick start
