@@ -1,11 +1,14 @@
 """The previous audit's fixed drafts, original citations and independent sentence readings."""
+import json
 import unittest
 from unittest.mock import Mock
 
 from langgraph.runtime import Runtime
 
 from core.graph import PlannerContext, critic_node
+from core.grounding import FactClaim, check_claims
 from core.schema import AgentState, MemoryEntity, ResponsePlan
+from test_critic_routes import ScriptedModel, structured
 
 
 class StatementGroundingTests(unittest.TestCase):
@@ -18,11 +21,9 @@ class StatementGroundingTests(unittest.TestCase):
                    "fact_claims": [{"entity": s, "record_index": i} for s, i in citations]}
         # Fix the two model outputs independently. The content grader can omit an
         # assertion or cite the wrong row even when the sentence reader gets it right.
-        result = {"sentences": [{"index": j, "claims": [
-            {"text": s, "kind": kind, "record_index": i, "quote": rows[i] if i is not None else ""}
-            for s, kind, i in claims]} for j, claims in enumerate(readings)]}
-        model = Mock()
-        model.with_structured_output.return_value.invoke.side_effect = [content, result]
+        model = ScriptedModel(messages=iter([structured("DraftAssessment", content)]), statement_spans=[
+            (s, kind, rows[i] if i is not None else None) for sentence in readings for s, kind, i in sentence
+        ])
         return critic_node(state, Runtime(context=PlannerContext(model)))
 
     def test_missing_assertions_and_question_premises(self):
@@ -75,3 +76,23 @@ class StatementGroundingTests(unittest.TestCase):
                 self.assertIsNone(self.review(draft, rows, [(short, 1)], reading)["final_response"])
                 if correct is not None:
                     self.assertEqual(self.review(draft, rows, [(short, correct)], reading)["final_response"], draft)
+
+    def test_entailment_receives_full_sentence_and_only_the_cited_row(self):
+        sentence = "你把耳机放回了书包。"
+        rows = [MemoryEntity(key=f"note{i}", value=v, source_turn_id="old") for i, v in enumerate(
+            ["我把耳机放回了书包。", "台灯还亮着。"])]
+        model = Mock()
+        reader = model.with_structured_output.return_value.invoke
+        # Even an affirmative verdict cannot use a quote from a withheld row.
+        yes = {"evidence": rows[0].value, "verdict": "有据", "problem": ""}
+        reader.side_effect = [{"kinds": ["事实"]}, yes, yes]
+        problems = check_claims([FactClaim(entity="耳机", record_index=1)], sentence, rows, set(), model)
+        last = json.loads(reader.call_args.args[0][-1].content)
+        self.assertEqual(last, {"用户原话": [rows[1].value], "助手原文": sentence, "核对片段": "耳机"})
+        self.assertTrue(any("未引到原话" in p for p in problems))
+
+    def test_invalid_semantic_reading_cannot_approve(self):
+        for invalid in ({"kinds": []}, {"unrelated": []}):
+            model = Mock()
+            model.with_structured_output.return_value.invoke.return_value = invalid
+            self.assertTrue(check_claims([], "你喉咙发紧，后来缓过来了吗？", [], set(), model))

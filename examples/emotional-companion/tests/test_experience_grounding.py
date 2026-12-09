@@ -17,10 +17,13 @@ FIRST_DRAFT = (
 # Qwen marked the questions as facts and missed the affirmative breathing clause.
 CLAIMS = [("周围人翻页", 0), ("不敢落笔", 0), ("心跳加快", 1), ("手心出汗", 1),
           ("脑子里一片空白", 1), ("被抽走了所有答案", 1)]
+QUESTIONS = [(span, "option", None) for span, _ in CLAIMS[2:]]
+VENT = [("周围人翻页的声音", "assertion", 0), ("不敢落笔", "assertion", 0),
+        ("连呼吸都变得小心翼翼", "assertion", None), *QUESTIONS]
 
 
 class ExperienceGroundingTests(unittest.TestCase):
-    def review(self, draft, claims, first_record="最难受的是周围都在翻页，我却不敢落笔"):
+    def review(self, draft, claims, first_record="最难受的是周围都在翻页，我却不敢落笔", *, spans=VENT):
         facts = [MemoryEntity(key=key, value=value, source_turn_id="vent") for key, value in
                  [("core_pain_point", first_record), ("request_to_continue", "让我再讲一会儿")]]
         state = AgentState(user_id="synthetic", turn_id="vent", user_input="最难受的是周围都在翻页，我却不敢落笔。让我再讲一会儿。",
@@ -28,7 +31,10 @@ class ExperienceGroundingTests(unittest.TestCase):
                            extracted_memories=facts, draft_response=draft, draft_count=1)
         response = structured("DraftAssessment", {"base_score": 100, "Fact_Accuracy": 10, "max_characters": 300,
                               "comments": "通过", "fact_claims": [{"entity": text, "record_index": index} for text, index in claims]})
-        return critic_node(state, Runtime(context=PlannerContext(ScriptedModel(messages=iter([response])))))
+        model = ScriptedModel(messages=iter([response]), statement_spans=[
+            (text, kind, facts[i].value if i is not None else None) for text, kind, i in spans
+        ])
+        return critic_node(state, Runtime(context=PlannerContext(model)))
 
     def test_supported_observation_and_candidate_questions_pass(self):
         draft = FIRST_DRAFT.replace("，连呼吸都变得小心翼翼", "")
@@ -39,7 +45,8 @@ class ExperienceGroundingTests(unittest.TestCase):
                                     ("身边的人都在收拾书包", "我看到身边都在收拾书包")):
             with self.subTest(observation=observation):
                 draft = observation + "的声音像在催促你。"
-                self.assertEqual(self.review(draft, [(observation, 0)], source)["final_response"], draft)
+                self.assertEqual(self.review(draft, [(observation, 0)], source,
+                                             spans=[(observation, "assertion", 0)])["final_response"], draft)
 
     def test_feelings_offered_as_questions_do_not_need_personal_evidence(self):
         draft = "比如，是心跳加快？是手心出汗？还是突然觉得脑子里一片空白，像被抽走了所有答案？"
@@ -61,21 +68,26 @@ class ExperienceGroundingTests(unittest.TestCase):
     def test_questions_do_not_erase_assertions_elsewhere_or_in_the_premise(self):
         for draft in ("你心跳加快。比如，是心跳加快？", "你当时心跳加快，后来好一点了吗？"):
             with self.subTest(draft=draft):
-                self.assertIsNone(self.review(draft, [("心跳加快", 1)])["final_response"])
+                self.assertIsNone(self.review(draft, [("心跳加快", 1)],
+                                              spans=[("心跳加快", "assertion", None)])["final_response"])
 
     def test_observation_preserves_negation_and_action(self):
         for source in ("周围都没翻页", "不是周围都在翻页", "周围都在翻页吗？", "周围都在写字"):
             with self.subTest(source=source):
-                self.assertIsNone(self.review("周围人翻页的声音。", [("周围人翻页", 0)], source)["final_response"])
+                self.assertIsNone(self.review("周围人翻页的声音。", [("周围人翻页", 0)], source,
+                                              spans=[("周围人翻页的声音", "assertion", None)])["final_response"])
 
     def test_first_person_account_can_be_addressed_back_to_the_user(self):
         draft = "你等了很久。"
-        self.assertEqual(self.review(draft, [("你等了很久", 0)], "我等了很久")["final_response"], draft)
-        self.assertIsNone(self.review(draft, [("你等了很久", 0)], "室友等了很久")["final_response"])
+        self.assertEqual(self.review(draft, [("你等了很久", 0)], "我等了很久",
+                                     spans=[("你等了很久", "assertion", 0)])["final_response"], draft)
+        self.assertIsNone(self.review(draft, [("你等了很久", 0)], "室友等了很久",
+                                      spans=[("你等了很久", "assertion", None)])["final_response"])
 
     def test_grounded_body_change_is_allowed(self):
         draft = "连呼吸都变得小心翼翼。"
-        self.assertEqual(self.review(draft, [], "那时连呼吸都变得小心翼翼")["final_response"], draft)
+        self.assertEqual(self.review(draft, [], "那时连呼吸都变得小心翼翼",
+                                     spans=[(draft[:-1], "assertion", 0)])["final_response"], draft)
 
     def test_someone_elses_or_denied_reaction_is_not_personal_evidence(self):
         draft = "你当时连呼吸都变得小心翼翼。"
@@ -85,4 +97,5 @@ class ExperienceGroundingTests(unittest.TestCase):
 
     def test_two_candidate_feelings_do_not_become_a_report(self):
         draft = "你当时是有点紧张，还是有些委屈呢？"
-        self.assertEqual(self.review(draft, [("紧张", 1), ("委屈", 1)])["final_response"], draft)
+        self.assertEqual(self.review(draft, [("紧张", 1), ("委屈", 1)],
+                                     spans=[(draft[:-1], "option", None)])["final_response"], draft)
