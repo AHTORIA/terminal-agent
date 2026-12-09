@@ -28,6 +28,16 @@ OPENAI_API_KEY = "你的服务密钥"
 # OPENAI_BASE_URL = "https://你的服务域名/v1"
 ```
 
+使用 **DeepSeek 官方平台** 的密钥时，在 Secrets 中填写以下三行，把第一行引号内的文字换成自己的密钥。已部署的应用从右下角 **Manage app → ⋮ → Settings → Secrets** 进入，保存后回到原网址。
+
+```toml
+OPENAI_API_KEY = "你的 DeepSeek API 密钥"
+OPENAI_MODEL = "deepseek-flash"
+OPENAI_BASE_URL = "https://api.deepseek.com"
+```
+
+应用通过 DeepSeek 的非思考模式调用指定函数，Planner、Memory 和 Critic 会校验返回的参数。音乐和提醒也使用这个模式。[DeepSeek 官方接口说明](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)
+
 ![Python 版本和 Secrets 配置面板](https://docs.streamlit.io/images/streamlit-community-cloud/deploy-an-app-advanced.png)
 
 打开应用，输入「只回收到」。应看到右侧用户气泡、左侧回复「收到」，以及侧栏 Critic 的分数和通过记录。手机上点左上角箭头展开终端。每个浏览器连接有独立 SQLite 记忆；同一连接点击「新对话」保留记忆，刷新会开启新会话。音乐和提醒沿用 V4 的本地模拟工具。

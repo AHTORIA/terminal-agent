@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 import streamlit as st
+from openai import APIStatusError
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from streamlit.errors import StreamlitSecretNotFoundError
 
@@ -22,7 +23,7 @@ from streamlit.errors import StreamlitSecretNotFoundError
 PACKAGE = "examples.emotional-companion.core"
 graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
-configured_model = import_module(f"{PACKAGE}.model").configured_model
+model_api = import_module(f"{PACKAGE}.model")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 SHORTCUTS = [
@@ -216,7 +217,7 @@ def graph():
 
 @st.cache_resource(show_spinner=False)
 def web_model(config: dict[str, str]):
-    return configured_model(config)
+    return model_api.configured_model(config)
 
 
 def run_graph(turn, model, console) -> str | None:
@@ -277,6 +278,8 @@ def main() -> None:
         markup('<div class="session-note"><div><b>会话记忆 · SQLite</b><br>新对话保留本次连接的记忆；刷新页面会开启独立会话。</div></div>')
 
     status = "对话就绪" if model else "待配置模型"
+    if isinstance(model, model_api.DeepSeekChat):
+        status = "DeepSeek · 对话就绪"
     dot = "dot" if model else "dot off"
     markup(f'<div class="topbar"><div>工作台<span class="slash">/</span><b>对话空间</b></div>'
            f'<span class="status"><i class="{dot}"></i>{status}</span></div>')
@@ -316,8 +319,14 @@ def main() -> None:
     response_slot.caption("正在准备回复…")
     try:
         reply = run_graph(turn, model, console)
-    except Exception:
+    except Exception as error:
         state.failure = "本轮未完成。可以用原消息重试，或直接发送新消息。"
+        if isinstance(error, APIStatusError):
+            state.failure = {
+                401: "模型服务未接受 API 密钥。请应用管理员核对 Secrets 中的密钥与服务地址。",
+                402: "模型服务报告可用余额不足。请应用管理员查看服务账号的余额。",
+                429: "请求已达到模型服务的限额。请稍后重试。",
+            }.get(error.status_code, state.failure)
         event("Graph", "执行中断 · 可重试")
         st.rerun()
     if reply is None:
