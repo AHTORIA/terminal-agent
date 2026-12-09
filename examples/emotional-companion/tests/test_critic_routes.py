@@ -32,6 +32,8 @@ class ScriptedModel(GenericFakeChatModel):
 
 
 def structured(name: str, fields: dict[str, Any]) -> AIMessage:
+    if name in {"DraftAssessment", "VenueAssessment"}:
+        fields = {"Fact_Accuracy": 10, "fact_claims": [], **fields}
     return AIMessage(content="", tool_calls=[{"name": name, "args": fields, "id": "test"}])
 
 
@@ -68,20 +70,20 @@ class CriticRouteTests(unittest.TestCase):
             ))
 
         self.assertEqual(output, {"final_response": drafts[-1] if accepted else None})
-        expected_nodes = ["planner", "memory"] + ["executor", "critic"] * len(scores)
+        expected_nodes = ["planner", "memory", "Proactive_Check"] + ["executor", "critic"] * len(scores)
         self.assertEqual([next(iter(event)) for event in events], expected_nodes)
         for index, (draft, feedback) in enumerate(zip(drafts, reviews)):
-            write_index = 2 + index * 2
+            write_index = 3 + index * 2
             self.assertEqual(events[write_index]["executor"], {"draft_response": draft, "draft_count": index + 1})
             review_result = events[write_index + 1]["critic"]
             self.assertEqual(review_result["critic_feedback"], feedback)
             self.assertEqual(review_result["final_response"], output["final_response"] if index == len(scores) - 1 else None)
-            review_request = model.requests[write_index + 1]
+            review_request = model.requests[write_index]
             self.assertEqual(review_request["user_input"], self.turn.user_input)
             self.assertEqual(review_request["plan"], self.plan.model_dump())
             self.assertEqual(review_request["draft_response"], draft)
             if index:
-                rewrite_request = model.requests[write_index]
+                rewrite_request = model.requests[write_index - 1]
                 self.assertEqual(rewrite_request["previous_draft"], drafts[index - 1])
                 self.assertEqual(rewrite_request["critic_feedback"], reviews[index - 1].model_dump())
 

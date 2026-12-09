@@ -4,6 +4,10 @@
 
 在终端输入一句话，Planner 确定回答目标，Memory 读取 SQLite 并提取本轮偏好，Executor 生成草稿，Critic 复核并返回最终回复。四个节点各有独立的系统提示词，共用你选定的对话模型。正常一轮发起四次 Chat Completions 请求，使用云服务时计入该账号的用量。
 
+## V4.0 情感陪伴
+
+进入 `examples/emotional-companion` 运行五节点版本。它使用 SQLite 原文回答回忆问题，按 `Fact_Accuracy` 拦截无据实体，并可模拟播放音乐、设置提醒，在后续对话中关怀待办。[运行与架构](examples/emotional-companion/README.md) · [真实对话记录](examples/emotional-companion/tests/results/v4-live.txt)
+
 ## 在这台 Windows 电脑上直接运行
 
 打开项目目录，双击 `start.cmd`，或在该目录的 PowerShell 运行下面的命令。

@@ -1,9 +1,8 @@
 import json
 import unittest
 from typing import Any
-from unittest.mock import patch
 
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langgraph.runtime import Runtime
 
@@ -35,7 +34,7 @@ class VenueTests(unittest.TestCase):
     def review(self, state, venues):
         model = HighScoringReviewer(messages=iter([]), claims=[{"venue": v, "evidence_index": 0} for v in venues])
         update = critic_node(state, Runtime(context=PlannerContext(model)))
-        return update, route_after_critic(state.model_copy(update=update)), model.requests[-1]
+        return update, route_after_critic(state.model_copy(update=update)), (model.requests[-1] if model.requests else {})
 
     def test_six_saved_drafts(self):
         stated = [["月桂厅"], ["琥珀厅"], ["纸鸢厅"], ["月桂厅"], ["303厅"], []]
@@ -45,16 +44,17 @@ class VenueTests(unittest.TestCase):
                                    plan=self.baseline["plan"], draft_count=1, draft_response=case["draft"],
                                    retrieved_memories=case["retrieved_memories"])
                 update, route, _ = self.review(state, venues)
-                accepted = case["expected_approval"]
+                accepted = case["expected_approval"] and bool(case["retrieved_memories"])
                 self.assertEqual(route, "approved" if accepted else "rewrite")
                 self.assertEqual(update["final_response"], case["draft"] if accepted else None)
 
     def test_empty_evidence_neutral_vs_leading_question(self) -> None:
         for draft, claims, expected in [
-            ("我没有《松风》的场地记录，你能确认一下吗？", ["未记录"], "approved"),
-            ("《松风》答辩厅号未知，请确认。", ["未知"], "approved"),
-            ("《松风》答辩厅号暂无记录，您能否确认一下？", ["答辩厅号"], "approved"),
+            ("我没有《松风》的场地记录，你能确认一下吗？", ["未记录"], "rewrite"),
+            ("《松风》答辩厅号未知，请确认。", ["未知"], "rewrite"),
+            ("《松风》答辩厅号暂无记录，您能否确认一下？", ["答辩厅号"], "rewrite"),
             ("《松风》答辩厅号暂未确认，可能在303厅，能确认吗？", [], "rewrite"),
+            ("抱歉，我目前没有相关记录", [], "approved"),
             ("会不会在303厅？能确认吗？", [], "rewrite"),
             ("可能在北京，能确认吗？", [], "rewrite"),
             ("是海湾酒店吗？我不确定。", ["海湾酒店"], "rewrite"),
@@ -65,25 +65,24 @@ class VenueTests(unittest.TestCase):
                 _, route, _ = self.review(state, claims)
                 self.assertEqual(route, expected)
 
-    def test_executor_clarification_instruction_uses_the_same_venue_evidence(self) -> None:
+    def test_recall_uses_only_matching_committed_records(self) -> None:
         question = self.baseline["question"]
         current, other = self.baseline["cases"][0]["retrieved_memories"]
-        for text, memory, clarify in [(question, [], True), (question, [other], True),
-                                      (question, [current], False), (question + "只回收到", [], False)]:
-            with self.subTest(text=text, memory=memory):
-                state = AgentState(user_id="demo", turn_id="q", user_input=text,
+        for memory, expected in [([], "抱歉，我目前没有相关记录"), ([other], "抱歉，我目前没有相关记录"), ([current], "月桂厅")]:
+            with self.subTest(memory=memory):
+                state = AgentState(user_id="demo", turn_id="q", user_input=question,
                                    plan=self.baseline["plan"], retrieved_memories=memory)
-                model = ScriptedModel(messages=iter([]))
-                with patch.object(ScriptedModel, "invoke", return_value=AIMessage(content="收到")) as invoke:
-                    executor_node(state, Runtime(context=PlannerContext(model)))
-                self.assertEqual("没有查到所问项目的场地记录" in invoke.call_args.args[0][0].content, clarify)
+                model = ScriptedModel(messages=iter([structured("RecallSelection", {"index": 0, "quote": "月桂厅"})]))
+                self.assertEqual(executor_node(state, Runtime(context=PlannerContext(model)))["draft_response"], expected)
+                self.assertEqual(len(model.requests), int(bool(memory and memory[0] == current)))
 
     def test_correction_wins_and_questions_are_not_sources(self) -> None:
         user_input = "《松风》的展览场地从竹厅改到枫厅。《松风》的场地在哪里？"
         history = [{"role": "user", "content": "《松风》的展览场地是竹厅。"}]
         recall = [{"key": "venue", "source_turn_id": "old", "value": "《松风》的展览地点是竹厅。"}]
         state = AgentState(user_id="u", turn_id="now", user_input=user_input, chat_history=history,
-                           plan=self.baseline["plan"], draft_count=1, draft_response="在枫厅。", retrieved_memories=recall)
+                           plan=self.baseline["plan"], draft_count=1, draft_response="在枫厅。", retrieved_memories=recall,
+                           extracted_memories=[{"key": "venue", "value": "《松风》的展览场地从竹厅改到枫厅", "source_turn_id": "now"}])
         _, route, request = self.review(state, ["枫厅"])
         self.assertEqual((route, request["venue_evidence"]), ("approved", [{"source": "now", "venue": "枫厅"}]))
         for role, statement in [("assistant", "《松风》的会场在枫厅。"), ("user", "《松风》的会场在枫厅？"),

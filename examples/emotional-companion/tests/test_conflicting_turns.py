@@ -165,7 +165,7 @@ class ConflictingTurnTests(unittest.TestCase):
     def test_long_question_goes_to_critic_with_empty_memory(self) -> None:
         fixture = Path(__file__).parent / "results" / "venue-grounding-before.json"
         question = json.loads(fixture.read_text(encoding="utf8"))["question"]
-        clarification = "我这里没有《星桥》的场地记录，你能确认一下吗？"
+        clarification = "抱歉，我目前没有相关记录"
         replies = [structured("ResponsePlan", self.plan.model_dump()),
                    structured("MemoryProposal", {"facts": [{"key": "dissertation_hall", "value": "《星桥》的答辩场地是月桂厅"}],
                                                  "lookup_terms": []}),
@@ -175,7 +175,7 @@ class ConflictingTurnTests(unittest.TestCase):
         turn = TurnInput(user_id="a", turn_id="query", user_input=question)
         model = ScriptedModel(messages=iter(replies))
         events = list(build_graph().stream(turn, context=PlannerContext(model, self.database), stream_mode="updates"))
-        self.assertEqual([next(iter(event)) for event in events], ["planner", "memory", "executor", "critic"])
+        self.assertEqual([next(iter(event)) for event in events], ["planner", "memory", "Proactive_Check", "executor", "critic"])
         empty = {"extracted_memories": [], "retrieved_memories": []}
         self.assertEqual(events[1]["memory"], empty)
         self.assertEqual(events[-1]["critic"]["final_response"], clarification)
