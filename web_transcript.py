@@ -84,6 +84,24 @@ class ReferenceReview(BaseModel):
     supported: bool = Field(description="答复中的事实和说话人归属均受引文支持，且回应了提问")
 
 
+def source_lookup(lines: tuple[Line, ...], question: str) -> str:
+    """If a speaker question names a topic verbatim, surface the original utterances.
+
+    Never infer that the speaker is also the subject of the utterance. Multiple
+    matching speakers and negative statements retain their original wording.
+    """
+    match = re.search(r"(?:谁|哪位)(?:说过|说了|说|提到了|提到|提过|表示|准备|想要|想|要|会|正在|在)?"
+                      r"[「“《\s]*([^，。？！、,.;!?」”》\s]{2,40})", question)
+    if not match:
+        return NO_EVIDENCE
+    topic = match[1].removesuffix("的事").removesuffix("吗")
+    matches = [(i, line) for i, line in enumerate(lines, 1) if topic and topic in line.text]
+    if not matches or len(matches) > 3 or any(len(line.text) > 240 for _, line in matches):
+        return NO_EVIDENCE
+    return "记录中提到这件事的原话如下。\n" + "\n".join(
+        f"〔{i}〕{line.speaker}：「{line.text}」" for i, line in matches)
+
+
 def answer_with_transcript(model: BaseChatModel, lines: tuple[Line, ...], question: str,
                            history: list[dict[str, str]]) -> str:
     transcript = [dict(line=i, speaker=m.speaker, text=m.text) for i, m in enumerate(lines, 1)]
@@ -99,14 +117,14 @@ def answer_with_transcript(model: BaseChatModel, lines: tuple[Line, ...], questi
         SystemMessage(content=prompt), HumanMessage(content=json.dumps(payload, ensure_ascii=False))])
     result = ReferenceAnswer.model_validate(response)
     if not 1 <= len(result.citations) <= 3:
-        return NO_EVIDENCE
+        return source_lookup(lines, question)
     sources = []
     for cite in result.citations:
         if cite.line > len(lines):
-            return NO_EVIDENCE
+            return source_lookup(lines, question)
         original = lines[cite.line - 1]
         if not cite.quote.strip() or cite.quote not in original.text:
-            return NO_EVIDENCE
+            return source_lookup(lines, question)
         sources.append(dict(line=cite.line, speaker=original.speaker, quote=cite.quote, text=original.text))
     review = model.with_structured_output(ReferenceReview).invoke([
         SystemMessage(content="审查 answer 是否根据 sources 回应了 question。"
@@ -117,6 +135,6 @@ def answer_with_transcript(model: BaseChatModel, lines: tuple[Line, ...], questi
         HumanMessage(content=json.dumps(dict(question=question, recent_chat=history, answer=result.answer,
                                             sources=sources), ensure_ascii=False))])
     if not ReferenceReview.model_validate(review).supported:
-        return NO_EVIDENCE
+        return source_lookup(lines, question)
     citations = "\n".join(f"〔{s['line']}〕{s['speaker']}：「{s['quote']}」" for s in sources)
     return f"{result.answer.strip()}\n\n{citations}"

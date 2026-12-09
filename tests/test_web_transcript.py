@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from streamlit.testing.v1 import AppTest
 import app
-from web_transcript import NO_EVIDENCE, answer_with_transcript, parse_transcript
+from web_transcript import NO_EVIDENCE, answer_with_transcript, parse_transcript, source_lookup
 
 
 class TranscriptTests(unittest.TestCase):
@@ -35,7 +35,17 @@ class TranscriptTests(unittest.TestCase):
         for cites, passed in (([],True), ([{"line":3,"quote":"面试"}],True), ([{"line":2,"quote":"面试"}],True),
                               ([{"line":1,"quote":"面试"}],False)):
             with self.subTest(cites=cites):
-                self.assertEqual(answer_with_transcript(self.model(cites,passed),lines,"谁要面试？",[]),NO_EVIDENCE)
+                result = answer_with_transcript(self.model(cites,passed),lines,"谁要面试？",[])
+                self.assertIn("〔1〕小林：「我周五面试。」", result)
+                self.assertNotIn("小林周五面试。", result)  # unverified generated prose is discarded
+
+    def test_source_fallback_preserves_negation_and_all_matching_speakers(self):
+        lines = parse_transcript("阿兰：我不去面试。\n小雨：是我去面试。")
+        result = source_lookup(lines, "记录里谁要面试？是哪一天？")
+        self.assertIn("〔1〕阿兰：「我不去面试。」", result)
+        self.assertIn("〔2〕小雨：「是我去面试。」", result)
+        self.assertEqual(source_lookup(lines, "谁要旅行？"), NO_EVIDENCE)
+        self.assertEqual(source_lookup(lines, "面试在几号楼？"), NO_EVIDENCE)
 
     def test_web_reference_session_and_personal_memory_isolation(self):
         model = self.model([{"line":1,"quote":"我周五面试。"}])
