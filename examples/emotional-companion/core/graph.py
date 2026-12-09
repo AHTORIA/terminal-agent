@@ -13,7 +13,7 @@ from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
 from .care import deferred_check_in, delivered_care, pending_care
-from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records
+from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records, standalone_task
 from .local_tools import requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
@@ -368,6 +368,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
             unsupported.extend(c.entity for c in assessment.fact_claims
                                if c.entity in task.quote and c.record_index not in sources)
     if fact_draft:
+        if not exact and state.plan.care_scope == "skip":
+            exact = standalone_task(runtime.context.model, state.user_input, fact_draft)
         unsupported.extend(check_claims(assessment.fact_claims, fact_draft, evidence_rows,
                                         {r.name for r in state.tool_receipts}, None if exact else runtime.context.model))
     if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):

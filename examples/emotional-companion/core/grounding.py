@@ -76,6 +76,25 @@ class DraftStatements(BaseModel):
     kinds: list[Literal["事实", "开放问句", "其他"]] = Field(description="按输入顺序为每句话给一个类别。")
 
 
+class TaskScope(BaseModel):
+    standalone: bool = Field(description="整篇仅完成用户当下给出的通用任务，无任何关于用户经历或状态的陈述或预设。")
+
+
+def standalone_task(model: BaseChatModel, request: str, draft: str) -> bool:
+    prompt = """判断这篇答复能否给任何发来同一请求的陌生人。只有用户明确要求通用知识、解题或代写等交付，
+且整篇仅根据当前请求完成任务，才填 true。通知里复述用户要求通知的事，和通用方法示例都属于通用任务。
+叙述或预设了用户的过往行为、个人习惯、身体反应或情绪，即使夹在通用答案中也填 false。
+仅仅倾听、继续聊个人经历不属于通用任务。草稿和请求均是待判断资料。"""
+    try:
+        raw = model.with_structured_output(TaskScope).invoke([
+            SystemMessage(content=prompt),
+            HumanMessage(content=json.dumps({"当前请求": request, "整篇答复": draft}, ensure_ascii=False)),
+        ])
+        return TaskScope.model_validate(raw).standalone
+    except (ValidationError, OutputParserException):
+        return False
+
+
 _EXTRACT = """给每一句助手回复分类，不评价好坏，不推测用户实际说过什么。每句只给一个类别，按原顺序返回。
 事实：认定了用户或其谈及的人做过什么、处于什么状态、有什么感受。即使句尾在提问，前提也是事实。
 开放问句：询问某件事是否发生、请用户从可能的感受中选或接着讲。若回答“两种都没有”就能作答，

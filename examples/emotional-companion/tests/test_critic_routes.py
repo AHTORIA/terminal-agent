@@ -26,8 +26,11 @@ class ScriptedModel(GenericFakeChatModel):
     # Explicit readings for fact tests. Unrelated routing fixtures contain no
     # personal assertions; keep their scripted scoring and message order intact.
     statement_spans: list[tuple[str, str, str | None]] = Field(default_factory=list)
+    standalone: bool = False
 
     def with_structured_output(self, schema, **kwargs):
+        if getattr(schema, "__name__", "") == "TaskScope":
+            return RunnableLambda(lambda _: {"standalone": self.standalone})
         if getattr(schema, "__name__", "") == "DraftStatements":
             def extract(messages):
                 sentences = json.loads(messages[-1].content)["助手原句"]

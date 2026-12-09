@@ -96,3 +96,18 @@ class StatementGroundingTests(unittest.TestCase):
             model = Mock()
             model.with_structured_output.return_value.invoke.return_value = invalid
             self.assertTrue(check_claims([], "你喉咙发紧，后来缓过来了吗？", [], set(), model))
+
+    def test_standalone_task_and_an_inserted_personal_claim(self):
+        answer = "曲线在区间上的面积给出该区间的概率。"
+        invented = "你昨天在车站哭了。"
+        state = AgentState(user_id="synthetic", turn_id="lesson", user_input="帮我解释概率密度",
+                           plan=ResponsePlan(intent="解释概念", tone="清楚", steps=["回答"], care_scope="skip"),
+                           draft_count=1)
+        for draft, standalone in [(answer, True), (answer + invented, False)]:
+            grade = structured("DraftAssessment", {"base_score": 95, "max_characters": None, "comments": "内容初评"})
+            model = ScriptedModel(messages=iter([grade]), standalone=standalone,
+                                  statement_spans=[(answer, "assertion", None), (invented, "assertion", None)])
+            result = critic_node(state.model_copy(update={"draft_response": draft}), Runtime(context=PlannerContext(model)))
+            self.assertEqual(result["final_response"], answer if standalone else None)
+            if not standalone:
+                self.assertIn(invented[:-1], result["critic_feedback"].comments)
