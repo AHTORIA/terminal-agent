@@ -1,0 +1,66 @@
+"""Regressions from the local Qwen replay of the 'vent' turn on PR #9."""
+import unittest
+
+from langgraph.runtime import Runtime
+
+from core.graph import PlannerContext, critic_node
+from core.schema import AgentState, MemoryEntity, ResponsePlan
+from test_critic_routes import ScriptedModel, structured
+
+
+FIRST_DRAFT = (
+    "我理解你那种感觉——周围人翻页的声音，像是一阵无形的催促，让你明明想动笔，却像被钉在原地，连呼吸都变得小心翼翼。"
+    "那种“不敢落笔”的感觉，不是胆小，而是被淹没在一种无声的压迫里，仿佛每一页翻动都像是在提醒你：你不够快，不够稳，不够像别人那样从容。  \n\n"
+    "你愿意继续说说，那一刻你的身体或心里，到底发生了什么吗？比如，是心跳加快？是手心出汗？"
+    "还是突然觉得脑子里一片空白，像被抽走了所有答案？我都在听，也都在理解。"
+)
+# Qwen marked the questions as facts and missed the affirmative breathing clause.
+CLAIMS = [("周围人翻页", 0), ("不敢落笔", 0), ("心跳加快", 1), ("手心出汗", 1),
+          ("脑子里一片空白", 1), ("被抽走了所有答案", 1)]
+
+
+class ExperienceGroundingTests(unittest.TestCase):
+    def review(self, draft, claims, first_record="最难受的是周围都在翻页，我却不敢落笔"):
+        facts = [MemoryEntity(key=key, value=value, source_turn_id="vent") for key, value in
+                 [("core_pain_point", first_record), ("request_to_continue", "让我再讲一会儿")]]
+        state = AgentState(user_id="synthetic", turn_id="vent", user_input="最难受的是周围都在翻页，我却不敢落笔。让我再讲一会儿。",
+                           plan=ResponsePlan(intent="继续倾诉", steps=["倾听"], tone="平和", care_scope="same_topic"),
+                           extracted_memories=facts, draft_response=draft, draft_count=1)
+        response = structured("DraftAssessment", {"base_score": 100, "Fact_Accuracy": 10, "max_characters": 300,
+                              "comments": "通过", "fact_claims": [{"entity": text, "record_index": index} for text, index in claims]})
+        return critic_node(state, Runtime(context=PlannerContext(ScriptedModel(messages=iter([response])))))
+
+    def test_supported_observation_and_candidate_questions_pass(self):
+        draft = FIRST_DRAFT.replace("，连呼吸都变得小心翼翼", "")
+        self.assertEqual(self.review(draft, CLAIMS)["final_response"], draft)
+
+    def test_observation_is_grounded_in_the_cited_row(self):
+        draft = "周围人翻页的声音像在催促你。"
+        self.assertEqual(self.review(draft, [CLAIMS[0]])["final_response"], draft)
+
+    def test_feelings_offered_as_questions_do_not_need_personal_evidence(self):
+        draft = "比如，是心跳加快？是手心出汗？还是突然觉得脑子里一片空白，像被抽走了所有答案？"
+        self.assertEqual(self.review(draft, CLAIMS[2:])["final_response"], draft)
+
+    def test_unreported_breathing_assertion_is_caught_even_if_reviewer_omits_it(self):
+        self.assertIsNone(self.review("连呼吸都变得小心翼翼。", [])["final_response"])
+
+    def test_real_draft_is_returned_for_the_unsupported_assertion(self):
+        review = self.review(FIRST_DRAFT, CLAIMS)
+        self.assertIsNone(review["final_response"])
+        self.assertIn("呼吸", review["critic_feedback"].comments)
+        for supported_or_question in ("周围人翻页", "心跳加快", "手心出汗", "脑子里一片空白"):
+            self.assertNotIn(supported_or_question, review["critic_feedback"].comments)
+
+    def test_wrong_record_does_not_support_paraphrase(self):
+        self.assertIsNone(self.review("周围人翻页的声音像在催促你。", [("周围人翻页", 1)])["final_response"])
+
+    def test_questions_do_not_erase_assertions_elsewhere_or_in_the_premise(self):
+        for draft in ("你心跳加快。比如，是心跳加快？", "你当时心跳加快，后来好一点了吗？"):
+            with self.subTest(draft=draft):
+                self.assertIsNone(self.review(draft, [("心跳加快", 1)])["final_response"])
+
+    def test_observation_preserves_negation_and_action(self):
+        for source in ("周围都没翻页", "周围都在写字"):
+            with self.subTest(source=source):
+                self.assertIsNone(self.review("周围人翻页的声音。", [("周围人翻页", 0)], source)["final_response"])
