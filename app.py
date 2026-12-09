@@ -1,0 +1,335 @@
+"""Echo Studio — Streamlit front end for the V4 emotional companion graph."""
+from __future__ import annotations
+
+import base64
+import io
+import math
+import os
+import sqlite3
+import time
+from datetime import datetime, timezone
+from html import escape
+from importlib import import_module
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
+import streamlit as st
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from streamlit.errors import StreamlitSecretNotFoundError
+
+# The root CLI has a different core package. Resolve the V4 implementation explicitly.
+PACKAGE = "examples.emotional-companion.core"
+graph_api = import_module(f"{PACKAGE}.graph")
+schema = import_module(f"{PACKAGE}.schema")
+configured_model = import_module(f"{PACKAGE}.model").configured_model
+SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
+WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
+SHORTCUTS = [
+    ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq"),
+    ("听首歌", "我想放松一下，放首歌吧。", "music_note"),
+    ("记个提醒", "请帮我设置一个明天早上九点散步的提醒。", "notifications"),
+]
+
+
+@st.cache_data(show_spinner=False)
+def signal_art() -> str:
+    """Draw the original signal ribbon at double resolution, entirely offline."""
+    width, height = 1120, 430
+    lines = Image.new("RGB", (width, height))
+    pen = ImageDraw.Draw(lines)
+    for strand in range(90):
+        k = strand / 89
+        color = (int(39 + 135*k), int(213 - 115*k), 247)
+        points = []
+        for x in range(0, width + 1, 4):
+            t = x / width
+            angle = t*8.7 + k*2.8 - 2.4
+            envelope = 0.24 + 0.76*math.sin(math.pi*t)**0.85
+            y = 218 + envelope*(97*math.sin(angle) + 48*math.sin(2*t*4.6-k*3.4)
+                                + (k-0.5)*72*math.cos(8*t)) - 23*t
+            points.append((x, round(y)))
+        pen.line(points, fill=color, width=1)
+    glow = lines.filter(ImageFilter.GaussianBlur(7))
+    image = ImageChops.screen(lines, glow)
+    image = ImageChops.screen(image, glow.filter(ImageFilter.GaussianBlur(20)))
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+STYLE = """
+<style>
+:root {color-scheme:dark;--ink:#edf1ff;--muted:#a3aec8;--line:rgba(157,185,240,.17);
+ --cyan:#65eaf1;--violet:#ad92ff;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+.stApp {color:var(--ink);background:#090c15;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif}
+.stApp:before {content:"";position:fixed;inset:-10%;pointer-events:none;
+ background:radial-gradient(ellipse at 78% 0%,#2930645c,transparent 50%),
+ radial-gradient(ellipse at 22% 86%,#3b23613b,transparent 40%),radial-gradient(at 70% 72%,#10354b35,transparent 50%);
+ animation:breathe 12s ease-in-out infinite alternate}
+@keyframes breathe {to{transform:scale(1.1) translateY(1%);opacity:.68}}
+[data-testid="stHeader"] {background:transparent;height:2.3rem;pointer-events:none}
+[data-testid="stHeader"] button,[data-testid="stHeader"] a {pointer-events:auto}
+[data-testid="stSidebar"] {background:linear-gradient(160deg,#131827d4,#0b101bdc 70%);
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid var(--line)}
+[data-testid="stSidebarHeader"] {min-height:2.5rem;height:2.5rem;padding:.5rem .7rem 0}
+[data-testid="stSidebarUserContent"] {padding:1rem 0 1.5rem}
+[data-testid="stMainBlockContainer"] {max-width:1140px;padding:2.75rem clamp(1.15rem,4.2vw,4.5rem) 2.3rem}
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] {gap:.8rem}
+.brand {display:flex;align-items:center;gap:12px;margin:0 0 1.3rem}
+.brand strong {display:block;font-size:21px;letter-spacing:-.7px;font-weight:650}
+.brand small,.micro {font:10px/1.5 var(--mono);letter-spacing:.11em;color:var(--muted)}.brand small{white-space:nowrap}
+.mark {display:inline-flex;align-items:center;justify-content:center;gap:3px;width:42px;height:42px;
+ background:linear-gradient(145deg,#42dbea,#76a4ff 52%,#ae87fa);border:1px solid #bce4ff9c;
+ box-shadow:0 0 22px #7185fd33,inset 0 1px 1px #c5faff80;border-radius:14px;flex-shrink:0}
+.mark i {display:block;width:3px;background:#132137;border-radius:4px;height:10px}
+.mark i:nth-child(2){height:19px}.mark i:nth-child(3){height:25px}.mark i:nth-child(4){height:15px}
+.side-label {font:11px/1.6 var(--mono);letter-spacing:.11em;color:#9aa7c3;margin:1.05rem 0 .15rem}
+.st-key-new_chat button,.st-key-choices button,.st-key-retry button {border:1px solid var(--line);
+ background:linear-gradient(135deg,#1a2134b5,#151a2880);color:#dbe4f9;border-radius:12px;min-height:40px}
+.st-key-new_chat button:hover,.st-key-choices button:hover,.st-key-retry button:hover {
+ border-color:#68dae7a8;color:#acfcff;background:#19303c}
+.console {background:#050909;border:1px solid #334641;border-radius:13px;overflow:hidden;
+ box-shadow:0 12px 30px #0003,inset 0 0 19px #3fdd8f06}
+.mac {display:flex;align-items:center;gap:6px;padding:12px;border-bottom:1px solid #22332a;background:#0c1110}
+.mac i {width:8px;height:8px;background:#f4817d;border-radius:50%}.mac i:nth-child(2){background:#eac267}
+.mac i:nth-child(3){background:#66cc92}.mac span {margin-left:auto;color:#9baaa3;font:10px var(--mono)}
+.console-body {height:208px;overflow-y:auto;display:flex;flex-direction:column-reverse;scrollbar-width:thin;
+ scrollbar-color:#365748 transparent;padding:12px;color:#91e3ad;font:11px/1.8 var(--mono)}
+.console-body>div {margin-bottom:auto}.log {margin-bottom:7px;overflow-wrap:anywhere}
+.log time {color:#81948b}.log b {color:#77f3a2;font-weight:600}.cursor{color:#67ef9a}
+.session-note {display:flex;gap:10px;border-top:1px solid var(--line);padding-top:15px;margin-top:8px;
+ color:#98a5c1;font-size:12px;line-height:1.7}.session-note b{color:#c7d2e7}
+.topbar,.roomhead,.status,.row,.hero .kicker {display:flex;align-items:center}
+.topbar,.roomhead {justify-content:space-between;gap:12px}
+.topbar {color:#a4afc7;font-size:12px;margin:0 0 .35rem}.topbar b {font-weight:600;color:#dae4f6}
+.slash{color:#586781;margin:0 9px}.status {gap:8px;font:11px/1.5 var(--mono);letter-spacing:.04em;color:#c4cfdf}
+.dot {width:7px;height:7px;border-radius:50%;background:#73e6b8;box-shadow:0 0 9px #59dfa572}
+.dot.off{background:#e7ba76;box-shadow:none}
+.hero {position:relative;isolation:isolate;overflow:hidden;margin:8px 0 18px;padding:34px clamp(21px,3vw,40px) 36px;
+ border:1px solid #43507193;border-radius:23px;background:linear-gradient(113deg,#182235,#171d32 57%,#23213d);
+ box-shadow:inset 0 1px #dceaff0e,0 18px 48px #0002}
+.hero:before {content:"";position:absolute;inset:0;z-index:-2;opacity:.2;
+ background-image:radial-gradient(#b6bded 1px,transparent 1px);background-size:17px 17px}
+.hero img {position:absolute;z-index:-1;right:-6%;top:0;width:60%;height:100%;object-fit:fill;
+ mix-blend-mode:screen;mask-image:linear-gradient(to right,transparent,#000 22%)}
+.hero .kicker {gap:8px;color:#a8eff4;font:10px var(--mono);letter-spacing:.16em}
+.kicker:before {content:"";width:22px;height:2px;background:#62dfe7}
+.hero h1 {font-size:clamp(28px,3.3vw,47px);letter-spacing:-.045em;line-height:1.2;margin:12px 0 9px;padding:0;
+ font-weight:670;color:#f2f4ff}.hero p{margin:0;font-size:14px;color:#b7c2d9}
+.st-key-room {isolation:isolate;min-height:clamp(248px,32vh,360px);border:1px solid var(--line);border-radius:22px;background:#141a29a3;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:18px clamp(14px,2vw,26px) 24px;
+ box-shadow:inset 0 1px #f0f7ff09,0 18px 40px #0002}
+.roomhead {padding:0 0 13px;border-bottom:1px solid var(--line)}.roomhead b{font-size:16px}
+.roomhead .micro{font-size:10px}.row{align-items:flex-start;gap:10px;margin:9px 0}
+.row.user{justify-content:flex-end}.avatar {display:grid;place-items:center;width:31px;height:31px;flex-shrink:0;
+ border:1px solid #7cd8ff62;border-radius:10px;background:linear-gradient(135deg,#233c48,#32334b);
+ font:bold 16px var(--mono);color:#9beff6}.msg {max-width:min(83%,680px);min-width:0}
+.speaker {display:block;color:#b8c5df;font:10px/1.5 var(--mono);letter-spacing:.08em;margin-bottom:4px}
+.user .speaker{text-align:right}.bubble {width:fit-content;background:#232b3bb8;color:#edf1fb;
+ border:1px solid #71819b3f;backdrop-filter:blur(16px);border-radius:3px 16px 16px 16px;
+ padding:11px 15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:15px}
+.user .bubble {background:linear-gradient(112deg,#166789,#5d4398);border-color:#9bc8ff55;
+ box-shadow:0 3px 21px #625cde3b;border-radius:16px 3px 16px 16px}
+[data-testid="stBottom"],[data-testid="stBottom"]>div,[data-testid="stBottomBlockContainer"] {background:transparent!important}
+[data-testid="stBottomBlockContainer"] {max-width:1140px;padding:10px clamp(1.15rem,4.2vw,4.5rem) 18px}
+[data-testid="stChatInput"]{border:1px solid #96a9d959!important;border-radius:32px!important;
+ background:transparent!important;backdrop-filter:blur(22px);box-shadow:0 10px 34px #0006;transition:box-shadow .2s}
+[data-testid="stChatInput"] div,[data-testid="stChatInput"] textarea {background:transparent!important}
+[data-testid="stChatInput"] textarea{color:#edf2ff;padding-left:18px;caret-color:var(--cyan)}
+[data-testid="stChatInput"]:focus-within {border-color:#68edf5!important;box-shadow:0 0 0 2px #4febf326,0 0 24px #39d9ec66}
+[data-testid="stChatInputSubmitButton"] {border-radius:50%!important;background:linear-gradient(135deg,#7cecf1,#a4a8ff)!important;color:#142536!important}
+[data-testid="stChatInput"]:has(textarea:placeholder-shown){animation:rebound .33s ease-out}
+@keyframes rebound{35%{transform:translateY(2px) scale(.994)}70%{transform:translateY(-2px)}}
+@media(max-width:700px){[data-testid="stMainBlockContainer"]{padding-top:3.6rem}.hero{padding:24px 18px}
+ .hero img{opacity:.55;right:-20%;width:72%}.hero p{max-width:73%;font-size:12px}.roomhead .micro{font-size:9px}
+ .st-key-choices [data-testid="stHorizontalBlock"]{flex-wrap:wrap}.topbar{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>"""
+
+
+def markup(body: str, slot=None) -> None:
+    (slot if slot is not None else st).markdown(body, unsafe_allow_html=True)
+
+
+def initialize() -> None:
+    state = st.session_state
+    if "visitor" not in state:
+        state.visitor = uuid4().hex
+        state.storage = TemporaryDirectory(prefix="echo-session-")
+    if "history" not in state:
+        state.history, state.events, state.pending, state.failure = [], [], None, ""
+
+
+def new_chat() -> None:
+    state = st.session_state
+    state.history, state.events, state.pending, state.failure = [], [], None, ""
+
+
+def settings() -> dict[str, str]:
+    keys = ("OPENAI_MODEL", "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_BASE")
+    result = {key: os.environ[key] for key in keys if key in os.environ}
+    try:
+        result.update({key: str(st.secrets[key]) for key in keys if key in st.secrets})
+    except StreamlitSecretNotFoundError:
+        pass
+    return result
+
+
+def event(node: str, detail: str) -> None:
+    rows = st.session_state.events
+    rows.append((datetime.now(timezone.utc).strftime("%H:%M:%S"), node, detail))
+    del rows[:-80]
+
+
+def terminal(slot) -> None:
+    rows = "".join(f'<div class="log"><time>{stamp}</time> <b>{escape(node)}</b><br>'
+                   f'{escape(detail)}</div>' for stamp, node, detail in st.session_state.events)
+    if not rows:
+        rows = '<div class="log">等待第一条消息…</div>'
+    markup('<section class="console" aria-label="Hacker Terminal"><div class="mac"><i></i><i></i><i></i>'
+           '<span>graph.log · UTC</span></div><div class="console-body" role="log"><div>'
+           + rows + '<span class="cursor">&gt; ▌</span></div></div></section>', slot)
+
+
+def bubble(role: str, text: str, slot=None) -> None:
+    user = role == "user"
+    avatar = "" if user else '<span class="avatar" aria-hidden="true">∿</span>'
+    speaker = "你" if user else "ECHO"
+    markup(f'<div class="row {role}">{avatar}<div class="msg"><span class="speaker">{speaker}</span>'
+           f'<div class="bubble">{escape(text)}</div></div></div>', slot)
+
+
+def publish(text: str, slot) -> None:
+    # Reveal only the final, approved response (or the fixed conflict fallback).
+    stride = max(1, math.ceil(len(text) / 85))
+    for end in range(stride, len(text), stride):
+        bubble("assistant", text[:end] + "▍", slot)
+        time.sleep(0.022)
+    bubble("assistant", text, slot)
+
+
+@st.cache_resource(show_spinner=False)
+def graph():
+    return graph_api.build_graph()
+
+
+@st.cache_resource(show_spinner=False)
+def web_model(config: dict[str, str]):
+    return configured_model(config)
+
+
+def run_graph(turn, model, console) -> str | None:
+    state = st.session_state
+    context = graph_api.PlannerContext(model, Path(state.storage.name) / "memory.sqlite3")
+    draft, final, reviewed = None, None, False
+    event("Graph", "开始本轮")
+    terminal(console)
+    try:
+        for update in graph().stream(turn, context=context, stream_mode="updates"):
+            for node, data in update.items():
+                if node == "planner":
+                    event("Planner", f"规划完成 · {len(data['plan'].steps)} 个步骤")
+                elif node == "memory":
+                    event("Memory", f"提取 {len(data['extracted_memories'])} · 召回 {len(data['retrieved_memories'])}")
+                elif node == "Proactive_Check":
+                    event("Proactive_Check", "有关怀待办" if data.get("care_task") else "无待跟进事项")
+                elif node == "executor":
+                    draft, reviewed, final = data["draft_response"], False, None
+                    event("Executor", f"第 {data['draft_count']} 稿已生成")
+                    for receipt in data.get("tool_receipts", []):
+                        event("Tool", f"{receipt.name} · mock 回执")
+                elif node == "critic":
+                    feedback = data["critic_feedback"]
+                    final = data["final_response"]
+                    if draft is None or final != (draft if feedback.approved else None):
+                        raise schema.DataConflict("inconsistent publication")
+                    reviewed = True
+                    decision = "通过" if feedback.approved else "退回"
+                    event("Critic", f"{feedback.score}/100 · 事实 {feedback.Fact_Accuracy}/10 · {decision}")
+                terminal(console)
+        if not reviewed:
+            raise schema.DataConflict("missing review")
+    except (schema.DataConflict, sqlite3.IntegrityError):
+        event("Graph", "数据冲突 · 使用安全回复")
+        terminal(console)
+        return SAFE_REPLY
+    return final
+
+
+def main() -> None:
+    st.set_page_config(page_title="Echo Studio · 回声", page_icon="🎧", layout="wide")
+    initialize()
+    state = st.session_state
+    markup(STYLE)
+    try:
+        model = web_model(settings())
+    except ValueError:
+        model = None
+
+    with st.sidebar:
+        markup('<div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>'
+               '<div><strong>Echo Studio</strong><small>COMPANION CONSOLE</small></div></div>')
+        st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
+        markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
+        console = st.empty()
+        terminal(console)
+        markup('<div class="session-note"><div><b>会话记忆 · SQLite</b><br>新对话保留本次连接的记忆；刷新页面会开启独立会话。</div></div>')
+
+    status = "对话就绪" if model else "待配置模型"
+    dot = "dot" if model else "dot off"
+    markup(f'<div class="topbar"><div>工作台<span class="slash">/</span><b>对话空间</b></div>'
+           f'<span class="status"><i class="{dot}"></i>{status}</span></div>')
+    markup('<section class="hero"><img alt="" src="data:image/png;base64,' + signal_art() + '">'
+           '<div class="kicker">ECHO / COMPANION</div><h1>回声空间</h1><p>此刻，想从哪里聊起？</p></section>')
+    if model is None:
+        st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
+
+    choice = None
+    with st.container(key="room"):
+        markup('<div class="roomhead"><b>实时对话</b><span class="micro">CONVERSATION</span></div>')
+        bubble("assistant", WELCOME)
+        if not state.history and not state.pending:
+            with st.container(key="choices", horizontal=True):
+                for index, (label, prompt, icon) in enumerate(SHORTCUTS):
+                    if st.button(label, key=f"topic_{index}", icon=f":material/{icon}:", disabled=model is None):
+                        choice = prompt
+        for message in state.history:
+            bubble(message.role, message.content)
+        pending_slot, response_slot = st.empty(), st.empty()
+        if state.pending:
+            bubble("user", state.pending.user_input, pending_slot)
+        retry = False
+        if state.failure:
+            st.warning(state.failure)
+            retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
+    submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model is None)
+    prompt = (submitted or choice or "").strip()
+    if not model or not (prompt or retry):
+        return
+    if prompt:
+        state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex,
+                                         user_input=prompt, chat_history=state.history.copy())
+    state.failure = ""
+    turn = state.pending
+    bubble("user", turn.user_input, pending_slot)
+    response_slot.caption("正在准备回复…")
+    try:
+        reply = run_graph(turn, model, console)
+    except Exception:
+        state.failure = "本轮未完成。可以用原消息重试，或直接发送新消息。"
+        event("Graph", "执行中断 · 可重试")
+        st.rerun()
+    if reply is None:
+        state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"
+        event("Graph", "稿次耗尽 · 未发布")
+        st.rerun()
+    state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
+                          schema.ChatMessage(role="assistant", content=reply)])
+    state.pending = None
+    publish(reply, response_slot)
+    st.rerun()
+
+
+if __name__ == "__main__":
+    main()

@@ -6,41 +6,19 @@ import argparse
 import getpass
 import json
 import sqlite3
-import os
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Sequence
-from urllib.parse import urlsplit
+from typing import Sequence
 from uuid import uuid4
 
-if TYPE_CHECKING:
-    from langchain_openai import ChatOpenAI
 from langgraph.graph.state import CompiledStateGraph
 from openai import APIConnectionError, APIStatusError
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
 
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
+from core.model import configured_model
 from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, MemoryEntity, TurnInput, TurnOutput
-
-
-def configured_model() -> ChatOpenAI:
-    from langchain_openai import ChatOpenAI
-
-    name = os.getenv("OPENAI_MODEL", "").strip()
-    if not name:
-        raise ValueError("请设置 OPENAI_MODEL，指定服务提供的模型名。")
-    base_url = os.getenv("OPENAI_BASE_URL") or os.getenv("OPENAI_API_BASE")
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not key:
-        if base_url and urlsplit(base_url).hostname in {"localhost", "127.0.0.1", "::1"}:
-            key = "local-no-auth"  # 兼容本机免鉴权服务及 SDK 的非空密钥要求
-        else:
-            raise ValueError("请通过 OPENAI_API_KEY 配置模型服务的密钥。")
-    return ChatOpenAI(
-        model=name, base_url=base_url, api_key=SecretStr(key),
-        use_responses_api=False, timeout=120, max_retries=1,
-    )
 
 
 def show_memories(label: str, memories: list[MemoryEntity]) -> None:
