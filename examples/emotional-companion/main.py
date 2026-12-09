@@ -1,24 +1,32 @@
 """多轮情感陪伴 CLI。模型配置使用 OPENAI_MODEL、OPENAI_API_KEY 和 OPENAI_BASE_URL。"""
 
+from __future__ import annotations
+
 import argparse
 import getpass
+import json
+import sqlite3
 import os
 import sys
 from pathlib import Path
-from typing import Sequence
+from typing import TYPE_CHECKING, Sequence
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from langchain_openai import ChatOpenAI
+if TYPE_CHECKING:
+    from langchain_openai import ChatOpenAI
 from langgraph.graph.state import CompiledStateGraph
 from openai import APIConnectionError, APIStatusError
 from pydantic import SecretStr, ValidationError
 
 from core.graph import PlannerContext, build_graph
-from core.schema import AgentState, ChatMessage, CriticUpdate, MemoryEntity, TurnInput, TurnOutput
+from core.grounding import SAFE_REPLY
+from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, MemoryEntity, TurnInput, TurnOutput
 
 
 def configured_model() -> ChatOpenAI:
+    from langchain_openai import ChatOpenAI
+
     name = os.getenv("OPENAI_MODEL", "").strip()
     if not name:
         raise ValueError("请设置 OPENAI_MODEL，指定服务提供的模型名。")
@@ -44,14 +52,31 @@ def show_memories(label: str, memories: list[MemoryEntity]) -> None:
 
 def run_turn(
     graph: CompiledStateGraph[AgentState, PlannerContext, TurnInput, TurnOutput],
-    context: PlannerContext, turn: TurnInput, show_memory: bool,
+    context: PlannerContext, turn: TurnInput, show_memory: bool, trace: bool = False,
 ) -> str | None:
     """只执行一次图，从同一次运行中取出各稿评分和最终审查结果。"""
     if show_memory:
         print(f"轮次：{turn.turn_id}")
     last_review: CriticUpdate | None = None
     draft_count = 0
-    for update in graph.stream(turn, context=context, stream_mode="updates"):
+    try:
+        updates = list(graph.stream(turn, context=context, stream_mode="updates"))
+        draft = None
+        for event in updates:
+            if "executor" in event:
+                draft = event["executor"]["draft_response"]
+            if "critic" in event:
+                review = event["critic"]
+                expected = draft if review["critic_feedback"].approved else None
+                if review["final_response"] != expected or draft is None:
+                    raise DataConflict("终端交付与审查结果不一致")
+    except (DataConflict, sqlite3.IntegrityError):
+        if trace:
+            print('TRACE {"event":"data_conflict","route":"safe_reply"}')
+        return SAFE_REPLY
+    for update in updates:
+        if trace:
+            print("TRACE " + json.dumps(update, ensure_ascii=False, default=lambda value: value.model_dump()))
         if "memory" in update and show_memory:
             show_memories("提取记忆", update["memory"]["extracted_memories"])
             show_memories("检索命中", update["memory"]["retrieved_memories"])
@@ -60,7 +85,7 @@ def run_turn(
         if "critic" in update:
             last_review = update["critic"]
             feedback = last_review["critic_feedback"]
-            print(f"审查（第 {draft_count} 稿）：{feedback.score}/100　{feedback.comments}")
+            print(f"审查（第 {draft_count} 稿）：{feedback.score}/100　Fact_Accuracy={feedback.Fact_Accuracy}/10")
     if last_review is None:
         raise RuntimeError("图已结束，但缺少审查结果。")
     return last_review["final_response"]
@@ -81,6 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="情感陪伴多轮对话")
     parser.add_argument("--user-id", default=getpass.getuser(), help="记忆所属用户，默认使用本机登录用户名")
     parser.add_argument("--db", type=Path, default=Path("companion_memory.sqlite3"), help="SQLite 记忆库路径")
+    parser.add_argument("--trace", action="store_true", help="输出本轮节点输入以外的状态更新及 Mock 工具回执")
     parser.add_argument("--show-memory", action="store_true", help="展示本轮提取、检索结果及来源轮次")
     args = parser.parse_args(argv)
     if not args.user_id.strip():
@@ -117,7 +143,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex,
                              user_input=text, chat_history=history.copy())
         try:
-            reply = run_turn(graph, context, turn, args.show_memory)
+            reply = run_turn(graph, context, turn, args.show_memory, args.trace)
         except KeyboardInterrupt:
             return 130
         except Exception as error:

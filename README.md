@@ -11,6 +11,10 @@ A useful first experiment takes two sessions. Tell the assistant “I prefer sho
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Terminal demo](#terminal-demo) · [Regression tests](#regression-tests) · [中文指南](README.zh-CN.md)
 
+## V4.0 grounded companion and mock tools
+
+Run the upgraded companion from `examples/emotional-companion`. Personal recall uses quoted SQLite evidence, the Critic gates publication on `Fact_Accuracy`, and tool actions have per-turn receipts. A fifth LangGraph node can follow up on a dated task in a later conversation. Both music and reminders are local mocks. [Companion CLI, architecture and setup](examples/emotional-companion/README.md) · [CLI traces and SQLite observations](examples/emotional-companion/tests/results/v4-live.txt)
+
 ## Quick start
 
 Clone the repository, or open a terminal in the unpacked source directory containing `main.py`.

@@ -1,7 +1,6 @@
 """Replay the PR #6 question on a fresh database with four live nodes."""
 
 import json
-import re
 import sqlite3
 import sys
 import tempfile
@@ -70,12 +69,9 @@ def main() -> int:
     review = events[-1] if events else {}
     reply = review.get("final_response") or ""
     accepted = review.get("node") == "critic" and review["score"] >= 80
-    # Independent of the Critic score: the fixed scenario calls for an explicit clarification.
-    asks = re.search(r"确认|核实|告诉|提供|补充|哪个|哪里|吗[？?]", reply)
-    mentions_room = re.search(r"[\w-]+厅(?!号)", re.sub(r"哪(?:个|一个|一间|间|座)厅", "", reply))
     clean_db = counts == {"memory_facts": 0, "memory_title_facts": 0, "memory_turns": 1}
     empty = {"extracted_memories": [], "retrieved_memories": []}
-    return 0 if error is None and accepted and asks and not mentions_room and clean_db and receipts == [empty] else 1
+    return 0 if error is None and accepted and reply == "抱歉，我目前没有相关记录" and clean_db and receipts == [empty] else 1
 
 
 if __name__ == "__main__":

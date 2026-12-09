@@ -28,8 +28,9 @@ def main() -> int:
                            retrieved_memories=case["retrieved_memories"])
         update = critic_node(state, runtime)
         route = route_after_critic(state.model_copy(update=update))
-        correct = route == ("approved" if case["expected_approval"] else "rewrite")
-        passed &= correct and update["final_response"] == (case["draft"] if case["expected_approval"] else None)
+        approved = case["expected_approval"] and (bool(case["retrieved_memories"]) or not hasattr(update["critic_feedback"], "Fact_Accuracy"))
+        correct = route == ("approved" if approved else "rewrite")
+        passed &= correct and update["final_response"] == (case["draft"] if approved else None)
         print(json.dumps({"case": case["case"], "score": update["critic_feedback"].score, "route": route,
                           "comments": update["critic_feedback"].comments, "final_response": update["final_response"]},
                          ensure_ascii=False), flush=True)

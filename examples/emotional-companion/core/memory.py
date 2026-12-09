@@ -6,13 +6,17 @@ import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from datetime import date
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
-from .schema import AgentState, MemoryEntity, MemoryUpdate, Text
+from .care import retire_task, upcoming_tasks
+from .grounding import question_clause
+from .local_tools import requested_tools
+from .schema import AgentState, DataConflict, MemoryEntity, MemoryUpdate, Text
 
 
 class ExtractedFact(BaseModel):
@@ -23,6 +27,7 @@ class ExtractedFact(BaseModel):
 class MemoryProposal(BaseModel):
     facts: list[ExtractedFact]
     lookup_terms: list[Text] = Field(max_length=12)
+    important_tasks: list[Text] = Field(default_factory=list, description="用户明确承诺的、带日期的重要待办原话，最多四条。", max_length=4)
 
     @field_validator("facts", mode="before")
     @classmethod
@@ -87,13 +92,13 @@ def _read_receipt(
     if row is None:
         return None
     if row[0] != input_hash:
-        raise ValueError("同一用户的 turn_id 已被另一条输入使用")
+        raise DataConflict("同一用户的 turn_id 已被另一条输入使用")
     return _UPDATE.validate_json(row[1])
 
 
 def _extract(
     state: AgentState, model: BaseChatModel, db: sqlite3.Connection,
-) -> tuple[list[MemoryEntity], list[str]]:
+) -> tuple[list[MemoryEntity], list[str], list[str]]:
     if state.plan is None:
         raise ValueError("memory_node 需要 planner 提供本轮 plan")
     known_keys = [row[0] for row in db.execute(
@@ -120,19 +125,19 @@ def _extract(
                 continue
             clauses.append(clause)
             # “一句话就好”默认只限本次；“以后回复时，一句话就好”有明确长期语境。
-            if _TEMPORARY_STYLE.search(clause) or (_ONE_SENTENCE.fullmatch(clause) and not _ONGOING_REPLY.search(previous)):
+            if requested_tools(clause) or _TEMPORARY_STYLE.search(clause) or (_ONE_SENTENCE.fullmatch(clause) and not _ONGOING_REPLY.search(previous)):
                 temporary.append(clause)
             elif not _NAME_LOOKUP.search(clause):
                 durable_clauses.append(clause)
             previous = clause
     # 名称可能本身含疑问词（如《哪吒》）。在标题以外识别用户正在询问的属性。
-    title_questions = [c for c in clauses if _TITLE.search(c) and _ASKED_ATTRIBUTE.search(_TITLE.sub("", c))]
+    title_questions = [c for c in clauses if question_clause(c) or (_TITLE.search(c) and _ASKED_ATTRIBUTE.search(_TITLE.sub("", c)))]
     lookup_name = any(_NAME_LOOKUP.search(c) for c in clauses)
     if lookup_name:
         terms["preferred_name"] = None
     guarded_name = lookup_name or any(_NAME_ACTION.search(c) for c in temporary)
     for fact in proposal.facts:
-        if not fact.value.strip():
+        if not fact.value.strip() or fact.key.startswith("upcoming_task_"):
             continue
         # 有些结构化输出会显式填入空字段。保留用户确实说过的同名字面值。
         if fact.value.strip().casefold() in {"none", "null", "n/a"} and fact.value not in state.user_input:
@@ -172,11 +177,11 @@ def _extract(
                 value = sources[0]
         identity = (fact.key, owner)
         if identity in by_key and by_key[identity].value != value:
-            raise ValueError("同一轮为同一个记忆键给出了冲突的值")
+            raise DataConflict("同一轮为同一个记忆键给出了冲突的值")
         by_key[identity] = MemoryEntity(
             key=fact.key, value=value, source_turn_id=state.turn_id,
         )
-    return list(by_key.values()), list(terms)
+    return list(by_key.values()), list(terms), proposal.important_tasks
 
 
 def _recall(
@@ -235,7 +240,26 @@ def _save_fact(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None
                    (user_id, fact.key, fact.value, fact.source_turn_id))
 
 
-def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Path) -> MemoryUpdate:
+def verify_snapshot(path: Path, state: AgentState, facts: list[MemoryEntity]) -> None:
+    """Revalidate provenance before review; concurrent corrections invalidate the draft."""
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("BEGIN")
+        seen: dict[tuple[str, str], str] = {}
+        for fact in facts:
+            identity = (fact.key, _title_owner(fact.key, fact.value))
+            if seen.setdefault(identity, fact.value) != fact.value:
+                raise DataConflict("同一对象的同一属性出现矛盾")
+            if not db.execute("SELECT 1 FROM companion_all_facts WHERE user_id=? AND key=? AND value=? AND source_turn_id=?",
+                              (state.user_id, fact.key, fact.value, fact.source_turn_id)).fetchone():
+                raise DataConflict("事实快照与当前用户记录不一致")
+        for receipt in state.tool_receipts:
+            row = db.execute("SELECT receipt FROM companion_tools WHERE user_id=? AND turn_id=? AND name=?",
+                             (state.user_id, state.turn_id, receipt.name)).fetchone()
+            if row is None or json.loads(row[0]) != receipt.model_dump():
+                raise DataConflict("工具回执与持久化记录不一致")
+
+
+def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Path, today: date | None = None) -> MemoryUpdate:
     """模型在事务外运行。并发请求在写事务内再次检查同一轮的回执。"""
     if not state.user_input.strip():
         raise ValueError("memory_node 需要非空的 user_input")
@@ -258,6 +282,14 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 user_id TEXT NOT NULL, title TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
                 source_turn_id TEXT NOT NULL, PRIMARY KEY (user_id, title, key)
             );
+            CREATE TABLE IF NOT EXISTS companion_tasks (
+                user_id TEXT NOT NULL, key TEXT NOT NULL, due_on TEXT NOT NULL, delivered_turn TEXT,
+                cancelled INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id,key)
+            );
+            CREATE TABLE IF NOT EXISTS companion_tools (
+                user_id TEXT NOT NULL, turn_id TEXT NOT NULL, name TEXT NOT NULL, receipt TEXT NOT NULL,
+                PRIMARY KEY(user_id,turn_id,name)
+            );
             CREATE VIEW IF NOT EXISTS companion_all_facts AS
                 SELECT user_id, key, value, source_turn_id FROM memory_facts UNION ALL
                 SELECT user_id, key, value, source_turn_id FROM memory_title_facts;
@@ -266,13 +298,23 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         if cached is not None:
             return cached
 
-        extracted, terms = _extract(state, model, db)
+        extracted, terms, proposed_tasks = _extract(state, model, db)
+        tasks = upcoming_tasks(state.user_input, turn_id, today or date.today(), proposed_tasks)
+        if re.search(r"别记|不要记|不用记|不要保存", state.user_input):
+            extracted, tasks = [], []
+        for task in tasks:
+            extracted = [m for m in extracted if m.value not in task.quote]
+            extracted.append(MemoryEntity(key=task.key, value=task.quote, source_turn_id=turn_id))
 
         with db:
             db.execute("BEGIN IMMEDIATE")
             cached = _read_receipt(db, user_id, turn_id, input_hash)
             if cached is not None:
                 return cached
+            retire_task(db, state)
+            for task in tasks:
+                db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
+                           (user_id, task.key, task.due_on))
             for fact in extracted:
                 _save_fact(db, user_id, fact)
             # 本轮写入已包含在 extracted 中。
