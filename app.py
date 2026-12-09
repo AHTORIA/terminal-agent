@@ -162,8 +162,8 @@ def initialize() -> None:
         state.storage = TemporaryDirectory(prefix="echo-session-")
     if "history" not in state:
         state.history, state.events, state.pending, state.failure = [], [], None, ""
-    if "player_message" not in state:
-        state.player_message, state.recording = None, None
+    if "selected_recording" not in state:
+        state.player_message, state.selected_recording, state.choosing_song = None, None, False
     if "reference_epoch" not in state:
         state.reference_epoch, state.reference_lines, state.reference_start = 0, (), 0
         state.reference_messages = set()
@@ -179,7 +179,7 @@ def replace_reference(lines: tuple[Line, ...]) -> None:
 def new_chat() -> None:
     state = st.session_state
     state.history, state.events, state.pending, state.failure = [], [], None, ""
-    state.player_message, state.recording = None, None
+    state.player_message, state.selected_recording, state.choosing_song = None, None, False
     state.reference_messages = set()
     replace_reference(())
 
@@ -357,8 +357,8 @@ def main() -> None:
                         choice = prompt
         for index, message in enumerate(state.history):
             bubble(message.role, message.content)
-            if index == state.player_message and state.recording is not None:
-                render_player(state.recording)
+            if index == state.player_message and state.selected_recording is not None:
+                render_player(state.selected_recording)
         pending_slot, response_slot = st.empty(), st.empty()
         if state.pending:
             bubble("user", state.pending.user_input, pending_slot)
@@ -380,8 +380,7 @@ def main() -> None:
     bubble("user", turn.user_input, pending_slot)
     response_slot.caption("正在准备回复…")
     # Explicit media commands control the page. The model never supplies an audio URL.
-    previous = state.recording if state.player_message == len(state.history) - 1 else None
-    playback = player_reply(turn.user_input, previous)
+    playback = player_reply(turn.user_input, state.selected_recording, choosing=state.choosing_song)
     try:
         if playback is not None:
             reply = playback.text
@@ -415,8 +414,10 @@ def main() -> None:
     state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
                           schema.ChatMessage(role="assistant", content=reply)])
     if playback is not None:
-        state.recording = playback.recording
+        if playback.recording is not None:
+            state.selected_recording = playback.recording
         state.player_message = len(state.history) - 1 if playback.recording else None
+    state.choosing_song = playback is not None and playback.recording is None
     state.pending = None
     publish(reply, response_slot)
     st.rerun()
