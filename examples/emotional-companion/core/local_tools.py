@@ -85,6 +85,11 @@ class SupportLine(BaseModel):
     empathy: str = Field(min_length=1, description="用简洁的一句中文回应用户此刻的感受。")
 
 
+def receipt_message(receipt: ToolReceipt) -> str:
+    """The user-facing statement supported by this committed mock result."""
+    return "已为你模拟播放了一段音乐。" if receipt.name == "play_music" else receipt.result
+
+
 def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentState,
                db_path: Path, names: list[str]) -> tuple[BaseMessage, list[ToolReceipt]]:
     # One decision per explicitly requested tool; an Executor rewrite reuses its receipt.
@@ -109,6 +114,5 @@ def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentSt
                                         "revision": state.critic_feedback.comments if state.critic_feedback else None}, ensure_ascii=False)),
     ])
     line = SupportLine.model_validate(support).empathy.strip()
-    actions = ["已为你模拟播放了一段音乐。" if r.name == "play_music"
-               else r.result for r in receipts]
+    actions = [receipt_message(receipt) for receipt in receipts]
     return AIMessage(content=line + " " + "".join(actions)), receipts

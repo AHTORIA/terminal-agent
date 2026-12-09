@@ -81,6 +81,21 @@ class V4Tests(unittest.TestCase):
             receipt, = db.execute("SELECT receipt FROM companion_tools").fetchone()
         self.assertEqual(json.loads(receipt), first.model_dump())
 
+    def test_music_receipt_supports_the_displayed_action_but_not_an_invented_title(self):
+        state = self.state.model_copy(update={"user_input": "我有点累，放首歌吧。", "draft_count": 1})
+        self.memory(state)
+        receipt = execute_mock(self.db, state, "play_music", {"mood": "放松"})
+        for extra, entity, approved in [("", "模拟播放", True), ("曲名是《未提过的歌》。", "未提过的歌", False)]:
+            with self.subTest(entity=entity):
+                draft = "我陪你。已为你模拟播放了一段音乐。" + extra
+                turn = state.model_copy(update={"tool_receipts": [receipt], "draft_response": draft})
+                review = structured("DraftAssessment", {"max_characters": None, "base_score": 95,
+                                    "comments": "核对回执", "Fact_Accuracy": 10,
+                                    "fact_claims": [{"entity": entity, "record_index": 0}]})
+                result = critic_node(turn, self.runtime(review))
+                self.assertEqual(result["critic_feedback"].approved, approved)
+                self.assertEqual(result["final_response"], draft if approved else None)
+
     def test_care_is_dated_user_scoped_and_delivered_once(self):
         seed = self.state.model_copy(update={"user_input": "我明天考高数，好紧张，放首歌吧"})
         self.memory(seed)
