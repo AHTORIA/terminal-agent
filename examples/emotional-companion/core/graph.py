@@ -169,7 +169,13 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.draft_count >= MAX_DRAFTS:
         raise ValueError("已达到本轮稿次上限")
 
-    payload = _reply_context(state, _recent_history(state.chat_history, runtime.context.history_budget_bytes))
+    history = _recent_history(state.chat_history, runtime.context.history_budget_bytes)
+    payload = _reply_context(state, history)
+    prompt = _EXECUTOR_PROMPT
+    title = venue_question(state.user_input) if "required_reply" not in payload else None
+    if title is not None and not venue_evidence(state, title, history):
+        # 与 Critic 核对同一份用户证据。即使计划要求直接报地点，也不能从计划补出场地。
+        prompt += "\n本轮没有查到所问项目的场地记录。请按用户要求的篇幅说明缺少记录，并请对方提供通知以便核对。"
     if state.draft_count > 0:
         feedback = state.critic_feedback
         if not (state.draft_response or "").strip() or feedback is None:
@@ -182,7 +188,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         raise ValueError("初稿状态与已有草稿或审查意见不一致")
 
     response = runtime.context.model.invoke([
-        SystemMessage(content=_EXECUTOR_PROMPT),
+        SystemMessage(content=prompt),
         HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
     ])
     if response.tool_calls or response.invalid_tool_calls:

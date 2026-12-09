@@ -1,6 +1,8 @@
 import json
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from langgraph.runtime import Runtime
@@ -18,7 +20,7 @@ class ConflictingTurnTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.database = Path(directory.name) / "history.sqlite3"
 
-    def memory(self, turn: str, text: str, facts: dict[str, str]):
+    def memory(self, turn: str, text: str, facts: dict[str, str | None]):
         proposal = structured("MemoryProposal", {
             "facts": [{"key": k, "value": v} for k, v in facts.items()], "lookup_terms": [],
         })
@@ -142,11 +144,59 @@ class ConflictingTurnTests(unittest.TestCase):
         self.assertEqual([(m.key, m.value) for m in update["extracted_memories"]], [("support", statement)])
         literal = self.memory("name", "以后叫我none。", {"preferred_name": "none"})
         self.assertEqual(literal["extracted_memories"][0].value, "none")
-        with self.assertRaises(ValueError):
-            self.memory("retryable", statement, {"support": statement, "nickname": "未提到的名字"})
-        # 失败后可以重用同一轮次 ID；未验证的候选没有被放入回执。
-        retried = self.memory("retryable", statement, {"support": statement})
-        self.assertEqual(retried["extracted_memories"][0].value, statement)
+
+    def test_unsupported_candidates_do_not_drop_valid_facts_on_either_side(self) -> None:
+        statement = "以后叫我小岚。《松风》的答辩场地是青竹厅。"
+        facts = {"preferred_name": "小岚", "invented": "月桂厅", "no_value": "", "null_value": None,
+                 "whitespace": "  ", "venue": "《松风》的答辩场地是青竹厅"}
+        update = self.memory("mixed", statement, facts)
+        expected = [("preferred_name", "小岚", "mixed"), ("venue", facts["venue"], "mixed")]
+        self.assertEqual([(m.key, m.value, m.source_turn_id) for m in update["extracted_memories"]], expected)
+        self.assertEqual(update["retrieved_memories"], [])
+        # 用另一份候选结果重试，仍应读回首次提交的结果。
+        self.assertEqual(self.memory("mixed", statement, {"nickname": "另一个名字"}), update)
+        with closing(sqlite3.connect(self.database)) as db:
+            rows = db.execute("SELECT key, value, source_turn_id FROM companion_all_facts ORDER BY key").fetchall()
+            self.assertEqual(rows, expected)
+            receipts = [json.loads(row[0]) for row in db.execute("SELECT result FROM memory_turns")]
+            self.assertEqual(receipts, [{"extracted_memories": [m.model_dump() for m in update["extracted_memories"]],
+                                         "retrieved_memories": []}])
+
+    def test_long_question_goes_to_critic_with_empty_memory(self) -> None:
+        fixture = Path(__file__).parent / "results" / "venue-grounding-before.json"
+        question = json.loads(fixture.read_text(encoding="utf8"))["question"]
+        clarification = "我这里没有《星桥》的场地记录，你能确认一下吗？"
+        replies = [structured("ResponsePlan", self.plan.model_dump()),
+                   structured("MemoryProposal", {"facts": [{"key": "dissertation_hall", "value": "《星桥》的答辩场地是月桂厅"}],
+                                                 "lookup_terms": []}),
+                   clarification,
+                   structured("VenueAssessment", {"base_score": 90, "max_characters": 30,
+                                                  "comments": "缺少场地记录，已请求确认。", "venue_claims": []})]
+        turn = TurnInput(user_id="a", turn_id="query", user_input=question)
+        model = ScriptedModel(messages=iter(replies))
+        events = list(build_graph().stream(turn, context=PlannerContext(model, self.database), stream_mode="updates"))
+        self.assertEqual([next(iter(event)) for event in events], ["planner", "memory", "executor", "critic"])
+        empty = {"extracted_memories": [], "retrieved_memories": []}
+        self.assertEqual(events[1]["memory"], empty)
+        self.assertEqual(events[-1]["critic"]["final_response"], clarification)
+        self.assertEqual(self.memory("query", question, {}), empty)
+        with closing(sqlite3.connect(self.database)) as db:
+            for table in ("memory_facts", "memory_title_facts"):
+                self.assertEqual(db.execute(f"SELECT COUNT(*) FROM {table}").fetchone(), (0,))
+            rows = db.execute("SELECT result FROM memory_turns").fetchall()
+            self.assertEqual([json.loads(row[0]) for row in rows], [empty])
+
+    def test_bare_one_sentence_request_requires_durable_scope_for_persistence(self) -> None:
+        phrase = "一句话就好"
+        for key in ("reply_length", "style_hint"):
+            with self.subTest(key=key):
+                question = f"以后叫我小岚。《星桥》的答辩在哪个厅？{phrase}。"
+                update = self.memory(key, question, {key: phrase, "preferred_name": "小岚"})
+                self.assertEqual([m.key for m in update["extracted_memories"]], ["preferred_name"])
+        for index, durable in enumerate(("以后回复都用一句话", "以后回复时，一句话就好")):
+            value = phrase if index else durable
+            saved = self.memory(f"durable-{index}", durable, {"reply_length": value})
+            self.assertEqual(saved["extracted_memories"][0].value, value)
 
     def test_all_history_consumers_keep_the_same_suffix_and_current_input(self) -> None:
         pair = [ChatMessage(role="user", content='最近的“引语”'), ChatMessage(role="assistant", content="收到")]

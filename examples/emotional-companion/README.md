@@ -47,4 +47,6 @@ python tests/probe_venue_grounding.py --check
 
 第一条命令运行离线回归。其余命令需要配置模型服务。第二条验证跨会话称呼记忆，第三条展示更正场地后的空历史复问。第四条用六份固定草稿检查 Critic 的评分、实际路由及最终回复，任何一例与预期不符都会以非零状态退出。
 
+运行 `python tests/probe_memory_evidence.py` 可用真实模型和空 SQLite 库重放《星桥》长问句。脚本记录模型提出的记忆、各节点输出、两张事实表的行数和轮次回执。Memory 会逐条跳过缺少用户原文支持的新事实，同批有依据的事实仍可提交。[修复前后实测记录](tests/results/memory-evidence.json)
+
 本示例按仓库的 MIT 许可证发布。
