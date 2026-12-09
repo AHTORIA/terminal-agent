@@ -34,11 +34,20 @@ class DeepSeekCompatibilityTests(unittest.TestCase):
             self.assertEqual(request.url.path, "/v1/chat/completions")
             self.assertEqual(body["model"], "deepseek-flash")
             self.assertEqual(body.get("thinking"), {"type": "disabled"})
-            self.assertNotIn("response_format", body)
             self.assertNotIn("parallel_tool_calls", body)
             message = {"role": "assistant", "content": "收到"}
             finish = "stop"
-            if "tools" in body:
+            if "response_format" in body:
+                self.assertEqual(body["response_format"], {"type": "json_object"})
+                self.assertNotIn("tools", body)
+                system = body["messages"][0]
+                self.assertEqual(system["role"], "system")
+                specification = json.loads(system["content"].splitlines()[-1])
+                name = specification["title"]
+                self.assertTrue(set(specification["required"]) <= arguments[name].keys())
+                calls.append(name)
+                message["content"] = json.dumps(arguments[name], ensure_ascii=False)
+            elif "tools" in body:
                 name = body["tool_choice"]["function"]["name"]
                 self.assertEqual([t["function"]["name"] for t in body["tools"]], [name])
                 calls.append(name)
@@ -70,6 +79,24 @@ class DeepSeekCompatibilityTests(unittest.TestCase):
                     self.assertIn("模拟播放", review["final_response"])
         self.assertCountEqual(calls, ["ResponsePlan", "MemoryProposal", "text", "DraftAssessment",
                                       "ResponsePlan", "MemoryProposal", "play_music", "SupportLine", "DraftAssessment"])
+
+    def test_schema_failure_retries_only_the_read_only_request(self):
+        bodies = []
+        valid = {"intent": "回应", "tone": "温和", "steps": ["听用户说"]}
+
+        def respond(client, request, **kwargs):
+            bodies.append(json.loads(request.content))
+            value = {} if len(bodies) == 1 else valid
+            return httpx.Response(200, request=request, json={
+                "id": "test", "object": "chat.completion", "created": 1, "model": "deepseek-flash",
+                "choices": [{"index": 0, "finish_reason": "stop", "message": {
+                    "role": "assistant", "content": json.dumps(value, ensure_ascii=False)}}]})
+
+        with patch.object(httpx.Client, "send", respond):
+            result = self.model().with_structured_output(ResponsePlan).invoke("你好")
+        self.assertEqual(result.intent, valid["intent"])
+        self.assertEqual(len(bodies), 2)
+        self.assertTrue(all("tools" not in body for body in bodies))
 
     def test_other_hosts_keep_native_json_schema_even_for_the_same_model_name(self):
         for host in ("api.openai.com", "api.deepseek.com.example.org"):

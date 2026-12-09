@@ -1,25 +1,47 @@
 """Model configuration shared by the CLI and web interface."""
 from __future__ import annotations
 
+import json
 import os
 from collections.abc import Mapping
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
-from langchain_core.runnables import Runnable
+from langchain_core.exceptions import OutputParserException
+from langchain_core.language_models import LanguageModelInput
+from langchain_core.messages import BaseMessage, SystemMessage
+from langchain_core.runnables import Runnable, RunnableLambda
 from langchain_openai import ChatOpenAI
-from pydantic import SecretStr
+from pydantic import BaseModel, SecretStr
 
 
 class DeepSeekChat(ChatOpenAI):
-    """Use named function arguments for Pydantic output on DeepSeek Chat Completions."""
+    """Use JSON Output for schema data and reserve named calls for real tools."""
 
     def with_structured_output(
         self, schema: dict[str, Any] | type | None = None, *,
-        method: Literal["function_calling", "json_mode", "json_schema"] = "function_calling",
+        method: Literal["function_calling", "json_mode", "json_schema"] = "json_mode",
         **kwargs: Any,
     ) -> Runnable:
-        return super().with_structured_output(schema, method=method, **kwargs)
+        parser = super().with_structured_output(schema, method=method, **kwargs)
+        if method != "json_mode" or not isinstance(schema, type) or not issubclass(schema, BaseModel):
+            return parser
+        instructions = (
+            "请只输出一个符合下列 JSON Schema 的 JSON 对象。填写字段值；不要复述 Schema 或添加代码围栏。\n"
+            + json.dumps(schema.model_json_schema(), ensure_ascii=False)
+        )
+
+        def describe_schema(value: LanguageModelInput) -> list[BaseMessage]:
+            messages = self._convert_input(value).to_messages()
+            if messages and isinstance(messages[0], SystemMessage) and isinstance(messages[0].content, str):
+                first = messages[0].model_copy(update={"content": messages[0].content + "\n\n" + instructions})
+                return [first, *messages[1:]]
+            return [SystemMessage(content=instructions), *messages]
+
+        # A syntactically valid JSON object can still miss a required field.
+        # Retry only this read-only model call, never the graph or a tool action.
+        return RunnableLambda(describe_schema) | parser.with_retry(
+            retry_if_exception_type=(OutputParserException,), stop_after_attempt=2, wait_exponential_jitter=False)
 
 
 def configured_model(settings: Mapping[str, str] | None = None) -> ChatOpenAI:
@@ -40,7 +62,7 @@ def configured_model(settings: Mapping[str, str] | None = None) -> ChatOpenAI:
     )
     if base_url and urlsplit(base_url).hostname == "api.deepseek.com":
         # DeepSeek accepts named tools in non-thinking mode. Use the same mode
-        # for schema extraction and the Executor's explicit music/reminder tools.
+        # across the graph, including the Executor's explicit music/reminder tools.
         return DeepSeekChat(**options, extra_body={"thinking": {"type": "disabled"}},
                             disabled_params={"parallel_tool_calls": None})
     return ChatOpenAI(**options)

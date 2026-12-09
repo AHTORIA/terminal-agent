@@ -36,7 +36,7 @@ OPENAI_MODEL = "deepseek-flash"
 OPENAI_BASE_URL = "https://api.deepseek.com"
 ```
 
-应用通过 DeepSeek 的非思考模式调用指定函数，Planner、Memory 和 Critic 会校验返回的参数。音乐和提醒也使用这个模式。[DeepSeek 官方接口说明](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)
+应用使用 DeepSeek 的 JSON Output 生成规划、记忆与审查数据，并按各节点的 Pydantic 契约校验字段。音乐和提醒使用非思考模式下的指定函数调用。[DeepSeek 官方接口说明](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)
 
 ![Python 版本和 Secrets 配置面板](https://docs.streamlit.io/images/streamlit-community-cloud/deploy-an-app-advanced.png)
 

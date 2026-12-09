@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from .care import delivered_care, pending_care
 from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records
-from .local_tools import receipt_message, requested_tools, tool_draft
+from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
 from .schema import (
@@ -236,7 +236,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
 
 
 _LENGTH_PENALTY = 30
-_CRITIC_PROMPT = f"""你负责审查本轮回复。分别填写 max_characters、base_score 和 comments。
+_CRITIC_PROMPT = f"""你负责审查本轮回复。每次都要填写 Fact_Accuracy、fact_claims、max_characters、base_score 和 comments。
+没有具体实体断言时 fact_claims 填空数组，没有字数上限时 max_characters 填 null。保留这些字段。
 
 max_characters 是本轮适用的字数上限。先读 user_input，再从 extracted_memories 和
 retrieved_memories 的 value 中识别用户对回复长度的偏好。排除引语、已撤回的偏好和过去的单次要求。
@@ -305,6 +306,14 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对无记录答复。"), "final_response": draft}
     schema = DraftAssessment
     prompt = _CRITIC_PROMPT
+    # verify_snapshot above matched this receipt to the current user and turn.
+    # Only the exact, entity-free acknowledgement has mechanically proven facts.
+    verified_music = (state.stored_turn and len(state.tool_receipts) == 1
+                      and state.tool_receipts[0].name == "play_music"
+                      and requested_tools(state.user_input) == ["play_music"]
+                      and draft == music_confirmation(state.tool_receipts[0]))
+    if verified_music:
+        prompt += "\n此草稿仅含陪伴语和已逐字核实的模拟播放回执，事实已通过核验。仍须独立审查意图、基调与长度。"
     evidence = []
     if title is not None:
         schema = VenueAssessment
@@ -347,8 +356,9 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         if revision:
             comments = f"{comments} {revision}" if score < PASS_SCORE else revision
             score = min(score, PASS_SCORE - 1)
-    accuracy = assessment.Fact_Accuracy
-    unsupported = check_claims(assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts})
+    accuracy = 10 if verified_music else assessment.Fact_Accuracy
+    unsupported = [] if verified_music else check_claims(
+        assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts})
     if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):
         verified_venue = (isinstance(assessment, VenueAssessment) and bool(assessment.venue_claims)
                           and venue_revision(title, draft, assessment.venue_claims, evidence) is None)

@@ -90,6 +90,10 @@ def receipt_message(receipt: ToolReceipt) -> str:
     return "已为你模拟播放了一段音乐。" if receipt.name == "play_music" else receipt.result
 
 
+def music_confirmation(receipt: ToolReceipt) -> str:
+    return "我在，陪你听一会儿。" + receipt_message(receipt)
+
+
 def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentState,
                db_path: Path, names: list[str]) -> tuple[BaseMessage, list[ToolReceipt]]:
     # One decision per explicitly requested tool; an Executor rewrite reuses its receipt.
@@ -106,6 +110,9 @@ def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentSt
         receipts.append(receipt)
     if len(receipts) == 1 and receipts[0].name == "set_reminder":
         return AIMessage(content=receipts[0].result), receipts
+    if (len(receipts) == 1 and receipts[0].name == "play_music"
+            and state.critic_feedback and state.critic_feedback.Fact_Accuracy < 10):
+        return AIMessage(content=music_confirmation(receipts[0])), receipts
     # Let the model express empathy. Render the action separately from its committed receipt.
     support = model.with_structured_output(SupportLine).invoke([
         SystemMessage(content="请用一句简洁中文共情，面向用户直接说。只回应用户说出的感受，不猜测准备情况、不保证结果、不推荐作品。工具回执由程序另行附上。"),

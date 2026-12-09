@@ -327,7 +327,9 @@ def main() -> None:
                 402: "模型服务报告可用余额不足。请应用管理员查看服务账号的余额。",
                 429: "请求已达到模型服务的限额。请稍后重试。",
             }.get(error.status_code, state.failure)
-        event("Graph", "执行中断 · 可重试")
+        # Log only the error category; provider responses can contain private turn data.
+        category = f"HTTP {error.status_code}" if isinstance(error, APIStatusError) else type(error).__name__
+        event("Graph", f"执行中断 · {category} · 可重试")
         st.rerun()
     if reply is None:
         state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"

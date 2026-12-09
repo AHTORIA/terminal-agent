@@ -15,7 +15,7 @@ from core.graph import PlannerContext, critic_node, executor_node, memory_node, 
 from core.grounding import NO_RECORD, SAFE_REPLY
 from core.local_tools import execute_mock, requested_tools
 from core.memory import verify_snapshot
-from core.schema import AgentState, DataConflict, MemoryEntity, ResponsePlan, TurnInput
+from core.schema import AgentState, CriticFeedback, DataConflict, MemoryEntity, ResponsePlan, TurnInput
 from main import run_turn
 from test_critic_routes import ScriptedModel, structured
 
@@ -95,6 +95,23 @@ class V4Tests(unittest.TestCase):
                 result = critic_node(turn, self.runtime(review))
                 self.assertEqual(result["critic_feedback"].approved, approved)
                 self.assertEqual(result["final_response"], draft if approved else None)
+
+    def test_verified_music_rewrite_still_obeys_length_and_requires_its_own_receipt(self):
+        state = self.state.model_copy(update={"user_input": "放首歌吧", "draft_response": "初稿", "draft_count": 1})
+        self.memory(state)
+        receipt = execute_mock(self.db, state, "play_music", {"mood": "放松"})
+        state = state.model_copy(update={"tool_receipts": [receipt], "stored_turn": True,
+                                         "critic_feedback": CriticFeedback(score=70, Fact_Accuracy=5, comments="核对事实")})
+        rewrite = executor_node(state, self.runtime())
+        self.assertEqual(rewrite["tool_receipts"], [receipt])
+        state = state.model_copy(update=rewrite)
+        for limit, approved in [(None, True), (2, False)]:
+            review = structured("DraftAssessment", {"base_score": 94, "comments": "内容恰当", "Fact_Accuracy": 8,
+                                                    "max_characters": limit, "fact_claims": []})
+            feedback = critic_node(state, self.runtime(review))["critic_feedback"]
+            self.assertEqual((feedback.Fact_Accuracy, feedback.approved), (10, approved))
+        with self.assertRaises(DataConflict):
+            critic_node(state.model_copy(update={"user_id": "another-user"}), self.runtime())
 
     def test_care_is_dated_user_scoped_and_delivered_once(self):
         seed = self.state.model_copy(update={"user_input": "我明天考高数，好紧张，放首歌吧"})
