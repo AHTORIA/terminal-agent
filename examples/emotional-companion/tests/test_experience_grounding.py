@@ -35,8 +35,11 @@ class ExperienceGroundingTests(unittest.TestCase):
         self.assertEqual(self.review(draft, CLAIMS)["final_response"], draft)
 
     def test_observation_is_grounded_in_the_cited_row(self):
-        draft = "周围人翻页的声音像在催促你。"
-        self.assertEqual(self.review(draft, [CLAIMS[0]])["final_response"], draft)
+        for observation, source in (("周围人翻页", "最难受的是周围都在翻页"),
+                                    ("身边的人都在收拾书包", "我看到身边都在收拾书包")):
+            with self.subTest(observation=observation):
+                draft = observation + "的声音像在催促你。"
+                self.assertEqual(self.review(draft, [(observation, 0)], source)["final_response"], draft)
 
     def test_feelings_offered_as_questions_do_not_need_personal_evidence(self):
         draft = "比如，是心跳加快？是手心出汗？还是突然觉得脑子里一片空白，像被抽走了所有答案？"
@@ -61,6 +64,25 @@ class ExperienceGroundingTests(unittest.TestCase):
                 self.assertIsNone(self.review(draft, [("心跳加快", 1)])["final_response"])
 
     def test_observation_preserves_negation_and_action(self):
-        for source in ("周围都没翻页", "周围都在写字"):
+        for source in ("周围都没翻页", "不是周围都在翻页", "周围都在翻页吗？", "周围都在写字"):
             with self.subTest(source=source):
                 self.assertIsNone(self.review("周围人翻页的声音。", [("周围人翻页", 0)], source)["final_response"])
+
+    def test_first_person_account_can_be_addressed_back_to_the_user(self):
+        draft = "你等了很久。"
+        self.assertEqual(self.review(draft, [("你等了很久", 0)], "我等了很久")["final_response"], draft)
+        self.assertIsNone(self.review(draft, [("你等了很久", 0)], "室友等了很久")["final_response"])
+
+    def test_grounded_body_change_is_allowed(self):
+        draft = "连呼吸都变得小心翼翼。"
+        self.assertEqual(self.review(draft, [], "那时连呼吸都变得小心翼翼")["final_response"], draft)
+
+    def test_someone_elses_or_denied_reaction_is_not_personal_evidence(self):
+        draft = "你当时连呼吸都变得小心翼翼。"
+        for source in ("室友的呼吸都变得小心翼翼", "我没说呼吸都变得小心翼翼"):
+            with self.subTest(source=source):
+                self.assertIsNone(self.review(draft, [], source)["final_response"])
+
+    def test_two_candidate_feelings_do_not_become_a_report(self):
+        draft = "你当时是有点紧张，还是有些委屈呢？"
+        self.assertEqual(self.review(draft, [("紧张", 1), ("委屈", 1)])["final_response"], draft)

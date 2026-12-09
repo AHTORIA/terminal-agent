@@ -69,15 +69,65 @@ _ANCHORS = re.compile(
 _ACTION_REPORTS = {"play_music": re.compile(r"(?:已|正在|为你|给你).{0,7}(?:播放|放了)"),
                    "set_reminder": re.compile(r"(?:已|为你|给你).{0,8}(?:设好|设置|设了).{0,5}提醒")}
 
+# A collective observation can leave "people" implicit in Chinese. Keep the
+# location and the complete action from the cited row; never search other rows.
+_PEOPLE_NEARBY = re.compile(r"(周围|四周|身边|旁边)的?人们?都?(?:正在|在)?([一-龥]{2,})")
+
+
+def _supports_claim(entity: str, record: str) -> bool:
+    if entity in record:
+        return True
+    scene = _PEOPLE_NEARBY.fullmatch(entity)
+    # Compare within one affirmative source clause. Do not drop a negation,
+    # invent a different actor, or accept approximate character similarity.
+    for clause in re.findall(r"[^，,。！？!?；;\n]+[？?]?", record):
+        if clause.endswith(("？", "?")):
+            continue
+        if entity.startswith("你") and len(entity) > 1 and clause == "我" + entity[1:]:
+            return True
+        if scene:
+            prefix, found, rest = clause.partition(scene[1] + "都在" + scene[2])
+            if found and not rest and not re.search(r"不|没|如果|假如|是否|听说|据说|以为|可能|担心", prefix):
+                return True
+    return False
+
+
+# Only complete, explicitly offered feelings are alternatives. Keep assertions
+# in other sentences (including a premise followed by a question) in scope.
+_FEELING = (r"心跳(?:加快|很快)|(?:手心|掌心)(?:出汗|冒汗)|(?:脑子|头脑)(?:里)?一片空白"
+            r"|紧张|害怕|担心|难过|委屈|失落|焦虑|无助|生气|不安")
+_OPTION = re.compile(
+    rf"(?:^|(?<=[。！？!?\n]))\s*(?:(?:比如|例如)[，,：:]?\s*)?(?:你(?:当时)?)?(?:是|还是|会不会是|有没有)"
+    rf"(?:突然)?(?:觉得|感到)?(?:有点|有些)?(?P<feeling>{_FEELING})"
+    rf"(?:[，,]\s*还是(?:有点|有些)?(?P<alternative>{_FEELING}))?"
+    rf"(?:[，,]\s*像(?P<image>被[^。！？!?，,；;\n]+))?(?:呢|吗)?[？?]"
+)
+_BODY_CHANGE = re.compile(
+    r"(?:^|(?<=[，,。！？!?；;\n]))\s*(?:当时|那时)?(?:就?连)?(?:(?P<person>[我你])的?)?(?:当时|那时)?(?:就?连)?"
+    r"(?P<change>(?:呼吸|心跳|手心|掌心|声音)(?:都|也)?变得[^，,。！？!?；;\n]+)"
+    r"(?=[，,。！!；;\n]|$)"
+)
+
 
 def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntity], tool_names: set[str]) -> list[str]:
     unsupported = [span for span in _ANCHORS.findall(draft) if not any(span in row.value for row in evidence)]
     unsupported.extend(name for name, pattern in _ACTION_REPORTS.items() if pattern.search(draft) and name not in tool_names)
+    candidates = {part for option in _OPTION.finditer(draft) for part in option.groups() if part}
+    asserted = _OPTION.sub(" ", draft)
+    for change in _BODY_CHANGE.finditer(asserted):
+        if change["person"] != "我" and not any(
+            observed["change"] == change["change"] and
+            (observed["person"] == "我" or (observed.start() == 0 and observed["person"] is None))
+            for row in evidence for observed in _BODY_CHANGE.finditer(row.value)
+        ):
+            unsupported.append(change["change"])
     for claim in claims:
         # Some reviewers copy an entity from the plan or tool result. Audit what the user will actually see.
         if claim.entity not in draft:
             continue
+        if claim.entity in candidates and claim.entity not in asserted:
+            continue
         index = claim.record_index
-        if index is None or not 0 <= index < len(evidence) or claim.entity not in evidence[index].value:
+        if index is None or not 0 <= index < len(evidence) or not _supports_claim(claim.entity, evidence[index].value):
             unsupported.append(claim.entity)
     return unsupported

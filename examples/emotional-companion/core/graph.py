@@ -359,7 +359,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         accuracy = 0
     if accuracy < 10:
         score = min(score, PASS_SCORE - 1)
-        instruction = f"无依据时只回复「{NO_RECORD}」。" if personal else "删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
+        instruction = (f"无依据时只回复「{NO_RECORD}」。" if personal else
+                       "从上一稿删除含无依据断言的分句，不要同义复述；保留其余有依据的回应。")
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
     if required is None and state.stored_turn and state.plan.care_scope == "skip" and not state.care_task:
         aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft)
