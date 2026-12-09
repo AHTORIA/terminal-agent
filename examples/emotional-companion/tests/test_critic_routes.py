@@ -11,6 +11,7 @@ from typing import Any, Sequence
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatResult
+from langchain_core.runnables import RunnableLambda
 from langgraph.runtime import Runtime
 from pydantic import Field
 
@@ -22,6 +23,41 @@ class ScriptedModel(GenericFakeChatModel):
     """仅替换模型服务，保留 LangChain 的结构化结果解析。"""
 
     requests: list[dict[str, Any]] = Field(default_factory=list)
+    # Explicit readings for fact tests. Unrelated routing fixtures contain no
+    # personal assertions; keep their scripted scoring and message order intact.
+    statement_spans: list[tuple[str, str, str | None]] = Field(default_factory=list)
+    standalone: bool = False
+
+    def with_structured_output(self, schema, **kwargs):
+        if getattr(schema, "__name__", "") == "TaskScope":
+            return RunnableLambda(lambda _: {"standalone": self.standalone})
+        if getattr(schema, "__name__", "") == "DraftStatements":
+            def extract(messages):
+                sentences = json.loads(messages[-1].content)["助手原句"]
+                kinds_by_sentence = []
+                for sentence in sentences.values():
+                    kinds = {mode for span, mode, _ in self.statement_spans if span in sentence}
+                    kinds_by_sentence.append("事实" if "assertion" in kinds else "开放问句" if "option" in kinds else "其他")
+                return {"kinds": kinds_by_sentence}
+
+            return RunnableLambda(extract)
+        if getattr(schema, "__name__", "") != "StatementAudit":
+            return super().with_structured_output(schema, **kwargs)
+
+        def read(messages):
+            payload = json.loads(messages[-1].content)
+            sentence, focus = payload["助手原文"], payload["核对片段"]
+            verdict, quote = "未断言", ""
+            for span, kind, source in self.statement_spans:
+                if span not in sentence or (focus and focus not in span and span not in focus):
+                    continue
+                if kind == "assertion":
+                    if source not in payload["用户原话"]:
+                        return {"verdict": "无据", "problem": span, "evidence": ""}
+                    verdict, quote = "有据", source
+            return {"verdict": verdict, "problem": "", "evidence": quote}
+
+        return RunnableLambda(read)
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> ScriptedModel:
         return self
