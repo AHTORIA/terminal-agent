@@ -105,10 +105,11 @@ class V4Tests(unittest.TestCase):
     def test_current_intent_controls_care_in_final_reply_and_database(self):
         seed = "我明天考高数"
         cases = [
-            ("pause", "先不聊考试了，帮我看这道题", "skip", "把题目发给我吧。", False),
+            ("pause", "先不聊考试了，帮我看这道题", "open_chat", "把题目发给我吧。", False),
             ("lesson", "帮我解释概率密度", "skip", "概率密度曲线在一个区间下的面积就是落在该区间的概率。", False),
             ("anxiety", "想到明天的高数考试，我还是有点慌", "same_topic", "明天要考高数了，你最担心哪一部分？", True),
-            ("hello", "我又来啦。", "open_chat", "欢迎回来。", True),
+            ("hello", "我又来啦。", "skip", "欢迎回来。", True),
+            ("hello_lesson", "我又来啦。帮我解释概率密度", "skip", "概率密度可以用面积来理解。", False),
         ]
         graph = build_graph()
         for user, message, scope, draft, expect_check_in in cases:
@@ -131,8 +132,27 @@ class V4Tests(unittest.TestCase):
                 else:
                     self.assertEqual((reply, rows), (draft, [(0, None)]))
 
+    def test_skipped_task_can_be_delivered_in_a_later_open_chat(self):
+        self.memory(self.state.model_copy(update={"turn_id": "seed", "user_input": "我明天考高数"}))
+        turn = TurnInput(user_id="a", turn_id="vent", user_input="和室友闹别扭了，我想讲讲。")
+        plan = structured("ResponsePlan", {**self.plan.model_dump(), "care_scope": "same_topic"})
+        memory = structured("MemoryProposal", {"facts": [], "lookup_terms": ["室友"]})
+        draft = "你们之间发生什么了？我在听。"
+        review = structured("DraftAssessment", {"base_score": 95, "max_characters": None, "comments": "通过"})
+        graph = build_graph()
+        reply = graph.invoke(turn, context=self.runtime(plan, memory, draft, review).context)["final_response"]
+        self.assertEqual(reply, draft)
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT cancelled, delivered_turn FROM companion_tasks").fetchall(), [(0, None)])
+        turn = TurnInput(user_id="a", turn_id="chat", user_input="今天想随便聊聊。")
+        plan = structured("ResponsePlan", {**self.plan.model_dump(), "care_scope": "open_chat"})
+        memory = structured("MemoryProposal", {"facts": [], "lookup_terms": []})
+        reply = graph.invoke(turn, context=self.runtime(plan, memory, "好呀。", review).context)["final_response"]
+        self.assertIn("我明天考高数", reply)
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT cancelled, delivered_turn FROM companion_tasks").fetchall(), [(0, "chat")])
+
     def test_conflicting_extraction_falls_back_through_public_cli_turn(self):
-        from core.graph import build_graph
         turn = TurnInput(user_id="a", turn_id="contradiction", user_input="我的代号是银杉。我的代号是花楸。")
         proposal = structured("MemoryProposal", {"facts": [{"key": "alias", "value": "银杉"},
                                                             {"key": "alias", "value": "花楸"}], "lookup_terms": []})

@@ -11,7 +11,8 @@ from .schema import AgentState, CareTask, DataConflict
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
 _ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
 _NON_ASSERTION = re.compile(r"他|她|听说|如果|假如|不考|不去|取消|别记|不记|不要记|据说|是否|可能|[吗？?]")
-_PAUSE = re.compile(r"先别|别提|不想聊|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
+_PAUSE = re.compile(r"先别|别提|不想聊|先不聊|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
+_RETURN_GREETING = re.compile(r"我又?回?来[了啦][。！!~～]*")
 
 
 def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> list[CareTask]:
@@ -56,16 +57,22 @@ def retire_task(db: sqlite3.Connection, state: AgentState) -> None:
 
 
 def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
+    scope = state.plan.care_scope if state.plan else "skip"
+    open_chat = scope == "open_chat" or _RETURN_GREETING.fullmatch(state.user_input.strip()) is not None
+    topic_keys = {memory.key for memory in state.retrieved_memories} if scope == "same_topic" else set()
+    if _PAUSE.search(state.user_input) or (not open_chat and not topic_keys):
+        return None
     with closing(sqlite3.connect(path)) as db:
-        row = db.execute(
+        rows = db.execute(
             """SELECT t.key,f.value,f.source_turn_id,t.due_on FROM companion_tasks t
                JOIN memory_facts f ON f.user_id=t.user_id AND f.key=t.key
                WHERE t.user_id=? AND t.cancelled=0 AND f.source_turn_id<>? AND t.due_on BETWEEN ? AND ?
-               AND (t.delivered_turn IS NULL OR t.delivered_turn=?) ORDER BY t.due_on,t.key LIMIT 1""",
+               AND (t.delivered_turn IS NULL OR t.delivered_turn=?) ORDER BY t.due_on,t.key""",
             (state.user_id, state.turn_id, today.isoformat(), (today+timedelta(days=1)).isoformat(), state.turn_id),
-        ).fetchone()
-    if row and not _PAUSE.search(state.user_input):
-        return CareTask(key=row[0], quote=row[1], source_turn_id=row[2], due_on=row[3])
+        )
+        for key, quote, source_turn, due_on in rows:
+            if open_chat or key in topic_keys:
+                return CareTask(key=key, quote=quote, source_turn_id=source_turn, due_on=due_on)
     return None
 
 
