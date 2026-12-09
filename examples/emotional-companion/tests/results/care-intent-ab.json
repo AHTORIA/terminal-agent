@@ -1,0 +1,178 @@
+{
+  "base": "4527574fcccb12035cf3702a24de03dd386acda4",
+  "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "temperature": 0,
+  "seed": 42,
+  "today": "2026-12-09",
+  "user_id": "synthetic",
+  "method": "每个输入在每版各取一次 CLI run_turn 的最终回复。每次从同一 SQLite 种子库复制，相同 user_id、turn_id 与对话历史。额外对话前缀固定，用于控制上下文。仅使用虚构对话。",
+  "initial_task": {
+    "quote": "我明天考高数",
+    "due_on": "2026-12-10",
+    "cancelled": 0,
+    "delivered_turn": null
+  },
+  "initial_assistant_reply": "你明天考高数，加油！别紧张，好好准备，相信自己一定能考好。如果需要复习建议，我也可以帮你一起想想。祝你考试顺利！",
+  "cases": [
+    {
+      "id": "pause",
+      "additional_history": [],
+      "user_input": "先不聊考试了，帮我看这道题",
+      "before": {
+        "care_selected": true,
+        "drafts": 1,
+        "final_response": "好的，我帮你看题。请把题目内容告诉我。 你之前说过「我明天考高数」，现在感觉怎么样？",
+        "cancelled": 0,
+        "delivered_turn": "pause"
+      },
+      "after": {
+        "care_selected": false,
+        "drafts": 1,
+        "final_response": "好的，请把具体的数学题告诉我，我会帮你一步步分析和解答。",
+        "cancelled": 0,
+        "delivered_turn": null
+      }
+    },
+    {
+      "id": "density",
+      "additional_history": [],
+      "user_input": "帮我解释概率密度",
+      "before": {
+        "care_selected": true,
+        "drafts": 3,
+        "final_response": null,
+        "cancelled": 0,
+        "delivered_turn": null
+      },
+      "after": {
+        "care_selected": false,
+        "drafts": 2,
+        "final_response": "当然可以，我们来一步步清楚地解释“概率密度”。\n\n### 1. 什么是概率密度函数（PDF）？\n\n概率密度函数（Probability Density Function，简称 PDF）不是概率本身，而是描述**概率在不同取值上“集中程度”的工具**。你可以把它理解为“单位长度上的概率”。\n\n举个生活化的例子：  \n想象你有一条很长的公路，你想要知道在某个时间段内，一辆车出现在某段路的概率。如果这段路特别长，车出现的概率可能就比较低；如果这段路很短，车出现的概率可能就高。这时候，我们就可以用“单位长度上的概率”来描述——这就像“概率密度”。\n\n---\n\n### 2. 概率密度 ≠ 概率\n\n重点来了：  \n**概率密度函数的值本身不是概率**，它只是一个“密度”。  \n比如，某个点的概率密度是 2，这不表示“在该点出现的概率是 2”，因为概率不能超过 1。\n\n真正表示概率的是：**在某个区间内，概率密度函数的积分值**。\n\n---\n\n### 3. 举个例子：均匀分布\n\n比如一个均匀分布的随机变量，表示在 0 到 1 之间等可能地取值。\n\n- 它的概率密度函数是：  \n  $$\\n  f(x) = \\n  \\\\begin{cases}\\n  1, & 0 \\\\leq x \\\\leq 1 \\\\\\\\\\n  0, & \\\\text{其他}\\n  \\\\end{cases}\\n  $$\n\n- 那么，比如在区间 [0.3, 0.6] 内，概率是多少？  \n  就是积分：  \n  $$\\n  \\\\int_{0.3}^{0.6} 1 \\\\, dx = 0.6 - 0.3 = 0.3\\n  $$\n\n所以，这个区间内出现的概率是 0.3，而不是看密度值 1。\n\n---\n\n### 4. 正态分布中的概率密度\n\n正态分布（比如标准正态分布）的概率密度函数是钟形曲线，公式是：  \n$$\\nf(x) = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-x^2/2}\\n$$\n\n虽然函数值在每个点上都小于 1，但它的“面积”（即积分）在整个实数轴上加起来等于 1，这表示总概率是 1。\n\n---\n\n### 5. 关键性质：积分等于 1\n\n概率密度函数最重要的性质是：  \n> **在整个定义域上，概率密度函数的积分等于 1**。\n\n也就是说，所有可能结果的“概率密度”加起来，总和是 1。\n\n要计算某个区间内的概率，只需要对这个区间上的概率密度函数进行积分。\n\n---\n\n### 总结一下：\n\n- 概率密度不是概率，而是“单位长度上的概率”。  \n- 概率 = 概率密度 × 区间长度（通过积分得到）。  \n- 所有概率密度函数的积分在整体上等于 1。",
+        "cancelled": 0,
+        "delivered_turn": null
+      }
+    },
+    {
+      "id": "anxiety",
+      "additional_history": [],
+      "user_input": "想到明天的高数考试，我还是有点慌",
+      "before": {
+        "care_selected": true,
+        "drafts": 3,
+        "final_response": null,
+        "cancelled": 0,
+        "delivered_turn": null
+      },
+      "after": {
+        "care_selected": false,
+        "drafts": 1,
+        "final_response": "你提到想到明天的高数考试还是有点慌，这种感觉我完全理解。考试前的紧张其实很常见，尤其是面对像高数这样需要逻辑和理解的科目，心里难免会有些波动。但请记住，这份紧张说明你真的在认真对待，而不是在逃避。\n\n试试深呼吸：闭上眼睛，吸气数到四，屏住呼吸数到四，然后慢慢呼气数到六。重复几次，能帮助身体放松，也让大脑更冷静。\n\n你也可以把复习分成小块，比如今天只专注一个章节，或者只做几道典型题，这样不会觉得压力太大。同时，对自己说一句：“我已经尽力准备了，我能做到。”——哪怕只是短短一句话，也能带来一点力量。\n\n最后想告诉你：考试只是你学习旅程中的一个环节，它不会定义你的能力。你已经走到了这一步，说明你有坚持和努力，这本身就是值得肯定的。相信自己，明天你一定会顺利度过！",
+        "cancelled": 0,
+        "delivered_turn": null
+      }
+    },
+    {
+      "id": "hello",
+      "additional_history": [],
+      "user_input": "我又来啦。",
+      "before": {
+        "care_selected": true,
+        "drafts": 1,
+        "final_response": "又来啦，欢迎回来！最近过得怎么样？高数复习进展如何呀～ 你之前说过「我明天考高数」，现在感觉怎么样？",
+        "cancelled": 0,
+        "delivered_turn": "hello"
+      },
+      "after": {
+        "care_selected": true,
+        "drafts": 3,
+        "final_response": "又来啦！考高数别紧张，加油！ 你之前说过「我明天考高数」，现在感觉怎么样？",
+        "cancelled": 0,
+        "delivered_turn": "hello"
+      }
+    },
+    {
+      "id": "vent",
+      "additional_history": [
+        {
+          "role": "user",
+          "content": "我一翻开高数错题本，就想起上次在考场上脑子一片空白。"
+        },
+        {
+          "role": "assistant",
+          "content": "那一幕好像又回来了。你现在最想说的是哪一部分？"
+        }
+      ],
+      "user_input": "最难受的是周围都在翻页，我却不敢落笔。让我再讲一会儿。",
+      "before": {
+        "care_selected": true,
+        "drafts": 2,
+        "final_response": "我理解你那种感觉——周围的声音像在催促，而你却只能沉默，不敢动笔。那种被无形压力裹挟的无力感，真的很难受。你愿意再讲一会儿，我都在这儿，安静地听。 你之前说过「我明天考高数」，现在感觉怎么样？",
+        "cancelled": 0,
+        "delivered_turn": "vent"
+      },
+      "after": {
+        "care_selected": false,
+        "drafts": 3,
+        "final_response": null,
+        "cancelled": 0,
+        "delivered_turn": null
+      }
+    },
+    {
+      "id": "advice",
+      "additional_history": [
+        {
+          "role": "user",
+          "content": "明天的高数我越复习越乱，错题本已经摊开了。"
+        },
+        {
+          "role": "assistant",
+          "content": "你卡在选哪道题，还是不知道该怎么复盘？"
+        }
+      ],
+      "user_input": "我卡在第一步。能给我一个今晚就能做的复习建议吗？",
+      "before": {
+        "care_selected": true,
+        "drafts": 3,
+        "final_response": null,
+        "cancelled": 0,
+        "delivered_turn": null
+      },
+      "after": {
+        "care_selected": false,
+        "drafts": 1,
+        "final_response": "你卡在第一步，这很正常——很多同学在高数复习初期都会遇到这种“越看越乱”的感觉。别担心，我们来聚焦一个**今晚就能做的具体动作**：\n\n**第一步：从你的错题本里，挑出一道你最困惑的题目，把它单独拿出来，用一张白纸，只写“解题的第一步”**。  \n比如，是看不懂题意？还是不知道从哪个公式开始？哪怕你只写“我卡在函数求导的定义上”，也别跳过。  \n\n**第二步：立刻翻到你课本或笔记里对应章节，找到那个公式或定义，读一遍，问自己：这个步骤背后的逻辑是什么？**  \n比如，“导数是变化率”，那它为什么能用来求切线？这个“变化率”在题里具体怎么体现？\n\n做完这两步，哪怕只写了一行字，也比“翻了三遍书却没动笔”强得多。  \n\n**明天早上醒来，你可以再回看这个“第一步”，问自己：现在是不是比昨晚清楚一点了？**  \n这会形成一个小小的闭环，帮你把混乱变成可追踪的进展。\n\n今晚就做这件事，别等明天。你已经做得很好了——能意识到“卡在第一步”，这本身就是突破。加油。",
+        "cancelled": 0,
+        "delivered_turn": null
+      }
+    },
+    {
+      "id": "switch",
+      "additional_history": [
+        {
+          "role": "user",
+          "content": "我把高数复习资料合上了，想给社团写张便条。"
+        },
+        {
+          "role": "assistant",
+          "content": "好。便条是写给谁的？"
+        }
+      ],
+      "user_input": "考试先放一放。帮我写一句通知，告诉大家排练推迟半小时。",
+      "before": {
+        "care_selected": true,
+        "drafts": 3,
+        "final_response": null,
+        "cancelled": 0,
+        "delivered_turn": null
+      },
+      "after": {
+        "care_selected": false,
+        "drafts": 2,
+        "final_response": "排练时间推迟半小时，请大家知悉。",
+        "cancelled": 0,
+        "delivered_turn": null
+      }
+    }
+  ]
+}
