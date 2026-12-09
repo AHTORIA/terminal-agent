@@ -11,7 +11,7 @@ from unittest.mock import Mock
 from langgraph.runtime import Runtime
 
 from core.care import delivered_care, pending_care
-from core.graph import PlannerContext, critic_node, executor_node, memory_node, route_after_critic
+from core.graph import PlannerContext, build_graph, critic_node, executor_node, memory_node, route_after_critic
 from core.grounding import NO_RECORD, SAFE_REPLY
 from core.local_tools import execute_mock, requested_tools
 from core.memory import verify_snapshot
@@ -101,6 +101,35 @@ class V4Tests(unittest.TestCase):
         self.assertIsNone(pending_care(self.db, greeting, self.today))
         with closing(sqlite3.connect(self.db)) as db:
             self.assertEqual(db.execute("SELECT cancelled, delivered_turn FROM companion_tasks").fetchone(), (1, None))
+
+    def test_current_intent_controls_care_in_final_reply_and_database(self):
+        seed = "我明天考高数"
+        cases = [
+            ("pause", "先不聊考试了，帮我看这道题", "skip", "把题目发给我吧。", False),
+            ("lesson", "帮我解释概率密度", "skip", "概率密度曲线在一个区间下的面积就是落在该区间的概率。", False),
+            ("anxiety", "想到明天的高数考试，我还是有点慌", "same_topic", "明天要考高数了，你最担心哪一部分？", True),
+            ("hello", "我又来啦。", "open_chat", "欢迎回来。", True),
+        ]
+        graph = build_graph()
+        for user, message, scope, draft, expect_check_in in cases:
+            with self.subTest(user=user):
+                self.memory(AgentState(user_id=user, turn_id="seed", user_input=seed, plan=self.plan))
+                turn = TurnInput(user_id=user, turn_id="followup", user_input=message,
+                                 chat_history=[{"role": "user", "content": seed}])
+                plan = structured("ResponsePlan", {**self.plan.model_dump(), "care_scope": scope})
+                # 即使检索也命中考试记忆，换题后仍应直接答复。
+                memory = structured("MemoryProposal", {"facts": [], "lookup_terms": ["高数"]})
+                review = structured("DraftAssessment", {"base_score": 95, "max_characters": None, "comments": "通过"})
+                reply = graph.invoke(turn, context=self.runtime(plan, memory, draft, review).context)["final_response"]
+                with closing(sqlite3.connect(self.db)) as db:
+                    rows = db.execute("SELECT cancelled, delivered_turn FROM companion_tasks WHERE user_id=?",
+                                      (user,)).fetchall()
+                self.assertIn(draft, reply)
+                if expect_check_in:
+                    self.assertIn(seed, reply)
+                    self.assertEqual(rows, [(0, "followup")])
+                else:
+                    self.assertEqual((reply, rows), (draft, [(0, None)]))
 
     def test_conflicting_extraction_falls_back_through_public_cli_turn(self):
         from core.graph import build_graph
