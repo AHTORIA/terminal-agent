@@ -15,7 +15,7 @@ A useful first experiment takes two sessions. Tell the assistant “I prefer sho
 
 **Echo Studio** brings the V4 graph into the browser with session-isolated SQLite memory, live node events, and typewriter playback after review. [Web entry point](app.py) · [Deploy on Streamlit Community Cloud with screenshots (中文)](docs/streamlit-cloud.md)
 
-在聊天页发送「今天想听帕萨卡利亚」，回复下方会出现原生播放器。接着说「直接听」即可继续使用同一首录音，点 ▶ 后开始播放。网页随项目提供一首完整的弦乐二重奏，也可用「听首歌」打开。[录音来源与授权](assets/audio/README.md)
+点击「听首歌」，应用会先问「你想听哪一首？」。输入「帕萨卡利亚」后，点回复下方的 ▶ 即可播放。也可以直接发送「今天想听帕萨卡利亚」。在同一对话里说「再放一遍」会调出自己上次点的歌。打开新会话或点击「新对话」后需要重新选歌。[录音来源与授权](assets/audio/README.md)
 
 在侧栏展开「导入聊天记录」，可粘贴「说话人：内容」文本或上传 UTF-8 TXT / JSON。JSON 支持消息数组和含 `messages` 数组的对象，每条消息使用 `role/content` 或 `speaker/text`。单次最多 300 条、12,000 字。导入后可以追问、总结或请助手草拟回复，回答会附上原说话人与引文。启用参考时，记录会随提问发送给已配置的模型，仅保留在当前网页会话。关闭参考可恢复普通聊天；移除记录或开始新对话会解除关联。历史引用不会写入 SQLite 的个人记忆。
 
