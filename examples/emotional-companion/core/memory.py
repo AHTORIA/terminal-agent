@@ -6,10 +6,11 @@ import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
-from pydantic import BaseModel, Field, TypeAdapter
+from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .schema import AgentState, MemoryEntity, MemoryUpdate, Text
 
@@ -22,6 +23,14 @@ class ExtractedFact(BaseModel):
 class MemoryProposal(BaseModel):
     facts: list[ExtractedFact]
     lookup_terms: list[Text] = Field(max_length=12)
+
+    @field_validator("facts", mode="before")
+    @classmethod
+    def skip_missing_quotes(cls, facts: Any) -> Any:
+        # 空引文会使整批结构化输出无法解析。其他字段仍按原有契约校验。
+        if isinstance(facts, list):
+            return [fact for fact in facts if not (isinstance(fact, dict) and fact.get("value") in (None, ""))]
+        return facts
 
 
 _MEMORY_PROMPT = """你负责提取本轮用户明确陈述的、对后续对话有用的事实，并为本次回复拟定记忆检索词。
@@ -48,8 +57,10 @@ _OWNER = re.compile(r"(?:(?:更正|更新|请记住)[：:]\s*)?(《[^《》\r\n]
 _ASKED_ATTRIBUTE = re.compile(r"哪(?:里|儿|个|一|天|位|间|座)|何时|何处|什么|几[点号日月]|多少|是否|吗\s*$")
 _TEMPORARY_STYLE = re.compile(
     r"(?:这一?轮|本轮|这次|本次).{0,12}(?:叫我|喊我|称呼我|回复(?:最多|不|要|只|时|限制|简短|详细)"
-    r"|回答(?:最多|不|要|只|时)|字数|只回|[多少]说)"
+    r"|回答(?:最多|不|要|只|时)|字数|只回|[多少]说|一句话就(?:好|行|够))"
 )
+_ONE_SENTENCE = re.compile(r"(?:请)?(?:用)?一句话(?:回答|回复|说完)?就(?:好|行|够)(?:了)?")
+_ONGOING_REPLY = re.compile(r"(?:以后|今后|每次|平时|平常|默认|长期)(?:$|.{0,12}(?:回复|回答|回我))")
 _NAME_ACTION = re.compile(r"叫我|喊我|称呼我|我叫|我的(?:昵称|名字|称呼)(?:是|改为)")
 _NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)")
 
@@ -99,18 +110,30 @@ def _extract(
     proposal = MemoryProposal.model_validate(result)
     by_key: dict[tuple[str, str], MemoryEntity] = {}
     terms = dict.fromkeys(term.strip().lower() for term in proposal.lookup_terms if term.strip())
-    clauses = [c.strip() for c in re.split(r"[，,。！？!?；;\n]", state.user_input) if c.strip()]
+    clauses: list[str] = []
+    temporary: list[str] = []
+    durable_clauses: list[str] = []
+    for sentence in re.split(r"[。！？!?；;\n]", state.user_input):
+        previous = ""
+        for clause in (part.strip() for part in re.split(r"[，,]", sentence)):
+            if not clause:
+                continue
+            clauses.append(clause)
+            # “一句话就好”默认只限本次；“以后回复时，一句话就好”有明确长期语境。
+            if _TEMPORARY_STYLE.search(clause) or (_ONE_SENTENCE.fullmatch(clause) and not _ONGOING_REPLY.search(previous)):
+                temporary.append(clause)
+            elif not _NAME_LOOKUP.search(clause):
+                durable_clauses.append(clause)
+            previous = clause
     # 名称可能本身含疑问词（如《哪吒》）。在标题以外识别用户正在询问的属性。
     title_questions = [c for c in clauses if _TITLE.search(c) and _ASKED_ATTRIBUTE.search(_TITLE.sub("", c))]
-    temporary = [c for c in clauses if _TEMPORARY_STYLE.search(c)]
     lookup_name = any(_NAME_LOOKUP.search(c) for c in clauses)
     if lookup_name:
         terms["preferred_name"] = None
     guarded_name = lookup_name or any(_NAME_ACTION.search(c) for c in temporary)
-    durable_clauses = [c for c in clauses if c not in temporary and not _NAME_LOOKUP.search(c)]
     for fact in proposal.facts:
         if not fact.value.strip():
-            raise ValueError("提取的记忆缺少本轮用户原文依据")
+            continue
         # 有些结构化输出会显式填入空字段。保留用户确实说过的同名字面值。
         if fact.value.strip().casefold() in {"none", "null", "n/a"} and fact.value not in state.user_input:
             continue
@@ -138,8 +161,8 @@ def _extract(
             ).fetchone()
             if prior is not None:
                 terms[fact.key] = None
-                continue
-            raise ValueError("提取的记忆缺少本轮用户原文依据")
+            # 当前用户原话无法支持新增或覆盖。继续检查同批的下一条候选。
+            continue
         value = fact.value
         owner = _title_owner(fact.key, value)
         if not owner:

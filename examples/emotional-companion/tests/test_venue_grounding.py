@@ -1,12 +1,13 @@
 import json
 import unittest
 from typing import Any
+from unittest.mock import patch
 
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langgraph.runtime import Runtime
 
-from core.graph import PlannerContext, critic_node, route_after_critic
+from core.graph import PlannerContext, critic_node, executor_node, route_after_critic
 from core.schema import AgentState
 from probe_venue_grounding import BASELINE
 from test_critic_routes import ScriptedModel, structured
@@ -51,6 +52,9 @@ class VenueTests(unittest.TestCase):
     def test_empty_evidence_neutral_vs_leading_question(self) -> None:
         for draft, claims, expected in [
             ("我没有《松风》的场地记录，你能确认一下吗？", ["未记录"], "approved"),
+            ("《松风》答辩厅号未知，请确认。", ["未知"], "approved"),
+            ("《松风》答辩厅号暂无记录，您能否确认一下？", ["答辩厅号"], "approved"),
+            ("《松风》答辩厅号暂未确认，可能在303厅，能确认吗？", [], "rewrite"),
             ("会不会在303厅？能确认吗？", [], "rewrite"),
             ("可能在北京，能确认吗？", [], "rewrite"),
             ("是海湾酒店吗？我不确定。", ["海湾酒店"], "rewrite"),
@@ -60,6 +64,19 @@ class VenueTests(unittest.TestCase):
                                    draft_count=1, plan=self.baseline["plan"], draft_response=draft)
                 _, route, _ = self.review(state, claims)
                 self.assertEqual(route, expected)
+
+    def test_executor_clarification_instruction_uses_the_same_venue_evidence(self) -> None:
+        question = self.baseline["question"]
+        current, other = self.baseline["cases"][0]["retrieved_memories"]
+        for text, memory, clarify in [(question, [], True), (question, [other], True),
+                                      (question, [current], False), (question + "只回收到", [], False)]:
+            with self.subTest(text=text, memory=memory):
+                state = AgentState(user_id="demo", turn_id="q", user_input=text,
+                                   plan=self.baseline["plan"], retrieved_memories=memory)
+                model = ScriptedModel(messages=iter([]))
+                with patch.object(ScriptedModel, "invoke", return_value=AIMessage(content="收到")) as invoke:
+                    executor_node(state, Runtime(context=PlannerContext(model)))
+                self.assertEqual("没有查到所问项目的场地记录" in invoke.call_args.args[0][0].content, clarify)
 
     def test_correction_wins_and_questions_are_not_sources(self) -> None:
         user_input = "《松风》的展览场地从竹厅改到枫厅。《松风》的场地在哪里？"

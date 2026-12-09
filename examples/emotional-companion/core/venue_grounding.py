@@ -29,6 +29,10 @@ _UNCERTAIN = re.compile(r"还没|尚未|未定|待定|不确定|不清楚|不知
 # Ignore generic venue vocabulary in clarification questions, keeping named/numbered rooms.
 _GENERIC = re.compile(r"哪(?:个|一间|一个|栋|间|座)?(?:大厅|场馆|会场|展厅|教室|厅|馆|楼|室)|场馆|会场")
 _NAMED_ROOM = re.compile(r"[\w-]+(?:厅|馆|楼|室|酒店|广场|大厦)")
+_MISSING_HALL_NUMBER = re.compile(
+    r"(?:答辩的?|具体的?|(?<=的)|(?<![\w-]))厅号(?:目前|暂时|暂|尚)?"
+    r"(?:未知|不详|未确认|未确定|没有记录|无记录)"
+)
 _LOCATION_GUESS = re.compile(r"(?:^|[，,。；;]|可能|大概|也许|答辩|场地|地点|安排|定|是)在(?!哪|何处)\w+")
 
 
@@ -88,17 +92,19 @@ def venue_evidence(state: AgentState, title: str, history: list[dict[str, str]])
 def venue_revision(title: str, draft: str, claims: list[VenueClaim], evidence: list[dict[str, str]]) -> str | None:
     places = {item["venue"] for item in evidence}
     text = draft.replace(title, "")
+    # “答辩厅号未知”描述缺失的属性。仍须核对这句话后面可能出现的具体厅名。
+    claim_text = _MISSING_HALL_NUMBER.sub("", text)
     # A tool response may invent a claim/extract the project title even from a neutral clarification.
     # Only a span that actually names a venue in the draft can be a citation candidate.
-    claims = [c for c in claims if c.venue in text and not re.fullmatch(_LOCATION, c.venue)]
+    claims = [c for c in claims if c.venue in claim_text and not re.fullmatch(_LOCATION, c.venue)]
     if len(places) == 1 and claims:
         place, = places
         supported = all(c.evidence_index is not None and 0 <= c.evidence_index < len(evidence)
                         and c.venue == evidence[c.evidence_index]["venue"] for c in claims)
         negated = re.search(r"(?:不在|不是|并非|不再是|不再在)\s*" + re.escape(place), text)
-        if supported and not negated and not _NAMED_ROOM.search(_GENERIC.sub("", text.replace(place, ""))):
+        if supported and not negated and not _NAMED_ROOM.search(_GENERIC.sub("", claim_text.replace(place, ""))):
             return None
-    if (not claims and _UNCERTAIN.search(text) and not _NAMED_ROOM.search(_GENERIC.sub("", text))
+    if (not claims and (_UNCERTAIN.search(text) or claim_text != text) and not _NAMED_ROOM.search(_GENERIC.sub("", claim_text))
             and not _LOCATION_GUESS.search(text)):
         return None
     if len(places) == 1:

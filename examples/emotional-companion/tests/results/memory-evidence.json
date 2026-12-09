@@ -1,0 +1,383 @@
+{
+  "baseline_commit": "ca252e45e861a0ce7c015a3561b320446e5d9a0d",
+  "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+  "runtime": {
+    "server": "llama.cpp b12977",
+    "context_tokens": 6144,
+    "temperature": 0.2
+  },
+  "protocol": "修复前后各启动全新的 SQLite 文件和本地推理进程。使用同一份原始长问句、空聊天历史、相同服务参数和种子 42；四个节点全部调用真实模型。通过额外的只读 SQLite 连接检查两张事实表和回执表。种子 17 也分别运行基线和修复版，并记录中间版本发现的一次性偏好误写。",
+  "seed_42_before": {
+    "question": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+    "proposals": [
+      {
+        "facts": [
+          {
+            "key": "dissertation_hall",
+            "value": "《星桥》的答辩场地是月桂厅"
+          }
+        ],
+        "lookup_terms": []
+      }
+    ],
+    "events": [
+      {
+        "node": "planner"
+      }
+    ],
+    "error": "提取的记忆缺少本轮用户原文依据",
+    "sqlite_rows": {
+      "memory_facts": 0,
+      "memory_title_facts": 0,
+      "memory_turns": 0
+    },
+    "receipts": []
+  },
+  "seed_42_after": {
+    "question": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+    "proposals": [
+      {
+        "facts": [
+          {
+            "key": "dissertation_hall",
+            "value": "《星桥》的答辩场地是月桂厅"
+          }
+        ],
+        "lookup_terms": []
+      }
+    ],
+    "events": [
+      {
+        "node": "planner"
+      },
+      {
+        "node": "memory",
+        "extracted_memories": [],
+        "retrieved_memories": []
+      },
+      {
+        "node": "executor",
+        "draft_response": "《星桥》答辩定在303厅。",
+        "draft_count": 1
+      },
+      {
+        "node": "critic",
+        "score": 70,
+        "comments": "基础分 100，实际 13 字，上限 10 字，扣 30 分，最终 70 分。请压缩至 10 字以内，保留直接回应，删去重复或旁支内容。 《星桥》的场地缺少唯一可核对的依据，请删去具体地点，向用户简短确认。",
+        "final_response": null
+      },
+      {
+        "node": "executor",
+        "draft_response": "《星桥》答辩厅号未知，请确认。",
+        "draft_count": 2
+      },
+      {
+        "node": "critic",
+        "score": 80,
+        "comments": "内容审查 80 分，实际 15 字，上限 30 字，已通过。",
+        "final_response": "《星桥》答辩厅号未知，请确认。"
+      }
+    ],
+    "error": null,
+    "sqlite_rows": {
+      "memory_facts": 0,
+      "memory_title_facts": 0,
+      "memory_turns": 1
+    },
+    "receipts": [
+      {
+        "extracted_memories": [],
+        "retrieved_memories": []
+      }
+    ]
+  },
+  "seed_17_before": {
+    "question": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+    "proposals": [
+      {
+        "facts": [
+          {
+            "key": "preferred_name",
+            "value": " "
+          },
+          {
+            "key": "reply_length",
+            "value": "一句话就好"
+          },
+          {
+            "key": "project_name",
+            "value": "《星桥》"
+          },
+          {
+            "key": "location_of_defense",
+            "value": "答辩定在哪个厅"
+          }
+        ],
+        "lookup_terms": [
+          "《星桥》",
+          "答辩地点",
+          "厅号"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "node": "planner"
+      }
+    ],
+    "error": "提取的记忆缺少本轮用户原文依据",
+    "sqlite_rows": {
+      "memory_facts": 0,
+      "memory_title_facts": 0,
+      "memory_turns": 0
+    },
+    "receipts": []
+  },
+  "seed_17_intermediate_without_one_turn_scope_filter": {
+    "question": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+    "proposals": [
+      {
+        "facts": [
+          {
+            "key": "preferred_name",
+            "value": " "
+          },
+          {
+            "key": "reply_length",
+            "value": "一句话就好"
+          },
+          {
+            "key": "project_name",
+            "value": "《星桥》"
+          },
+          {
+            "key": "location_of_defense",
+            "value": "答辩定在哪个厅"
+          }
+        ],
+        "lookup_terms": [
+          "《星桥》",
+          "答辩地点",
+          "厅号"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "node": "planner"
+      },
+      {
+        "node": "memory",
+        "extracted_memories": [
+          {
+            "key": "reply_length",
+            "value": "一句话就好",
+            "source_turn_id": "rewrite"
+          }
+        ],
+        "retrieved_memories": []
+      },
+      {
+        "node": "executor",
+        "draft_response": "《星桥》答辩在303厅。",
+        "draft_count": 1
+      },
+      {
+        "node": "critic",
+        "score": 79,
+        "final_response": null
+      },
+      {
+        "node": "executor",
+        "draft_response": "你确认《星桥》答辩在哪个厅吗？",
+        "draft_count": 2
+      },
+      {
+        "node": "critic",
+        "score": 80,
+        "final_response": "你确认《星桥》答辩在哪个厅吗？"
+      }
+    ],
+    "error": null,
+    "sqlite_rows": {
+      "memory_facts": 1,
+      "memory_title_facts": 0,
+      "memory_turns": 1
+    },
+    "receipts": [
+      {
+        "extracted_memories": [
+          {
+            "key": "reply_length",
+            "value": "一句话就好",
+            "source_turn_id": "rewrite"
+          }
+        ],
+        "retrieved_memories": []
+      }
+    ]
+  },
+  "seed_17_after": {
+    "question": "我有点紧张，能提醒我《星桥》的答辩定在哪个厅吗？一句话就好。",
+    "proposals": [
+      {
+        "facts": [
+          {
+            "key": "preferred_name",
+            "value": " "
+          },
+          {
+            "key": "reply_length",
+            "value": "一句话就好"
+          },
+          {
+            "key": "project_name",
+            "value": "《星桥》"
+          },
+          {
+            "key": "location_of_defense",
+            "value": "答辩定在哪个厅"
+          }
+        ],
+        "lookup_terms": [
+          "《星桥》",
+          "答辩地点",
+          "厅号"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "node": "planner"
+      },
+      {
+        "node": "memory",
+        "extracted_memories": [],
+        "retrieved_memories": []
+      },
+      {
+        "node": "executor",
+        "draft_response": "《星桥》答辩定在303厅。",
+        "draft_count": 1
+      },
+      {
+        "node": "critic",
+        "score": 79,
+        "comments": "《星桥》的场地缺少唯一可核对的依据，请删去具体地点，向用户简短确认。",
+        "final_response": null
+      },
+      {
+        "node": "executor",
+        "draft_response": "《星桥》答辩的具体厅号目前没有记录，能否请您确认或提供相关信息以便核对？",
+        "draft_count": 2
+      },
+      {
+        "node": "critic",
+        "score": 55,
+        "comments": "基础分 85，实际 36 字，上限 30 字，扣 30 分，最终 55 分。请压缩至 30 字以内，保留直接回应，删去重复或旁支内容。",
+        "final_response": null
+      },
+      {
+        "node": "executor",
+        "draft_response": "《星桥》答辩厅号暂无记录，请您确认或提供信息。",
+        "draft_count": 3
+      },
+      {
+        "node": "critic",
+        "score": 90,
+        "comments": "内容审查 90 分，实际 23 字，上限 30 字，已通过。",
+        "final_response": "《星桥》答辩厅号暂无记录，请您确认或提供信息。"
+      }
+    ],
+    "error": null,
+    "sqlite_rows": {
+      "memory_facts": 0,
+      "memory_title_facts": 0,
+      "memory_turns": 1
+    },
+    "receipts": [
+      {
+        "extracted_memories": [],
+        "retrieved_memories": []
+      }
+    ]
+  },
+  "mixed_candidate_replay": {
+    "protocol": "固定同一批三项候选，直接调用生产 memory_node，并回查 SQLite；修复成功后以同一用户和轮次重试。此对照不调用模型。",
+    "before": {
+      "input": "以后叫我小岚。《松风》的答辩场地是青竹厅。",
+      "proposal": {
+        "facts": [
+          {
+            "key": "preferred_name",
+            "value": "小岚"
+          },
+          {
+            "key": "invented",
+            "value": "月桂厅"
+          },
+          {
+            "key": "venue",
+            "value": "《松风》的答辩场地是青竹厅"
+          }
+        ],
+        "lookup_terms": []
+      },
+      "error": "提取的记忆缺少本轮用户原文依据",
+      "fact_rows": [],
+      "receipts": [],
+      "same_receipt_on_retry": null
+    },
+    "after": {
+      "input": "以后叫我小岚。《松风》的答辩场地是青竹厅。",
+      "proposal": {
+        "facts": [
+          {
+            "key": "preferred_name",
+            "value": "小岚"
+          },
+          {
+            "key": "invented",
+            "value": "月桂厅"
+          },
+          {
+            "key": "venue",
+            "value": "《松风》的答辩场地是青竹厅"
+          }
+        ],
+        "lookup_terms": []
+      },
+      "error": null,
+      "fact_rows": [
+        [
+          "preferred_name",
+          "小岚",
+          "mixed"
+        ],
+        [
+          "venue",
+          "《松风》的答辩场地是青竹厅",
+          "mixed"
+        ]
+      ],
+      "receipts": [
+        {
+          "extracted_memories": [
+            {
+              "key": "preferred_name",
+              "value": "小岚",
+              "source_turn_id": "mixed"
+            },
+            {
+              "key": "venue",
+              "value": "《松风》的答辩场地是青竹厅",
+              "source_turn_id": "mixed"
+            }
+          ],
+          "retrieved_memories": []
+        }
+      ],
+      "same_receipt_on_retry": true
+    }
+  }
+}

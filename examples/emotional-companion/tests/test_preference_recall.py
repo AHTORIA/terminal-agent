@@ -64,6 +64,17 @@ class PreferenceRecallTests(unittest.TestCase):
         self.assertEqual([m.key for m in ranked], ["topic_5", "topic_0", "topic_1", "topic_2", "topic_3"])
         self.assertEqual([m.key for m in reserved], ["reply_length", *(m.key for m in ranked[:4])])
 
+    def test_unquoted_prior_value_only_recalls_the_current_users_original_record(self) -> None:
+        self.step("A", "seed", {"topic": "喜欢看星星"}, [])
+        self.step("B", "seed", {"pet_name": "团子"}, [])
+        proposal = {"topic": "星星", "pet_name": "团子", "preferred_name": "小岚"}
+        update = self.step("A", "query", proposal, [], "以后叫我小岚。你还记得我的喜好吗？")
+        self.assertEqual([(m.key, m.value) for m in update["extracted_memories"]], [("preferred_name", "小岚")])
+        self.assertEqual([(m.key, m.value, m.source_turn_id) for m in update["retrieved_memories"]],
+                         [("topic", "喜欢看星星", "seed")])
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT value FROM companion_all_facts WHERE user_id='A' AND key='pet_name'").fetchall(), [])
+
     def test_named_revisit_uses_current_user_evidence_without_lookup_terms(self) -> None:
         facts = {"venue": "《星桥》的场地是纸鸢厅", "next_venue": "《星桥二期》的场地是琥珀厅"}
         self.step("A", "start", facts, [])
