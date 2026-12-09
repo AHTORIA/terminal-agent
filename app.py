@@ -19,6 +19,7 @@ from openai import APIStatusError
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from streamlit.errors import StreamlitSecretNotFoundError
 from web_music import Recording, player_reply
+from web_transcript import MAX_BYTES, Line, answer_with_transcript, parse_transcript
 
 # The root CLI has a different core package. Resolve the V4 implementation explicitly.
 PACKAGE = "examples.emotional-companion.core"
@@ -163,12 +164,58 @@ def initialize() -> None:
         state.history, state.events, state.pending, state.failure = [], [], None, ""
     if "player_message" not in state:
         state.player_message, state.recording = None, None
+    if "reference_epoch" not in state:
+        state.reference_epoch, state.reference_lines, state.reference_start = 0, (), 0
+        state.reference_messages = set()
+
+
+def replace_reference(lines: tuple[Line, ...]) -> None:
+    state = st.session_state
+    state.reference_lines, state.reference_start = lines, len(state.history)
+    state.reference_epoch += 1
+    state.pending, state.failure = None, ""
 
 
 def new_chat() -> None:
     state = st.session_state
     state.history, state.events, state.pending, state.failure = [], [], None, ""
     state.player_message, state.recording = None, None
+    state.reference_messages = set()
+    replace_reference(())
+
+
+def reference_panel() -> bool:
+    state = st.session_state
+    epoch = state.reference_epoch
+    if state.reference_lines:
+        enabled = st.toggle(f"参考已导入的 {len(state.reference_lines)} 条消息", value=True,
+                            key=f"use_reference_{epoch}")
+        if st.button("移除记录", key="remove_reference"):
+            replace_reference(())
+            st.rerun()
+        return enabled
+    with st.expander("导入聊天记录"):
+        st.caption("可粘贴与朋友或其他 AI 的对话。提问时，记录会交给当前配置的模型。仅在本次会话使用。")
+        with st.form(f"reference_form_{epoch}"):
+            pasted = st.text_area("粘贴聊天记录", placeholder="小林：我周五面试。\n小雨：加油！",
+                                  height=100, max_chars=32000)
+            upload = st.file_uploader("或上传 TXT / JSON", type=["txt", "json"],
+                                      help="UTF-8 文本或含 role/content、speaker/text 的 JSON 消息数组。")
+            submitted = st.form_submit_button("导入到当前对话")
+        if submitted:
+            try:
+                if upload is not None and pasted.strip():
+                    raise ValueError("请选择粘贴或文件中的一种。")
+                if upload is not None and upload.size > MAX_BYTES:
+                    raise ValueError("文件过大，请截取相关对话后再导入（最多 128 KiB）。")
+                lines = (parse_transcript(upload.getvalue(), json_file=upload.name.lower().endswith(".json"))
+                         if upload is not None else parse_transcript(pasted))
+            except ValueError as error:
+                st.error(str(error))
+            else:
+                replace_reference(lines)
+                st.rerun()
+    return False
 
 
 def settings() -> dict[str, str]:
@@ -282,6 +329,7 @@ def main() -> None:
         markup('<div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>'
                '<div><strong>Echo Studio</strong><small>COMPANION CONSOLE</small></div></div>')
         st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
+        use_reference = reference_panel()
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
         terminal(console)
@@ -322,9 +370,11 @@ def main() -> None:
     prompt = (submitted or choice or "").strip()
     if not model or not (prompt or retry):
         return
-    if prompt:
-        state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex,
-                                         user_input=prompt, chat_history=state.history.copy())
+    # Rebuild on retry as well, so turning off the attachment takes effect immediately.
+    history = [message for i, message in enumerate(state.history)
+               if i not in state.reference_messages or (use_reference and i >= state.reference_start)]
+    state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex if prompt else state.pending.turn_id,
+                                     user_input=prompt or state.pending.user_input, chat_history=history)
     state.failure = ""
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
@@ -333,13 +383,19 @@ def main() -> None:
     previous = state.recording if state.player_message == len(state.history) - 1 else None
     playback = player_reply(turn.user_input, previous)
     try:
-        if playback is None:
-            reply = run_graph(turn, model, console)
-        else:
+        if playback is not None:
             reply = playback.text
             event("Player", f"已提供《{playback.recording.title}》播放器" if playback.recording
                   else "等待选择可播放的录音")
             terminal(console)
+        elif use_reference and state.reference_lines:
+            event("Reference", f"参考 {len(state.reference_lines)} 条外部发言")
+            terminal(console)
+            history = graph_api._recent_history(turn.chat_history, 4096)
+            reply = answer_with_transcript(model, state.reference_lines, turn.user_input, history)
+            state.reference_messages.update((len(state.history), len(state.history) + 1))
+        else:
+            reply = run_graph(turn, model, console)
     except Exception as error:
         state.failure = "本轮未完成。可以用原消息重试，或直接发送新消息。"
         if isinstance(error, APIStatusError):

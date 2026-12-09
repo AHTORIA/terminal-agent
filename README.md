@@ -17,6 +17,8 @@ A useful first experiment takes two sessions. Tell the assistant “I prefer sho
 
 在聊天页发送「今天想听帕萨卡利亚」，回复下方会出现原生播放器。接着说「直接听」即可继续使用同一首录音，点 ▶ 后开始播放。网页随项目提供一首完整的弦乐二重奏，也可用「听首歌」打开。[录音来源与授权](assets/audio/README.md)
 
+在侧栏展开「导入聊天记录」，可粘贴「说话人：内容」文本或上传 UTF-8 TXT / JSON。JSON 支持消息数组和含 `messages` 数组的对象，每条消息使用 `role/content` 或 `speaker/text`。单次最多 300 条、12,000 字。导入后可以追问、总结或请助手草拟回复，回答会附上原说话人与引文。启用参考时，记录会随提问发送给已配置的模型，仅保留在当前网页会话。关闭参考可恢复普通聊天；移除记录或开始新对话会解除关联。历史引用不会写入 SQLite 的个人记忆。
+
 Run the upgraded companion from `examples/emotional-companion`. Personal recall uses quoted SQLite evidence, the Critic gates publication on `Fact_Accuracy`, and tool actions have per-turn receipts. A fifth LangGraph node can follow up on a dated task in a later conversation. Both music and reminders are local mocks. [Companion CLI, architecture and setup](examples/emotional-companion/README.md) · [CLI traces and SQLite observations](examples/emotional-companion/tests/results/v4-live.txt)
 
 ## Quick start
