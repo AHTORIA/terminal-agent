@@ -111,3 +111,14 @@ class StatementGroundingTests(unittest.TestCase):
             self.assertEqual(result["final_response"], answer if standalone else None)
             if not standalone:
                 self.assertIn(invented[:-1], result["critic_feedback"].comments)
+
+    def test_current_utterance_is_evidence_but_not_a_memory_row(self):
+        utterance = "想到明天的高数考试，我还是有点慌"
+        sentence = "你对明天的高数考试感到紧张。"
+        model = ScriptedModel(messages=iter([]), statement_spans=[(sentence, "assertion", utterance)])
+        self.assertFalse(check_claims([], sentence, [], set(), model, current_input=utterance))
+        self.assertFalse(check_claims([FactClaim(entity="高数考试", record_index=None)], sentence, [], set(), model,
+                                      current_input=utterance))
+        self.assertTrue(check_claims([], sentence, [], set(), model, current_input="我刚进教室。"))
+        self.assertTrue(check_claims([FactClaim(entity="高数考试", record_index=0)], sentence, [], set(), model,
+                                     current_input=utterance))

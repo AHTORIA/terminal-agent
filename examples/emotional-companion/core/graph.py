@@ -371,7 +371,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         if not exact and state.plan.care_scope == "skip":
             exact = standalone_task(runtime.context.model, state.user_input, fact_draft)
         unsupported.extend(check_claims(assessment.fact_claims, fact_draft, evidence_rows,
-                                        {r.name for r in state.tool_receipts}, None if exact else runtime.context.model))
+                                        {r.name for r in state.tool_receipts}, None if exact else runtime.context.model,
+                                        current_input=state.user_input))
     if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):
         verified_venue = (isinstance(assessment, VenueAssessment) and bool(assessment.venue_claims)
                           and venue_revision(title, draft, assessment.venue_claims, evidence) is None)

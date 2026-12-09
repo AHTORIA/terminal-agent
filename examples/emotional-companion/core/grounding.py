@@ -166,7 +166,7 @@ def _sentence_kinds(model: BaseChatModel, sentences: list[str]) -> list[str]:
 
 
 def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntity],
-                 tool_names: set[str], model: BaseChatModel | None = None) -> list[str]:
+                 tool_names: set[str], model: BaseChatModel | None = None, *, current_input: str = "") -> list[str]:
     unsupported = [span for span in _ANCHORS.findall(draft) if not any(span in row.value for row in evidence)]
     unsupported.extend(name for name, pattern in _ACTION_REPORTS.items() if pattern.search(draft) and name not in tool_names)
     cited = [claim for claim in claims if claim.entity in draft]
@@ -181,6 +181,9 @@ def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntit
     # Identify speech acts without the evidence or the first grader's score.
     # This prevents an evidence row from being mistaken for a draft assertion.
     rows = [row.value for row in evidence]
+    # A user may share an experience without saving a memory. The current
+    # utterance can support a reply, but it never acquires a memory-row index.
+    available = rows or ([current_input] if current_input else [])
     sentences = [s.strip() for s in re.findall(r"[^。！？!?\n]+[。！？!?]*", draft) if s.strip()]
     try:
         kinds = _sentence_kinds(model, sentences)
@@ -191,7 +194,7 @@ def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntit
     for index, sentence in enumerate(sentences):
         sentence_claims = [c for c in cited if c.entity in sentence]
         if kinds[index] == "事实":
-            problem = _fact_problem(model, sentence, rows)
+            problem = _fact_problem(model, sentence, available)
             if problem:
                 unsupported.append(problem)
                 continue
@@ -201,6 +204,8 @@ def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntit
         # competing row physically withheld. The same words may name another actor.
         for entity, i in dict.fromkeys((c.entity, c.record_index) for c in sentence_claims):
             source = rows[i:i + 1] if i is not None and 0 <= i < len(rows) else []
+            if i is None and not rows:
+                source = available
             problem = _fact_problem(model, sentence, source, entity)
             if problem:
                 unsupported.append(problem)
