@@ -286,8 +286,13 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
         if not (named or direct or lexical or topical):
             continue
         # A weak subject-only match cannot substitute for an explicitly sought attribute.
-        if scope and search_terms and not (direct or lexical or named) and topical < 2:
-            continue
+        if scope and search_terms and not (direct or lexical or named):
+            # Word overlap can find a topic but cannot establish who, when or
+            # where. If the extractor explicitly sought a field, require an
+            # attribute match before returning a merely thematic neighbour.
+            attribute = any(re.fullmatch(r"[a-z][a-z0-9_]*", t) for t in search_terms)
+            if attribute or topical < 2:
+                continue
         candidates.append((row, (int(named), int(direct), lexical, topical), (event, recorded, serial)))
     if not candidates:
         return style
@@ -298,7 +303,12 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
             if trend and (FEELING.search(text) or candidates[0][0][5] == "emotion"):
                 topics = _topic(text)
                 if topics:
-                    candidates = [c for c in candidates if c[0][5] == "emotion" and topics & tokens(c[0][1])]
+                    # A missing affect word in a finite lexicon is not negative
+                    # evidence. Retain unclassified passages from the same
+                    # grounded field if they also share a concrete topic.
+                    emotional_slots = {(c[0][0], c[0][7]) for c in candidates if c[0][5] == "emotion"}
+                    candidates = [c for c in candidates if (c[0][0], c[0][7]) in emotional_slots
+                                  and topics & tokens(c[0][1])]
                     if not candidates:
                         return style
             # Shared topical evidence disambiguates multiple episodes filed as 'mood'.
@@ -329,6 +339,10 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
             candidates = group[:1]
         elif not window and re.search(r"以前|曾经|先前|原本|改之前", text) and len(group) > 1:
             candidates = [group[-2]]
+        elif links and not window and EPISODE.search(text) and not re.search(r"上次|最近|最后|目前|现在", text):
+            # A description of an episode can be more specific than the
+            # attribute name. Reserve recency as a tie-breaker.
+            candidates = [max(group, key=lambda c: (c[1][3], c[1][2], c[2]))]
         else:
             candidates = group[-1:]
     elif scope and not asked and any(c[1][1] for c in candidates):

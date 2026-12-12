@@ -152,6 +152,22 @@ class ContinuityTests(unittest.TestCase):
         earlier = self.turn(123, "在骑车之前我做了什么运动？", query=True, terms=["sport"])
         self.assertEqual([r.source_turn_id for r in earlier.retrieved_memories], ["36"])
 
+    def test_lexical_neighbours_are_not_evidence_for_an_unknown_attribute(self):
+        self.turn(1, "我第一学期在小剧场排舞", "dance")
+        self.turn(12, "我第二学期在小剧场排舞", "dance")
+        self.turn(25, "我这学期在大剧场排舞", "dance")
+        query = self.turn(49, "我第一学期时在哪儿排舞？", query=True, terms=["dance"])
+        self.assertEqual([r.source_turn_id for r in query.retrieved_memories], ["1"])
+        unknown = self.turn(60, "我之前提过小剧场排舞的舞伴是谁吗？", query=True, terms=["partner", "舞伴"])
+        self.assertFalse(unknown.retrieved_memories)
+
+    def test_unknown_emotion_word_does_not_split_a_grounded_topic(self):
+        self.turn(1, "布展时很紧张", "response")
+        self.turn(2, "布展时心里空落落的", "response")
+        self.turn(4, "布展时很轻松", "response")
+        rows = self.turn(10, "布展的感受有哪些变化？", query=True, terms=["response"])
+        self.assertEqual([r.source_turn_id for r in rows.retrieved_memories], ["1", "2", "4"])
+
     def test_embedded_question_does_not_cancel_a_preference(self):
         self.turn(0, "平时我很累时更希望你先问我需要什么", "support_preference")
         self.assertEqual(mode(self.turn(42, "有点难过")), "ask")
