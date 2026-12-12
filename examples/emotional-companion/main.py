@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
+from core.management import forget, list_memories, private_turn, set_care_enabled
 from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, MemoryEntity, TurnInput, TurnOutput
 
 
@@ -85,12 +86,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--user-id", default=getpass.getuser(), help="记忆所属用户，默认使用本机登录用户名")
     parser.add_argument("--db", type=Path, default=Path("companion_memory.sqlite3"), help="SQLite 记忆库路径")
     parser.add_argument("--trace", action="store_true", help="输出本轮节点输入以外的状态更新及 Mock 工具回执")
+    parser.add_argument("--deep-audit", action="store_true", help="增加逐句核验，会增加模型调用")
     parser.add_argument("--show-memory", action="store_true", help="展示本轮提取、检索结果及来源轮次")
     args = parser.parse_args(argv)
     if not args.user_id.strip():
         parser.error("--user-id 不能为空")
     try:
-        context = PlannerContext(configured_model(), args.db)
+        context = PlannerContext(configured_model(), args.db, deep_audit=args.deep_audit)
     except ValueError as error:
         print(error_summary(error) if isinstance(error, ValidationError) else str(error), file=sys.stderr)
         return 2
@@ -100,7 +102,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     pending: TurnInput | None = None
     interactive = sys.stdin.isatty()
     if interactive:
-        print("输入消息开始对话，/exit 退出。")
+        print("输入消息开始对话，/memory 查看，/forget 来源轮次，/clear confirm 清空，/care on 或 off，/exit 退出。")
     while True:
         try:
             text = input("你： " if interactive else "").strip()
@@ -112,6 +114,24 @@ def main(argv: Sequence[str] | None = None) -> int:
             continue
         if text == "/exit":
             return int(pending is not None)
+        if text == "/memory":
+            for row in list_memories(args.db, args.user_id):
+                print(row["source_turn_id"], row["recorded_on"], row["status"], row["value"])
+            continue
+        if text.startswith(("/forget", "/care", "/clear")):
+            if text in ("/care on", "/care off"):
+                set_care_enabled(args.db, args.user_id, text == "/care on")
+            elif text == "/clear confirm":
+                forget(args.db, args.user_id)
+            elif text.startswith("/forget ") and text[8:].strip():
+                forget(args.db, args.user_id, text[8:].strip())
+            else:
+                print("用法为 /forget 来源轮次、/clear confirm、/care on 或 /care off。")
+                continue
+            history.clear()
+            pending = None
+            print("已处理，当前对话上下文已重置。")
+            continue
         if text == "/retry":
             if pending is None:
                 print("当前没有待重试的轮次。")
@@ -119,7 +139,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             turn = pending
         else:
             turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex,
-                             user_input=text, chat_history=history.copy())
+                             user_input=text, chat_history=[] if private_turn(text) else history.copy())
         try:
             reply = run_turn(graph, context, turn, args.show_memory, args.trace)
         except KeyboardInterrupt:
@@ -136,8 +156,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("最终回复：无（稿次已耗尽）。", flush=True)
         else:
             print(f"最终回复：{reply}", flush=True)
-            history.extend([ChatMessage(role="user", content=turn.user_input),
-                            ChatMessage(role="assistant", content=reply)])
+            if not private_turn(turn.user_input):
+                history.extend([ChatMessage(role="user", content=turn.user_input),
+                                ChatMessage(role="assistant", content=reply)])
 
 
 if __name__ == "__main__":

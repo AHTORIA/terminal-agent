@@ -18,6 +18,7 @@ from types import SimpleNamespace
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[1])
 parser.add_argument("--live", action="store_true")
+parser.add_argument("--ablate", choices=["boundaries"])
 parser.add_argument("--out", required=True, type=Path)
 args = parser.parse_args()
 sys.path.insert(0, str(args.source.resolve()))
@@ -90,7 +91,8 @@ def run(model, db, day, text, tid):
     record = {"input": text, "day": day, "reply": None, "drafts": [], "reviews": []}
     t0 = time.perf_counter()
     try:
-        ctx = PlannerContext(model, db, today=date.fromisoformat("2026-" + day))
+        control = {"ablate": args.ablate} if args.ablate else {}
+        ctx = PlannerContext(model, db, today=date.fromisoformat("2026-" + day), **control)
         turn = TurnInput(user_id="demo", turn_id=tid, user_input=text)
         for update in graph.stream(turn, context=ctx, stream_mode="updates"):
             if "memory" in update:

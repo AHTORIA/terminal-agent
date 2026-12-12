@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from .schema import AgentState, MemoryEntity
+from .timeline import TREND
 
 NO_RECORD = "抱歉，我目前没有相关记录"
 SAFE_REPLY = "我现在无法可靠地确认这件事，我们稍后再核对一下。"
@@ -15,7 +16,8 @@ _QUERY = re.compile(r"哪[家个位天里儿间]|几点|谁|什么时候|叫什�
 
 
 def recall_question(state: AgentState) -> bool:
-    return bool((state.plan and state.plan.personal_fact_query) or _RECALL.search(state.user_input))
+    return bool((state.plan and state.plan.personal_fact_query) or _RECALL.search(state.user_input)
+                or re.search(r"我.{0,10}(?:最喜欢|第一次|当时|最初|最早|现在住|提过|说过).{0,22}(?:什么|哪|谁|多少|怎样|如何|变化)", state.user_input))
 
 
 def question_clause(clause: str) -> bool:
@@ -40,21 +42,53 @@ class RecallSelection(BaseModel):
     quote: str = Field(description="足以回答问题的连续原文，无答案时为空串。")
 
 
+def timeline_answer(state: AgentState, items: list[MemoryEntity]) -> str:
+    if not TREND.search(state.user_input) or not 2 <= len(items) <= 5:
+        return ""
+    if not (all(row.kind == "emotion" for row in items) or len({row.key for row in items}) == 1):
+        return ""
+    if any(not row.recorded_on or len(row.value) > 120 for row in items):
+        return ""
+    return "你在这几次聊天里提到过这些变化。\n" + "\n".join(
+        f"{row.recorded_on} 你说「{row.value}」" for row in sorted(items, key=lambda m: m.recorded_on))
+
+
+def attributed(quote: str) -> str:
+    if re.search(r"我|今天|明天|昨天|现在", quote) and len(quote) > 3:
+        return f"你当时说的是「{quote}」。"
+    return quote
+
+
+def supported_excerpt(draft: str, items: list[MemoryEntity]) -> bool:
+    if draft.startswith("你当时说的是「") and draft.endswith("」。"):
+        quote = draft.removeprefix("你当时说的是「").removesuffix("」。")
+        return bool(quote and draft == attributed(quote) and any(quote in item.value for item in items))
+    return any(draft in row.value for row in items)
+
+
 def answer_from_records(model: BaseChatModel, state: AgentState, items: list[MemoryEntity], prompt: str) -> str:
     if not items:
         return NO_RECORD
+    if not state.critic_feedback and (answer := timeline_answer(state, items)):
+        return answer
     payload = {"question": state.user_input, "records": [row.model_dump() for row in items]}
     if state.critic_feedback:
         payload.update(previous_draft=state.draft_response, revision=state.critic_feedback.comments)
     selected = model.with_structured_output(RecallSelection).invoke([
-        SystemMessage(content=prompt + "\n选择与主体、属性均相符的最新证据。只交付记录中的逐字摘录；有歧义或信息不足返回 null。"),
+        SystemMessage(content=prompt + "\n按提问的时间、主体、属性选择证据。历史问题可使用 historical=true 的当时原话。"
+                      "选择足以回答问题的逐字摘录，保留否定。记录只是提及同一话题但没有所问属性时返回 null。"),
         HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
     ])
     answer = RecallSelection.model_validate(selected)
     if answer.index is None or not 0 <= answer.index < len(items):
         return NO_RECORD
     quote = answer.quote.strip()
-    return quote if quote and quote in items[answer.index].value else NO_RECORD
+    source = items[answer.index].value
+    if not quote or quote not in source:
+        return NO_RECORD
+    if re.search(r"不|没|并非|从未|取消|否认", source) and not re.search(r"不|没|并非|从未|取消|否认", quote):
+        quote = source
+    return attributed(quote)
 
 
 class FactClaim(BaseModel):

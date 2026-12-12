@@ -70,6 +70,9 @@ def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[st
         raise DataConflict("提醒缺少用户提供的时间或事项")
     with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        if not db.execute("SELECT 1 FROM memory_turns WHERE user_id=? AND turn_id=?",
+                          (state.user_id, state.turn_id)).fetchone():
+            raise DataConflict("记忆已被清除，旧轮次不能再写入工具回执")
         old = db.execute("SELECT receipt FROM companion_tools WHERE user_id=? AND turn_id=? AND name=?",
                          (state.user_id, state.turn_id, name)).fetchone()
         if old:

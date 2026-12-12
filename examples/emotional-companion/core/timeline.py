@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS memory_topics (
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS by_event ON memory_topics(event_id);
 CREATE TABLE IF NOT EXISTS retired_turns(user_id TEXT,turn_id TEXT,PRIMARY KEY(user_id,turn_id));
+CREATE TABLE IF NOT EXISTS companion_care_days(
+    user_id TEXT, day TEXT, key TEXT, turn_id TEXT, PRIMARY KEY(user_id,day));
 CREATE TABLE IF NOT EXISTS memory_schema (version INTEGER PRIMARY KEY);
 """
 CORRECTION = re.compile(r"更正|纠正|记错|说错|写错|搞错|弄错|勘误|口误|其实不是|不是.{1,30}而是")
@@ -51,7 +53,16 @@ def tokens(text: str) -> set[str]:
             result.add(span)
         else:
             result.update(span[i:i + 2] for i in range(len(span) - 1))
-    return result - _NOISE
+    return result - _NOISE - {"我对", "我的", "我有", "有什", "么变", "的心", "的感", "的时", "的情", "的变",
+                              "了什", "我去", "我以", "我现", "我第", "我最", "最喜", "在我", "我那"}
+
+
+def _topic(text: str) -> set[str]:
+    """Strip temporal and affective framing before associating a concrete episode."""
+    text = re.sub(r"我对|(?:第|最)[一二三四五六七八九十\d]+次|初次|最近|现在|今天|昨天|"
+                  r"之前|以前|当时|一开始|到现在|分别|有什么|有哪些|心情|感受|变化|如何|怎样|"
+                  r"说过|提过|记得|那时|怎么样|时候|什么|最初|上次|经历", " ", text)
+    return tokens(text)
 
 
 def _number(s: str) -> int:
@@ -132,13 +143,22 @@ def append(db, state, owner, fact, today) -> bool:
     slot = (state.user_id, fact.key, owner)
     previous = db.execute("""SELECT id,event_on FROM memory_events
         WHERE user_id=? AND key=? AND owner=? AND status='current'""", slot).fetchone()
-    correction = bool(CORRECTION.search(fact.value) or
-                      (CORRECTION.search(state.user_input) and len(state.user_input.split("。")) <= 2))
+    correction = bool(CORRECTION.search(fact.value) or any(
+        fact.value.rstrip("。") in sentence and CORRECTION.search(sentence)
+        for sentence in re.split(r"[。；;\n]", state.user_input)))
+    if correction:
+        target = previous
+        if window:
+            versions = db.execute("""SELECT id,event_on FROM memory_events
+                WHERE user_id=? AND key=? AND owner=? AND event_on LIKE ? ORDER BY id DESC LIMIT 2""",
+                                  (*slot, window + "%")).fetchall()
+            target = versions[0] if len(versions) == 1 else None
+        if target:
+            db.execute("DELETE FROM memory_events WHERE id=?", (target[0],))
+            if target == previous:
+                previous = None
     if previous:
-        if correction:
-            # Incorrect reports must never become a historical answer.
-            db.execute("DELETE FROM memory_events WHERE id=?", (previous[0],))
-        elif fact.event_on < previous[1] and not previous[1].startswith(fact.event_on):
+        if fact.event_on < previous[1] and not previous[1].startswith(fact.event_on):
             fact.historical = True
         else:
             db.execute("UPDATE memory_events SET status='history' WHERE id=?", (previous[0],))
@@ -154,7 +174,9 @@ def _entity(row):
 def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: str) -> list[MemoryEntity]:
     """Temporal filtering precedes ranking. Historical rows require a solicited recall."""
     text, uid = state.user_input, state.user_id
-    query = bool(state.plan and state.plan.personal_fact_query) or bool(QUESTION.search(text))
+    # Punctuation alone says nothing about whether the user wants autobiographical recall.
+    query = bool(state.plan and state.plan.personal_fact_query) or bool(QUESTION.search(text) and
+        (titles or re.search(r"记得|我.{0,10}(?:上次|说过|提到|最喜欢|当时|最早|第一次|现在住|那时)", text)))
     history = query and ablate != "history"
     window = time_window(text, today) if history else ""
     trend = history and TREND.search(text)
@@ -165,7 +187,7 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     scope = ablate != "scope"
     asked = set(titles)
     support = bool(FEELING.search(text) or SUPPORT.search(text)) and not query
-    if not query and BOUNDARY.search(text):
+    if BOUNDARY.search(text):
         return [m for m in initial if m.key == "reply_length"]
     fields = "key,value,source_turn_id,recorded_on,event_on,kind,status,owner,id"
     columns = "SELECT " + fields + " FROM memory_events WHERE user_id=? AND source_turn_id<>?"
@@ -195,6 +217,12 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
 
     search_terms = [t for t in terms if len(t) > 1 and t not in ("reply_length", "我", "我的")]
     anchors = sorted(tokens(text))[:64] if links else []
+    # Chinese questions commonly insert 什么 / 哪种 between a predicate and its object.
+    # Expand only unambiguous noun phrases, never the proposed answer.
+    if links and (match := re.search(r"(?:喜欢|偏爱|讨厌|害怕)(?:吃|喝|的)?(?:什么|哪种|哪一种)([一-龥]{1,8})", text)):
+        noun = match[1].rstrip("呢吗呀啊了")
+        if noun:
+            search_terms.append(noun)
     filters, bindings = [], [*params]
     if not temporal:
         filters.append("status='current'")
@@ -239,6 +267,12 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     candidates.sort(key=lambda c: (c[1], c[2][:2]), reverse=True)
     if temporal:
         if links:
+            if trend and FEELING.search(text):
+                topics = _topic(text)
+                if topics:
+                    candidates = [c for c in candidates if c[0][5] == "emotion" and topics & tokens(c[0][1])]
+                    if not candidates:
+                        return style
             # Shared topical evidence disambiguates multiple episodes filed as 'mood'.
             linked = [c for c in candidates if c[1][3] or c[1][2] or c[1][0]]
             if linked and (trend or FEELING.search(text) or not any(c[1][1] for c in candidates)):
@@ -248,9 +282,12 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
             links and best[5] == c[0][5] == "emotion" and c[1][3] and c[1][0] == candidates[0][1][0])]
         group.sort(key=lambda c: c[2])
         if trend:
-            candidates = group if len(group) <= 5 else [group[0], *group[-4:]]
+            remaining = 5 - len(style)
+            candidates = group if len(group) <= remaining else [group[0], *group[-(remaining-1):]]
         elif first:
             candidates = group[:1]
+        elif not window and re.search(r"以前|曾经|先前|原本|改之前", text) and len(group) > 1:
+            candidates = [group[-2]]
         else:
             candidates = group[-1:]
     elif scope and not asked and any(c[1][1] for c in candidates):

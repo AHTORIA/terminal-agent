@@ -12,10 +12,12 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
-from .care import deferred_check_in, delivered_care, pending_care
-from .grounding import NO_RECORD, FactClaim, answer_from_records, recall_question, recall_records, records
+from .care import deferred_check_in, delivered_care, followup, pending_care
+from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_question, recall_records,
+                        records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
 from .management import private_turn
+from . import support
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
@@ -114,7 +116,8 @@ def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict
         raise ValueError("主动关怀需要运行上下文")
     if private_turn(state.user_input):
         return {"care_task": None, "stored_turn": False}
-    if recall_question(state) or venue_question(state.user_input) or requested_tools(state.user_input):
+    if (recall_question(state) or venue_question(state.user_input) or requested_tools(state.user_input)
+            or support.mode(state) in {"listen", "pause", "action"}):
         return {"care_task": None, "stored_turn": True}
     task = pending_care(runtime.context.memory_db, state, runtime.context.today or date.today())
     return {"care_task": task, "stored_turn": True}
@@ -202,10 +205,15 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     history = _recent_history(state.chat_history, runtime.context.history_budget_bytes)
     payload = _reply_context(state, history)
     prompt = _EXECUTOR_PROMPT
+    prompt += ("\n用对方的视角说‘你’，不要把用户的经历当自己的经历。记忆的日期是当时的陈述，"
+               "不要把过去的心情认定为现在的状态。只有明确相关才自然带出一个细节，"
+               "不要刻意强调自己记得或宣称独占关系。")
+    if strategy := support.mode(state):
+        prompt += "\n" + support.GUIDE[strategy]
     title = venue_question(state.user_input) if "required_reply" not in payload else None
     if state.care_task:
         payload.pop("care_task", None)
-        prompt += "\n请只简短回应当前消息。程序随后会附上基于待办原话的关怀问题。"
+        prompt += "\n只用一句不带问题的简短回应。程序随后会附上基于待办原话的关怀问题。"
     elif state.plan.care_scope == "skip":
         prompt += "\n本轮跳过主动关怀。只处理用户当前请求，不从历史待办引出应用场景、追问或祝愿；用户已搁置的话题连同确认停聊的话一起省略。"
     if state.draft_count > 0:
@@ -216,6 +224,9 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
             raise ValueError("重写需要未通过的评分和具体修改意见")
         payload["previous_draft"] = state.draft_response
         payload["critic_feedback"] = feedback.model_dump()
+        prompt += "\n这是一次重写，修复审查意见中的问题。不要重复上一稿的措辞。"
+        if strategy in {"listen", "pause", "reflect"}:
+            prompt += "\n这次只写一两句陈述句，回应用户的原话并留出空间，不提问，不代替用户解释感受。"
     elif state.draft_response is not None or state.critic_feedback is not None:
         raise ValueError("初稿状态与已有草稿或审查意见不一致")
 
@@ -240,7 +251,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if not draft:
         raise ValueError("模型未生成草稿正文")
     if state.care_task and state.care_task.quote not in draft:
-        draft += f" 你之前说过「{state.care_task.quote}」，现在感觉怎么样？"
+        ask = not re.search(r"[?？]", draft)
+        draft += " " + followup(state.care_task, runtime.context.today or date.today(), question=ask)
     update = ExecutorUpdate(draft_response=draft, draft_count=state.draft_count + 1)
     if receipts:
         update["tool_receipts"] = receipts
@@ -314,6 +326,9 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
             and draft == state.tool_receipts[0].result and not state.care_task):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对 SQLite 模拟提醒回执。"),
                 "final_response": draft}
+    dated = personal and state.stored_turn and draft == timeline_answer(state, recall_records(state))
+    if dated:
+        prompt += "\n回复逐行引用带有记录日期的原话，日期取自 recorded_on，已由程序核对。请检查意图和长度。"
     if personal and draft == NO_RECORD and not recall_records(state):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对无记录答复。"), "final_response": draft}
     schema = DraftAssessment
@@ -368,13 +383,13 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         if revision:
             comments = f"{comments} {revision}" if score < PASS_SCORE else revision
             score = min(score, PASS_SCORE - 1)
-    accuracy = 10 if verified_music else assessment.Fact_Accuracy
+    accuracy = 10 if verified_music or dated else assessment.Fact_Accuracy
     exact = personal or required is not None or any(draft == r.result for r in state.tool_receipts)
-    unsupported = [] if verified_music else check_claims(
+    unsupported = [] if verified_music or dated else check_claims(
         assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts},
         runtime.context.model if runtime.context.deep_audit and not exact else None,
         current_input=state.user_input, check_task=state.plan.care_scope == "skip", care_task=state.care_task)
-    if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):
+    if personal and not dated and draft != NO_RECORD and not supported_excerpt(draft, recall_records(state)):
         verified_venue = (isinstance(assessment, VenueAssessment) and bool(assessment.venue_claims)
                           and venue_revision(title, draft, assessment.venue_claims, evidence) is None)
         if not verified_venue:
@@ -385,15 +400,23 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         score = min(score, PASS_SCORE - 1)
         instruction = f"无依据时只回复「{NO_RECORD}」。" if personal else "删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
-    if required is None and state.stored_turn and state.plan.care_scope == "skip" and not state.care_task:
+    if not exact and runtime.context.ablate != "boundaries":
+        if issue := support.revision(state, draft):
+            score, comments = min(score, PASS_SCORE - 1), issue
+    if required is None and state.stored_turn and not state.care_task:
         aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft)
         if aside:
             instruction = f"本轮跳过主动关怀。删除「{aside}」中对旧待办的回应，保留对当前请求的答复。"
             comments = instruction if score >= PASS_SCORE else f"{comments} {instruction}"
             score = min(score, PASS_SCORE - 1)
+    if state.stored_turn and score >= PASS_SCORE and accuracy == 10:
+        verify_snapshot(runtime.context.memory_db, state, records(state))
     feedback = CriticFeedback(score=score, comments=comments, Fact_Accuracy=accuracy)
-    if feedback.approved and state.care_task and state.care_task.quote in draft:
-        delivered_care(runtime.context.memory_db, state)
+    if feedback.approved and state.care_task:
+        now = runtime.context.today or date.today()
+        if state.care_task.quote in draft or any(draft.endswith(followup(state.care_task, now, question=ask))
+                                                for ask in (False, True)):
+            delivered_care(runtime.context.memory_db, state, now)
     return {
         "critic_feedback": feedback,
         "final_response": state.draft_response if feedback.approved else None,

@@ -11,13 +11,16 @@ from .management import care_enabled, private_turn
 
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
 _ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
-_NON_ASSERTION = re.compile(r"他|她|听说|如果|假如|不考|不去|取消|别记|不记|不要记|据说|是否|可能|[吗？?]")
+_NON_ASSERTION = re.compile(r"他|她|室友|朋友|同学|家人|同事|同桌|老师|同伴|同事|妈妈|爸爸|姐姐|哥哥|弟弟|妹妹|"
+                            r"听说|如果|假如|不考|不去|取消|别记|不记|不要记|据说|是否|可能|[吗？?]")
 _PAUSE = re.compile(r"先别|别提|不想聊|先不聊|先放一放|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
 _RETURN_GREETING = re.compile(r"我又?回?来[了啦][。！!~～]*")
 _CHECK_IN = re.compile(r"祝|顺利|加油|进展如何|感觉怎么样|还好吗|不聊|不谈|不提|不作讨论|不讨论|暂不关注|放一放")
 
 
 def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> list[CareTask]:
+    if re.search(r"(?:不要|别|不用|不必|不需要).{0,6}(?:提|问|关心|跟进)", text):
+        return []
     found = []
     for clause in re.findall(r"[^，,。！？!?；;\n]+[？?]?", text):
         day = _DAY.search(clause)
@@ -46,13 +49,15 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
 
 def retire_task(db: sqlite3.Connection, state: AgentState) -> None:
     """An explicit cancellation/completion silences the matching future check-in."""
-    if not re.search(r"取消|考完|面试完|已经结束|不要再提|别再提", state.user_input):
+    if not re.search(r"取消|考完|面试完|已经结束|不要再提|别再提|不要再问|别再问|改到|推迟|延期", state.user_input):
         return
     rows = db.execute("""SELECT t.key,f.value FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
                          WHERE t.user_id=? AND t.delivered_turn IS NULL AND t.cancelled=0""", (state.user_id,)).fetchall()
     matches = [(key, value) for key, value in rows if any(
         word in value and word in state.user_input for word in ("考", "面试", "答辩", "比赛", "汇报", "演出", "开会", "作业")
     )]
+    if not matches and re.search(r"别再提|别再问|不要再提|不要再问", state.user_input) and len(rows) == 1:
+        matches = rows
     if len(matches) == 1:
         db.execute("UPDATE companion_tasks SET cancelled=1 WHERE user_id=? AND key=?",
                    (state.user_id, matches[0][0]))
@@ -73,10 +78,15 @@ def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
         return None
     scope = state.plan.care_scope if state.plan else "skip"
     open_chat = scope == "open_chat" or _RETURN_GREETING.fullmatch(state.user_input.strip()) is not None
+    if re.search(r"帮我|请你|翻译|解释|怎么做|请写|别再|先不谈|换个话题|想静静|不必问", state.user_input):
+        return None
     topic_keys = {memory.key for memory in state.retrieved_memories} if scope == "same_topic" else set()
     if _PAUSE.search(state.user_input) or (not open_chat and not topic_keys):
         return None
     with closing(sqlite3.connect(path)) as db:
+        if db.execute("SELECT 1 FROM companion_care_days WHERE user_id=? AND day=? AND turn_id<>?",
+                      (state.user_id, today.isoformat(), state.turn_id)).fetchone():
+            return None
         for key, quote, source_turn, due_on in _due_rows(db, state, today):
             if open_chat or key in topic_keys:
                 return CareTask(key=key, quote=quote, source_turn_id=source_turn, due_on=due_on)
@@ -108,13 +118,38 @@ def deferred_check_in(path: Path, state: AgentState, today: date, draft: str) ->
     return None
 
 
-def delivered_care(path: Path, state: AgentState) -> None:
+def followup(task: CareTask, today: date | None = None, *, question: bool = True) -> str:
+    # A relative date inside an old quote can be misleading on the day itself.
+    activity = _ACTIVITY.search(task.quote)
+    if today and task.due_on == today.isoformat() and activity:
+        if not question:
+            return f"今天的{activity[0]}，想说的时候我在听。"
+        return f"之前提到的{activity[0]}，今天想聊聊吗？不急。"
+    if not question:
+        return f"你说过「{task.quote}」，想聊的话我在听。"
+    return f"你之前说过「{task.quote}」，现在感觉怎么样？"
+
+
+def delivered_care(path: Path, state: AgentState, today: date | None = None) -> None:
     task = state.care_task
     if task is None:
         return
     with closing(sqlite3.connect(path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT 1 FROM companion_controls WHERE user_id=? AND care=0", (state.user_id,)).fetchone():
+            raise DataConflict("关怀已关闭")
+        if today:
+            day = today.isoformat()
+            db.execute("INSERT OR IGNORE INTO companion_care_days VALUES(?,?,?,?)",
+                       (state.user_id, day, task.key, state.turn_id))
+            if not db.execute("SELECT 1 FROM companion_care_days WHERE user_id=? AND day=? AND key=? AND turn_id=?",
+                              (state.user_id, day, task.key, state.turn_id)).fetchone():
+                raise DataConflict("今天已跟进另一项待办")
         updated = db.execute("""UPDATE companion_tasks SET delivered_turn=? WHERE user_id=? AND key=?
-                                AND cancelled=0 AND (delivered_turn IS NULL OR delivered_turn=?)""",
-                             (state.turn_id, state.user_id, task.key, state.turn_id))
+                                AND cancelled=0 AND (delivered_turn IS NULL OR delivered_turn=?)
+                                AND due_on=? AND EXISTS(SELECT 1 FROM memory_facts
+                                  WHERE user_id=? AND key=? AND source_turn_id=? AND value=?)""",
+                             (state.turn_id, state.user_id, task.key, state.turn_id, task.due_on,
+                              state.user_id, task.key, task.source_turn_id, task.quote))
         if updated.rowcount != 1:
             raise DataConflict("这个待办已在另一轮关怀过")

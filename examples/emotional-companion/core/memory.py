@@ -100,7 +100,16 @@ def _read_receipt(
         return None
     if row[0] != input_hash:
         raise DataConflict("同一用户的 turn_id 已被另一条输入使用")
-    return _UPDATE.validate_json(row[1])
+    update = _UPDATE.validate_json(row[1])
+    for item in update["extracted_memories"] + update["retrieved_memories"]:
+        if not db.execute("""SELECT 1 FROM memory_events WHERE user_id=? AND key=? AND value=?
+                           AND source_turn_id=?""", (user_id, item.key, item.value, item.source_turn_id)).fetchone():
+            raise DataConflict("这次重试引用了已撤回的记忆")
+        if item.key.startswith("upcoming_task_") and db.execute(
+            "SELECT 1 FROM companion_controls WHERE user_id=? AND care=0", (user_id,)
+        ).fetchone():
+            raise DataConflict("关怀设置已更改")
+    return update
 
 
 def _extract(
@@ -179,6 +188,13 @@ def _extract(
             continue
         value = fact.value
         sources = [s for s in sentences if evidence and evidence in s]
+        if ablate != "scope" and not sources and (timeline.NONFACT.search(value) or re.search(r"[？?]", value)):
+            continue
+        if fact.key == "preferred_name" and any(
+            re.search(r"(?:不(?:要|是|再)?|别|禁止|不用|别再|不许).{0,5}(?:叫|称呼|喊)(?:我)?" + re.escape(evidence), s)
+            for s in sources
+        ):
+            continue
         if ablate != "scope" and sources:
             safe = [s for s in sources if not timeline.NONFACT.search(s)
                     and not re.search(r"[？?]$|(?:谁|什么|怎么|哪[个位里儿家]|多少|是否|吗$)", _TITLE.sub("", s))
@@ -194,6 +210,9 @@ def _extract(
                         and (timeline.FEELING.search(value) or re.search("最喜欢|更喜欢", sentence)
                              or re.search(r"(?:不|没|并非).{0,4}" + re.escape(evidence), sentence))):
                     value = sentence
+        if (timeline.SUPPORT.search(value) and timeline.MOMENT.search(state.user_input)
+                and not re.search("以后|今后|每次|平常|平时|长期|一直", state.user_input)):
+            continue
         if timeline.SUPPORT.search(value) and timeline.DURABLE.search(value):
             if fact.key != "support":  # Keep legacy keys valid for existing databases.
                 fact.key = "support_preference"
@@ -211,6 +230,15 @@ def _extract(
         by_key[identity] = MemoryEntity(
             key=fact.key, value=value, source_turn_id=state.turn_id,
         )
+    # Feedback that explicitly generalizes to future conversations can outlive
+    # a blank proposal. Do not infer a standing preference from a single vent.
+    if (not any(timeline.classify(m.key, m.value) == "support" for m in by_key.values())
+            and len(state.user_input) <= 120 and timeline.SUPPORT.search(state.user_input)
+            and re.search(r"以后|今后|每次|通常|平时|平常|下次也", state.user_input)
+            and not (timeline.NONFACT.search(state.user_input) or timeline.QUESTION.search(state.user_input)
+                     or requested_tools(state.user_input) or re.search(r"他|她|室友|同学|朋友|[“「]", state.user_input))):
+        key = "support_preference"
+        by_key[key, ""] = MemoryEntity(key=key, value=state.user_input, source_turn_id=state.turn_id)
     return list(by_key.values()), list(terms), proposal.important_tasks
 
 
@@ -289,6 +317,11 @@ def verify_snapshot(path: Path, state: AgentState, facts: list[MemoryEntity]) ->
             if not db.execute("SELECT 1 FROM companion_all_facts WHERE user_id=? AND key=? AND value=? AND source_turn_id=?",
                               (state.user_id, fact.key, fact.value, fact.source_turn_id)).fetchone():
                 raise DataConflict("事实快照与当前用户记录不一致")
+            if fact.recorded_on and not db.execute("""SELECT 1 FROM memory_events
+                WHERE user_id=? AND key=? AND value=? AND source_turn_id=? AND recorded_on=? AND event_on=?
+                AND status='current' AND kind=?""", (state.user_id, fact.key, fact.value, fact.source_turn_id,
+                                                     fact.recorded_on, fact.event_on, fact.kind)).fetchone():
+                raise DataConflict("当前记录的时间或类型已改变")
         for receipt in state.tool_receipts:
             row = db.execute("SELECT receipt FROM companion_tools WHERE user_id=? AND turn_id=? AND name=?",
                              (state.user_id, state.turn_id, receipt.name)).fetchone()

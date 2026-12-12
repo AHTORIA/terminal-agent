@@ -9,7 +9,8 @@ from uuid import uuid4
 
 
 def private_turn(text: str) -> bool:
-    return bool(re.search(r"(?:别|不要|不用|不能|不必|不想让你|请勿|不要再|不许)(?:把.{0,30})?"
+    return bool(re.search(r"(?:别|不要|不用|不能|不必|不想让你|不希望你|请勿|不要再|不许)"
+                          r"(?:再|永久|长期|一直|给我|替我|帮我|自动|把.{0,30}){0,2}"
                           r"(?:记(?!得吗)|保存|存储|记录|留存|写入)|不留痕|隐私模式|仅这次说|"
                           r"(?:我|我的|临时|登录|银行|短信)?(?:密码|验证码|密钥)(?:是|为|[：:])|"
                           r"\b(?:do not|don't|never) (?:save|remember|store)\b", text, re.I))
@@ -95,6 +96,9 @@ def forget(path: Path, user_id: str, source_turn_id: str | None = None) -> int:
         if source_turn_id is not None:
             where += " AND source_turn_id=?"
             args += (source_turn_id,)
+        if "companion_care_days" in names:
+            db.execute(f"""DELETE FROM companion_care_days WHERE user_id=? AND
+                key IN (SELECT key FROM memory_facts WHERE {where})""", (user_id, *args))
         if "companion_tasks" in names:
             if source_turn_id is None:
                 db.execute("DELETE FROM companion_tasks WHERE user_id=?", args)
