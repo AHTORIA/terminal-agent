@@ -72,7 +72,9 @@ _TEMPORARY_STYLE = re.compile(
 _ONE_SENTENCE = re.compile(r"(?:请)?(?:用)?一句话(?:回答|回复|说完)?就(?:好|行|够)(?:了)?")
 _ONGOING_REPLY = re.compile(r"(?:以后|今后|每次|平时|平常|默认|长期)(?:$|.{0,12}(?:回复|回答|回我))")
 _NAME_ACTION = re.compile(r"叫我|喊我|称呼我|我叫|我的(?:昵称|名字|称呼)(?:是|改为)")
-_NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)")
+_NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)"
+                          r"|我(?:之前|以前|上次|原来|平时|曾经)?(?:告诉(?:过)?你|说过|提过|约定)?的?(?:称呼|昵称|名字)"
+                          r".{0,6}(?:什么|哪个|还记得|记得吗|[？?])|我叫(?:什么|啥)(?:名字)?")
 
 
 def mentioned_titles(text: str) -> list[str]:
@@ -197,7 +199,8 @@ def _extract(
             continue
         if ablate != "scope" and sources:
             safe = [s for s in sources if not timeline.NONFACT.search(s)
-                    and not re.search(r"[？?]$|(?:谁|什么|怎么|哪[个位里儿家]|多少|是否|吗$)", _TITLE.sub("", s))
+                    and not re.search(r"[？?]$|(?:谁|什么|怎么|哪[个位里儿家]|多少|是否|吗$)",
+                                      re.sub(r"问(?:问)?我.{0,5}(?:什么|怎么|是否)", "", _TITLE.sub("", s)))
                     and not re.search(r"(?:我(?:的)?(?:室友|同学|同事|朋友|家人)|他|她)(?:现在|上次|最近)?(?:很|最|叫|在|喜欢|感到|有点)", s)]
             if not safe and not any(evidence in c and timeline.DURABLE.search(c)
                                     and not timeline.NONFACT.search(c) and not timeline.QUESTION.search(c)
@@ -210,11 +213,12 @@ def _extract(
                         and (timeline.FEELING.search(value) or re.search("最喜欢|更喜欢", sentence)
                              or re.search(r"(?:不|没|并非).{0,4}" + re.escape(evidence), sentence))):
                     value = sentence
+        general = re.search(r"平时|每次|以后|今后|通常|长期|一直|(?:当)?我.{1,8}时(?:希望|更|习惯|请|想|喜欢)", state.user_input)
         if (timeline.SUPPORT.search(value) and timeline.MOMENT.search(state.user_input)
-                and not re.search("以后|今后|每次|平常|平时|长期|一直", state.user_input)):
+                and not general):
             continue
-        if timeline.SUPPORT.search(value) and timeline.DURABLE.search(value):
-            if fact.key != "support":  # Keep legacy keys valid for existing databases.
+        if timeline.SUPPORT.search(value) and (timeline.DURABLE.search(value) or general):
+            if fact.key != "support" and not re.search("support|comfort", fact.key):
                 fact.key = "support_preference"
         elif timeline.SUPPORT.search(value) and not timeline.FEELING.search(value):
             continue

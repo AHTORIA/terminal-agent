@@ -137,6 +137,25 @@ class ContinuityTests(unittest.TestCase):
         with self.assertRaises(DataConflict):
             self.turn(3, "请明天提醒我去参加合唱")
 
+    def test_personal_name_lookup_with_missing_model_terms(self):
+        self.turn(0, "平时叫我桑果", "preferred_name", "桑果")
+        for i, text in enumerate(("你记得我的名字是什么吗？", "我以前告诉过你的称呼是哪个？", "我叫什么？")):
+            query = self.turn(45 + i, text, query=True)
+            self.assertEqual([r.value for r in query.retrieved_memories], ["桑果"])
+        self.assertFalse(self.turn(50, "我的室友叫什么名字？", query=True).retrieved_memories)
+
+    def test_interval_and_referenced_predecessor(self):
+        for day, value in ((0, "我在攀岩"), (36, "我在徒步"), (65, "我在骑车"), (100, "我在慢跑")):
+            self.turn(day, value, "sport")
+        span = self.turn(122, "从2月到3月我分别做了什么运动？", query=True, terms=["sport"])
+        self.assertEqual([r.source_turn_id for r in span.retrieved_memories], ["36", "65"])
+        earlier = self.turn(123, "在骑车之前我做了什么运动？", query=True, terms=["sport"])
+        self.assertEqual([r.source_turn_id for r in earlier.retrieved_memories], ["36"])
+
+    def test_embedded_question_does_not_cancel_a_preference(self):
+        self.turn(0, "平时我很累时更希望你先问我需要什么", "support_preference")
+        self.assertEqual(mode(self.turn(42, "有点难过")), "ask")
+
     def test_erasure_removes_postings_receipts_and_does_not_resurrect_history(self):
         self.turn(0, "我养过一只白猫", "pet")
         self.turn(1, "我现在养着橘猫", "pet")

@@ -207,3 +207,4 @@ class ProfileTests(unittest.TestCase):
         page.button(key="clear_memory").click().run()
         self.assertFalse(page.exception)
         self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+        self.assertNotIn("拼图", self.send(page, QUESTION))

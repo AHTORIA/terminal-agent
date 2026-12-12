@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS memory_schema (version INTEGER PRIMARY KEY);
 """
 CORRECTION = re.compile(r"更正|纠正|记错|说错|写错|搞错|弄错|勘误|口误|其实不是|不是.{1,30}而是")
 SUPPORT = re.compile(r"先听|听我说|安静地听|倾听|别.{0,4}建议|不想.{0,4}建议|多.{0,6}安慰|"
+                     r"先问|先陪|问问我|给我空间|陪我安静|让我静静|多鼓励|少鼓励|"
                      r"不要.{0,4}追问|给我.{0,5}建议|陪着我|陪我.{0,3}就好")
 FEELING = re.compile(r"紧张|焦虑|开心|委屈|难过|烦[躁恼]|不安|安心|兴奋|低落|伤心|轻松|放松|"
                      r"压力|高兴|沮丧|期待|害怕|平静|生气|失落|心情|情绪|感受|感觉|担心|自豪|慌|疲惫|孤单|孤独|失望")
@@ -39,12 +40,13 @@ QUESTION = re.compile(r"什么|怎么|怎样|如何|谁|哪里|哪儿|哪个|多
 NONFACT = re.compile(r"如果|假如|假设|要是|倘若|比如说|举例|也许|不确定|据说|听说|可能会|说不定|"
                       r"(?:她|他|对方|同学|同事|室友|朋友|老师)(?:曾|跟我|对我)?(?:说|问|写)|[“「].*?[”」].*?这句")
 FIRST = re.compile(r"最早|最初|一开始|起初|最先|初次|第一次|头一回|原先|原来|最开始|初期|最初那")
-TREND = re.compile(r"变化|变迁|历程|时间线|分别|前后|对比|从.+到(?:现在|后来|今天)|几次.{0,12}(?:心情|感受)")
+TREND = re.compile(r"变化|变迁|历程|时间线|分别|前后|对比|依次|怎么变|如何变|一路|"
+                   r"从.+到(?:现在|后来|今天)|几次.{0,12}(?:心情|感受)")
 PAST = re.compile(r"那时|那天|当时|那阵|那次|上次|之前|以前|曾经|那会|过去|上回|先前")
 # Relative events have no calendar timestamp in the query. An explicit transition
 # needs a predecessor, while an episode cue can match a non-current report.
 BEFORE = re.compile(r"(?:改|换|搬|变|离开|转|调整|更新|入职|毕业|结束)[^，。？！\n]{0,7}(?:之|以)?前")
-EPISODE = re.compile(r"(?:时|后|那会|那回).{0,5}(?:说|提|我|心情|情绪|感受)|当初|曾经|记不记得|那段时间")
+EPISODE = re.compile(r"(?:时|后|那会|那回).{0,5}(?:说|提|我|心情|情绪|感受|在[哪何])|当初|曾经|记不记得|那段时间")
 ORDINAL = re.compile(r"第([一二三四五六七八九十两\d]+)(?:次|回|个阶段)")
 DATE = re.compile(r"(?:(\d{4})[-年])?([一二三四五六七八九十\d]{1,3})(?:月|-)(?:([一二三四五六七八九十廿\d]{1,3})[日号]?)?")
 _NOISE = set("我你 我的 你的 我们 之前 以前 那个 时候 现在 最近 什么 哪里 多少 为什么 怎样 哪个 哪儿 当时 今天 昨天 明天 已经 记得 提过 说过 原来 一直 最初 一次 第一次 上次 最早 现在 后来 如何 这个 那天 喜欢 最喜欢 最近 希望 感觉 心情 感受 情绪 有点 那次 后来 过去 目前 能否 有些 记住 还是 我在 我想 我说 我最 的是 知道 事情 那时 什么样 怎么 哪些 最后".split())
@@ -111,7 +113,8 @@ def time_window(text: str, today: date) -> str:
 def classify(key: str, text: str) -> str:
     if key.startswith("upcoming_task_"):
         return "task"
-    if key == "support_preference" or (SUPPORT.search(text) and DURABLE.search(text)):
+    if key == "support_preference" or (SUPPORT.search(text) and (
+            DURABLE.search(text) or re.search("support|comfort", key) or re.search("我.{1,8}时(?:更|希望|喜欢)", text))):
         return "support"
     if FEELING.search(text) or re.search("mood|emotion|feeling|anxiety|stress", key):
         return "emotion"
@@ -192,8 +195,16 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     history = query and ablate != "history"
     window = time_window(text, today) if history else ""
     trend = history and TREND.search(text)
+    span = None
+    if history:
+        dates = list(DATE.finditer(text))
+        if len(dates) == 2 and re.search("到|至|—|~", text[dates[0].end():dates[1].start()]):
+            start, end = [time_window(d[0], today) for d in dates]
+            span = (start, end + "\uffff")
+            trend, window = True, ""
     first = history and FIRST.search(text) and not trend
     before = history and BEFORE.search(text)
+    relative_to = history and re.search(r"(?:在|比)([^，,。；;！？?]{2,16})(?:之前|以前)", text)
     ordinal = history and ORDINAL.search(text)
     past = history and (PAST.search(text) or EPISODE.search(text))
     temporal = bool(window or trend or first or before or ordinal or past)
@@ -240,7 +251,10 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     filters, bindings = [], [*params]
     if not temporal:
         filters.append("status='current'")
-    if window:
+    if span:
+        filters.append("event_on BETWEEN ? AND ?")
+        bindings.extend(span)
+    elif window:
         axis = "recorded_on" if re.search(r"说过|提到|我说|记录|告诉|提过", text) else "event_on"
         filters.append(f"{axis} LIKE ?")
         bindings.append(window + "%")
@@ -280,7 +294,7 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     candidates.sort(key=lambda c: (c[0][0], c[0][1]))
     candidates.sort(key=lambda c: (c[1], c[2][:2]), reverse=True)
     if temporal:
-        if links and not before:
+        if links and not before and not span and not relative_to:
             if trend and (FEELING.search(text) or candidates[0][0][5] == "emotion"):
                 topics = _topic(text)
                 if topics:
@@ -289,7 +303,8 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
                         return style
             # Shared topical evidence disambiguates multiple episodes filed as 'mood'.
             linked = [c for c in candidates if c[1][3] or c[1][2] or c[1][0]]
-            if linked and (trend or FEELING.search(text) or not any(c[1][1] for c in candidates)):
+            if linked and (trend or FEELING.search(text) or EPISODE.search(text)
+                           or not any(c[1][1] for c in candidates)):
                 candidates = linked
         best = candidates[0][0]
         group = [c for c in candidates if (c[0][0], c[0][7]) == (best[0], best[7]) or (
@@ -298,6 +313,9 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
         if trend:
             remaining = 5 - len(style)
             candidates = group if len(group) <= remaining else [group[0], *group[-(remaining-1):]]
+        elif relative_to:
+            references = [i for i, c in enumerate(group) if relative_to[1] in c[0][1]]
+            candidates = [group[references[0] - 1]] if len(references) == 1 and references[0] else []
         elif before:
             # A single known state cannot establish the state before a change.
             candidates = group[-2:-1]

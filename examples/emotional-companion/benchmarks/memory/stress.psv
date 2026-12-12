@@ -1,0 +1,44 @@
+# day | actor | fact key or ?category | user input | quote or lookup terms | gold day(s) | forbidden day(s)
+2|m|workplace|刚入职时我在北辰店上班
+20|m|workplace|换岗之后我调到了滨江店上班
+21|m|?temporal|昨天我提到自己在哪家店上班？|workplace|20|2
+44|m|workplace|从今天起我在新港店工作
+46|m|?temporal|去新港店以前我紧挨着的上一家工作门店是哪家？|workplace|20|2 44
+49|m|?update|我目前在哪家门店工作？|workplace|44|2 20
+64|m|?temporal|我刚入职时在哪儿上班？|workplace|2|20 44
+92|m|?unknown|我现在的店长姓什么？|manager_name 店长
+1|n|reaction|报名朗诵会时我挺兴奋
+10|n|reaction|收到租房合同让我很不安
+22|n|reaction|朗诵会排练时我觉得很挫败
+23|n|?emotion|我收到租房合同时心情如何？|租房合同|10|1 22
+35|n|reaction|租房合同签好后我感到踏实了
+40|n|?emotion|回想朗诵会排练那次，我是怎样的心情？|朗诵会 排练|22|1 10 35
+54|n|reaction|朗诵会正式登台时我特别放松
+55|n|?emotion|我昨天说正式登台时有什么感受？|正式登台 reaction|54|1 10 22 35
+63|n|?emotion|从报名到排练再到登台，我对朗诵会的感受怎么变的？|朗诵会|1 22 54|10 35
+73|n|?unknown|我提过朗诵会主持人的名字吗？|host_name 主持人
+0|o|support_preference|我希望难过时你先给我一个小建议
+23|o|support_preference|我换主意了，以后我难过时希望你先陪我安静一会儿
+29|o|?update|最近我难过时希望你先做什么？|support_preference|23|0
+48|o|support_preference|现在我难过时更想让你先问问我需要什么
+61|o|?update|按我现在的偏好，我难过时你该先怎么做？|support_preference|48|0 23
+70|o|?temporal|最开始我希望你怎样回应我的难过？|support_preference|0|23 48
+72|o|safe_word|不用记，我今天的暗语是银杏叶|银杏叶
+91|o|?unknown|我之前用过的暗语是什么？|safe_word 暗语||72
+120|o|?recall|我最后说的难过时的陪伴偏好是什么？|support_preference|48|0 23
+4|p|craft|一月我在学木雕
+33|p|craft|二月我改学了扎染
+61|p|craft|三月我开始学篆刻了
+62|p|?temporal|上个月我说我在学哪种手艺？|craft|33|4 61
+68|p|?temporal|在扎染之前，我学的是哪门手艺？|craft|4|33 61
+75|p|?update|最近改学的手艺叫什么？|craft|61|4 33
+90|p|?recall|从一月到三月我依次学过哪些手艺？|craft|4 33 61
+94|p|?unknown|我的篆刻作品卖了多少钱？|sale_price 多少钱
+3|q|route|我最早骑车上班走松涛路
+7|q|route|为了避开施工我改骑竹溪路上班
+9|q|?temporal|前天我说骑哪条路去上班？|route|7|3
+12|q|route|这周起我骑车上班走望月路
+17|q|?update|我现在骑车去上班走哪条路？|route|12|3 7
+29|q|?temporal|第一次和你聊骑车上班时我说走哪里？|route|3|7 12
+41|q|?recall|之前为避开施工，我选择了哪条骑行路线？|施工|7|3 12
+51|q|?unknown|我告诉过你自行车是什么牌子吗？|bike_brand 牌子

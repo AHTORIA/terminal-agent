@@ -41,7 +41,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline", type=Path, help="Companion module from a separate checkout of c460743")
-    parser.add_argument("--split", choices=["dev", "holdout", "both"], default="dev")
+    parser.add_argument("--split", choices=["dev", "holdout", "both", "stress", "all"], default="dev")
     parser.add_argument("--scale", type=int, nargs="*", default=[32, 256])
     args = parser.parse_args()
     dest = args.out.resolve()
@@ -49,6 +49,8 @@ def main():
     if any(dest.iterdir()):
         parser.error("Use an empty output folder to preserve earlier runs")
     splits = ["dev", "holdout"] if args.split == "both" else [args.split]
+    if args.split == "all":
+        splits = ["dev", "holdout", "stress"]
     with tempfile.TemporaryDirectory() as scratch:
         base = args.baseline
         if not base:

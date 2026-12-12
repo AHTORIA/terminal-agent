@@ -8,6 +8,7 @@ from replay import HERE, CATEGORIES, content_hash, dataset
 
 
 DIGEST = {
+    "stress": "b9c8ab685d74bbb817b742ea5480a08cc416ca821762bb50b8194d47e3adfed7",
     "dev": "3099a35883f58d2308571307feb03a0454c6d6565ce1f6b1c676a3fd52af023a",
     "holdout": "c8c9ef753a794abac58dc13d1ff962d3c3c322858923bc85a6f7421576cefbd5",
 }

@@ -263,11 +263,12 @@ def profile_panel(root: Path | None) -> None:
 def forget_memories(source: str | None = None) -> None:
     state = st.session_state
     path = memory_path()
+    if state.profile and management.get_revision(path, state.visitor) != state.revision:
+        return  # Another tab changed this profile before the button was handled.
     management.forget(path, state.visitor, source)
     new_chat()
     state.revision = management.get_revision(path, state.visitor)
     state.scope_epoch += 1
-    st.rerun()
 
 
 def memory_panel() -> bool:
@@ -303,13 +304,13 @@ def memory_panel() -> bool:
             for record in groups[selected]:
                 status = "当前" if record["status"] == "current" else "历史"
                 st.text(f"{status} · {record['value']}")
-            if st.button("忘记所选轮次", key=f"forget_{epoch}_{selected}"):
-                forget_memories(selected)
+            st.button("忘记所选轮次", key=f"forget_{epoch}_{selected}",
+                      on_click=forget_memories, args=(selected,))
         else:
             st.caption("暂无已保存的记忆。")
         confirmed = st.checkbox("确认清空全部记忆及工具回执", key=f"confirm_clear_{epoch}")
-        if st.button("清空全部记忆", key="clear_memory", disabled=not confirmed) and confirmed:
-            forget_memories()
+        st.button("清空全部记忆", key="clear_memory", disabled=not confirmed,
+                  on_click=forget_memories if confirmed else None)
     return paused
 
 

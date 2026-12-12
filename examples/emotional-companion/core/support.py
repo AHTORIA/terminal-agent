@@ -28,6 +28,8 @@ def mode(state: AgentState) -> str:
     if FEELING.search(text):
         preferences = [f.value for f in state.retrieved_memories if f.kind == "support" and not f.historical]
         for preference in preferences:
+            if re.search(r"先问|问问我", preference):
+                return "ask"
             if _STOP.search(preference):
                 return "pause"
             if _LISTEN.search(preference):
@@ -39,6 +41,7 @@ def mode(state: AgentState) -> str:
 
 
 GUIDE = {
+    "ask": "先用一句话回应处境，温和询问这一次希望怎样被支持，让用户决定，暂不主动给方案。",
     "listen": "先接住本轮一个具体细节，给对方继续说的空间。不解释成因、不替人命名新感受、不复述规则，不用问题催促。",
     "pause": "用户不想被追问，简短接住，允许安静和停下。不要留问题或要求继续分享。",
     "action": "对准本次明确求助，给一个可马上尝试的具体小步骤，保留选择权，不追加整套计划。",

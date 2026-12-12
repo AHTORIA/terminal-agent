@@ -163,7 +163,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=HERE.parents[1],
                         help="Repository root or examples/emotional-companion directory")
-    parser.add_argument("--split", choices=["dev", "holdout"], default="dev")
+    parser.add_argument("--split", choices=["dev", "holdout", "stress"], default="dev")
     parser.add_argument("--ablate", choices=["history", "links", "scope"], default="")
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--scale", type=int, nargs="*", default=[])
