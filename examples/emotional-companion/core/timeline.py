@@ -1,0 +1,271 @@
+"""Versioned, quoted evidence. Topic postings are derived; they are never facts."""
+from __future__ import annotations
+
+import re
+import sqlite3
+from datetime import date, timedelta
+
+from .schema import AgentState, MemoryEntity
+
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS memory_events (
+    id INTEGER PRIMARY KEY, user_id TEXT NOT NULL, key TEXT NOT NULL, owner TEXT NOT NULL,
+    value TEXT NOT NULL, source_turn_id TEXT NOT NULL, recorded_on TEXT NOT NULL,
+    event_on TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL,
+    UNIQUE(user_id,key,owner,source_turn_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS current_event ON memory_events(user_id,key,owner) WHERE status='current';
+CREATE INDEX IF NOT EXISTS by_date ON memory_events(user_id,event_on);
+CREATE TABLE IF NOT EXISTS memory_topics (
+    user_id TEXT NOT NULL, token TEXT NOT NULL, event_id INTEGER NOT NULL REFERENCES memory_events(id) ON DELETE CASCADE,
+    PRIMARY KEY(user_id,token,event_id)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS by_event ON memory_topics(event_id);
+CREATE TABLE IF NOT EXISTS retired_turns(user_id TEXT,turn_id TEXT,PRIMARY KEY(user_id,turn_id));
+CREATE TABLE IF NOT EXISTS memory_schema (version INTEGER PRIMARY KEY);
+"""
+CORRECTION = re.compile(r"更正|纠正|记错|说错|写错|搞错|弄错|勘误|口误|其实不是|不是.{1,30}而是")
+SUPPORT = re.compile(r"先听|听我说|安静地听|倾听|别.{0,4}建议|不想.{0,4}建议|多.{0,6}安慰|"
+                     r"不要.{0,4}追问|给我.{0,5}建议|陪着我|陪我.{0,3}就好")
+FEELING = re.compile(r"紧张|焦虑|开心|委屈|难过|烦[躁恼]|不安|安心|兴奋|低落|伤心|轻松|放松|"
+                     r"压力|高兴|沮丧|期待|害怕|平静|生气|失落|心情|情绪|感受|感觉|担心|自豪|慌|疲惫|孤单|孤独|失望")
+DURABLE = re.compile(r"以后|今后|一直|每次|希望你|喜欢|通常|平常|平时|默认|习惯|总是")
+MOMENT = re.compile(r"此刻|今天|刚才|现在|这一?次|这轮|暂时|这会儿")
+BOUNDARY = re.compile(r"先不聊|不想聊|别(?:再)?提|不要(?:再)?提|先放一放|别问|不想再说")
+QUESTION = re.compile(r"什么|怎么|怎样|如何|谁|哪里|哪儿|哪个|多少|几[月日号点次]|记得|何时|为何|吗[？?]?$|[？?]")
+NONFACT = re.compile(r"如果|假如|假设|要是|倘若|比如说|举例|也许|不确定|据说|听说|可能会|说不定|"
+                      r"(?:她|他|对方|同学|同事|室友|朋友|老师)(?:曾|跟我|对我)?(?:说|问|写)|[“「].*?[”」].*?这句")
+FIRST = re.compile(r"最早|最初|一开始|起初|最先|初次|第一次|头一回|原先|原来|最开始|初期|最初那")
+TREND = re.compile(r"变化|变迁|历程|时间线|分别|前后|对比|从.+到(?:现在|后来|今天)|几次.{0,12}(?:心情|感受)")
+PAST = re.compile(r"那时|那天|当时|那阵|那次|上次|之前|以前|曾经|那会|过去|上回|先前")
+DATE = re.compile(r"(?:(\d{4})[-年])?([一二三四五六七八九十\d]{1,3})(?:月|-)(?:([一二三四五六七八九十廿\d]{1,3})[日号]?)?")
+_NOISE = set("我你 我的 你的 我们 之前 以前 那个 时候 现在 最近 什么 哪里 多少 为什么 怎样 哪个 哪儿 当时 今天 昨天 明天 已经 记得 提过 说过 原来 一直 最初 一次 第一次 上次 最早 现在 后来 如何 这个 那天 喜欢 最喜欢 最近 希望 感觉 心情 感受 情绪 有点 那次 后来 过去 目前 能否 有些 记住 还是 我在 我想 我说 我最 的是 知道 事情 那时 什么样 怎么 哪些 最后".split())
+
+
+def tokens(text: str) -> set[str]:
+    """Bounded Chinese bigram and Latin word postings. No text beyond accepted evidence."""
+    result = set()
+    for span in re.findall(r"[一-龥]+|[a-z0-9]{2,}", text.lower()[:512]):
+        if span.isascii():
+            result.add(span)
+        else:
+            result.update(span[i:i + 2] for i in range(len(span) - 1))
+    return result - _NOISE
+
+
+def _number(s: str) -> int:
+    if s.isdecimal():
+        return int(s)
+    s = s.replace("廿", "二十")
+    if "十" in s:
+        left, right = s.split("十", 1)
+        return (10 * (_number(left) if left else 1)) + (_number(right) if right else 0)
+    return "〇一二三四五六七八九".index(s)
+
+
+def time_window(text: str, today: date) -> str:
+    """Return an ISO day/month prefix. Invalid explicit constraints match nothing."""
+    if match := DATE.search(text):
+        try:
+            year, month, day = match.groups()
+            month = _number(month)
+            d = date(int(year) if year else today.year, month, _number(day) if day else 1)
+            if not year and d > today:
+                d = d.replace(year=d.year - 1)
+            return d.isoformat()[:10 if day else 7]
+        except ValueError:
+            return "invalid"
+    if match := re.search(r"昨天|昨日|前天|今天|今日|昨晚|上个?月|这个?月|本月", text):
+        word = match[0]
+        if word.endswith("月"):
+            d = today.replace(day=1) - timedelta(days=1 if word.startswith("上") else 0)
+            return d.isoformat()[:7]
+        return (today - timedelta(days=2 if word == "前天" else int(word.startswith("昨")))).isoformat()
+    if match := re.search(r"([一二三四五六七八九十\d]{1,3})(天|周|星期)前", text):
+        try:
+            return (today - timedelta(days=_number(match[1]) * (1 if match[2] == "天" else 7))).isoformat()
+        except ValueError:
+            return "invalid"
+    return ""
+
+
+def classify(key: str, text: str) -> str:
+    if key.startswith("upcoming_task_"):
+        return "task"
+    if key == "support_preference" or (SUPPORT.search(text) and DURABLE.search(text)):
+        return "support"
+    if FEELING.search(text) or re.search("mood|emotion|feeling|anxiety|stress", key):
+        return "emotion"
+    return "fact"
+
+
+def insert_event(db, uid, owner, fact, status):
+    cursor = db.execute("""INSERT INTO memory_events
+        (user_id,key,owner,value,source_turn_id,recorded_on,event_on,kind,status)
+        VALUES (?,?,?,?,?,?,?,?,?)""", (uid, fact.key, owner, fact.value, fact.source_turn_id,
+                                       fact.recorded_on, fact.event_on, fact.kind, status))
+    db.executemany("INSERT INTO memory_topics VALUES(?,?,?)",
+                   ((uid, t, cursor.lastrowid) for t in sorted(tokens(fact.value))[:80]))
+
+
+def migrate(db: sqlite3.Connection, title_owner) -> None:
+    """Backfill pre-existing current values exactly once, without inventing timestamps."""
+    if db.execute("SELECT 1 FROM memory_schema WHERE version=1").fetchone():
+        return
+    for uid, key, value, source in db.execute("SELECT * FROM companion_all_facts"):
+        owner = title_owner(key, value)
+        if db.execute("SELECT 1 FROM memory_events WHERE user_id=? AND key=? AND owner=?",
+                      (uid, key, owner)).fetchone():
+            continue
+        insert_event(db, uid, owner, MemoryEntity(key=key, value=value, source_turn_id=source,
+                                                 kind=classify(key, value)), "current")
+    db.execute("INSERT INTO memory_schema VALUES(1)")
+
+
+def append(db, state, owner, fact, today) -> bool:
+    """Return whether this evidence should also replace the legacy current projection."""
+    fact.recorded_on = today.isoformat()
+    fact.kind = classify(fact.key, fact.value)
+    window = time_window(fact.value, today)
+    fact.event_on = window if len(window) in (7, 10) else fact.recorded_on
+    slot = (state.user_id, fact.key, owner)
+    previous = db.execute("""SELECT id,event_on FROM memory_events
+        WHERE user_id=? AND key=? AND owner=? AND status='current'""", slot).fetchone()
+    correction = bool(CORRECTION.search(fact.value) or
+                      (CORRECTION.search(state.user_input) and len(state.user_input.split("。")) <= 2))
+    if previous:
+        if correction:
+            # Incorrect reports must never become a historical answer.
+            db.execute("DELETE FROM memory_events WHERE id=?", (previous[0],))
+        elif fact.event_on < previous[1] and not previous[1].startswith(fact.event_on):
+            fact.historical = True
+        else:
+            db.execute("UPDATE memory_events SET status='history' WHERE id=?", (previous[0],))
+    insert_event(db, state.user_id, owner, fact, "history" if fact.historical else "current")
+    return not fact.historical
+
+
+def _entity(row):
+    return MemoryEntity(key=row[0], value=row[1], source_turn_id=row[2], recorded_on=row[3],
+                        event_on=row[4], kind=row[5], historical=row[6] != "current")
+
+
+def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: str) -> list[MemoryEntity]:
+    """Temporal filtering precedes ranking. Historical rows require a solicited recall."""
+    text, uid = state.user_input, state.user_id
+    query = bool(state.plan and state.plan.personal_fact_query) or bool(QUESTION.search(text))
+    history = query and ablate != "history"
+    window = time_window(text, today) if history else ""
+    trend = history and TREND.search(text)
+    first = history and FIRST.search(text) and not trend
+    past = history and PAST.search(text)
+    temporal = bool(window or trend or first or past)
+    links = ablate != "links"
+    scope = ablate != "scope"
+    asked = set(titles)
+    support = bool(FEELING.search(text) or SUPPORT.search(text)) and not query
+    if not query and BOUNDARY.search(text):
+        return [m for m in initial if m.key == "reply_length"]
+    fields = "key,value,source_turn_id,recorded_on,event_on,kind,status,owner,id"
+    columns = "SELECT " + fields + " FROM memory_events WHERE user_id=? AND source_turn_id<>?"
+    params = (uid, state.turn_id)
+    style = [m for m in initial if m.key == "reply_length"]
+    ranked = []
+    if support:
+        row = db.execute(columns + " AND kind='support' AND status='current' ORDER BY id DESC LIMIT 1", params).fetchone()
+        if row:
+            style.append(_entity(row))
+    if not query and not temporal:
+        # Preserve exact-key and title ranking for non-recall conversations.
+        for old in initial:
+            if old.key == "reply_length" or (scope and asked and "《" in old.value
+                                             and not any(t in old.value for t in asked)):
+                continue
+            hit = db.execute(columns + " AND key=? AND value=? AND source_turn_id=? AND status='current'",
+                             (*params, old.key, old.value, old.source_turn_id)).fetchone()
+            if hit and hit[5] == "emotion" and (not support or (hit[3] and hit[3] < (today-timedelta(days=14)).isoformat())):
+                continue
+            if hit and hit[5] == "task" and not (state.plan and state.plan.care_scope == "same_topic"):
+                continue
+            if hit and hit[5] == "support" and not support:
+                continue
+            ranked.append(_entity(hit) if hit else old)
+        return _unique(style + ranked)
+
+    search_terms = [t for t in terms if len(t) > 1 and t not in ("reply_length", "我", "我的")]
+    anchors = sorted(tokens(text))[:64] if links else []
+    filters, bindings = [], [*params]
+    if not temporal:
+        filters.append("status='current'")
+    if window:
+        axis = "recorded_on" if re.search(r"说过|提到|我说|记录|告诉|提过", text) else "event_on"
+        filters.append(f"{axis} LIKE ?")
+        bindings.append(window + "%")
+    if scope and asked:
+        filters.append("(owner='' OR owner IN (" + ",".join("?" * len(asked)) + "))")
+        bindings.extend(sorted(asked))
+    branches = []
+    for t in search_terms + list(titles):
+        branches.append("(key=? OR instr(lower(value),?)>0)")
+        bindings.extend((t, t))
+    if anchors:
+        placeholders = ",".join("?" * len(anchors))
+        branches.append(f"id IN (SELECT event_id FROM memory_topics WHERE user_id=? AND token IN ({placeholders}))")
+        bindings.extend([uid, *anchors])
+    if not branches:
+        return style
+    sql = columns + "".join(" AND " + s for s in filters) + " AND (" + " OR ".join(branches) + ")"
+    candidates = []
+    for row in db.execute(sql, bindings):
+        key, value, source, recorded, event, kind, status, owner, serial = row
+        if key == "reply_length":
+            continue
+        named = any(t in value for t in asked)
+        if scope and asked and not named and ("《" in value or (state.plan and state.plan.personal_fact_query)):
+            continue
+        topical = len(set(anchors) & tokens(value))
+        direct = key in search_terms
+        lexical = sum(t in value.lower() for t in search_terms)
+        if not (named or direct or lexical or topical):
+            continue
+        # A weak subject-only match cannot substitute for an explicitly sought attribute.
+        if scope and search_terms and not (direct or lexical or named) and topical < 2:
+            continue
+        candidates.append((row, (int(named), int(direct), lexical, topical), (event, recorded, serial)))
+    if not candidates:
+        return style
+    candidates.sort(key=lambda c: (c[0][0], c[0][1]))
+    candidates.sort(key=lambda c: (c[1], c[2][:2]), reverse=True)
+    if temporal:
+        if links:
+            # Shared topical evidence disambiguates multiple episodes filed as 'mood'.
+            linked = [c for c in candidates if c[1][3] or c[1][2] or c[1][0]]
+            if linked and (trend or FEELING.search(text) or not any(c[1][1] for c in candidates)):
+                candidates = linked
+        best = candidates[0][0]
+        group = [c for c in candidates if (c[0][0], c[0][7]) == (best[0], best[7]) or (
+            links and best[5] == c[0][5] == "emotion" and c[1][3] and c[1][0] == candidates[0][1][0])]
+        group.sort(key=lambda c: c[2])
+        if trend:
+            candidates = group if len(group) <= 5 else [group[0], *group[-4:]]
+        elif first:
+            candidates = group[:1]
+        else:
+            candidates = group[-1:]
+    elif scope and not asked and any(c[1][1] for c in candidates):
+        candidates = [c for c in candidates if c[1][1]]
+    elif scope and not asked and not search_terms:
+        candidates = candidates[:1]
+    return _unique(style + [_entity(c[0]) for c in candidates])
+
+
+def _unique(items):
+    seen = set()
+    result = []
+    for item in items:
+        identity = (item.key, item.value, item.source_turn_id)
+        if identity not in seen:
+            seen.add(identity)
+            result.append(item)
+    return result[:5]

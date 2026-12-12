@@ -18,6 +18,10 @@ class MemoryEntity(BaseModel):
     key: Text             # 用户范围内的稳定键，如 preferred_name
     value: Text
     source_turn_id: Text  # 提供这一信息的原始轮次
+    recorded_on: str = ""  # 用户陈述时间，旧数据库未知
+    event_on: str = ""     # 原话能确定的事件日期，否则采用陈述时间
+    historical: bool = False
+    kind: str = "fact"
 
 
 class DataConflict(ValueError):

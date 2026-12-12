@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .schema import AgentState, CareTask, DataConflict
+from .management import care_enabled, private_turn
 
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
 _ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
@@ -68,6 +69,8 @@ def _due_rows(db: sqlite3.Connection, state: AgentState, today: date) -> sqlite3
 
 
 def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
+    if not care_enabled(path, state.user_id) or private_turn(state.user_input):
+        return None
     scope = state.plan.care_scope if state.plan else "skip"
     open_chat = scope == "open_chat" or _RETURN_GREETING.fullmatch(state.user_input.strip()) is not None
     topic_keys = {memory.key for memory in state.retrieved_memories} if scope == "same_topic" else set()

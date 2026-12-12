@@ -13,7 +13,9 @@ from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
 from .care import deferred_check_in, delivered_care, pending_care
-from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records
+from .grounding import NO_RECORD, FactClaim, answer_from_records, recall_question, recall_records, records
+from .statement_audit import check_claims
+from .management import private_turn
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
@@ -31,6 +33,8 @@ class PlannerContext:
     memory_db: Path = Path("companion_memory.sqlite3")
     history_budget_bytes: int = 4096  # 仅限历史的 JSON 字节，给本轮资料、模型模板和输出留出空间。
     today: date | None = None
+    deep_audit: bool = False
+    ablate: str = ""  # Offline single-factor controls.
 
 
 def _recent_history(history: list[ChatMessage], byte_budget: int) -> list[dict[str, str]]:
@@ -101,12 +105,15 @@ def memory_node(state: AgentState, runtime: Runtime[PlannerContext]) -> MemoryUp
     """提取本轮事实并检索当前用户的历史记忆，重复调用返回首次提交的结果。"""
     if runtime.context is None:
         raise ValueError("请在图的运行上下文中传入 PlannerContext(model=...)")
-    return process_memory_turn(state, runtime.context.model, Path(runtime.context.memory_db), runtime.context.today)
+    return process_memory_turn(state, runtime.context.model, Path(runtime.context.memory_db), runtime.context.today,
+                               ablate=runtime.context.ablate)
 
 
 def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict[str, CareTask | bool | None]:
     if runtime.context is None:
         raise ValueError("主动关怀需要运行上下文")
+    if private_turn(state.user_input):
+        return {"care_task": None, "stored_turn": False}
     if recall_question(state) or venue_question(state.user_input) or requested_tools(state.user_input):
         return {"care_task": None, "stored_turn": True}
     task = pending_care(runtime.context.memory_db, state, runtime.context.today or date.today())
@@ -169,7 +176,7 @@ def _model_input(user_input: str) -> dict[str, str]:
 
 def _reply_context(state: AgentState, history: list[dict[str, str]]) -> dict[str, object]:
     """让撰写和审查使用同一份用户输入、对话历史、计划和记忆。"""
-    memory_fields = {"__all__": {"key", "value"}}
+    memory_fields = {"__all__": {"key", "value", "recorded_on", "event_on", "historical", "kind"}}
     payload = state.model_dump(include={
         "plan": True,
         "extracted_memories": memory_fields, "retrieved_memories": memory_fields,
@@ -212,7 +219,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     elif state.draft_response is not None or state.critic_feedback is not None:
         raise ValueError("初稿状态与已有草稿或审查意见不一致")
 
-    names = requested_tools(state.user_input) if "required_reply" not in payload else []
+    names = requested_tools(state.user_input) if "required_reply" not in payload and not private_turn(state.user_input) else []
     if (title or recall_question(state)) and not names and "required_reply" not in payload:
         items = recall_records(state)
         if title:
@@ -362,8 +369,11 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
             comments = f"{comments} {revision}" if score < PASS_SCORE else revision
             score = min(score, PASS_SCORE - 1)
     accuracy = 10 if verified_music else assessment.Fact_Accuracy
+    exact = personal or required is not None or any(draft == r.result for r in state.tool_receipts)
     unsupported = [] if verified_music else check_claims(
-        assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts})
+        assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts},
+        runtime.context.model if runtime.context.deep_audit and not exact else None,
+        current_input=state.user_input, check_task=state.plan.care_scope == "skip", care_task=state.care_task)
     if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):
         verified_venue = (isinstance(assessment, VenueAssessment) and bool(assessment.venue_claims)
                           and venue_revision(title, draft, assessment.venue_claims, evidence) is None)
