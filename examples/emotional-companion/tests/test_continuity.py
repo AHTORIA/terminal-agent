@@ -95,6 +95,21 @@ class ContinuityTests(unittest.TestCase):
         self.assertEqual(mode(self.turn(67, "我很难过")), "action")
         self.assertEqual(mode(self.turn(70, "我很难过，先听我说")), "listen")
 
+    def test_relative_order_and_episode_query(self):
+        self.turn(0, "我在城北租房", "address")
+        self.assertFalse(self.turn(1, "搬家前我住哪里？", query=True, terms=["address"]).retrieved_memories)
+        self.turn(8, "我搬到河畔了", "address")
+        self.turn(15, "我搬回了山里", "address")
+        self.assertEqual(self.turn(20, "最近搬家前我住哪里？", query=True,
+                                   terms=["address"]).retrieved_memories[0].source_turn_id, "8")
+        for day, text in [(21, "登台时感到紧张"), (24, "登台时有点担心"), (30, "登台时特别放松")]:
+            self.turn(day, text, "emotion")
+        second = self.turn(40, "第二次登台时的心情？", query=True, terms=["emotion"])
+        self.assertEqual(second.retrieved_memories[0].source_turn_id, "24")
+        self.turn(43, "去露营时很开心", "emotion")
+        episode = self.turn(51, "登台时我的感受如何？", query=True, terms=["emotion"])
+        self.assertEqual(episode.retrieved_memories[0].source_turn_id, "30")
+
     def test_unsupported_claims_do_not_update(self):
         cases = [
             ("我不叫南星", "preferred_name", "南星"),

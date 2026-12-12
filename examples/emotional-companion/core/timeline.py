@@ -41,6 +41,11 @@ NONFACT = re.compile(r"如果|假如|假设|要是|倘若|比如说|举例|也�
 FIRST = re.compile(r"最早|最初|一开始|起初|最先|初次|第一次|头一回|原先|原来|最开始|初期|最初那")
 TREND = re.compile(r"变化|变迁|历程|时间线|分别|前后|对比|从.+到(?:现在|后来|今天)|几次.{0,12}(?:心情|感受)")
 PAST = re.compile(r"那时|那天|当时|那阵|那次|上次|之前|以前|曾经|那会|过去|上回|先前")
+# Relative events have no calendar timestamp in the query. An explicit transition
+# needs a predecessor, while an episode cue can match a non-current report.
+BEFORE = re.compile(r"(?:改|换|搬|变|离开|转|调整|更新|入职|毕业|结束)[^，。？！\n]{0,7}(?:之|以)?前")
+EPISODE = re.compile(r"(?:时|后|那会|那回).{0,5}(?:说|提|我|心情|情绪|感受)|当初|曾经|记不记得|那段时间")
+ORDINAL = re.compile(r"第([一二三四五六七八九十两\d]+)(?:次|回|个阶段)")
 DATE = re.compile(r"(?:(\d{4})[-年])?([一二三四五六七八九十\d]{1,3})(?:月|-)(?:([一二三四五六七八九十廿\d]{1,3})[日号]?)?")
 _NOISE = set("我你 我的 你的 我们 之前 以前 那个 时候 现在 最近 什么 哪里 多少 为什么 怎样 哪个 哪儿 当时 今天 昨天 明天 已经 记得 提过 说过 原来 一直 最初 一次 第一次 上次 最早 现在 后来 如何 这个 那天 喜欢 最喜欢 最近 希望 感觉 心情 感受 情绪 有点 那次 后来 过去 目前 能否 有些 记住 还是 我在 我想 我说 我最 的是 知道 事情 那时 什么样 怎么 哪些 最后".split())
 
@@ -188,8 +193,10 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     window = time_window(text, today) if history else ""
     trend = history and TREND.search(text)
     first = history and FIRST.search(text) and not trend
-    past = history and PAST.search(text)
-    temporal = bool(window or trend or first or past)
+    before = history and BEFORE.search(text)
+    ordinal = history and ORDINAL.search(text)
+    past = history and (PAST.search(text) or EPISODE.search(text))
+    temporal = bool(window or trend or first or before or ordinal or past)
     links = ablate != "links"
     scope = ablate != "scope"
     asked = set(titles)
@@ -273,7 +280,7 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     candidates.sort(key=lambda c: (c[0][0], c[0][1]))
     candidates.sort(key=lambda c: (c[1], c[2][:2]), reverse=True)
     if temporal:
-        if links:
+        if links and not before:
             if trend and (FEELING.search(text) or candidates[0][0][5] == "emotion"):
                 topics = _topic(text)
                 if topics:
@@ -291,6 +298,15 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
         if trend:
             remaining = 5 - len(style)
             candidates = group if len(group) <= remaining else [group[0], *group[-(remaining-1):]]
+        elif before:
+            # A single known state cannot establish the state before a change.
+            candidates = group[-2:-1]
+        elif ordinal:
+            try:
+                n = _number(ordinal[1].replace("两", "二"))
+            except ValueError:
+                return style
+            candidates = group[n-1:n] if 0 < n <= len(group) else []
         elif first:
             candidates = group[:1]
         elif not window and re.search(r"以前|曾经|先前|原本|改之前", text) and len(group) > 1:
