@@ -1,5 +1,7 @@
 # 长期证据检索的固定评测协议
 
+首轮冻结 dev 和 holdout。后续增加第三组 stress，共 5 名新人物、43 轮、25 问。三组使用相同评分器。可在根目录运行 `python examples/emotional-companion/trials/suite.py --split all --out work/replay-01` 比较基线、完整版本和消融。每套首次查看后的分数按复测报告。详见[研究报告](../../../../research_outputs/echo-continuity/reproduction_report.md)。
+
 复现命令从仓库根目录执行。先将原始 c460743 独立检出，例如解压该提交的 git archive 至同级 baseline 目录。传入 --source 时脚本严格校验模块加载位置。只需本仓库依赖，无需网络或模型。
 
 ```sh

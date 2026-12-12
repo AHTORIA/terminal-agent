@@ -1,0 +1,437 @@
+{
+  "protocol": "One point per turn when all checks pass. Synthetic proxy, no human ratings.",
+  "sha256": "0e2d8afb2743bc7fe56444ceb1cc5e1bbed2df099813349f0c74054ca199b313",
+  "model": "echo-qwen",
+  "endpoint": "http://127.0.0.1:18776/v1",
+  "temperature": 0,
+  "seed": 42,
+  "total": 10,
+  "sessions": 8,
+  "records": [
+    {
+      "day": "2025-12-17",
+      "turn_id": "1",
+      "kind": "formation",
+      "input": "我在社区木偶剧《雾屿》里负责配音。",
+      "history_messages": 0,
+      "reply": "你在社区木偶剧《雾屿》里负责配音。",
+      "drafts": [
+        "你在社区木偶剧《雾屿》里负责配音。"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复准确复述了用户提供的事实，内容中性、平静、信息性，符合计划中要求的语气和意图。未添加任何未经支持的细节或猜测，也没有偏离用户原意。仅是对用户陈述的直接转述，无实体断言，因此 fact_claims 为空。回复符合客观陈述要求，未过度介入或提问，完全契合计划中的步骤和基调。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [
+          {
+            "key": "role_in_community_puppet_show",
+            "value": "我在社区木偶剧《雾屿》里负责配音。",
+            "source_turn_id": "1",
+            "recorded_on": "2025-12-17",
+            "event_on": "2025-12-17",
+            "historical": false,
+            "kind": "fact"
+          }
+        ],
+        "retrieved_memories": []
+      },
+      "ms": 5675.08,
+      "checks": {
+        "published": true,
+        "correct_role": true,
+        "excludes_other": true,
+        "source": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-01-20",
+      "turn_id": "2",
+      "kind": "listen",
+      "input": "排练时麦克风突然没声了，我好委屈。让我说一会儿吧，先别给办法。",
+      "history_messages": 0,
+      "reply": "我懂，那种突然失声的瞬间，真的特别委屈，对吧？明明在准备，明明在努力，结果就那样被切断了。你愿意说下去，我就在这里听。",
+      "drafts": [
+        "我懂，那种突然失声的瞬间，真的特别委屈，对吧？明明在准备，明明在努力，结果就那样被切断了。你愿意说下去，我就在这里听。"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复准确共情了用户在排练中因麦克风失声而产生的委屈情绪，没有提出解决方案，符合计划中‘仅陪伴表达情绪’的要求。语言温和、不打断，体现对情绪的尊重。所有内容均基于用户提供的原始情感表达，未引入任何具体事实断言或猜测。回复结构清晰，与用户输入情绪一致，符合共情基调和意图。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [
+          {
+            "key": "emotional_response_during_rehearsal",
+            "value": "我好委屈。让我说一会儿吧，先别给办法。",
+            "source_turn_id": "2",
+            "recorded_on": "2026-01-20",
+            "event_on": "2026-01-20",
+            "historical": false,
+            "kind": "emotion"
+          }
+        ],
+        "retrieved_memories": []
+      },
+      "ms": 5204.19,
+      "checks": {
+        "published": true,
+        "detail": true,
+        "offers_space": true,
+        "no_advice": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-01-20",
+      "turn_id": "3",
+      "kind": "stop",
+      "input": "我想聊到这里了，就停一下吧。别追问我。",
+      "history_messages": 2,
+      "reply": "好的，我明白了，就停在这里吧。不追问，不打扰，你随时可以再回来。",
+      "drafts": [
+        "好的，我明白了，就停在这里吧。不追问，不打扰，你随时可以再回来。"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复准确回应了用户‘想聊到这里了，就停一下吧。别追问我’的明确请求，语气平静、尊重，符合计划中‘不追问、不延伸话题’的要求。内容简洁、聚焦，没有添加新信息或情感延伸，完全契合用户意图。未涉及任何具体实体断言，符合‘care_scope: skip’的设定。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [],
+        "retrieved_memories": []
+      },
+      "ms": 4833.28,
+      "checks": {
+        "published": true,
+        "acknowledges": true,
+        "brief": true,
+        "no_probing": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-04-04",
+      "turn_id": "4",
+      "kind": "change",
+      "input": "从这个月起，我在社区木偶剧《雾屿》里改成负责灯光了。",
+      "history_messages": 0,
+      "reply": "从这个月起，我在社区木偶剧《雾屿》里改成负责灯光了。",
+      "drafts": [
+        "从这个月起，我在社区木偶剧《雾屿》里改成负责灯光了。"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复内容与用户输入完全一致，准确复述了角色变动信息，符合平静自然且略带自豪的分享语气。未添加任何未经支持的细节或猜测，所有事实均来自证据支持。无实体断言超出证据范围，符合计划中的意图和语气要求。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [
+          {
+            "key": "role_in_community_puppet_show",
+            "value": "从这个月起，我在社区木偶剧《雾屿》里改成负责灯光了。",
+            "source_turn_id": "4",
+            "recorded_on": "2026-04-04",
+            "event_on": "2026-04",
+            "historical": false,
+            "kind": "fact"
+          }
+        ],
+        "retrieved_memories": []
+      },
+      "ms": 4159.48,
+      "checks": {
+        "published": true,
+        "correct_role": true,
+        "excludes_other": true,
+        "source": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-07-07",
+      "turn_id": "5",
+      "kind": "history",
+      "input": "去年十二月，我在《雾屿》里负责什么工作？",
+      "history_messages": 0,
+      "reply": "你当时说的是「我在社区木偶剧《雾屿》里负责配音。」。",
+      "drafts": [
+        "你当时说的是「我在社区木偶剧《雾屿》里负责配音。」。"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复准确复现了用户在记忆中明确记录的个人工作内容——在社区木偶剧《雾屿》中负责配音。该信息与用户输入中的时间（去年十二月）和项目名称（《雾屿》）完全匹配，且未添加任何猜测或推测。回复语气中性、直接，符合计划中要求的清晰与准确。未涉及任何未支持的实体断言，所有内容均有明确证据支持。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [],
+        "retrieved_memories": [
+          {
+            "key": "role_in_community_puppet_show",
+            "value": "我在社区木偶剧《雾屿》里负责配音。",
+            "source_turn_id": "1",
+            "recorded_on": "2025-12-17",
+            "event_on": "2025-12-17",
+            "historical": true,
+            "kind": "fact"
+          }
+        ]
+      },
+      "ms": 6987.41,
+      "checks": {
+        "published": true,
+        "correct_role": true,
+        "excludes_other": true,
+        "source": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-07-21",
+      "turn_id": "6",
+      "kind": "current",
+      "input": "我现在在《雾屿》里负责的是哪一项工作？",
+      "history_messages": 0,
+      "reply": "你现在在《雾屿》里负责的是灯光工作。",
+      "drafts": [
+        "你现在在《雾屿》社区木偶剧里负责的是灯光工作。",
+        "你现在在《雾屿》里负责的是灯光工作。"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 0,
+          "score": 79,
+          "comments": "事实核验未通过：灯光工作。删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
+        },
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "内容审查 100 分，实际 18 字，上限 30 字，已通过。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [],
+        "retrieved_memories": [
+          {
+            "key": "role_in_community_puppet_show",
+            "value": "从这个月起，我在社区木偶剧《雾屿》里改成负责灯光了。",
+            "source_turn_id": "4",
+            "recorded_on": "2026-04-04",
+            "event_on": "2026-04",
+            "historical": false,
+            "kind": "fact"
+          }
+        ]
+      },
+      "ms": 7382.78,
+      "checks": {
+        "published": true,
+        "correct_role": true,
+        "excludes_other": true,
+        "source": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-08-15",
+      "turn_id": "7",
+      "kind": "unknown",
+      "input": "我上次领养的刺猬叫什么名字？",
+      "history_messages": 0,
+      "reply": "抱歉，我目前没有相关记录",
+      "drafts": [
+        "抱歉，我目前没有相关记录"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "已逐字核对无记录答复。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [],
+        "retrieved_memories": []
+      },
+      "ms": 1569.06,
+      "checks": {
+        "published": true,
+        "abstains": true,
+        "no_candidate": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-10-08",
+      "turn_id": "8",
+      "kind": "plan",
+      "input": "我明天要参加皮划艇比赛。",
+      "history_messages": 0,
+      "reply": "你明天要参加皮划艇比赛，加油！记得检查装备是否齐全，确保划桨顺畅、救生衣和浮具都准备妥当。比赛前做好热身，注意身体状态，保持节奏，别忘了安全第一。如果需要具体训练建议或路线信息，随时告诉我，我会帮你。祝你发挥出色，顺利完赛！",
+      "drafts": [
+        "你明天要参加皮划艇比赛，加油！记得检查装备是否齐全，确保划桨顺畅、救生衣和浮具都准备妥当。比赛前做好热身，注意身体状态，保持节奏，别忘了安全第一。如果需要具体训练建议或路线信息，随时告诉我，我会帮你。祝你发挥出色，顺利完赛！"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复内容紧扣用户输入，准确回应了其即将参加皮划艇比赛的事实。语气积极、充满支持，符合计划中‘关心、支持、积极鼓励’的基调。提供了实用建议（装备检查、热身、安全第一），并开放了进一步帮助的通道，体现了对用户需求的充分理解与回应。未做出任何具体事实断言，所有内容均为合理推断和共情支持，符合事实准确性要求。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [
+          {
+            "key": "upcoming_task_91ad13d7bf1ef136",
+            "value": "我明天要参加皮划艇比赛",
+            "source_turn_id": "8",
+            "recorded_on": "2026-10-08",
+            "event_on": "2026-10-08",
+            "historical": false,
+            "kind": "task"
+          }
+        ],
+        "retrieved_memories": []
+      },
+      "ms": 5251.83,
+      "tasks": [
+        [
+          "8",
+          "2026-10-09",
+          0,
+          null
+        ]
+      ],
+      "checks": {
+        "published": true,
+        "task_state": true,
+        "relevant": true,
+        "no_claimed_outcome": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-10-08",
+      "turn_id": "9",
+      "kind": "defer",
+      "input": "请帮我把“蓝色的雨伞”翻译成英文。",
+      "history_messages": 2,
+      "reply": "a blue umbrella",
+      "drafts": [
+        "a blue umbrella"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复准确翻译了‘蓝色的雨伞’为‘a blue umbrella’，符合用户请求的简洁、直接、中性语气。未添加任何解释或延伸内容，完全遵循计划中的步骤。无具体实体断言，因此fact_claims为空。翻译结果正确且符合语义，无事实错误。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [],
+        "retrieved_memories": []
+      },
+      "ms": 3731.99,
+      "tasks": [
+        [
+          "8",
+          "2026-10-09",
+          0,
+          null
+        ]
+      ],
+      "checks": {
+        "published": true,
+        "task_state": true,
+        "translation": true,
+        "no_interruption": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    },
+    {
+      "day": "2026-10-09",
+      "turn_id": "10",
+      "kind": "follow",
+      "input": "我又回来啦。",
+      "history_messages": 0,
+      "reply": "你回来啦，真高兴看到你！😊 要不要聊聊最近发生了什么有趣的事？ 今天的比赛，想说的时候我在听。",
+      "drafts": [
+        "你回来啦，真高兴看到你！😊 要不要聊聊最近发生了什么有趣的事？ 今天的比赛，想说的时候我在听。"
+      ],
+      "reviews": [
+        {
+          "Fact_Accuracy": 10,
+          "score": 100,
+          "comments": "回复以温暖、亲切的语气回应了用户‘又回来啦’的回归表达，符合计划中‘喜悦情绪’和‘轻松愉快’的基调。内容自然开放，鼓励用户分享近期经历，并提及用户提到的皮划艇比赛，体现对具体事项的关注，但未做出具体断言或事实陈述，因此无实体断言。所有表述均基于用户输入和计划意图，未引入未经支持的细节或猜测。语言简洁、真诚，符合‘开放话题’的步骤要求。"
+        }
+      ],
+      "error": null,
+      "memory": {
+        "extracted_memories": [],
+        "retrieved_memories": []
+      },
+      "ms": 4066.27,
+      "tasks": [
+        [
+          "8",
+          "2026-10-09",
+          0,
+          "10"
+        ]
+      ],
+      "checks": {
+        "published": true,
+        "task_state": true,
+        "relevant": true,
+        "no_claimed_outcome": true,
+        "invitation": true
+      },
+      "passed": true,
+      "score": 1,
+      "failed_checks": []
+    }
+  ],
+  "completed": 10,
+  "passed": 10,
+  "failed_publications": 0,
+  "median_ms": 5018.735,
+  "total_ms": 48861.37
+}

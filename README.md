@@ -1,5 +1,13 @@
 # Terminal Agent
 
+## Echo Studio · 长期陪伴研究分支
+
+从仓库根目录运行 `python -m streamlit run app.py --server.address 127.0.0.1`。使用普通聊天即可写入和更新记忆。默认临时会话，跨天使用请在侧栏创建长期档案并私下保管恢复码。服务器保存明文 SQLite，模型会收到本轮内容和相关证据。
+
+[研究报告及实测结果](research_outputs/echo-continuity/reproduction_report.md) · [跨季度对话](research_outputs/echo-continuity/demo.md) · [档案、删除与关怀](docs/echo-profiles.md) · [本地模型和一键评测](research_outputs/echo-continuity/environment_report.md)
+
+Run the paired offline benchmarks with `python examples/emotional-companion/trials/suite.py --split all --out work/replay-01` after installing the root requirements. The longitudinal scenarios are synthetic. The live probes are optional and use a local Qwen server.
+
 [![Regression tests](https://github.com/AHTORIA/terminal-agent/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/AHTORIA/terminal-agent/actions/workflows/regression.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)](https://www.python.org/downloads/)
 [![LangGraph 1.2.25](https://img.shields.io/badge/LangGraph-1.2.25-276749)](https://pypi.org/project/langgraph/1.2.25/)

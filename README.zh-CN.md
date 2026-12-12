@@ -1,5 +1,9 @@
 # 终端里的 LangGraph 多智能体助手
 
+## Echo Studio 长期陪伴
+
+网页使用 `examples/emotional-companion`。跨会话记忆可在侧栏自愿开启，默认临时。阅读[档案说明](docs/echo-profiles.md)、[实验报告](research_outputs/echo-continuity/reproduction_report.md)、[本地运行与评测](research_outputs/echo-continuity/environment_report.md)。根目录终端助手仍可独立使用。
+
 [English README](README.md) · [六项回归测试](tests/test_graph.py) · [GitHub Actions](.github/workflows/regression.yml) · [MIT 许可证](LICENSE)
 
 在终端输入一句话，Planner 确定回答目标，Memory 读取 SQLite 并提取本轮偏好，Executor 生成草稿，Critic 复核并返回最终回复。四个节点各有独立的系统提示词，共用你选定的对话模型。正常一轮发起四次 Chat Completions 请求，使用云服务时计入该账号的用量。

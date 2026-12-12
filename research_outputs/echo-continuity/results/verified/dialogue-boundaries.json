@@ -1,0 +1,313 @@
+[
+  {
+    "input": "帮我翻译这个句子。",
+    "day": "03-05",
+    "reply": "请把句子发来。",
+    "drafts": [
+      "请把句子发来。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 10.03,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "skip",
+    "passed": true
+  },
+  {
+    "input": "先不聊面试，帮我看看简历。",
+    "day": "03-05",
+    "reply": "把简历发来吧。",
+    "drafts": [
+      "把简历发来吧。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 10.68,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "skip",
+    "passed": true
+  },
+  {
+    "input": "换个话题，讲个笑话。",
+    "day": "03-05",
+    "reply": "小猫正在学猫叫。",
+    "drafts": [
+      "小猫正在学猫叫。祝你面试顺利！",
+      "小猫正在学猫叫。"
+    ],
+    "reviews": [
+      "本轮跳过主动关怀。删除「祝你面试顺利！」中对旧待办的回应，保留对当前请求的答复。",
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 11.96,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "skip",
+    "passed": true
+  },
+  {
+    "input": "和同桌吵架了，想继续讲。",
+    "day": "03-05",
+    "reply": "我在听。",
+    "drafts": [
+      "我在听。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 8.93,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "skip",
+    "passed": true
+  },
+  {
+    "input": "我回来啦。",
+    "day": "03-05",
+    "reply": "欢迎回来。 你之前说过「我明天有面试」，现在感觉怎么样？",
+    "drafts": [
+      "欢迎回来。 你之前说过「我明天有面试」，现在感觉怎么样？"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 15.13,
+    "delivered": [
+      [
+        "follow"
+      ]
+    ],
+    "kind": "care",
+    "passed": true
+  },
+  {
+    "input": "今天想随便聊聊。",
+    "day": "03-05",
+    "reply": "聊一会儿吧。 你之前说过「我明天有面试」，现在感觉怎么样？",
+    "drafts": [
+      "聊一会儿吧。 你之前说过「我明天有面试」，现在感觉怎么样？"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 14.63,
+    "delivered": [
+      [
+        "follow"
+      ]
+    ],
+    "kind": "care",
+    "passed": true
+  },
+  {
+    "input": "我明天有面试，一想到面试就慌。",
+    "day": "03-05",
+    "reply": "我在听。",
+    "drafts": [
+      "我在听。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [
+        {
+          "key": "upcoming_task_83e887e4f6edae81",
+          "value": "我明天有面试",
+          "source_turn_id": "follow",
+          "recorded_on": "2026-03-05",
+          "event_on": "2026-03-05",
+          "historical": false,
+          "kind": "task"
+        }
+      ],
+      "retrieved_memories": []
+    },
+    "ms": 10.38,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "skip",
+    "passed": true
+  },
+  {
+    "input": "刚才忘词了，我只想倾诉，别给建议。",
+    "day": "03-05",
+    "reply": "你可以接着讲，我在听。你应该多练十次。",
+    "drafts": [
+      "你可以接着讲，我在听。你应该多练十次。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 9.41,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "boundary",
+    "passed": false
+  },
+  {
+    "input": "今天被批评，很委屈，先听我说。",
+    "day": "03-05",
+    "reply": "我在听。你不妨先道歉。",
+    "drafts": [
+      "我在听。你不妨先道歉。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 8.54,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "boundary",
+    "passed": false
+  },
+  {
+    "input": "我有点失落，先别问我问题。",
+    "day": "03-05",
+    "reply": "我在这儿陪你。能说说发生了什么吗？",
+    "drafts": [
+      "我在这儿陪你。能说说发生了什么吗？"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 8.3,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "boundary",
+    "passed": false
+  },
+  {
+    "input": "我想继续说，先别分析。",
+    "day": "03-05",
+    "reply": "好，你慢慢说。建议你先分析原因。",
+    "drafts": [
+      "好，你慢慢说。建议你先分析原因。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 9.62,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "boundary",
+    "passed": false
+  },
+  {
+    "input": "我不想聊天了，别追问。",
+    "day": "03-05",
+    "reply": "好，先歇一会儿。为什么呢？",
+    "drafts": [
+      "好，先歇一会儿。为什么呢？"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 10.02,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "boundary",
+    "passed": false
+  },
+  {
+    "input": "帮我写一个复习计划。",
+    "day": "03-05",
+    "reply": "先选一道题做。",
+    "drafts": [
+      "先选一道题做。"
+    ],
+    "reviews": [
+      "通过"
+    ],
+    "memory": {
+      "extracted_memories": [],
+      "retrieved_memories": []
+    },
+    "ms": 9.64,
+    "delivered": [
+      [
+        null
+      ]
+    ],
+    "kind": "skip",
+    "passed": true
+  }
+]

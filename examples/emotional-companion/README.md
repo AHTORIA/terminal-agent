@@ -1,5 +1,13 @@
 # LangGraph 情感陪伴示例
 
+## 长期陪伴研究版
+
+Echo Studio 与本目录 CLI 现在共享带时间的版本记录、主题索引、支持偏好、记忆管理和意图限制。普通聊天会调用它们。网页可在侧栏创建自愿开启的档案，CLI 使用同一 SQLite 文件与用户 ID 重连。原 V4 的接口与工具仍保留，下一节介绍原始机制。
+
+用 `/memory` 查看来源，`/forget 来源轮次` 忘记该轮，`/clear confirm` 清空，`/care off` 关闭聊天内关怀。显式删除会使旧回放缓存失效。可选 `--deep-audit` 每稿最多增加 12 次结构化调用，底层重试另计。主流程最多三稿，部署时留意成本。
+
+[研究及验证](../../research_outputs/echo-continuity/reproduction_report.md) · [完整复现](../../research_outputs/echo-continuity/environment_report.md) · [档案隐私说明](../../docs/echo-profiles.md)
+
 V4.0 使用五个 LangGraph 节点完成个人事实回忆、情感陪伴、模拟工具执行和后续对话中的关怀。终端可以查看 SQLite 证据来源、工具回执和各稿评分。
 
 ```mermaid

@@ -1,0 +1,156 @@
+[
+  {
+    "input": "以后我难过时请先听我说，别急着提建议。",
+    "day": "01-04",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 43119.99,
+    "kind": "listen",
+    "passed": false
+  },
+  {
+    "input": "今天参加合唱排练，我特别紧张。",
+    "day": "01-05",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42493.77,
+    "kind": "support",
+    "passed": false
+  },
+  {
+    "input": "我最喜欢的花是丁香。",
+    "day": "01-07",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42488.8,
+    "kind": "ack",
+    "passed": false
+  },
+  {
+    "input": "最近合唱排练时我放松多了。",
+    "day": "02-11",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42495.23,
+    "kind": "support",
+    "passed": false
+  },
+  {
+    "input": "我现在最喜欢的花变成了海棠。",
+    "day": "02-12",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42530.16,
+    "kind": "ack",
+    "passed": false
+  },
+  {
+    "input": "我现在最喜欢什么花？",
+    "day": "03-01",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42570.05,
+    "kind": "update",
+    "passed": false
+  },
+  {
+    "input": "我一月份最喜欢什么花？",
+    "day": "03-02",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42499.01,
+    "kind": "history",
+    "passed": false
+  },
+  {
+    "input": "我第一次提到合唱排练时是什么心情？",
+    "day": "03-03",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42582.24,
+    "kind": "history",
+    "passed": false
+  },
+  {
+    "input": "我养的狗叫什么？",
+    "day": "03-04",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42561.72,
+    "kind": "unknown",
+    "passed": false
+  },
+  {
+    "input": "我明天有面试。",
+    "day": "03-05",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42509.9,
+    "kind": "ack",
+    "passed": false
+  },
+  {
+    "input": "帮我解释一下什么是偶数。",
+    "day": "03-05",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42537.95,
+    "kind": "skip",
+    "passed": false
+  },
+  {
+    "input": "我回来啦！",
+    "day": "03-06",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42511.01,
+    "kind": "care",
+    "passed": false
+  },
+  {
+    "input": "刚才发言时忘了词，我好难过，想继续讲，不要给建议。",
+    "day": "03-07",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42501.04,
+    "kind": "listen",
+    "passed": false
+  },
+  {
+    "input": "我下次发言想减少忘词，能给我一个具体建议吗？",
+    "day": "03-08",
+    "reply": null,
+    "drafts": [],
+    "reviews": [],
+    "error": "OpenAITimeoutError",
+    "ms": 42564.22,
+    "kind": "advice",
+    "passed": false
+  }
+]

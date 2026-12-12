@@ -1,0 +1,32 @@
+2026-12-13 01:12:30.236 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+test_executor_failure_ends_turn_without_critic (test_graph.GraphRegressionTests.test_executor_failure_ends_turn_without_critic) ... ok
+test_invalid_json_keeps_old_context_and_critic_revision (test_graph.GraphRegressionTests.test_invalid_json_keeps_old_context_and_critic_revision) ... memory_extraction_failed type=ValidationError
+ok
+test_mood_and_recall_question_cannot_overwrite_preference (test_graph.GraphRegressionTests.test_mood_and_recall_question_cannot_overwrite_preference) ... ok
+test_restart_correction_and_replay (test_graph.GraphRegressionTests.test_restart_correction_and_replay) ... ok
+test_storage_failure_still_generates_reply (test_graph.GraphRegressionTests.test_storage_failure_still_generates_reply) ... memory_read_failed type=OperationalError
+ok
+test_unquoted_extraction_and_critic_timeout (test_graph.GraphRegressionTests.test_unquoted_extraction_and_critic_timeout) ... ok
+test_exhaustion_yields_no_reply (test_web_delivery.WebDeliveryTests.test_exhaustion_yields_no_reply) ... ok
+test_mismatched_or_missing_review_uses_safe_reply (test_web_delivery.WebDeliveryTests.test_mismatched_or_missing_review_uses_safe_reply) ... ok
+test_only_reviewed_revision_is_delivered (test_web_delivery.WebDeliveryTests.test_only_reviewed_revision_is_delivered) ... ok
+test_aliases_resolve_to_shipped_recording (test_web_music.WebMusicTests.test_aliases_resolve_to_shipped_recording) ... ok
+test_answering_the_picker_with_just_a_title (test_web_music.WebMusicTests.test_answering_the_picker_with_just_a_title) ... ok
+test_music_discussion_and_mixed_intents_stay_in_graph (test_web_music.WebMusicTests.test_music_discussion_and_mixed_intents_stay_in_graph) ... ok
+test_named_request_then_direct_listen (test_web_music.WebMusicTests.test_named_request_then_direct_listen) ... ok
+test_replay_uses_only_the_supplied_session_selection (test_web_music.WebMusicTests.test_replay_uses_only_the_supplied_session_selection) ... ok
+test_shortcut_asks_for_a_title_even_after_a_previous_selection (test_web_music.WebMusicTests.test_shortcut_asks_for_a_title_even_after_a_previous_selection) ... ok
+test_unavailable_song_does_not_recommend_a_substitute (test_web_music.WebMusicTests.test_unavailable_song_does_not_recommend_a_substitute) ... ok
+test_only_the_conversation_that_picked_a_song_can_replay_it (test_web_music_sessions.MusicSessionTests.test_only_the_conversation_that_picked_a_song_can_replay_it) ...
+
+ok
+test_formats_and_limits (test_web_transcript.TranscriptTests.test_formats_and_limits) ... ok
+test_invalid_quotes_and_failed_attribution_review (test_web_transcript.TranscriptTests.test_invalid_quotes_and_failed_attribution_review) ... ok
+test_source_fallback_preserves_negation_and_all_matching_speakers (test_web_transcript.TranscriptTests.test_source_fallback_preserves_negation_and_all_matching_speakers) ... ok
+test_web_reference_session_and_personal_memory_isolation (test_web_transcript.TranscriptTests.test_web_reference_session_and_personal_memory_isolation) ...
+ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 8.988s
+
+OK

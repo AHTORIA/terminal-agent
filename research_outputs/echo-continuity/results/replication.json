@@ -1,0 +1,35 @@
+[
+  {
+    "metric": "dev",
+    "expected": 16.0,
+    "observed": 16.0,
+    "delta": 0.0,
+    "absolute_delta": 0.0,
+    "relative_delta": 0.0,
+    "absolute_tolerance": 0.0,
+    "relative_tolerance": 0.0,
+    "within_tolerance": true
+  },
+  {
+    "metric": "holdout",
+    "expected": 15.0,
+    "observed": 15.0,
+    "delta": 0.0,
+    "absolute_delta": 0.0,
+    "relative_delta": 0.0,
+    "absolute_tolerance": 0.0,
+    "relative_tolerance": 0.0,
+    "within_tolerance": true
+  },
+  {
+    "metric": "stress",
+    "expected": 14.0,
+    "observed": 14.0,
+    "delta": 0.0,
+    "absolute_delta": 0.0,
+    "relative_delta": 0.0,
+    "absolute_tolerance": 0.0,
+    "relative_tolerance": 0.0,
+    "within_tolerance": true
+  }
+]
