@@ -26,7 +26,19 @@ python examples/emotional-companion/trials/suite.py --split all --out work/repla
 python examples/emotional-companion/benchmarks/memory/audit.py work/replay-01/holdout-base.json work/replay-01/holdout-full.json
 ```
 
-[评分协议](../../examples/emotional-companion/benchmarks/memory/README.md)和[逐轮证据](results/)含全部来源、检索原话和延时。对照基线使用相同脚本、同一解释器和同一输入，默认三次重建数据库，另跑一次内存测量。只有语言模型被模拟的部分才称为离线。要复核首轮数字，请在独立克隆切到 553bacb，传 `--split both`，第二套首次压力测试则用 743e833 的 core 与本分支的 stress 评测器。不要在自己的活跃开发目录切换。
+[评分协议](../../examples/emotional-companion/benchmarks/memory/README.md)和[逐轮证据](results/)含全部来源、检索原话和延时。对照基线使用相同脚本、同一解释器和同一输入，默认三次重建数据库，另跑一次内存测量。只有语言模型被模拟的部分才称为离线。
+
+### 一条命令复核首次测试和消融
+
+在完整克隆的分支根目录执行以下命令。浅克隆和 GitHub 源码 ZIP 缺少所需的历史对象。
+
+```sh
+python examples/emotional-companion/trials/frozen.py --out work/first-evidence
+```
+
+脚本通过 Git 只读导出原版 c460743、第一次留出的 0d8eece 和压力测试的 d4eff9d。分别跑原版、候选及三种消融，重新计分，再逐项比对源文件摘要、输入摘要、逐轮预测和指标。十份结果均已在本机复核一致。耗时与内存因机器而异，不要求逐字相同。这项检查只复现证据层，真实模型另行运行。
+
+本报告使用 GitHub 的提交编号。GitHub 连接器重新生成了提交对象，各阶段文件树与本地实验版本逐一核对，原编号保存在相应提交的 Local checkpoint 行。
 
 ## 可选的真实本地推理
 
