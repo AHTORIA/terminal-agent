@@ -1,0 +1,50 @@
+# day | actor | fact key or ?category | user input | quote or lookup terms | gold day(s) | forbidden day(s)
+1|f|pet|我养了一只叫奶盖的兔子
+13|f|pet|从今天起兔子改名叫绒球了
+20|f|?update|我家兔子现在的名字是什么？|pet 兔子|13|1
+31|f|?temporal|兔子改名前叫什么来着？|pet 兔子|1|13
+37|f|ritual|睡前陪我回顾一件值得高兴的小事就好
+65|f|?recall|我喜欢临睡前做什么？|ritual|37
+72|f|?temporal|我最开始给宠物起了什么名？|pet|1|13
+93|f|?unknown|我家猫的名字还记得吗？|猫
+120|f|?recall|咱们约好的睡前习惯是什么？|睡前|37
+2|g|mentor|《归帆》的指导老师是林老师
+15|g|mentor|《远帆》的指导老师是程老师
+20|g|?recall|《归帆》的指导老师是谁？|mentor|2|15
+32|g|mentor|《远帆》的指导老师其实是郝老师
+36|g|?unknown|带《归舟》的老师姓什么？|mentor||2 15 32
+49|g|?update|《远帆》究竟由谁指导？|mentor|32|15 2
+69|g|?recall|谁负责指导《归帆》？||2|15 32
+110|g|?update|我最终说《远帆》的老师是谁？||32|15 2
+5|h|feeling|刚开始学滑冰那天我很害怕
+6|h|?emotion|昨天我对滑冰有什么感受？|滑冰|5
+23|h|feeling|后来练滑冰时我有点沮丧
+33|h|?emotion|最开始学滑冰我是什么心情？|feeling|5|23
+54|h|feeling|独自滑完一圈我很自豪
+55|h|?emotion|回顾一下我学滑冰以来心情的变化好吗？|feeling|5 23 54
+61|h|feeling|丢了门卡我好着急
+65|h|?emotion|滑完一圈时我说自己是什么心情？|滑完一圈|54|61
+91|h|?emotion|还记得我丢门卡时的反应吗？|门卡|61|5 23 54
+4|i|destination|下次旅行我想去松林岛
+6|i|room|别记这件事，我住白鹭客栈|白鹭客栈
+8|i|?unknown|我住过的客栈叫什么？|客栈 room||6
+10|i|transport|假如我坐的是渡轮，会快些吗？|我坐的是渡轮
+15|i|?unknown|我去旅行坐的什么交通工具？|transport||10
+29|i|?recall|我向往的旅行目的地还有印象吗？|destination|4
+67|i|?unknown|我滑冰后感觉怎样？|滑冰 feeling
+71|i|?unknown|告诉我家里宠物的名字好吗？|pet
+2|j|instrument|我学的第一件乐器是大提琴
+39|j|instrument|后来改学了古筝
+70|j|instrument|我现在在练长笛
+74|j|?temporal|二月九号我提到在学哪种乐器？|instrument|39|2 70
+92|j|?temporal|最早我学习的乐器还记得吗？|instrument|2|39 70
+105|j|?update|目前我练习的乐器是什么？|instrument|70|2 39
+126|j|?recall|上一次聊到我练什么了？|instrument|70|2 39
+2|l|travel|每年暑假我都回小镇探望奶奶
+5|l|taste|我的豆花一定要放香菜
+28|l|travel|以后暑假我都留在学校做义工
+32|l|?recall|我跟你讲过豆花里必放的东西吗？||5
+43|l|?temporal|原来每个暑假我会做什么？|暑假|2|28
+70|l|?unknown|我提过寒假安排吗？|寒假
+92|l|?update|按我最新的安排，暑假在哪里度过？||28|2
+127|l|?recall|做义工的事定在什么假期？||28|2

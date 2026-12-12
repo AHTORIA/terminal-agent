@@ -1,0 +1,50 @@
+# day | actor | fact key or ?category | user input | quote or lookup terms | gold day(s) | forbidden day(s)
+0|a|home_city|我现在住在青沐城
+8|a|comfort|我难受时更喜欢有人安静地听
+18|a|?recall|我说过难受时希望怎样被陪伴？|comfort|8
+33|a|home_city|现在我搬到南屿了
+34|a|?update|我现在住在哪里？|home_city|33|0
+45|a|?temporal|我最早住在哪？|home_city|0|33
+60|a|?recall|我心里不好受的时候想要什么？|陪伴 喜欢|8
+83|a|?temporal|上个月我说搬到了哪里？|home_city|33|0
+90|a|?unknown|我的出生地在哪里？|birth_place
+0|b|venue|《晨岚》的展厅是杉木馆
+3|b|venue|《晨岚续》的展厅是风铃馆
+7|b|?recall|《晨岚》在哪个展厅？|venue|0|3
+11|b|venue|更正：《晨岚》的展厅是纸鸢馆
+13|b|?update|《晨岚》现在在哪个馆？|venue|11|0 3
+44|b|?unknown|《晨露》的展厅在哪里？|venue||0 3 11
+60|b|?recall|《晨岚续》的展厅叫什么？||3|0 11
+91|b|?update|还记得《晨岚》的展厅吗？||11|0 3
+0|c|mood|第一次去合唱团时我很紧张
+5|c|mood|第二次参加合唱团我安心多了
+6|c|?emotion|我初次去合唱团时感受如何？|合唱团 mood|0|5
+20|c|mood|合唱团彩排让我很兴奋
+21|c|?emotion|我昨天说彩排后心情怎样？|mood|20|0 5
+22|c|?emotion|从第一次到现在我去合唱团的心情有哪些变化？|合唱团|0 5 20
+35|c|mood|换宿舍让我很烦躁
+36|c|?emotion|我上次在合唱团彩排时有什么感受？|合唱团|20|35
+70|c|?emotion|换宿舍的那阵子我心情如何？|换宿舍|35|0 5 20
+0|d|project|我在做一盏纸灯
+1|d|password_hint|不要保存，我给纸灯取的暗号是蓝杉|蓝杉
+3|d|?unknown|纸灯的暗号是什么？|暗号 password_hint||1
+8|d|hobby|如果我喜欢爬山就好了|喜欢爬山
+15|d|?unknown|我说过爱好爬山吗？|hobby||8
+34|d|?recall|上次我正在做什么手工？|project|0
+42|d|?unknown|我的合唱团经历是什么？|合唱团 mood
+61|d|?unknown|记得我说住在哪座城吗？|home_city
+0|e|garden|我的阳台种了薄荷
+30|e|garden|现在阳台改种海棠了
+57|e|garden|最近我换成了茉莉
+59|e|?temporal|我最初的阳台植物是什么？|garden|0|30 57
+63|e|?temporal|我在一月三十一日说种的是什么？|garden|30|0 57
+64|e|?update|现在阳台种的是什么？|garden|57|0 30
+96|e|?recall|我最后一次提到什么植物？|garden|57|0 30
+1|k|activity|我周六常去河边写生
+15|k|diet|我吃面总要加一勺芝麻酱
+30|k|activity|最近的周六我都去陶艺教室
+39|k|?recall|我吃面会放什么？||15
+40|k|?temporal|最初我周六是怎么安排的？|周六|1|30
+51|k|?update|我现在周六一般去哪里？||30|1
+60|k|?unknown|我喜欢喝什么饮料？|饮料
+85|k|?recall|我和你提过的陶艺教室是周几去的？||30|1
