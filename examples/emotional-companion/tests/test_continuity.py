@@ -75,6 +75,25 @@ class ContinuityTests(unittest.TestCase):
         verify_snapshot(self.path, trend, rows)
         unknown = self.turn(21, "我对演讲的感受有什么变化？", query=True, terms=["mood"])
         self.assertFalse(recall_records(unknown))
+        alternative = self.turn(22, "我对演讲的态度有什么变化？", query=True, terms=["mood"])
+        self.assertFalse(recall_records(alternative))
+
+    def test_short_quote_cannot_erase_newer_year(self):
+        self.turn(19, "我在南京工作", "place")
+        self.turn(51, "我在上海工作", "place")
+        self.turn(80, "更正，1月20日我的工作地点在苏州", "place", "我的工作地点在苏州")
+        self.turn(81, "更正，去年1月20日我的工作地点在北京", "place", "北京")
+        self.assertEqual([(x["value"], x["status"]) for x in list_memories(self.path, "a")],
+                         [("北京", "history"), ("我的工作地点在苏州", "history"), ("我在上海工作", "current")])
+        target = self.turn(82, "我去年1月20日在哪里工作？", query=True, terms=["place"])
+        self.assertEqual([r.value for r in target.retrieved_memories], ["北京"])
+
+    def test_durable_feedback_is_grounded_and_reversible(self):
+        self.turn(1, "以后我难过的时候先听我说")
+        self.assertEqual(mode(self.turn(32, "有点难过")), "listen")
+        self.turn(33, "以后我难过的时候请给我一个建议")
+        self.assertEqual(mode(self.turn(67, "我很难过")), "action")
+        self.assertEqual(mode(self.turn(70, "我很难过，先听我说")), "listen")
 
     def test_unsupported_claims_do_not_update(self):
         cases = [
@@ -90,7 +109,8 @@ class ContinuityTests(unittest.TestCase):
                 self.assertFalse(self.turn(i, text, key, value).extracted_memories)
 
     def test_private_and_stale_tool_turns_leave_no_data(self):
-        for i, text in enumerate(["请别再记录这个信息", "不要永久保存，我住北京", "我不希望你记住这句话"]):
+        for i, text in enumerate(["请别再记录这个信息", "不要永久保存，我住北京", "我不希望你记住这句话",
+                                  "请不要在数据库保存，我明天面试", "这件事我不想被记录，我明天面试"]):
             self.assertTrue(private_turn(text))
             self.assertFalse(self.turn(i, text, "note").extracted_memories)
         self.assertFalse(self.path.exists())
@@ -131,7 +151,8 @@ class ContinuityTests(unittest.TestCase):
         self.assertFalse(pause.retrieved_memories)
 
     def test_consent_actor_and_day_budget(self):
-        for text in ("我室友明天面试", "我明天面试，不用提醒我", "如果我明天面试"):
+        for text in ("我室友明天面试", "我明天面试，不用提醒我", "如果我明天面试",
+                     "我明天没有面试", "我明天不用考试", "我明天不参加比赛"):
             self.assertFalse(upcoming_tasks(text, "one", self.start, []))
         self.turn(0, "我明天面试。我明天比赛")
         now = self.start + timedelta(days=1)

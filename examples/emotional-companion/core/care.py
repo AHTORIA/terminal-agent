@@ -12,7 +12,7 @@ from .management import care_enabled, private_turn
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
 _ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
 _NON_ASSERTION = re.compile(r"他|她|室友|朋友|同学|家人|同事|同桌|老师|同伴|同事|妈妈|爸爸|姐姐|哥哥|弟弟|妹妹|"
-                            r"听说|如果|假如|不考|不去|取消|别记|不记|不要记|据说|是否|可能|[吗？?]")
+                            r"听说|如果|假如|不|没|无需|无须|取消|别记|据说|是否|可能|[吗？?]")
 _PAUSE = re.compile(r"先别|别提|不想聊|先不聊|先放一放|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
 _RETURN_GREETING = re.compile(r"我又?回?来[了啦][。！!~～]*")
 _CHECK_IN = re.compile(r"祝|顺利|加油|进展如何|感觉怎么样|还好吗|不聊|不谈|不提|不作讨论|不讨论|暂不关注|放一放")
@@ -27,6 +27,10 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
         activity = _ACTIVITY.search(clause)
         candidate = any(q.strip() and q in clause for q in proposed)
         if not day or not (activity or candidate) or _NON_ASSERTION.search(clause):
+            continue
+        if re.search(r"(?:我(?:的)?[\u4e00-\u9fff]{1,8})(?:要|打算)?(?:今天|明天|后天)", clause) and not re.match(
+            r"我(?:在|要在|计划|打算|准备|将于|要|预计|定在|确定|决定|有个|是)(?:今天|明天|后天)", clause
+        ):
             continue
         if not re.match(r"^\s*(?:我|这周|提醒一下|记一下|今天|明天|后天|\d{4})", clause):
             continue

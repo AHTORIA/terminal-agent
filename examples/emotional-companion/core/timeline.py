@@ -5,7 +5,7 @@ import re
 import sqlite3
 from datetime import date, timedelta
 
-from .schema import AgentState, MemoryEntity
+from .schema import AgentState, DataConflict, MemoryEntity
 
 
 SCHEMA = """
@@ -81,8 +81,10 @@ def time_window(text: str, today: date) -> str:
         try:
             year, month, day = match.groups()
             month = _number(month)
-            d = date(int(year) if year else today.year, month, _number(day) if day else 1)
-            if not year and d > today:
+            relative = re.search(r"前年|去年|今年|明年", text[:match.start()])
+            offset = {"前年": -2, "去年": -1, "今年": 0, "明年": 1}[relative[0]] if relative else 0
+            d = date(int(year) if year else today.year + offset, month, _number(day) if day else 1)
+            if not year and not relative and d > today:
                 d = d.replace(year=d.year - 1)
             return d.isoformat()[:10 if day else 7]
         except ValueError:
@@ -138,21 +140,26 @@ def append(db, state, owner, fact, today) -> bool:
     """Return whether this evidence should also replace the legacy current projection."""
     fact.recorded_on = today.isoformat()
     fact.kind = classify(fact.key, fact.value)
-    window = time_window(fact.value, today)
+    sentences = [s for s in re.split(r"[。；;\n]", state.user_input) if fact.value.rstrip("。") in s]
+    context = sentences[0] if len(sentences) == 1 else fact.value
+    window = time_window(context, today)
     fact.event_on = window if len(window) in (7, 10) else fact.recorded_on
     slot = (state.user_id, fact.key, owner)
     previous = db.execute("""SELECT id,event_on FROM memory_events
         WHERE user_id=? AND key=? AND owner=? AND status='current'""", slot).fetchone()
-    correction = bool(CORRECTION.search(fact.value) or any(
-        fact.value.rstrip("。") in sentence and CORRECTION.search(sentence)
-        for sentence in re.split(r"[。；;\n]", state.user_input)))
+    correction = bool(CORRECTION.search(context))
     if correction:
+        if (window == "invalid" or len(DATE.findall(context)) > 1
+                or (not window and re.search(r"去年|前年|那天|上次的日期|个月前|上周", context))):
+            raise DataConflict("更正涉及无法确定的历史日期，请先核对日期")
         target = previous
         if window:
             versions = db.execute("""SELECT id,event_on FROM memory_events
                 WHERE user_id=? AND key=? AND owner=? AND event_on LIKE ? ORDER BY id DESC LIMIT 2""",
                                   (*slot, window + "%")).fetchall()
-            target = versions[0] if len(versions) == 1 else None
+            if len(versions) > 1:
+                raise DataConflict("指定时间段内有多条可能的更正对象")
+            target = versions[0] if versions else None
         if target:
             db.execute("DELETE FROM memory_events WHERE id=?", (target[0],))
             if target == previous:
@@ -267,7 +274,7 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     candidates.sort(key=lambda c: (c[1], c[2][:2]), reverse=True)
     if temporal:
         if links:
-            if trend and FEELING.search(text):
+            if trend and (FEELING.search(text) or candidates[0][0][5] == "emotion"):
                 topics = _topic(text)
                 if topics:
                     candidates = [c for c in candidates if c[0][5] == "emotion" and topics & tokens(c[0][1])]
