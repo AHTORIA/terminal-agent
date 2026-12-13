@@ -1,0 +1,514 @@
+{
+  "api_sha": "023dc98e961d8097d5e82c1b0cbce0377e930ccd2f30822c072ec70d2fc06178",
+  "archive_graph": {
+    "dev": {
+      "by_family": {
+        "calendar": {
+          "correct": 0,
+          "n": 48
+        },
+        "desk": {
+          "correct": 26,
+          "n": 56
+        },
+        "empty": {
+          "correct": 4,
+          "n": 8
+        },
+        "letters": {
+          "correct": 6,
+          "n": 56
+        }
+      },
+      "by_kind": {
+        "base": {
+          "correct": 10,
+          "n": 16
+        },
+        "cancel": {
+          "correct": 0,
+          "n": 8
+        },
+        "clock": {
+          "correct": 0,
+          "n": 8
+        },
+        "erase": {
+          "correct": 0,
+          "n": 8
+        },
+        "layer_base": {
+          "correct": 0,
+          "n": 8
+        },
+        "lease": {
+          "correct": 0,
+          "n": 16
+        },
+        "mixed": {
+          "correct": 0,
+          "n": 8
+        },
+        "mixed_revoke": {
+          "correct": 0,
+          "n": 8
+        },
+        "nested": {
+          "correct": 0,
+          "n": 8
+        },
+        "none": {
+          "correct": 6,
+          "n": 8
+        },
+        "once": {
+          "correct": 10,
+          "n": 16
+        },
+        "once_over": {
+          "correct": 0,
+          "n": 8
+        },
+        "promote": {
+          "correct": 0,
+          "n": 8
+        },
+        "repair": {
+          "correct": 0,
+          "n": 8
+        },
+        "report": {
+          "correct": 6,
+          "n": 8
+        },
+        "reported_first": {
+          "correct": 4,
+          "n": 8
+        },
+        "shadow": {
+          "correct": 0,
+          "n": 8
+        },
+        "undo": {
+          "correct": 0,
+          "n": 8
+        }
+      },
+      "by_slot": {
+        "care": {
+          "correct": 0,
+          "n": 42
+        },
+        "length": {
+          "correct": 14,
+          "n": 42
+        },
+        "name": {
+          "correct": 10,
+          "n": 42
+        },
+        "support": {
+          "correct": 12,
+          "n": 42
+        }
+      },
+      "correction": {
+        "other": {
+          "correct": 856,
+          "n": 856
+        },
+        "required": {
+          "correct": 0,
+          "n": 32
+        }
+      },
+      "extra_state": {
+        "count": 136,
+        "n": 888
+      },
+      "fields": {
+        "active": {
+          "correct": 492,
+          "n": 888
+        },
+        "base": {
+          "correct": 544,
+          "n": 888
+        },
+        "corrected": {
+          "correct": 856,
+          "n": 888
+        },
+        "timed": {
+          "correct": 648,
+          "n": 888
+        }
+      },
+      "joint": {
+        "correct": 12,
+        "n": 72
+      },
+      "missing_state": {
+        "count": 486,
+        "n": 888
+      },
+      "reopen": {
+        "correct": 146,
+        "n": 344
+      },
+      "strict": {
+        "correct": 36,
+        "n": 168
+      },
+      "turns": {
+        "correct": 362,
+        "n": 888
+      }
+    },
+    "dev_graph_calls": {
+      "approved": 888,
+      "invocations": 888,
+      "management_routes": 0
+    },
+    "smoke": {
+      "by_family": {
+        "fixture": {
+          "correct": 0,
+          "n": 1
+        }
+      },
+      "by_kind": {
+        "fixture": {
+          "correct": 0,
+          "n": 1
+        }
+      },
+      "by_slot": {
+        "support": {
+          "correct": 0,
+          "n": 1
+        }
+      },
+      "correction": {
+        "other": {
+          "correct": 5,
+          "n": 5
+        },
+        "required": {
+          "correct": 0,
+          "n": 1
+        }
+      },
+      "extra_state": {
+        "count": 0,
+        "n": 6
+      },
+      "fields": {
+        "active": {
+          "correct": 2,
+          "n": 6
+        },
+        "base": {
+          "correct": 0,
+          "n": 6
+        },
+        "corrected": {
+          "correct": 5,
+          "n": 6
+        },
+        "timed": {
+          "correct": 3,
+          "n": 6
+        }
+      },
+      "joint": {
+        "correct": 0,
+        "n": 1
+      },
+      "missing_state": {
+        "count": 6,
+        "n": 6
+      },
+      "reopen": {
+        "correct": 0,
+        "n": 2
+      },
+      "strict": {
+        "correct": 0,
+        "n": 1
+      },
+      "turns": {
+        "correct": 0,
+        "n": 6
+      }
+    },
+    "source": "305a0e31505861255fe8c2758d20e6bad5984a2bc3505e773ddd001679335d5f"
+  },
+  "core_sha": "f22b8c63a1c27f2e1ff82d7b7a104401cf8a42ab5efe283453d5caed1f4f3823",
+  "development_only": {
+    "profiles": 168,
+    "turns": 888,
+    "unique_profiles": 168,
+    "without_correction_or_timing": {
+      "by_slot": {
+        "care": 20,
+        "length": 20,
+        "name": 20,
+        "support": 20
+      },
+      "profiles": 80,
+      "turns": 624
+    }
+  },
+  "protocol_sha": "31a108874f452a67a49cbf77c66f0063423404bfc499e259c09a11cf2b01627d",
+  "replay": {
+    "dev": {
+      "by_family": {
+        "calendar": {
+          "correct": 48,
+          "n": 48
+        },
+        "desk": {
+          "correct": 56,
+          "n": 56
+        },
+        "empty": {
+          "correct": 8,
+          "n": 8
+        },
+        "letters": {
+          "correct": 56,
+          "n": 56
+        }
+      },
+      "by_kind": {
+        "base": {
+          "correct": 16,
+          "n": 16
+        },
+        "cancel": {
+          "correct": 8,
+          "n": 8
+        },
+        "clock": {
+          "correct": 8,
+          "n": 8
+        },
+        "erase": {
+          "correct": 8,
+          "n": 8
+        },
+        "layer_base": {
+          "correct": 8,
+          "n": 8
+        },
+        "lease": {
+          "correct": 16,
+          "n": 16
+        },
+        "mixed": {
+          "correct": 8,
+          "n": 8
+        },
+        "mixed_revoke": {
+          "correct": 8,
+          "n": 8
+        },
+        "nested": {
+          "correct": 8,
+          "n": 8
+        },
+        "none": {
+          "correct": 8,
+          "n": 8
+        },
+        "once": {
+          "correct": 16,
+          "n": 16
+        },
+        "once_over": {
+          "correct": 8,
+          "n": 8
+        },
+        "promote": {
+          "correct": 8,
+          "n": 8
+        },
+        "repair": {
+          "correct": 8,
+          "n": 8
+        },
+        "report": {
+          "correct": 8,
+          "n": 8
+        },
+        "reported_first": {
+          "correct": 8,
+          "n": 8
+        },
+        "shadow": {
+          "correct": 8,
+          "n": 8
+        },
+        "undo": {
+          "correct": 8,
+          "n": 8
+        }
+      },
+      "by_slot": {
+        "care": {
+          "correct": 42,
+          "n": 42
+        },
+        "length": {
+          "correct": 42,
+          "n": 42
+        },
+        "name": {
+          "correct": 42,
+          "n": 42
+        },
+        "support": {
+          "correct": 42,
+          "n": 42
+        }
+      },
+      "correction": {
+        "other": {
+          "correct": 856,
+          "n": 856
+        },
+        "required": {
+          "correct": 32,
+          "n": 32
+        }
+      },
+      "extra_state": {
+        "count": 0,
+        "n": 888
+      },
+      "fields": {
+        "active": {
+          "correct": 888,
+          "n": 888
+        },
+        "base": {
+          "correct": 888,
+          "n": 888
+        },
+        "corrected": {
+          "correct": 888,
+          "n": 888
+        },
+        "timed": {
+          "correct": 888,
+          "n": 888
+        }
+      },
+      "joint": {
+        "correct": 72,
+        "n": 72
+      },
+      "missing_state": {
+        "count": 0,
+        "n": 888
+      },
+      "reopen": {
+        "correct": 344,
+        "n": 344
+      },
+      "strict": {
+        "correct": 168,
+        "n": 168
+      },
+      "turns": {
+        "correct": 888,
+        "n": 888
+      }
+    },
+    "dev_graph_calls": {},
+    "smoke": {
+      "by_family": {
+        "fixture": {
+          "correct": 1,
+          "n": 1
+        }
+      },
+      "by_kind": {
+        "fixture": {
+          "correct": 1,
+          "n": 1
+        }
+      },
+      "by_slot": {
+        "support": {
+          "correct": 1,
+          "n": 1
+        }
+      },
+      "correction": {
+        "other": {
+          "correct": 5,
+          "n": 5
+        },
+        "required": {
+          "correct": 1,
+          "n": 1
+        }
+      },
+      "extra_state": {
+        "count": 0,
+        "n": 6
+      },
+      "fields": {
+        "active": {
+          "correct": 6,
+          "n": 6
+        },
+        "base": {
+          "correct": 6,
+          "n": 6
+        },
+        "corrected": {
+          "correct": 6,
+          "n": 6
+        },
+        "timed": {
+          "correct": 6,
+          "n": 6
+        }
+      },
+      "joint": {
+        "correct": 1,
+        "n": 1
+      },
+      "missing_state": {
+        "count": 0,
+        "n": 6
+      },
+      "reopen": {
+        "correct": 2,
+        "n": 2
+      },
+      "strict": {
+        "correct": 1,
+        "n": 1
+      },
+      "turns": {
+        "correct": 6,
+        "n": 6
+      }
+    },
+    "source": "49c7356a58ea719d34d5ba9836989797ff36e739f7dc4e2ef1c4b2094e0d8ad9"
+  },
+  "runtime": {
+    "libraries": {
+      "langchain-core": "1.9.4",
+      "langgraph": "1.2.25",
+      "openai": "2.54.0",
+      "pydantic": "2.14.4"
+    },
+    "python": "3.12.10",
+    "sqlite": "3.49.1"
+  }
+}
