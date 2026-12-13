@@ -1,0 +1,209 @@
+{
+  "criteria": {
+    "B1": false,
+    "B2": false,
+    "B3": false,
+    "B4": true
+  },
+  "nli": {
+    "deberta": {
+      "contrasts": {
+        "mean": {
+          "ci": [
+            -0.08442265795206971,
+            -0.026643990929705215
+          ],
+          "diff": -946,
+          "pass_all": false,
+          "retain_loss": 50
+        },
+        "neutral": {
+          "ci": [
+            -0.08963711873638344,
+            -0.019790072278911587
+          ],
+          "diff": -964,
+          "pass_all": false,
+          "retain_loss": -172
+        }
+      },
+      "supported": false
+    },
+    "mini": {
+      "contrasts": {
+        "mean": {
+          "ci": [
+            -0.046485260770975055,
+            -0.020665873015873026
+          ],
+          "diff": -592,
+          "pass_all": false,
+          "retain_loss": 146
+        },
+        "neutral": {
+          "ci": [
+            -0.060444444444444446,
+            -0.03045252360203341
+          ],
+          "diff": -811,
+          "pass_all": false,
+          "retain_loss": -138
+        }
+      },
+      "supported": false
+    }
+  },
+  "paired": {
+    "orig_direct": {
+      "original": {
+        "ci": [
+          -0.05612244897959184,
+          0.00011116780045351392
+        ],
+        "gap": -478,
+        "macro": -0.0259755291005291,
+        "sign": {
+          "losses": 6,
+          "p_two_sided": 0.2890625,
+          "ties": 0,
+          "wins": 2
+        }
+      },
+      "strict": {
+        "ci": [
+          -0.05333333333333334,
+          0.0
+        ],
+        "gap": -4,
+        "macro": -0.018518518518518517,
+        "sign": {
+          "losses": 1,
+          "p_two_sided": 1.0,
+          "ties": 7,
+          "wins": 0
+        }
+      }
+    },
+    "orig_flip": {
+      "original": {
+        "ci": [
+          -0.07013888888888889,
+          -0.013718820861678005
+        ],
+        "gap": -786,
+        "macro": -0.044097222222222225,
+        "sign": {
+          "losses": 6,
+          "p_two_sided": 0.2890625,
+          "ties": 0,
+          "wins": 2
+        }
+      },
+      "strict": {
+        "ci": [
+          0.0,
+          0.08641975308641975
+        ],
+        "gap": 9,
+        "macro": 0.034722222222222224,
+        "sign": {
+          "losses": 0,
+          "p_two_sided": 0.5,
+          "ties": 6,
+          "wins": 2
+        }
+      }
+    },
+    "orig_split": {
+      "original": {
+        "ci": [
+          -0.03823591071648785,
+          0.0054422880263216376
+        ],
+        "gap": -280,
+        "macro": -0.014980158730158729,
+        "sign": {
+          "losses": 5,
+          "p_two_sided": 0.7265625,
+          "ties": 0,
+          "wins": 3
+        }
+      },
+      "strict": {
+        "ci": [
+          -0.06222222222222222,
+          0.027777777777777776
+        ],
+        "gap": -3,
+        "macro": -0.017361111111111112,
+        "sign": {
+          "losses": 2,
+          "p_two_sided": 1.0,
+          "ties": 5,
+          "wins": 1
+        }
+      }
+    },
+    "paired_direct": {
+      "original": {
+        "ci": [
+          0.0047,
+          0.07698412698412699
+        ],
+        "gap": 758,
+        "macro": 0.043683862433862436,
+        "sign": {
+          "losses": 2,
+          "p_two_sided": 0.2890625,
+          "ties": 0,
+          "wins": 6
+        }
+      },
+      "strict": {
+        "ci": [
+          0.0,
+          0.07818930041152264
+        ],
+        "gap": 7,
+        "macro": 0.02546296296296296,
+        "sign": {
+          "losses": 0,
+          "p_two_sided": 0.5,
+          "ties": 6,
+          "wins": 2
+        }
+      }
+    }
+  },
+  "product": {
+    "bge": {
+      "diff": [
+        -777,
+        0
+      ],
+      "passed": false
+    },
+    "e5": {
+      "diff": [
+        -2118,
+        -1
+      ],
+      "passed": false
+    },
+    "mini": {
+      "diff": [
+        -484,
+        0
+      ],
+      "passed": false
+    },
+    "rerank": {
+      "diff": [
+        -710,
+        0
+      ],
+      "passed": false
+    }
+  },
+  "product_supported": false
+}

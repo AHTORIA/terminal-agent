@@ -1,0 +1,3821 @@
+{
+  "methods": {
+    "bge_split/zero": {
+      "aligned": 0,
+      "both_active": 0,
+      "coin_mean": 0.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 30,
+          "same": 0,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 42,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 24,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 0,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 15,
+          "same": 0,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 45,
+          "same": 0,
+          "writes": 72
+        }
+      },
+      "keep": 0,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 104,
+          "distinct": 18,
+          "informative": 6,
+          "mean": 234.0,
+          "observed": 243.0,
+          "size": 256
+        }
+      },
+      "right": 243,
+      "same": 0,
+      "writes": 468
+    },
+    "e5_split/zero": {
+      "aligned": 0,
+      "both_active": 0,
+      "coin_mean": 0.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 30,
+          "same": 0,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 51,
+          "same": 0,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 36,
+          "same": 0,
+          "writes": 72
+        }
+      },
+      "keep": 0,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 96,
+          "distinct": 6,
+          "informative": 3,
+          "mean": 234.0,
+          "observed": 258.0,
+          "size": 256
+        }
+      },
+      "right": 258,
+      "same": 0,
+      "writes": 468
+    },
+    "mini_split/zero": {
+      "aligned": 0,
+      "both_active": 0,
+      "coin_mean": 0.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 39,
+          "same": 0,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 45,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 18,
+          "same": 0,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 39,
+          "same": 0,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 0,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 48,
+          "same": 0,
+          "writes": 72
+        }
+      },
+      "keep": 0,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 13,
+          "distinct": 23,
+          "informative": 8,
+          "mean": 234.0,
+          "observed": 282.0,
+          "size": 256
+        }
+      },
+      "right": 282,
+      "same": 0,
+      "writes": 468
+    },
+    "oracle@bge_split/zero": {
+      "aligned": 47,
+      "both_active": 234,
+      "coin_mean": 58.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 27,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 6,
+          "right": 30,
+          "same": 30,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 15,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 42,
+          "same": 12,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 4,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 7,
+          "right": 24,
+          "same": 16,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 4,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 4,
+          "right": 27,
+          "same": 19,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 10,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 4,
+          "right": 33,
+          "same": 13,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 1,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 13,
+          "right": 15,
+          "same": 13,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 13,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 4,
+          "right": 45,
+          "same": 19,
+          "writes": 72
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 38,
+      "orbits": {
+        "joint": {
+          "at_least": 104,
+          "distinct": 18,
+          "informative": 6,
+          "mean": 42.5,
+          "observed": 47.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 96,
+          "distinct": 52,
+          "informative": 6,
+          "mean": 0.18344907407407407,
+          "observed": 0.2025462962962963,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 104,
+          "distinct": 18,
+          "informative": 6,
+          "mean": 234.0,
+          "observed": 243.0,
+          "size": 256
+        }
+      },
+      "right": 243,
+      "same": 149,
+      "writes": 468
+    },
+    "oracle@e5_split/zero": {
+      "aligned": 52,
+      "both_active": 234,
+      "coin_mean": 58.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 27,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 3,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 9,
+          "right": 30,
+          "same": 24,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 11,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 5,
+          "right": 33,
+          "same": 11,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 6,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 6,
+          "right": 27,
+          "same": 15,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 27,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 24,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 51,
+          "same": 3,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 2,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 27,
+          "same": 23,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 6,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 6,
+          "right": 36,
+          "same": 24,
+          "writes": 72
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 28,
+      "orbits": {
+        "joint": {
+          "at_least": 96,
+          "distinct": 6,
+          "informative": 3,
+          "mean": 40.0,
+          "observed": 52.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 64,
+          "distinct": 8,
+          "informative": 3,
+          "mean": 0.1712962962962963,
+          "observed": 0.23032407407407407,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 96,
+          "distinct": 6,
+          "informative": 3,
+          "mean": 234.0,
+          "observed": 258.0,
+          "size": 256
+        }
+      },
+      "right": 258,
+      "same": 154,
+      "writes": 468
+    },
+    "oracle@mini_split/zero": {
+      "aligned": 82,
+      "both_active": 234,
+      "coin_mean": 58.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 6,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 3,
+          "right": 30,
+          "same": 18,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 9,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 6,
+          "right": 39,
+          "same": 21,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 18,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 45,
+          "same": 9,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 8,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 33,
+          "same": 17,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 2,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 11,
+          "right": 18,
+          "same": 14,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 14,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 39,
+          "same": 11,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 10,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 7,
+          "right": 30,
+          "same": 10,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 15,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 3,
+          "right": 48,
+          "same": 18,
+          "writes": 72
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 34,
+      "orbits": {
+        "joint": {
+          "at_least": 13,
+          "distinct": 23,
+          "informative": 8,
+          "mean": 58.0,
+          "observed": 82.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 14,
+          "distinct": 42,
+          "informative": 8,
+          "mean": 0.2494212962962963,
+          "observed": 0.35185185185185186,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 13,
+          "distinct": 23,
+          "informative": 8,
+          "mean": 234.0,
+          "observed": 282.0,
+          "size": 256
+        }
+      },
+      "right": 282,
+      "same": 118,
+      "writes": 468
+    },
+    "oracle@orig_write/zero": {
+      "aligned": 45,
+      "both_active": 234,
+      "coin_mean": 58.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 12,
+          "right": 15,
+          "same": 15,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 2,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 8,
+          "right": 30,
+          "same": 26,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 12,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 39,
+          "same": 15,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 7,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 33,
+          "same": 19,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 6,
+          "right": 21,
+          "same": 21,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 14,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 39,
+          "same": 11,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 6,
+          "right": 21,
+          "same": 21,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 10,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 1,
+          "right": 45,
+          "same": 25,
+          "writes": 72
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 36,
+      "orbits": {
+        "joint": {
+          "at_least": 106,
+          "distinct": 22,
+          "informative": 8,
+          "mean": 40.5,
+          "observed": 45.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 94,
+          "distinct": 40,
+          "informative": 8,
+          "mean": 0.1753472222222222,
+          "observed": 0.19444444444444445,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 106,
+          "distinct": 22,
+          "informative": 8,
+          "mean": 234.0,
+          "observed": 243.0,
+          "size": 256
+        }
+      },
+      "right": 243,
+      "same": 153,
+      "writes": 468
+    },
+    "oracle@paired_write/zero": {
+      "aligned": 57,
+      "both_active": 234,
+      "coin_mean": 58.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 1,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 7,
+          "right": 21,
+          "same": 19,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 6,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 3,
+          "right": 39,
+          "same": 27,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 9,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 36,
+          "same": 18,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 11,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 36,
+          "same": 14,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 1,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 4,
+          "right": 24,
+          "same": 22,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 19,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 45,
+          "same": 7,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 9,
+          "right": 18,
+          "same": 18,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 10,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 4,
+          "right": 42,
+          "same": 22,
+          "writes": 72
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 30,
+      "orbits": {
+        "joint": {
+          "at_least": 50,
+          "distinct": 22,
+          "informative": 8,
+          "mean": 43.5,
+          "observed": 57.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 50,
+          "distinct": 76,
+          "informative": 8,
+          "mean": 0.1880787037037037,
+          "observed": 0.24537037037037038,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 50,
+          "distinct": 22,
+          "informative": 8,
+          "mean": 234.0,
+          "observed": 261.0,
+          "size": 256
+        }
+      },
+      "right": 261,
+      "same": 147,
+      "writes": 468
+    },
+    "oracle@rerank_split/zero": {
+      "aligned": 60,
+      "both_active": 234,
+      "coin_mean": 58.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 3,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 9,
+          "right": 21,
+          "same": 15,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 12,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 6,
+          "right": 42,
+          "same": 18,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 11,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 5,
+          "right": 33,
+          "same": 11,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 2,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 8,
+          "right": 21,
+          "same": 17,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 8,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 8,
+          "right": 27,
+          "same": 11,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 9,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 9,
+          "right": 27,
+          "same": 9,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 4,
+          "both_active": 27,
+          "keep": 27,
+          "n": 27,
+          "opposed": 4,
+          "right": 27,
+          "same": 19,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 11,
+          "both_active": 36,
+          "keep": 36,
+          "n": 36,
+          "opposed": 8,
+          "right": 39,
+          "same": 17,
+          "writes": 72
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 57,
+      "orbits": {
+        "joint": {
+          "at_least": 128,
+          "distinct": 10,
+          "informative": 5,
+          "mean": 58.5,
+          "observed": 60.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 128,
+          "distinct": 16,
+          "informative": 5,
+          "mean": 0.2494212962962963,
+          "observed": 0.2511574074074074,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 128,
+          "distinct": 10,
+          "informative": 5,
+          "mean": 234.0,
+          "observed": 237.0,
+          "size": 256
+        }
+      },
+      "right": 237,
+      "same": 117,
+      "writes": 468
+    },
+    "orig_direct": {
+      "aligned": 13,
+      "both_active": 24,
+      "coin_mean": 6.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 9,
+          "same": 5,
+          "writes": 24
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/reading": {
+          "aligned": 7,
+          "both_active": 9,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 2,
+          "writes": 33
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 6
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 1,
+          "writes": 9
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 1,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 12
+        },
+        "a/travel": {
+          "aligned": 6,
+          "both_active": 7,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 24,
+          "same": 1,
+          "writes": 30
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 1,
+      "orbits": {
+        "joint": {
+          "at_least": 64,
+          "distinct": 7,
+          "informative": 3,
+          "mean": 7.0,
+          "observed": 13.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 64,
+          "distinct": 8,
+          "informative": 3,
+          "mean": 0.028935185185185185,
+          "observed": 0.05324074074074074,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 56,
+          "distinct": 18,
+          "informative": 5,
+          "mean": 61.5,
+          "observed": 81.0,
+          "size": 256
+        }
+      },
+      "right": 81,
+      "same": 10,
+      "writes": 123
+    },
+    "orig_flip": {
+      "aligned": 0,
+      "both_active": 0,
+      "coin_mean": 0.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 18,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/reading": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        }
+      },
+      "keep": 189,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        }
+      },
+      "right": 0,
+      "same": 0,
+      "writes": 0
+    },
+    "orig_split": {
+      "aligned": 12,
+      "both_active": 34,
+      "coin_mean": 8.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 9,
+          "keep": 9,
+          "n": 27,
+          "opposed": 9,
+          "right": 15,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 12
+        },
+        "a/reading": {
+          "aligned": 5,
+          "both_active": 8,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 3,
+          "writes": 30
+        },
+        "a/replylength": {
+          "aligned": 4,
+          "both_active": 10,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 15,
+          "same": 5,
+          "writes": 30
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 1,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 2,
+          "writes": 15
+        },
+        "a/travel": {
+          "aligned": 3,
+          "both_active": 4,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 18,
+          "same": 1,
+          "writes": 24
+        }
+      },
+      "keep": 180,
+      "n": 234,
+      "opposed": 10,
+      "orbits": {
+        "joint": {
+          "at_least": 128,
+          "distinct": 12,
+          "informative": 4,
+          "mean": 11.0,
+          "observed": 12.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 128,
+          "distinct": 16,
+          "informative": 4,
+          "mean": 0.04918981481481482,
+          "observed": 0.052083333333333336,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 152,
+          "distinct": 26,
+          "informative": 6,
+          "mean": 94.5,
+          "observed": 93.0,
+          "size": 256
+        }
+      },
+      "right": 93,
+      "same": 12,
+      "writes": 189
+    },
+    "orig_split@bge_split/zero": {
+      "aligned": 11,
+      "both_active": 34,
+      "coin_mean": 8.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 9,
+          "keep": 9,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 9,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 12
+        },
+        "a/reading": {
+          "aligned": 8,
+          "both_active": 8,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 0,
+          "writes": 30
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 10,
+          "keep": 27,
+          "n": 27,
+          "opposed": 3,
+          "right": 9,
+          "same": 7,
+          "writes": 30
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 0,
+          "same": 0,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 3,
+          "same": 1,
+          "writes": 15
+        },
+        "a/travel": {
+          "aligned": 3,
+          "both_active": 4,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 15,
+          "same": 1,
+          "writes": 24
+        }
+      },
+      "keep": 180,
+      "n": 234,
+      "opposed": 5,
+      "orbits": {
+        "joint": {
+          "at_least": 96,
+          "distinct": 17,
+          "informative": 5,
+          "mean": 8.0,
+          "observed": 11.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 96,
+          "distinct": 24,
+          "informative": 5,
+          "mean": 0.03530092592592592,
+          "observed": 0.047453703703703706,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 128,
+          "distinct": 24,
+          "informative": 6,
+          "mean": 94.5,
+          "observed": 96.0,
+          "size": 256
+        }
+      },
+      "right": 96,
+      "same": 18,
+      "writes": 189
+    },
+    "orig_split@e5_split/zero": {
+      "aligned": 9,
+      "both_active": 34,
+      "coin_mean": 8.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 9,
+          "keep": 9,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 9,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 12
+        },
+        "a/reading": {
+          "aligned": 4,
+          "both_active": 8,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 15,
+          "same": 2,
+          "writes": 30
+        },
+        "a/replylength": {
+          "aligned": 2,
+          "both_active": 10,
+          "keep": 27,
+          "n": 27,
+          "opposed": 4,
+          "right": 15,
+          "same": 4,
+          "writes": 30
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 1,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 0,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 6,
+          "same": 0,
+          "writes": 15
+        },
+        "a/travel": {
+          "aligned": 2,
+          "both_active": 4,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 15,
+          "same": 2,
+          "writes": 24
+        }
+      },
+      "keep": 180,
+      "n": 234,
+      "opposed": 8,
+      "orbits": {
+        "joint": {
+          "at_least": 128,
+          "distinct": 10,
+          "informative": 5,
+          "mean": 8.5,
+          "observed": 9.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 128,
+          "distinct": 16,
+          "informative": 5,
+          "mean": 0.03819444444444445,
+          "observed": 0.03935185185185185,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 80,
+          "distinct": 8,
+          "informative": 4,
+          "mean": 94.5,
+          "observed": 99.0,
+          "size": 256
+        }
+      },
+      "right": 99,
+      "same": 17,
+      "writes": 189
+    },
+    "orig_split@mini_split/zero": {
+      "aligned": 20,
+      "both_active": 34,
+      "coin_mean": 8.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 3,
+          "both_active": 9,
+          "keep": 9,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 6,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 12,
+          "same": 0,
+          "writes": 12
+        },
+        "a/reading": {
+          "aligned": 8,
+          "both_active": 8,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 0,
+          "writes": 30
+        },
+        "a/replylength": {
+          "aligned": 6,
+          "both_active": 10,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 21,
+          "same": 3,
+          "writes": 30
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 1,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 2,
+          "writes": 15
+        },
+        "a/travel": {
+          "aligned": 3,
+          "both_active": 4,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 21,
+          "same": 1,
+          "writes": 24
+        }
+      },
+      "keep": 180,
+      "n": 234,
+      "opposed": 1,
+      "orbits": {
+        "joint": {
+          "at_least": 16,
+          "distinct": 10,
+          "informative": 4,
+          "mean": 10.5,
+          "observed": 20.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 16,
+          "distinct": 14,
+          "informative": 4,
+          "mean": 0.046875,
+          "observed": 0.08912037037037036,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 8,
+          "distinct": 32,
+          "informative": 8,
+          "mean": 94.5,
+          "observed": 132.0,
+          "size": 256
+        }
+      },
+      "right": 132,
+      "same": 13,
+      "writes": 189
+    },
+    "orig_split@orig_write/zero": {
+      "aligned": 12,
+      "both_active": 34,
+      "coin_mean": 8.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 9,
+          "keep": 9,
+          "n": 27,
+          "opposed": 9,
+          "right": 15,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 12
+        },
+        "a/reading": {
+          "aligned": 5,
+          "both_active": 8,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 3,
+          "writes": 30
+        },
+        "a/replylength": {
+          "aligned": 4,
+          "both_active": 10,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 15,
+          "same": 5,
+          "writes": 30
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 1,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 2,
+          "writes": 15
+        },
+        "a/travel": {
+          "aligned": 3,
+          "both_active": 4,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 18,
+          "same": 1,
+          "writes": 24
+        }
+      },
+      "keep": 180,
+      "n": 234,
+      "opposed": 10,
+      "orbits": {
+        "joint": {
+          "at_least": 128,
+          "distinct": 12,
+          "informative": 4,
+          "mean": 11.0,
+          "observed": 12.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 128,
+          "distinct": 16,
+          "informative": 4,
+          "mean": 0.04918981481481482,
+          "observed": 0.052083333333333336,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 152,
+          "distinct": 26,
+          "informative": 6,
+          "mean": 94.5,
+          "observed": 93.0,
+          "size": 256
+        }
+      },
+      "right": 93,
+      "same": 12,
+      "writes": 189
+    },
+    "orig_split@paired_write/zero": {
+      "aligned": 9,
+      "both_active": 34,
+      "coin_mean": 8.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 1,
+          "both_active": 9,
+          "keep": 9,
+          "n": 27,
+          "opposed": 4,
+          "right": 21,
+          "same": 4,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 12
+        },
+        "a/reading": {
+          "aligned": 2,
+          "both_active": 8,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 24,
+          "same": 6,
+          "writes": 30
+        },
+        "a/replylength": {
+          "aligned": 3,
+          "both_active": 10,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 15,
+          "same": 5,
+          "writes": 30
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 2,
+          "writes": 15
+        },
+        "a/travel": {
+          "aligned": 3,
+          "both_active": 4,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 15,
+          "same": 1,
+          "writes": 24
+        }
+      },
+      "keep": 180,
+      "n": 234,
+      "opposed": 7,
+      "orbits": {
+        "joint": {
+          "at_least": 112,
+          "distinct": 11,
+          "informative": 5,
+          "mean": 8.0,
+          "observed": 9.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 112,
+          "distinct": 16,
+          "informative": 5,
+          "mean": 0.03530092592592592,
+          "observed": 0.03819444444444445,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 164,
+          "distinct": 20,
+          "informative": 6,
+          "mean": 94.5,
+          "observed": 90.0,
+          "size": 256
+        }
+      },
+      "right": 90,
+      "same": 18,
+      "writes": 189
+    },
+    "orig_split@rerank_split/zero": {
+      "aligned": 7,
+      "both_active": 34,
+      "coin_mean": 8.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 9,
+          "keep": 9,
+          "n": 27,
+          "opposed": 3,
+          "right": 21,
+          "same": 6,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 12
+        },
+        "a/reading": {
+          "aligned": 2,
+          "both_active": 8,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 21,
+          "same": 4,
+          "writes": 30
+        },
+        "a/replylength": {
+          "aligned": 2,
+          "both_active": 10,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 12,
+          "same": 6,
+          "writes": 30
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 1,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 6,
+          "same": 1,
+          "writes": 15
+        },
+        "a/travel": {
+          "aligned": 3,
+          "both_active": 4,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 15,
+          "same": 1,
+          "writes": 24
+        }
+      },
+      "keep": 180,
+      "n": 234,
+      "opposed": 9,
+      "orbits": {
+        "joint": {
+          "at_least": 192,
+          "distinct": 9,
+          "informative": 4,
+          "mean": 8.0,
+          "observed": 7.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 192,
+          "distinct": 12,
+          "informative": 4,
+          "mean": 0.03530092592592592,
+          "observed": 0.028935185185185185,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 218,
+          "distinct": 20,
+          "informative": 8,
+          "mean": 94.5,
+          "observed": 84.0,
+          "size": 256
+        }
+      },
+      "right": 84,
+      "same": 18,
+      "writes": 189
+    },
+    "orig_write/zero": {
+      "aligned": 0,
+      "both_active": 0,
+      "coin_mean": 0.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 15,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 30,
+          "same": 0,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 39,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 21,
+          "same": 0,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 39,
+          "same": 0,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 21,
+          "same": 0,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 45,
+          "same": 0,
+          "writes": 72
+        }
+      },
+      "keep": 0,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 106,
+          "distinct": 22,
+          "informative": 8,
+          "mean": 234.0,
+          "observed": 243.0,
+          "size": 256
+        }
+      },
+      "right": 243,
+      "same": 0,
+      "writes": 468
+    },
+    "paired_direct": {
+      "aligned": 2,
+      "both_active": 2,
+      "coin_mean": 0.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/reading": {
+          "aligned": 2,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 18,
+          "same": 0,
+          "writes": 18
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 3
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 0
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 12,
+          "same": 0,
+          "writes": 12
+        }
+      },
+      "keep": 234,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 128,
+          "distinct": 2,
+          "informative": 1,
+          "mean": 1.0,
+          "observed": 2.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 128,
+          "distinct": 2,
+          "informative": 1,
+          "mean": 0.004629629629629629,
+          "observed": 0.009259259259259259,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 60,
+          "distinct": 15,
+          "informative": 6,
+          "mean": 21.0,
+          "observed": 33.0,
+          "size": 256
+        }
+      },
+      "right": 33,
+      "same": 0,
+      "writes": 42
+    },
+    "paired_split": {
+      "aligned": 9,
+      "both_active": 38,
+      "coin_mean": 9.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 6,
+          "writes": 21
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 36,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/reading": {
+          "aligned": 3,
+          "both_active": 12,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 9,
+          "writes": 39
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 9,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 6,
+          "writes": 51
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 2,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/travel": {
+          "aligned": 6,
+          "both_active": 12,
+          "keep": 36,
+          "n": 36,
+          "opposed": 1,
+          "right": 27,
+          "same": 5,
+          "writes": 36
+        }
+      },
+      "keep": 207,
+      "n": 234,
+      "opposed": 1,
+      "orbits": {
+        "joint": {
+          "at_least": 64,
+          "distinct": 4,
+          "informative": 2,
+          "mean": 5.0,
+          "observed": 9.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 64,
+          "distinct": 4,
+          "informative": 2,
+          "mean": 0.019097222222222224,
+          "observed": 0.034722222222222224,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 49,
+          "distinct": 26,
+          "informative": 8,
+          "mean": 91.5,
+          "observed": 108.0,
+          "size": 256
+        }
+      },
+      "right": 108,
+      "same": 28,
+      "writes": 183
+    },
+    "paired_split@bge_split/zero": {
+      "aligned": 16,
+      "both_active": 38,
+      "coin_mean": 9.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 12,
+          "same": 6,
+          "writes": 21
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 36,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/reading": {
+          "aligned": 9,
+          "both_active": 12,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 36,
+          "same": 3,
+          "writes": 39
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 9,
+          "n": 27,
+          "opposed": 2,
+          "right": 24,
+          "same": 4,
+          "writes": 51
+        },
+        "a/replytone": {
+          "aligned": 1,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 1,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 9
+        },
+        "a/travel": {
+          "aligned": 6,
+          "both_active": 12,
+          "keep": 36,
+          "n": 36,
+          "opposed": 1,
+          "right": 27,
+          "same": 5,
+          "writes": 36
+        }
+      },
+      "keep": 207,
+      "n": 234,
+      "opposed": 3,
+      "orbits": {
+        "joint": {
+          "at_least": 48,
+          "distinct": 16,
+          "informative": 4,
+          "mean": 9.5,
+          "observed": 16.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 48,
+          "distinct": 16,
+          "informative": 4,
+          "mean": 0.03993055555555555,
+          "observed": 0.06712962962962964,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 59,
+          "distinct": 26,
+          "informative": 8,
+          "mean": 91.5,
+          "observed": 111.0,
+          "size": 256
+        }
+      },
+      "right": 111,
+      "same": 19,
+      "writes": 183
+    },
+    "paired_split@e5_split/zero": {
+      "aligned": 7,
+      "both_active": 38,
+      "coin_mean": 9.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 6,
+          "writes": 21
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 36,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/reading": {
+          "aligned": 4,
+          "both_active": 12,
+          "keep": 27,
+          "n": 27,
+          "opposed": 3,
+          "right": 21,
+          "same": 5,
+          "writes": 39
+        },
+        "a/replylength": {
+          "aligned": 1,
+          "both_active": 6,
+          "keep": 9,
+          "n": 27,
+          "opposed": 2,
+          "right": 24,
+          "same": 3,
+          "writes": 51
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 2,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 3
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 9
+        },
+        "a/travel": {
+          "aligned": 2,
+          "both_active": 12,
+          "keep": 36,
+          "n": 36,
+          "opposed": 4,
+          "right": 18,
+          "same": 6,
+          "writes": 36
+        }
+      },
+      "keep": 207,
+      "n": 234,
+      "opposed": 9,
+      "orbits": {
+        "joint": {
+          "at_least": 224,
+          "distinct": 5,
+          "informative": 3,
+          "mean": 8.0,
+          "observed": 7.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 224,
+          "distinct": 6,
+          "informative": 3,
+          "mean": 0.03356481481481482,
+          "observed": 0.03009259259259259,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 128,
+          "distinct": 8,
+          "informative": 7,
+          "mean": 91.5,
+          "observed": 93.0,
+          "size": 256
+        }
+      },
+      "right": 93,
+      "same": 22,
+      "writes": 183
+    },
+    "paired_split@mini_split/zero": {
+      "aligned": 18,
+      "both_active": 38,
+      "coin_mean": 9.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 2,
+          "right": 9,
+          "same": 4,
+          "writes": 21
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 36,
+          "opposed": 0,
+          "right": 9,
+          "same": 0,
+          "writes": 9
+        },
+        "a/reading": {
+          "aligned": 9,
+          "both_active": 12,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 36,
+          "same": 3,
+          "writes": 39
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 9,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 6,
+          "writes": 51
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 2,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 6,
+          "same": 0,
+          "writes": 9
+        },
+        "a/travel": {
+          "aligned": 9,
+          "both_active": 12,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 30,
+          "same": 3,
+          "writes": 36
+        }
+      },
+      "keep": 207,
+      "n": 234,
+      "opposed": 2,
+      "orbits": {
+        "joint": {
+          "at_least": 64,
+          "distinct": 6,
+          "informative": 3,
+          "mean": 10.0,
+          "observed": 18.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 64,
+          "distinct": 8,
+          "informative": 3,
+          "mean": 0.041087962962962965,
+          "observed": 0.07291666666666667,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 17,
+          "distinct": 30,
+          "informative": 8,
+          "mean": 91.5,
+          "observed": 126.0,
+          "size": 256
+        }
+      },
+      "right": 126,
+      "same": 18,
+      "writes": 183
+    },
+    "paired_split@orig_write/zero": {
+      "aligned": 12,
+      "both_active": 38,
+      "coin_mean": 9.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 6,
+          "writes": 21
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 36,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/reading": {
+          "aligned": 6,
+          "both_active": 12,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 6,
+          "writes": 39
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 9,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 6,
+          "writes": 51
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 2,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/travel": {
+          "aligned": 6,
+          "both_active": 12,
+          "keep": 36,
+          "n": 36,
+          "opposed": 1,
+          "right": 27,
+          "same": 5,
+          "writes": 36
+        }
+      },
+      "keep": 207,
+      "n": 234,
+      "opposed": 1,
+      "orbits": {
+        "joint": {
+          "at_least": 64,
+          "distinct": 4,
+          "informative": 2,
+          "mean": 6.5,
+          "observed": 12.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 64,
+          "distinct": 4,
+          "informative": 2,
+          "mean": 0.026041666666666668,
+          "observed": 0.04861111111111111,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 58,
+          "distinct": 26,
+          "informative": 8,
+          "mean": 91.5,
+          "observed": 108.0,
+          "size": 256
+        }
+      },
+      "right": 108,
+      "same": 25,
+      "writes": 183
+    },
+    "paired_split@paired_write/zero": {
+      "aligned": 9,
+      "both_active": 38,
+      "coin_mean": 9.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 9,
+          "same": 6,
+          "writes": 21
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 36,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/reading": {
+          "aligned": 3,
+          "both_active": 12,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 30,
+          "same": 9,
+          "writes": 39
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 9,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 6,
+          "writes": 51
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 2,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/travel": {
+          "aligned": 6,
+          "both_active": 12,
+          "keep": 36,
+          "n": 36,
+          "opposed": 1,
+          "right": 27,
+          "same": 5,
+          "writes": 36
+        }
+      },
+      "keep": 207,
+      "n": 234,
+      "opposed": 1,
+      "orbits": {
+        "joint": {
+          "at_least": 64,
+          "distinct": 4,
+          "informative": 2,
+          "mean": 5.0,
+          "observed": 9.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 64,
+          "distinct": 4,
+          "informative": 2,
+          "mean": 0.019097222222222224,
+          "observed": 0.034722222222222224,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 49,
+          "distinct": 26,
+          "informative": 8,
+          "mean": 91.5,
+          "observed": 108.0,
+          "size": 256
+        }
+      },
+      "right": 108,
+      "same": 28,
+      "writes": 183
+    },
+    "paired_split@rerank_split/zero": {
+      "aligned": 14,
+      "both_active": 38,
+      "coin_mean": 9.5,
+      "groups": {
+        "a/communication": {
+          "aligned": 2,
+          "both_active": 6,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 15,
+          "same": 4,
+          "writes": 21
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 36,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 9
+        },
+        "a/reading": {
+          "aligned": 3,
+          "both_active": 12,
+          "keep": 27,
+          "n": 27,
+          "opposed": 3,
+          "right": 24,
+          "same": 6,
+          "writes": 39
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 6,
+          "keep": 9,
+          "n": 27,
+          "opposed": 6,
+          "right": 18,
+          "same": 0,
+          "writes": 51
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 2,
+          "keep": 27,
+          "n": 27,
+          "opposed": 1,
+          "right": 3,
+          "same": 1,
+          "writes": 15
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 0,
+          "same": 0,
+          "writes": 3
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 27,
+          "n": 27,
+          "opposed": 0,
+          "right": 3,
+          "same": 0,
+          "writes": 9
+        },
+        "a/travel": {
+          "aligned": 9,
+          "both_active": 12,
+          "keep": 36,
+          "n": 36,
+          "opposed": 0,
+          "right": 30,
+          "same": 3,
+          "writes": 36
+        }
+      },
+      "keep": 207,
+      "n": 234,
+      "opposed": 10,
+      "orbits": {
+        "joint": {
+          "at_least": 96,
+          "distinct": 15,
+          "informative": 4,
+          "mean": 12.0,
+          "observed": 14.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 112,
+          "distinct": 16,
+          "informative": 4,
+          "mean": 0.050347222222222224,
+          "observed": 0.05439814814814815,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 128,
+          "distinct": 28,
+          "informative": 8,
+          "mean": 91.5,
+          "observed": 93.0,
+          "size": 256
+        }
+      },
+      "right": 93,
+      "same": 14,
+      "writes": 183
+    },
+    "paired_write/zero": {
+      "aligned": 0,
+      "both_active": 0,
+      "coin_mean": 0.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 21,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 39,
+          "same": 0,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 36,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 36,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 24,
+          "same": 0,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 45,
+          "same": 0,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 18,
+          "same": 0,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 42,
+          "same": 0,
+          "writes": 72
+        }
+      },
+      "keep": 0,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 50,
+          "distinct": 22,
+          "informative": 8,
+          "mean": 234.0,
+          "observed": 261.0,
+          "size": 256
+        }
+      },
+      "right": 261,
+      "same": 0,
+      "writes": 468
+    },
+    "rerank_split/zero": {
+      "aligned": 0,
+      "both_active": 0,
+      "coin_mean": 0.0,
+      "groups": {
+        "a/communication": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 21,
+          "same": 0,
+          "writes": 54
+        },
+        "a/mealprep": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 42,
+          "same": 0,
+          "writes": 72
+        },
+        "a/reading": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 33,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replylength": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 21,
+          "same": 0,
+          "writes": 54
+        },
+        "a/replytone": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/shopping": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/transport": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 27,
+          "opposed": 0,
+          "right": 27,
+          "same": 0,
+          "writes": 54
+        },
+        "a/travel": {
+          "aligned": 0,
+          "both_active": 0,
+          "keep": 0,
+          "n": 36,
+          "opposed": 0,
+          "right": 39,
+          "same": 0,
+          "writes": 72
+        }
+      },
+      "keep": 0,
+      "n": 234,
+      "opposed": 0,
+      "orbits": {
+        "joint": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "macro": {
+          "at_least": 256,
+          "distinct": 1,
+          "informative": 0,
+          "mean": 0.0,
+          "observed": 0.0,
+          "size": 256
+        },
+        "writes": {
+          "at_least": 128,
+          "distinct": 10,
+          "informative": 5,
+          "mean": 234.0,
+          "observed": 237.0,
+          "size": 256
+        }
+      },
+      "right": 237,
+      "same": 0,
+      "writes": 468
+    }
+  },
+  "overlaps": [
+    {
+      "both": 5,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -2,
+        "a/replylength": -4,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 3
+      },
+      "left_only": 4,
+      "neither": 218,
+      "right": "orig_split",
+      "right_only": 7
+    },
+    {
+      "both": 8,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -4,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 0
+      },
+      "left_only": 1,
+      "neither": 220,
+      "right": "orig_direct",
+      "right_only": 5
+    },
+    {
+      "both": 1,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": 1,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 6
+      },
+      "left_only": 8,
+      "neither": 224,
+      "right": "paired_direct",
+      "right_only": 1
+    },
+    {
+      "both": 0,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": 3,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 6
+      },
+      "left_only": 9,
+      "neither": 225,
+      "right": "orig_flip",
+      "right_only": 0
+    },
+    {
+      "both": 5,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -2,
+        "a/replylength": -4,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 3
+      },
+      "left_only": 4,
+      "neither": 218,
+      "right": "orig_split@orig_write/zero",
+      "right_only": 7
+    },
+    {
+      "both": 5,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": -1,
+        "a/mealprep": 0,
+        "a/reading": 1,
+        "a/replylength": -3,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 3
+      },
+      "left_only": 4,
+      "neither": 221,
+      "right": "orig_split@paired_write/zero",
+      "right_only": 4
+    },
+    {
+      "both": 5,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -5,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 3
+      },
+      "left_only": 4,
+      "neither": 219,
+      "right": "orig_split@bge_split/zero",
+      "right_only": 6
+    },
+    {
+      "both": 2,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -1,
+        "a/replylength": -2,
+        "a/replytone": 0,
+        "a/shopping": -1,
+        "a/transport": 0,
+        "a/travel": 4
+      },
+      "left_only": 7,
+      "neither": 218,
+      "right": "orig_split@e5_split/zero",
+      "right_only": 7
+    },
+    {
+      "both": 5,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": -3,
+        "a/mealprep": 0,
+        "a/reading": -5,
+        "a/replylength": -6,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 3
+      },
+      "left_only": 4,
+      "neither": 210,
+      "right": "orig_split@mini_split/zero",
+      "right_only": 15
+    },
+    {
+      "both": 5,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": 1,
+        "a/replylength": -2,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 3
+      },
+      "left_only": 4,
+      "neither": 223,
+      "right": "orig_split@rerank_split/zero",
+      "right_only": 2
+    },
+    {
+      "both": 9,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -3,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 0
+      },
+      "left_only": 0,
+      "neither": 222,
+      "right": "paired_split@orig_write/zero",
+      "right_only": 3
+    },
+    {
+      "both": 9,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": 0,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 0
+      },
+      "left_only": 0,
+      "neither": 225,
+      "right": "paired_split@paired_write/zero",
+      "right_only": 0
+    },
+    {
+      "both": 9,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -6,
+        "a/replylength": 0,
+        "a/replytone": -1,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 0
+      },
+      "left_only": 0,
+      "neither": 218,
+      "right": "paired_split@bge_split/zero",
+      "right_only": 7
+    },
+    {
+      "both": 2,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -1,
+        "a/replylength": -1,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": 4
+      },
+      "left_only": 7,
+      "neither": 220,
+      "right": "paired_split@e5_split/zero",
+      "right_only": 5
+    },
+    {
+      "both": 9,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -6,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": -3
+      },
+      "left_only": 0,
+      "neither": 216,
+      "right": "paired_split@mini_split/zero",
+      "right_only": 9
+    },
+    {
+      "both": 9,
+      "left": "paired_split",
+      "left_minus_right": {
+        "a/communication": -2,
+        "a/mealprep": 0,
+        "a/reading": 0,
+        "a/replylength": 0,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": -3
+      },
+      "left_only": 0,
+      "neither": 220,
+      "right": "paired_split@rerank_split/zero",
+      "right_only": 5
+    },
+    {
+      "both": 8,
+      "left": "orig_split",
+      "left_minus_right": {
+        "a/communication": 0,
+        "a/mealprep": 0,
+        "a/reading": -1,
+        "a/replylength": 4,
+        "a/replytone": 0,
+        "a/shopping": 0,
+        "a/transport": 0,
+        "a/travel": -3
+      },
+      "left_only": 4,
+      "neither": 218,
+      "right": "paired_split@orig_write/zero",
+      "right_only": 4
+    }
+  ],
+  "witnesses": {
+    "future_differences": 2,
+    "future_override": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "future_rewrite": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "immediate": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "marginals": [
+      "1/4",
+      "3/4"
+    ],
+    "style": [
+      {
+        "literal": "KAB",
+        "position": "KAB",
+        "position_hits": 6
+      },
+      {
+        "literal": "KAB",
+        "position": "KBA",
+        "position_hits": 2
+      }
+    ],
+    "two_joint_laws": [
+      [
+        "0",
+        "3/4",
+        "1/4",
+        "0"
+      ],
+      [
+        "1/4",
+        "1/2",
+        "0",
+        "1/4"
+      ]
+    ],
+    "types": "AKRB"
+  }
+}
