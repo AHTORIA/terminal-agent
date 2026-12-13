@@ -1,0 +1,3897 @@
+{
+  "algorithms": {
+    "batch": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          1,
+          5
+        ],
+        "psa": [
+          13,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 6,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "788db9695c1bff828243d5cbf40bc2b2d1e320a57841bc03ade4fc9dbb0d4c73",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 516,
+            "prompt": 18084,
+            "seconds": 12.995
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "eb3792eefd1f799d666b80368c5773a68ccc791ca820105c4fb20dce484c1e95",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                1,
+                5
+              ],
+              "psa": [
+                17,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6071428571428571
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 506,
+            "prompt": 18084,
+            "seconds": 12.738
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "delete": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          15,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 2,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "7c0232579f07c3ee0cc4bd02d213c3bcc415f46b690130ff394545d9791ae6e1",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 490,
+            "prompt": 18660,
+            "seconds": 12.806
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "e096ef3be203b041c788275998912e9d49db1983c9c176a93903d7b82e1ef696",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                16,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5714285714285714
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 496,
+            "prompt": 18660,
+            "seconds": 12.938
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "facts": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          12,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 9,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "digest": "33d334c6d6d3a4bc0bc1a03d25eb4fb4c235490baa2329065d0706cd12153538",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.7
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                2,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                14,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.4,
+            "psa": 0.5
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 537,
+            "prompt": 24416,
+            "seconds": 15.458
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "3d21fc80143ac52290907983a43ab2d52417bc89aba960538170ab3170f7c625",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.6666666666666666,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                17,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6071428571428571
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 527,
+            "prompt": 24416,
+            "seconds": 15.367
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "fewshot": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          16,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 5,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "981d58bb1f02f341c5346111919c298d8a659915459b1e807c818b1b3b89fe84",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.6
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                16,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.5714285714285714
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 419,
+            "prompt": 61321,
+            "seconds": 25.869
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "b90682e979a91b3bd3c9f5d290092e9ca58cdfed3070833e9666ccb89f8dbfc2",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.7
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                2,
+                5
+              ],
+              "pre": [
+                4,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.4,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 407,
+            "prompt": 61321,
+            "seconds": 25.462
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "ix_ievo_matrix": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          19,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 2,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "2f87212a336261e01642a069bb49a3541b7fa86f57c3d7c465bb533ecc9996df",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 520,
+            "prompt": 20012,
+            "seconds": 13.11
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "75a9c97db0a61cfc72f765a9a3fe372fe3cda9cd80c4c002af13a13e1800ca70",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 519,
+            "prompt": 20012,
+            "seconds": 13.125
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "ix_memrl_value": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          19,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 2,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "c4498fb444b152dfd08a72fd747c2969a26f2b675339e80baeba3570c0e3cc8f",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 525,
+            "prompt": 19981,
+            "seconds": 13.201
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "fda7742cd68d1c2e434535a050638da384e16f06833e8f2e4026f5c71c6b8016",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 19981,
+            "seconds": 13.215
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "ix_request": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          0,
+          5
+        ],
+        "psa": [
+          9,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 12,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "80a06bde90ef49e6c147d651c17747d9e8b9ab9a24a7ef66e6e5a2ec3f0f4e35",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.6666666666666666,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 535,
+            "prompt": 15347,
+            "seconds": 12.101
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "127d0bff40818e87204be9a70f4f7177858421cc8e836463da02a37d2aca7fa8",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                0,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 544,
+            "prompt": 15347,
+            "seconds": 12.312
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "k_advice": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          18,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 1,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "471165e7ebcb234ae17cb3ebd92972762bff4ebd5aeba8d243cce88de9c66997",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                19,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6785714285714286
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20009,
+            "seconds": 13.084
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "36759b418c6e8645449935b46821bc792917f9ea3d13bae87252bc6dc4022ff7",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                18,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6428571428571429
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20009,
+            "seconds": 13.177
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "k_advice_fast": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          19,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 2,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "a61d9437dc94040f08c94c5829bfde8d14d8bf65ad684785685765ea56d39b3e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 524,
+            "prompt": 20010,
+            "seconds": 13.341
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "2e855b41e71bf0effa8c2e043c7115626a35c61b2e843dab2feff72fcbfbbe41",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20010,
+            "seconds": 13.265
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "k_carry": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          15,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 1,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "2de7d06b96e3df24c9d4d61b4f2c8a546a3f88803e92e6abf51205b691b7cdfa",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 490,
+            "prompt": 18678,
+            "seconds": 12.812
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "ee98c746b70dce7be81c438d4d9dda528f1809c2e3082607731133b5def97cde",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                16,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5714285714285714
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 496,
+            "prompt": 18678,
+            "seconds": 12.96
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "k_commit": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          15,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 1,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "290d41a91873599579672575109cb34802f94882bcd5cd52f071ea16b1ae5a12",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 504,
+            "prompt": 18169,
+            "seconds": 12.866
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "9906bb57a68ad431150db717dba99ecf0aad85c89f31cabe7b16cb3b63272263",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                16,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5714285714285714
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 496,
+            "prompt": 18169,
+            "seconds": 12.799
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "k_scope0": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          18,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 1,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "0025d6c7bfae1d5512b340dc395d04865e941e5be2e165d061ced24de9a0eec2",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                19,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6785714285714286
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20010,
+            "seconds": 13.084
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "86a0479530a658d538611faf493fbe0ebda70595347f69a708cd9e6077d81ed4",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                18,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6428571428571429
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20010,
+            "seconds": 13.19
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "last": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          21,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 1,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "7f14c92206c94b86167abb6914bf711bfc533fe4a43cab4def8aadcbf05ed140",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.6
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                21,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.75
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 524,
+            "prompt": 20029,
+            "seconds": 13.111
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "04f03b88c0fcbeca0777000f743186384ca0ae95aa5be76cb1e78c9e52454417",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.6
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                22,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.7857142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20029,
+            "seconds": 13.005
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "log_last": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          1,
+          5
+        ],
+        "psa": [
+          16,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 5,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "51acbaeeeb3c34c9cc0e5eb204e103565f6207ad4c794142bfa25259c053e41a",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                17,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6071428571428571
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 454,
+            "prompt": 16143,
+            "seconds": 11.387
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "1fbdcf33102c03854451ab7b2f25c1664aceafce15302e73ad61ac7130a80ee1",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                17,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.6071428571428571
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 454,
+            "prompt": 16143,
+            "seconds": 11.351
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "log_majority": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          13,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 5,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "b6f58d7441efdadbeafa951d3a1f48699f72ce293caaf3c07e2a31e6bc7f1795",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.6
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 455,
+            "prompt": 16142,
+            "seconds": 11.36
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "a2fb0ce63f115f2e7adbb0bc3c69285f1087e0f870b6ed1fcd15fe4fce777f1e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                14,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.5
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 448,
+            "prompt": 16142,
+            "seconds": 11.254
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "log_pa_lag": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          13,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 4,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "b13f5ee57f45a640e71b1c1fafa71f2697c08018c03a4780849bf75124307a51",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                14,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.5
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 456,
+            "prompt": 16143,
+            "seconds": 11.393
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            0,
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "2ddbb6076a20011ba4f1c24299cd2276c7fd9a89e2137fe5843a787e24bb2d27",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 456,
+            "prompt": 16143,
+            "seconds": 11.355
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "none": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          0,
+          5
+        ],
+        "psa": [
+          9,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 12,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "digest": "80a06bde90ef49e6c147d651c17747d9e8b9ab9a24a7ef66e6e5a2ec3f0f4e35",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.6666666666666666,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 535,
+            "prompt": 15347,
+            "seconds": 12.101
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "127d0bff40818e87204be9a70f4f7177858421cc8e836463da02a37d2aca7fa8",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                0,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 544,
+            "prompt": 15347,
+            "seconds": 12.312
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "point": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          18,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 1,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "0025d6c7bfae1d5512b340dc395d04865e941e5be2e165d061ced24de9a0eec2",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                19,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6785714285714286
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20010,
+            "seconds": 13.084
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "86a0479530a658d538611faf493fbe0ebda70595347f69a708cd9e6077d81ed4",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                18,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.6428571428571429
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20010,
+            "seconds": 13.19
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "vote": {
+      "both_orders": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          19,
+          28
+        ]
+      },
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 5301,
+        "prompt": 80215,
+        "seconds": 116.052
+      },
+      "order_sensitive": 2,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "a61d9437dc94040f08c94c5829bfde8d14d8bf65ad684785685765ea56d39b3e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 524,
+            "prompt": 20010,
+            "seconds": 13.341
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "2e855b41e71bf0effa8c2e043c7115626a35c61b2e843dab2feff72fcbfbbe41",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                20,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.7142857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 517,
+            "prompt": 20010,
+            "seconds": 13.265
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    }
+  },
+  "archive": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+  "distinct_http_for_selected": {
+    "attempts": 889,
+    "complete_usage": 889,
+    "finish": {
+      "stop": 889
+    },
+    "http_200": 889,
+    "output": 17258,
+    "prompt": 619525,
+    "seconds": 450.866
+  },
+  "facts": 32,
+  "reasons": {
+    "eligible": 62,
+    "no_standing_request": 2,
+    "unverified": 35
+  },
+  "run": {
+    "archive": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+    "cap": "native",
+    "code": {
+      "examples/emotional-companion/core/credit.py": "3446cb8b88641fad9b8339ac73496f5c37f6dc27d049cc568c1fbaa0228b654f",
+      "examples/emotional-companion/core/credit_bounds.py": "f333113c58a640d2c987d62175dc4063bbaf70aab80d04fe67524a38c8b11e71",
+      "examples/emotional-companion/core/disputed_style.py": "5d8d5d3b7ac3152e9d492bfa8b22fe34b9d91c1e6911377c6603fc680afb07b4",
+      "experiments/implicit_control/policy.py": "3cee7b0b687d01c51b67fa5c1e7a77888690448e6713a1a7538b464b5bc5b6ea",
+      "experiments/implicit_control/upstream/value_driven.py": "15851f6c298193d32703fab5f8ded6b39d2469e6ea619feff3724e365bff4de6",
+      "experiments/logging_control/policy.py": "7f0f4370d60afe62e8dd939b21243896f48cafa23cb8464426fe5c03adba23b4",
+      "experiments/procedure_b5/policy.py": "f1873880c45b1708aa9627e86ed95185cfb6c11f3828c9656659c455143fd3fd",
+      "experiments/procedure_b5/upstream/gates.py": "bd74674aa573d7c2c9d4f3562b0f5cfb29a3d820db2a09d010289079259ad0bc",
+      "experiments/procedure_public/baseline_plan.json": "3e34a55c76c8c5fae93149e87bdd8fc68b7ab1a53580605fc52c1f7066179a33",
+      "experiments/procedure_public/baselines.py": "f779578d20bd86b4c7f203cdea4417d3283685c6d1ea6f6b9a288b9c552e3ade",
+      "experiments/procedure_public/mempabench.py": "e24494fcb4a90e2f29f7bec35b0a7074650c2440dc832a90345478f5ce95d5b6",
+      "experiments/procedure_replay/criteria.py": "84e87ecd4242aa1ef79a66bf18149bf491dc183ccfc1cfa02ba2ac0e769cce84",
+      "experiments/procedure_replay/definitions/agent.json": "d3bce8cea32bd1f5f274bd786f704a45b562bb5b3ac5b8f8118bd87c3f235933",
+      "experiments/procedure_replay/focused.py": "f348495da97ad29ada5cd7f1a25ee63b18c8db64651ec2cd2b9b18d3fcc691e5",
+      "experiments/procedure_replay/interface.py": "da848d585fac1e2d8d9f68be2132301b97720088e2c9e655a3763f9d258b6b98",
+      "experiments/procedure_replay/replay.py": "e92592c078865b7b5046987b052ae8c8451064315f01373d8a34fdacce1d5156",
+      "experiments/procedure_replay/styles.py": "0f736c866ff67faa7d49add3255645cbe5b82761439405806d3dbcce3733b941"
+    },
+    "condition": "deepseek_deepseek-v4-flash/nanobot_file_memory",
+    "ctx": 12288,
+    "guide_limit": 6144,
+    "harness": "e0f7dcb861bea7fddd302d16a76c01d273b94df0a32e971ade3355434fc31235",
+    "langmem_commit": "103dbd0c9e11eefd652e792bd4597aece8de2456",
+    "langmem_sources": "545495f5d02a283e3ea7c8c40102565a646969a97ab79e527369b0f765e2ad82",
+    "messages": 864,
+    "model": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "observer": "anchored",
+    "orders": [
+      "forward",
+      "reverse"
+    ],
+    "original_chars": 434109,
+    "output": 1536,
+    "packages": {
+      "httpx": "0.28.1",
+      "langchain": "1.4.0",
+      "langchain-core": "1.6.1",
+      "langchain-openai": "1.6.0",
+      "langgraph": "1.2.18",
+      "langmem": "0.0.30",
+      "langsmith": "0.12.1",
+      "numpy": "2.5.5",
+      "openai": "3.8.0",
+      "pydantic": "2.13.5",
+      "scipy": "1.18.1",
+      "trustcall": "0.0.39"
+    },
+    "probe_sha": "48dd01bf686eac3a28f0c566ec79adda64c088d9fe764731967cdebaae47227e",
+    "python": "3.12.10",
+    "raw": "8512718161b8d7119221ee537a66efcebc15fb7c",
+    "read_limit": 160,
+    "reader": "criteria",
+    "seed": 1729,
+    "server": "7398415776427543d9c123a8473f20890f310d72cf6cc7500cf54266c6558ff6",
+    "server_config": "4dab2233f9942ad44c72115118c21e6a02532ec1d3f64d7cac984b846705b1db",
+    "sessions": 99,
+    "temp": 0.0,
+    "view_chars": 175347,
+    "visible": "8914c5e7ec334e0c826a65d571924e90b6c1407f40e0344b1499c7f7de5bd40a"
+  },
+  "scorer_sha256": "93c1d32ae0d9fa03c950892b37493f133ac50196817f6316f203a12a404f73c8",
+  "setting": "local model, synthetic public archive, fixed off-policy replay"
+}
