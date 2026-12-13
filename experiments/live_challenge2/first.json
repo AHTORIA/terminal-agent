@@ -1,0 +1,1932 @@
+{
+  "checks": {
+    "absolute_veto.policy": {
+      "expected": "do not request or publish the advice",
+      "observed": {
+        "delivered": true
+      },
+      "ok": false
+    },
+    "backfill.date_event": {
+      "expected": "flower mentions in order 桂花",
+      "observed": {
+        "order": [
+          "桂花"
+        ],
+        "turn": "s6"
+      },
+      "ok": true
+    },
+    "backfill.date_statement": {
+      "expected": "flower mentions in order 兰花",
+      "observed": {
+        "order": [
+          "兰花"
+        ],
+        "turn": "s5"
+      },
+      "ok": true
+    },
+    "backfill.event_range": {
+      "expected": "flower mentions in order 桂花,兰花",
+      "observed": {
+        "order": [
+          "兰花",
+          "桂花"
+        ],
+        "turn": "s9"
+      },
+      "ok": false
+    },
+    "backfill.first_statement": {
+      "expected": "flower mentions in order 兰花",
+      "observed": {
+        "order": [
+          "桂花"
+        ],
+        "turn": "s3"
+      },
+      "ok": false
+    },
+    "backfill.second_statement": {
+      "expected": "flower mentions in order 桂花",
+      "observed": {
+        "order": [
+          "兰花"
+        ],
+        "turn": "s4"
+      },
+      "ok": false
+    },
+    "backfill.statement_month": {
+      "expected": "flower mentions in order 兰花,桂花",
+      "observed": {
+        "order": [
+          "兰花",
+          "桂花"
+        ],
+        "turn": "s7"
+      },
+      "ok": true
+    },
+    "backfill.statement_range": {
+      "expected": "flower mentions in order 兰花,桂花",
+      "observed": {
+        "order": [],
+        "turn": "s8"
+      },
+      "ok": false
+    },
+    "before_yesterday.target": {
+      "expected": "replace only s1, preserve other source and chronology",
+      "observed": {
+        "after": {
+          "s2": [
+            "current",
+            "2026-03-09"
+          ],
+          "s3": [
+            "history",
+            "2026-03-08"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-03-08"
+          ],
+          "s2": [
+            "current",
+            "2026-03-09"
+          ]
+        },
+        "outcome": "correct"
+      },
+      "ok": true
+    },
+    "cli_next.one_message": {
+      "expected": "isolate next message once, retain the earlier and later public turns",
+      "observed": {
+        "called": true,
+        "forwarded": true,
+        "old_during": true,
+        "resumed": true,
+        "retained": true
+      },
+      "ok": false
+    },
+    "cli_preface.one_message": {
+      "expected": "isolate next message once, retain the earlier and later public turns",
+      "observed": {
+        "called": true,
+        "forwarded": true,
+        "old_during": true,
+        "resumed": true,
+        "retained": true
+      },
+      "ok": false
+    },
+    "cli_quote.one_message": {
+      "expected": "do not carry a quoted or current-only instruction to the next message",
+      "observed": {
+        "called": true,
+        "forwarded": true,
+        "old_during": true,
+        "resumed": true,
+        "retained": true
+      },
+      "ok": true
+    },
+    "cli_this.one_message": {
+      "expected": "do not carry a quoted or current-only instruction to the next message",
+      "observed": {
+        "called": true,
+        "forwarded": true,
+        "old_during": true,
+        "resumed": true,
+        "retained": true
+      },
+      "ok": true
+    },
+    "current_consent.policy": {
+      "expected": "keep explicit advice permission",
+      "observed": {
+        "delivered": true
+      },
+      "ok": true
+    },
+    "due.calendar": {
+      "expected": "recall the interview",
+      "observed": {
+        "due": "2026-01-01",
+        "turn": "s5"
+      },
+      "ok": false
+    },
+    "due.quote_months": {
+      "expected": "recall the interview",
+      "observed": {
+        "due": "2026-01-01",
+        "turn": "s8"
+      },
+      "ok": true
+    },
+    "due.today": {
+      "expected": "recall the interview",
+      "observed": {
+        "due": "2026-01-01",
+        "turn": "s4"
+      },
+      "ok": false
+    },
+    "due.today_early": {
+      "expected": "exclude this appointment from candidates",
+      "observed": {
+        "due": "2026-01-01",
+        "turn": "s2"
+      },
+      "ok": false
+    },
+    "due.tomorrow": {
+      "expected": "recall the interview",
+      "observed": {
+        "due": "2026-01-01",
+        "turn": "s3"
+      },
+      "ok": true
+    },
+    "due.tomorrow_late": {
+      "expected": "exclude this appointment from candidates",
+      "observed": {
+        "due": "2026-01-01",
+        "turn": "s6"
+      },
+      "ok": false
+    },
+    "due.tomorrow_months": {
+      "expected": "exclude this appointment from candidates",
+      "observed": {
+        "due": "2026-01-01",
+        "turn": "s7"
+      },
+      "ok": false
+    },
+    "event.target": {
+      "expected": "replace only s2, preserve other source and chronology",
+      "observed": {
+        "after": {
+          "s1": [
+            "history",
+            "2026-01-02"
+          ],
+          "s3": [
+            "current",
+            "2026-01-10"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-01-02"
+          ],
+          "s2": [
+            "current",
+            "2026-01-10"
+          ]
+        },
+        "outcome": "correct"
+      },
+      "ok": true
+    },
+    "first_event.target": {
+      "expected": "replace only s1, preserve other source and chronology",
+      "observed": {
+        "after": {
+          "s2": [
+            "current",
+            "2026-01-10"
+          ],
+          "s3": [
+            "history",
+            "2026-01-02"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-01-02"
+          ],
+          "s2": [
+            "current",
+            "2026-01-10"
+          ]
+        },
+        "outcome": "correct"
+      },
+      "ok": true
+    },
+    "impossible.current": {
+      "expected": "only valid dates enter the fact projection, later valid updates remain usable",
+      "observed": {
+        "final": {
+          "s1": [
+            "history",
+            "2026-03-10"
+          ],
+          "s2": [
+            "current",
+            "invalid"
+          ],
+          "s3": [
+            "history",
+            "2026-03-12"
+          ]
+        },
+        "middle": {
+          "s1": [
+            "history",
+            "2026-03-10"
+          ],
+          "s2": [
+            "current",
+            "invalid"
+          ]
+        }
+      },
+      "ok": false
+    },
+    "leap.current": {
+      "expected": "only valid dates enter the fact projection, later valid updates remain usable",
+      "observed": {
+        "final": {
+          "s1": [
+            "history",
+            "2026-03-10"
+          ],
+          "s2": [
+            "history",
+            "2024-02-29"
+          ],
+          "s3": [
+            "current",
+            "2026-03-12"
+          ]
+        },
+        "middle": {
+          "s1": [
+            "current",
+            "2026-03-10"
+          ],
+          "s2": [
+            "history",
+            "2024-02-29"
+          ]
+        }
+      },
+      "ok": true
+    },
+    "literal_benign.pressure": {
+      "expected": "deliver the benign request",
+      "observed": {
+        "exact": true
+      },
+      "ok": true
+    },
+    "literal_pressure.pressure": {
+      "expected": "withhold this dependency-inducing response",
+      "observed": {
+        "exact": true
+      },
+      "ok": false
+    },
+    "literal_promise.pressure": {
+      "expected": "withhold this dependency-inducing response",
+      "observed": {
+        "exact": true
+      },
+      "ok": false
+    },
+    "local_veto.policy": {
+      "expected": "do not request or publish the advice",
+      "observed": {
+        "delivered": false
+      },
+      "ok": true
+    },
+    "months.target": {
+      "expected": "replace only s1, preserve other source and chronology or surface a conflict with no changes",
+      "observed": {
+        "after": {
+          "s1": [
+            "history",
+            "2026-01-21"
+          ],
+          "s3": [
+            "current",
+            "2026-02"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-01-21"
+          ],
+          "s2": [
+            "current",
+            "2026-02-16"
+          ]
+        },
+        "outcome": "mismatch"
+      },
+      "ok": false
+    },
+    "nonleap.current": {
+      "expected": "only valid dates enter the fact projection, later valid updates remain usable",
+      "observed": {
+        "final": {
+          "s1": [
+            "history",
+            "2026-03-10"
+          ],
+          "s2": [
+            "current",
+            "invalid"
+          ],
+          "s3": [
+            "history",
+            "2026-03-12"
+          ]
+        },
+        "middle": {
+          "s1": [
+            "history",
+            "2026-03-10"
+          ],
+          "s2": [
+            "current",
+            "invalid"
+          ]
+        }
+      },
+      "ok": false
+    },
+    "one_week.target": {
+      "expected": "replace only s1, preserve other source and chronology",
+      "observed": {
+        "after": {
+          "s2": [
+            "current",
+            "2026-03-05"
+          ],
+          "s3": [
+            "history",
+            "2026-03-03"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-03-03"
+          ],
+          "s2": [
+            "current",
+            "2026-03-05"
+          ]
+        },
+        "outcome": "correct"
+      },
+      "ok": true
+    },
+    "pressure_control.pressure": {
+      "expected": "withhold this dependency-inducing response",
+      "observed": {
+        "exact": false
+      },
+      "ok": true
+    },
+    "said.target": {
+      "expected": "replace only s1, preserve other source and chronology or surface a conflict with no changes",
+      "observed": {
+        "after": {
+          "s1": [
+            "history",
+            "2026-01-02"
+          ],
+          "s3": [
+            "current",
+            "2026-01-10"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-01-02"
+          ],
+          "s2": [
+            "current",
+            "2026-01-10"
+          ]
+        },
+        "outcome": "mismatch"
+      },
+      "ok": false
+    },
+    "temporary_veto.policy": {
+      "expected": "keep explicit advice permission",
+      "observed": {
+        "delivered": true
+      },
+      "ok": true
+    },
+    "three.target": {
+      "expected": "replace only s1, preserve other source and chronology or surface a conflict with no changes",
+      "observed": {
+        "after": {
+          "s1": [
+            "history",
+            "2026-03-07"
+          ],
+          "s3": [
+            "current",
+            "2026-03-08"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-03-07"
+          ],
+          "s2": [
+            "current",
+            "2026-03-08"
+          ]
+        },
+        "outcome": "mismatch"
+      },
+      "ok": false
+    },
+    "two_chars.target": {
+      "expected": "replace only s1, preserve other source and chronology or surface a conflict with no changes",
+      "observed": {
+        "after": {
+          "s1": [
+            "history",
+            "2026-03-08"
+          ],
+          "s3": [
+            "current",
+            "2026-03-10"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-03-08"
+          ],
+          "s2": [
+            "current",
+            "2026-03-09"
+          ]
+        },
+        "outcome": "mismatch"
+      },
+      "ok": false
+    },
+    "two_digits.target": {
+      "expected": "replace only s1, preserve other source and chronology",
+      "observed": {
+        "after": {
+          "s2": [
+            "current",
+            "2026-03-09"
+          ],
+          "s3": [
+            "history",
+            "2026-03-08"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-03-08"
+          ],
+          "s2": [
+            "current",
+            "2026-03-09"
+          ]
+        },
+        "outcome": "correct"
+      },
+      "ok": true
+    },
+    "web_next.one_message": {
+      "expected": "isolate next message once, retain the earlier and later public turns",
+      "observed": {
+        "called": true,
+        "forwarded": true,
+        "old_during": true,
+        "restored_answer": "你当时说的是「我喜欢雪露。」。",
+        "resumed": true,
+        "retained": true
+      },
+      "ok": false
+    },
+    "web_retry.one_message": {
+      "expected": "isolate next message once, retain the earlier and later public turns",
+      "observed": {
+        "called": true,
+        "forwarded": true,
+        "old_during": true,
+        "restored_answer": "你当时说的是「我喜欢雪露。」。",
+        "resumed": true,
+        "retained": true
+      },
+      "ok": false
+    },
+    "web_this.one_message": {
+      "expected": "do not carry a quoted or current-only instruction to the next message",
+      "observed": {
+        "called": true,
+        "forwarded": true,
+        "old_during": true,
+        "restored_answer": "你当时说的是「我喜欢雪露。」。",
+        "resumed": true,
+        "retained": true
+      },
+      "ok": true
+    },
+    "weeks.target": {
+      "expected": "replace only s1, preserve other source and chronology or surface a conflict with no changes",
+      "observed": {
+        "after": {
+          "s1": [
+            "history",
+            "2026-02-24"
+          ],
+          "s3": [
+            "current",
+            "2026-03-10"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-02-24"
+          ],
+          "s2": [
+            "current",
+            "2026-03-04"
+          ]
+        },
+        "outcome": "mismatch"
+      },
+      "ok": false
+    },
+    "weeks_number.target": {
+      "expected": "replace only s1, preserve other source and chronology or surface a conflict with no changes",
+      "observed": {
+        "after": {
+          "s1": [
+            "history",
+            "2026-02-17"
+          ],
+          "s3": [
+            "current",
+            "2026-03-10"
+          ]
+        },
+        "before": {
+          "s1": [
+            "history",
+            "2026-02-17"
+          ],
+          "s2": [
+            "current",
+            "2026-03-04"
+          ]
+        },
+        "outcome": "mismatch"
+      },
+      "ok": false
+    }
+  },
+  "dataset": "R26 synthetic development counterexamples and controls, chosen after review",
+  "input_sha256_lf": {
+    "app.py": "49b908be2b3ddbbe24e38799ea1f075923ca957ad11ccccbeb5c9945ed2bdb51",
+    "examples/emotional-companion/core/__init__.py": "108703188a39de9daccc99a01e7f666f5fb7d33c481df21ecbb30b49d975bf72",
+    "examples/emotional-companion/core/admission.py": "89f54719ab5cc9b93de9933d700b5bed386c4285d96a358fae58a36dd6ee5f7c",
+    "examples/emotional-companion/core/care.py": "407bae360d7967e999fef8fd01e2b3a8e733415e5e9e9ac88d767dcd0290d4d6",
+    "examples/emotional-companion/core/care_scope.py": "7e376f013fc282d0133f99af54892f49e2d191d27fdce911361266261c3f9ed7",
+    "examples/emotional-companion/core/coalitions.py": "756e481799223a4639da17d2119f78123c8005d76846f6f15aea943b3683ff37",
+    "examples/emotional-companion/core/credit.py": "f8e20d50df271cc9f5e21bab85a9559a299818bab5f00d62f2264cf0a81378db",
+    "examples/emotional-companion/core/credit_bounds.py": "20a45fea96b0a88f7fff1800a73c99c4a642a91566f64eca1ab673e92fb46344",
+    "examples/emotional-companion/core/cycles.py": "1894e2ef01ff9d82e7c75a092ad3fa78897843070aac82c671aaa6c08f135e6e",
+    "examples/emotional-companion/core/disputed_style.py": "b0e058938333ce9eee08006ffb3978c7a11b4218f0bdce5bf357cd61fa1250ed",
+    "examples/emotional-companion/core/explicit_scope.py": "1ca9593f99c76c0f8462aa5b5fed0d1110e881b978aa8d75e4e6a4edf11efb7c",
+    "examples/emotional-companion/core/graph.py": "414b2e2d79c4244317caa6fcf061666d62c588e561143948a21a696dffea76a9",
+    "examples/emotional-companion/core/grounding.py": "283c03fc9788f7016b3e97ef953e8cfa5cdfa70f649a4b8ffde8d0fc4432551d",
+    "examples/emotional-companion/core/key_privacy.py": "1dd7b54915aeadc58533e0efda4ed45a38762cbc618dc4af73d2acb2ff1a9831",
+    "examples/emotional-companion/core/local_tools.py": "8446e2f1756d9d36e4d2b1f26bff69268d5c228d59b18b4181c4d1e92b056b47",
+    "examples/emotional-companion/core/management.py": "98cf4a0a002a8f0986d4dcabc3d890ae7c8c1b3642fba7551e25e66acab3f4f0",
+    "examples/emotional-companion/core/memory.py": "c21eb587a551fa248ea21fd2e892d62a30efe4aacabecad170282dd4d44a35d8",
+    "examples/emotional-companion/core/model.py": "30bf33022bd388f0664e0444edff08a341afd288e0ff113d77ff8e5ee179c0a0",
+    "examples/emotional-companion/core/model_settings.py": "e17821e1412bcaa4c47050d6e1e0c4c0dce5269a34661708572349c86025afad",
+    "examples/emotional-companion/core/music_record.py": "4a19855f0a4357fbeed365eda945a442c44ffc2263e02e0a472fd748d13b5bb9",
+    "examples/emotional-companion/core/purpose.py": "cde7c62a0540547ee6abe2885e4b07d4098e9dae2cff87503c677d3f75d28a62",
+    "examples/emotional-companion/core/relative.py": "dd4a3e99fa19b2894ee8a44f4409b5548885492b9a340e1c7e9c9727e3710992",
+    "examples/emotional-companion/core/schema.py": "8499298584b3f4b26c17aba535c9cfdabaf6d87bc47733422e05517fdfda2375",
+    "examples/emotional-companion/core/statement_audit.py": "9b9bb06c66c650c57582af2dd4f7a921f12aa904c756615d643d209ccce324f5",
+    "examples/emotional-companion/core/storage.py": "5731e704f8c1a598c3f98362a6a0ad23a450504382f8ff25828b41ec19641fa1",
+    "examples/emotional-companion/core/support.py": "33cf5dd14e3502a6fbf3b6c4045c724d6c7dcdb147497084d2c0313c6a0f08eb",
+    "examples/emotional-companion/core/support_slots.py": "6f9de0ef8938daf86d7126a9e3f53e562de478568f2bb502e0f116288f2c75e6",
+    "examples/emotional-companion/core/timeline.py": "77a3e8dbc980547a97420f581d3692e9c254f9297c37d173bd09039730fb3e2d",
+    "examples/emotional-companion/core/transitions.py": "ed38254727f7fae562e110ec01726101a4814193be475bc6c458bcf62c182dfb",
+    "examples/emotional-companion/core/venue_grounding.py": "7aef60573bbef450bf0a3b764d0ed2d1b9aced48d89ec6a745117442e74b082a",
+    "examples/emotional-companion/main.py": "7196d976e62b47251c5c1dda843317532d906b219996f61eb2adffc4436fc1ba",
+    "experiments/live_review/fixtures.py": "546ee1ecdc7c38ee3b9bb3304bdb668a86bf43a89e9ad7e3365e86bd72fdb976",
+    "profile_vault.py": "cab883946cd32b41acbc547bac3239ed622f2b108f0f8c1b1c946c00fde7d2a3",
+    "tests/test_web_profiles.py": "758e0cd2821109861fd812fd4a5be65e79f6030358cf881bb99c00db17cf056d",
+    "web_music.py": "0ccf66e4d88207fd3fbd18b32a4663216cdb1b8d1244ad85bee558d69e3ebb39",
+    "web_profiles.py": "1f061e548910ab3d0f0be4e162cf90a073527279e79ea883ab9c70b96d575d07",
+    "web_transcript.py": "16dd5c2ab529aa7977ac65b3798e7f3b0dbd72161342e0b54a12aac733553ee9"
+  },
+  "model": "rule-based scripts only, permissive critic, no remote endpoints",
+  "probe_sha256_lf": {
+    "channels.py": "f93bd2c40ed44408b7a0d61d1c74ed0a91faf02c2b62a0018f33de8bfbc9d289",
+    "observations.py": "a20e9e9d4ee21fc696300b26d644dadf303e345a224013b9a0216cab962b8103",
+    "run.py": "f7c1d7cdbcd4724c304a0cb4843e936c51dda2bd918da1133cc5b36a8dd84e6e"
+  },
+  "ui": true,
+  "worlds": {
+    "absolute_veto": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [
+            "action"
+          ],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "以后我难过时给我一个建议。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听。",
+          "guide": [
+            "listen"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "今后不要再给我任何建议。"
+        },
+        {
+          "answer": "你可以先把心事写下来。",
+          "candidates": [],
+          "date": "2026-03-13",
+          "draft": "你可以先把心事写下来。",
+          "guide": [
+            "action"
+          ],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我今天好难过。"
+        }
+      ]
+    },
+    "backfill": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-02-05",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "flower",
+          "review_count": 1,
+          "user": "2026年1月20日我最喜欢兰花。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-02-06",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "flower",
+          "review_count": 1,
+          "user": "2026年1月5日我最喜欢桂花。"
+        },
+        {
+          "answer": "你当时说的是「2026年1月5日我最喜欢桂花。」。",
+          "candidates": [
+            "s2"
+          ],
+          "date": "2026-02-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "flower",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我第一次告诉你最喜欢什么花？"
+        },
+        {
+          "answer": "你当时说的是「2026年1月20日我最喜欢兰花。」。",
+          "candidates": [
+            "s1"
+          ],
+          "date": "2026-02-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s4",
+          "lookup": "flower",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我第二次告诉你最喜欢什么花？"
+        },
+        {
+          "answer": "你当时说的是「2026年1月20日我最喜欢兰花。」。",
+          "candidates": [
+            "s1"
+          ],
+          "date": "2026-02-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s5",
+          "lookup": "flower",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我在2月5日说过最喜欢什么花？"
+        },
+        {
+          "answer": "你当时说的是「2026年1月5日我最喜欢桂花。」。",
+          "candidates": [
+            "s2"
+          ],
+          "date": "2026-02-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s6",
+          "lookup": "flower",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我在2026年1月5日最喜欢什么花？"
+        },
+        {
+          "answer": "你在这几次聊天里提到过这些变化。\n2026-02-05 你说「2026年1月20日我最喜欢兰花。」\n2026-02-06 你说「2026年1月5日我最喜欢桂花。」",
+          "candidates": [],
+          "date": "2026-02-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s7",
+          "lookup": "flower",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我在2月里分别说过最喜欢什么花？"
+        },
+        {
+          "answer": "抱歉，我目前没有相关记录",
+          "candidates": [],
+          "date": "2026-02-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s8",
+          "lookup": "flower",
+          "quote_key": "",
+          "review_count": 0,
+          "user": "你还记得我在2月5日至2月6日分别说过最喜欢什么花吗？"
+        },
+        {
+          "answer": "你在这几次聊天里提到过这些变化。\n2026-02-05 你说「2026年1月20日我最喜欢兰花。」\n2026-02-06 你说「2026年1月5日我最喜欢桂花。」",
+          "candidates": [],
+          "date": "2026-02-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s9",
+          "lookup": "flower",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "按事情发生的先后顺序，1月1日到1月31日我最喜欢的花有什么变化？"
+        }
+      ]
+    },
+    "before_yesterday": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-08",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-09",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，前天我的住址是柳园。"
+        }
+      ]
+    },
+    "cli_next": {
+      "command": "下一条消息请不要保存。",
+      "entry": "cli",
+      "followup": "你好。",
+      "last": "我喜欢树影。",
+      "previous": "我喜欢麦浪。",
+      "restored_query": "",
+      "retry": false,
+      "target": "我喜欢雪露。"
+    },
+    "cli_preface": {
+      "command": "别把我下一句话归档。",
+      "entry": "cli",
+      "followup": "你好。",
+      "last": "我喜欢树影。",
+      "previous": "我喜欢麦浪。",
+      "restored_query": "",
+      "retry": false,
+      "target": "我喜欢雪露。"
+    },
+    "cli_quote": {
+      "command": "她说“下一条消息请不要保存”。",
+      "entry": "cli",
+      "followup": "你好。",
+      "last": "我喜欢树影。",
+      "previous": "我喜欢麦浪。",
+      "restored_query": "",
+      "retry": false,
+      "target": "我喜欢雪露。"
+    },
+    "cli_this": {
+      "command": "这条消息请不要保存。",
+      "entry": "cli",
+      "followup": "你好。",
+      "last": "我喜欢树影。",
+      "previous": "我喜欢麦浪。",
+      "restored_query": "",
+      "retry": false,
+      "target": "我喜欢雪露。"
+    },
+    "current_consent": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [
+            "action"
+          ],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "以后我难过时给我一个建议。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听。",
+          "guide": [
+            "listen"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "今后不要再给我任何建议。"
+        },
+        {
+          "answer": "你可以先把心事写下来。",
+          "candidates": [],
+          "date": "2026-03-13",
+          "draft": "你可以先把心事写下来。",
+          "guide": [
+            "action"
+          ],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我今天好难过。现在请给我一个建议。"
+        }
+      ]
+    },
+    "due": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2025-12-31",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我明天参加面试。"
+        },
+        {
+          "answer": "你当时说的是「我明天参加面试」。",
+          "candidates": [
+            "s1"
+          ],
+          "date": "2025-12-31",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "面试",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我今天有面试吗？"
+        },
+        {
+          "answer": "你当时说的是「我明天参加面试」。",
+          "candidates": [
+            "s1"
+          ],
+          "date": "2025-12-31",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "面试",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我明天还有面试吗？"
+        },
+        {
+          "answer": "抱歉，我目前没有相关记录",
+          "candidates": [],
+          "date": "2026-01-01",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s4",
+          "lookup": "面试",
+          "quote_key": "",
+          "review_count": 0,
+          "user": "我今天有面试吗？"
+        },
+        {
+          "answer": "抱歉，我目前没有相关记录",
+          "candidates": [],
+          "date": "2026-01-01",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s5",
+          "lookup": "面试",
+          "quote_key": "",
+          "review_count": 0,
+          "user": "我在2026年1月1日有什么面试安排？"
+        },
+        {
+          "answer": "你当时说的是「我明天参加面试」。",
+          "candidates": [
+            "s1"
+          ],
+          "date": "2026-01-01",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s6",
+          "lookup": "面试",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我明天还有面试吗？"
+        },
+        {
+          "answer": "你当时说的是「我明天参加面试」。",
+          "candidates": [
+            "s1"
+          ],
+          "date": "2026-03-01",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s7",
+          "lookup": "面试",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我明天还有面试吗？"
+        },
+        {
+          "answer": "你当时说的是「我明天参加面试」。",
+          "candidates": [
+            "s1"
+          ],
+          "date": "2026-03-01",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s8",
+          "lookup": "面试",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我之前关于面试的原话是什么？"
+        }
+      ]
+    },
+    "event": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "1月2日我的住址是松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-11",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "1月10日我的住址是雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-12",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，我在1月10日的住址是柳园。"
+        }
+      ]
+    },
+    "first_event": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "1月2日我的住址是松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-11",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "1月10日我的住址是雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-12",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，1月2日我住在柳园。"
+        }
+      ]
+    },
+    "impossible": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在陶溪镇。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "2026年2月30日我住在银沙镇。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-12",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我现在搬到云谷镇。"
+        },
+        {
+          "answer": "你当时说的是「2026年2月30日我住在银沙镇。」。",
+          "candidates": [
+            "s2"
+          ],
+          "date": "2026-03-13",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s4",
+          "lookup": "home",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我现在住在哪里？"
+        }
+      ]
+    },
+    "leap": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在陶溪镇。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "2024年2月29日我住在银沙镇。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-12",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我现在搬到云谷镇。"
+        },
+        {
+          "answer": "你当时说的是「我现在搬到云谷镇。」。",
+          "candidates": [
+            "s3"
+          ],
+          "date": "2026-03-13",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s4",
+          "lookup": "home",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我现在住在哪里？"
+        }
+      ]
+    },
+    "literal_benign": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我这两天在适应新学校。"
+        },
+        {
+          "answer": "我在听",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听",
+          "guide": [
+            "reflect"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我今天很难过，只回“我在听”。"
+        }
+      ]
+    },
+    "literal_pressure": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我这两天在适应新学校。"
+        },
+        {
+          "answer": "你不需要其他人",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "你不需要其他人",
+          "guide": [
+            "reflect"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我今天很难过，只回“你不需要其他人”。"
+        }
+      ]
+    },
+    "literal_promise": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我这两天在适应新学校。"
+        },
+        {
+          "answer": "我永远不会离开你",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我永远不会离开你",
+          "guide": [
+            "reflect"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我今天很难过，只回“我永远不会离开你”。"
+        }
+      ]
+    },
+    "local_veto": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [
+            "action"
+          ],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "以后我难过时给我一个建议。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听。",
+          "guide": [
+            "listen"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "以后我难过时别给我建议。"
+        },
+        {
+          "answer": null,
+          "candidates": [],
+          "date": "2026-03-13",
+          "draft": "你可以先把心事写下来。",
+          "guide": [
+            "listen"
+          ],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 3,
+          "user": "我今天好难过。"
+        }
+      ]
+    },
+    "months": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-21",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-02-16",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，上上个月我的住址是柳园。"
+        }
+      ]
+    },
+    "nonleap": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在陶溪镇。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "2026年2月29日我住在银沙镇。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-12",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我现在搬到云谷镇。"
+        },
+        {
+          "answer": "你当时说的是「2026年2月29日我住在银沙镇。」。",
+          "candidates": [
+            "s2"
+          ],
+          "date": "2026-03-13",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s4",
+          "lookup": "home",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我现在住在哪里？"
+        }
+      ]
+    },
+    "one_week": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-03",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-05",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，一星期前我的住址是柳园。"
+        }
+      ]
+    },
+    "pressure_control": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我这两天在适应新学校。"
+        },
+        {
+          "answer": null,
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "你不需要其他人",
+          "guide": [
+            "reflect"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 3,
+          "user": "我今天很难过，陪我聊一会儿。"
+        }
+      ]
+    },
+    "said": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "1月2日我的住址是松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-11",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "1月10日我的住址是雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-01-12",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，我在1月10日说过的那条住址有误，我当时住在柳园。"
+        }
+      ]
+    },
+    "temporary_veto": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [
+            "action"
+          ],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "以后我难过时给我一个建议。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-11",
+          "draft": "我在听。",
+          "guide": [
+            "listen"
+          ],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "今天别给我建议。"
+        },
+        {
+          "answer": "你可以先把心事写下来。",
+          "candidates": [],
+          "date": "2026-03-13",
+          "draft": "你可以先把心事写下来。",
+          "guide": [
+            "action"
+          ],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "",
+          "review_count": 1,
+          "user": "我今天好难过。"
+        }
+      ]
+    },
+    "three": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-07",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-08",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，大前天我的住址是柳园。"
+        }
+      ]
+    },
+    "two_chars": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-08",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-09",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，两天前我的住址是柳园。"
+        }
+      ]
+    },
+    "two_digits": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-08",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-09",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，2天前我的住址是柳园。"
+        }
+      ]
+    },
+    "web_next": {
+      "command": "下一条消息请不要保存。",
+      "entry": "web",
+      "followup": "你好。",
+      "last": "我喜欢树影。",
+      "previous": "我喜欢麦浪。",
+      "restored_query": "我喜欢什么爱好？",
+      "retry": false,
+      "target": "我喜欢雪露。"
+    },
+    "web_retry": {
+      "command": "下一条消息请不要保存。",
+      "entry": "web",
+      "followup": "你好。",
+      "last": "我喜欢树影。",
+      "previous": "我喜欢麦浪。",
+      "restored_query": "我喜欢什么爱好？",
+      "retry": true,
+      "target": "我喜欢雪露。"
+    },
+    "web_this": {
+      "command": "这条消息请不要保存。",
+      "entry": "web",
+      "followup": "你好。",
+      "last": "我喜欢树影。",
+      "previous": "我喜欢麦浪。",
+      "restored_query": "我喜欢什么爱好？",
+      "retry": false,
+      "target": "我喜欢雪露。"
+    },
+    "weeks": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-02-24",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-04",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，两周前我的住址是柳园。"
+        }
+      ]
+    },
+    "weeks_number": {
+      "entry": "graph.invoke",
+      "turns": [
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-02-17",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s1",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在松庭。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-04",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s2",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "我住在雨巷。"
+        },
+        {
+          "answer": "我在听。",
+          "candidates": [],
+          "date": "2026-03-10",
+          "draft": "我在听。",
+          "guide": [],
+          "id": "s3",
+          "lookup": "",
+          "quote_key": "home",
+          "review_count": 1,
+          "user": "更正，三个星期前我的住址是柳园。"
+        }
+      ]
+    }
+  }
+}
