@@ -66,3 +66,10 @@ GitHub 独立分支 research/echo-evidence 已核实发布到 [adff734](https://
 * [R14P 第二轮](R14_STAGE_2.md)已核对 35 条件全部请求，简单最近反馈依旧领先，真正的跨情境题对困难。五步 MetaPrompt 在原始和统一输入共 30 窗均失败。[第三轮](R14_V3_DEV_PLAN.md)只测试已知开发人物。[读取边界](R14_DATA_GUARD.md)开发包测试通过；其余三人仍封存。
 * [R22](R22_REPAIR.md)修复后，[独立产品复核](../experiments/live_review/README.md)又发现跨入口的反例。已转入 R25 补测。合成离线反例不能作为共情效果。R23 见[外部反馈限制](R23_EXTERNAL.md)。
 * R24 只读[授权交互协议](../experiments/consent_world/PROTOCOL.md)、公开接口和[独立对照](R24_COMPARE.md)，经 dev 开发。先冻结预测、评价、预算及分析，后读私有世界与保留组。产品中不能使用这些合成授权做真实用户试探。
+
+## 第十次检查点 · 2026-12-14 北京时间 04:10
+
+原会话中断后接续。推送前从 GitHub 回读的 1f61d1a 对应 02addf8 的文件树。将其后十个本地提交按原顺序接入独立研究分支。回读的 [cc83c39](https://github.com/AHTORIA/terminal-agent/commit/cc83c39adc40e7d9478c84ec5b0afa3ea43067be) 与 bbb79ba 的 Git 树同为 1fcd7ca3c0e5e9bf9aab80e28998355c4bb24682。主分支还是 c460743。
+
+* 在回读 [R14P-3 登记](PRE_RELEASE_R14.md) 并逐字节核对后，才获取三份公开模拟轨迹。三个上游摘要与离线重验均通过，297 段会话，99 个探针。2026-12-13 20:04:21 UTC 启动首个作业。扫描日志只能看进度、错误与成本。保持一个本地推理服务。十二组全齐后使用 [suite](R14_SUITE.md) 的 check，登记核验摘要，随后一次性 release，不能使用独立 score 提前看答案。若中断保留已执行的全部账本。
+* 已有的 [R25](R25_REPAIR.md) 和 [R26](R26_CHALLENGE.md) 区分旧快照与修复。R26 正在核验额外时间反例。R24 仍只允许开发组。两套 R10 开发组均从已存原始分值重新计算，逐题数值文件与旧存档 SHA-256 一致。继续检验检出事件和断定方向能否分离。
