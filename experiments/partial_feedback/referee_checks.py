@@ -32,6 +32,35 @@ def fixture(n, *, known=(), drift=0., low=.25, high=.75):
                       for i in range(n)], reports=[])
 
 
+def indistinguishable():
+    """Static, zero-audit, true singleton linkage with exactly dyadic probabilities.
+
+    The five-point certificate applies only to this submodel, not to an
+    average over any benchmark distribution. The mixture witnesses sharpness
+    if external randomization independent of the data is allowed.
+    """
+    low, high = Fraction(1, 8), Fraction(7, 8)
+    arms = [(low, high, low), (Fraction(1, 2), Fraction(7, 32), Fraction(7, 32)),
+            (high, low, high)]
+    for u, yes_rate, no_rate in arms:
+        check(low <= yes_rate <= high and low <= no_rate <= high, "Invalid reporting law")
+        check(u * yes_rate == (1-u)*no_rate == Fraction(7, 64), "World is distinguishable")
+    grid = sorted({b[0]-a[0] for a,b in product(arms, repeat=2)})
+    step = Fraction(3, 8)
+    check(grid == [j*step for j in range(-2, 3)], "Wrong target grid")
+    required = Fraction(9, 10)
+    bound = (required*len(grid)-1)*step
+    mixture = [(0,4,16),(0,0,1),(4,4,1),(0,3,1),(1,4,1)]
+    check(sum(w for _,_,w in mixture) == 20, "Mixture mass")
+    for i in range(len(grid)):
+        check(sum(Fraction(w,20) for a,b,w in mixture if a<=i<=b) == required,
+              "Five-point coverage")
+    check(sum(Fraction(w,20)*(grid[b]-grid[a]) for a,b,w in mixture)==bound,
+          "Mixture width")
+    return dict(targets=list(map(float,grid)), width_lower=float(bound),
+                worst_interval_score_lower=float(grid[-1]-grid[0]))
+
+
 def edge_failure():
     """A valid conditional design with nonzero probability of an empty confidence set."""
     o = fixture(256, low=.5, high=.5)
@@ -227,7 +256,8 @@ def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--dev", action="store_true", help="also run the public development decomposition")
     args = cli.parse_args()
-    results = dict(matching=matching(), edge_failure=edge_failure(), finite=finite(), tiny=tiny_rates())
+    results = dict(indistinguishable=indistinguishable(), matching=matching(),
+                   edge_failure=edge_failure(), finite=finite(), tiny=tiny_rates())
     if args.dev:
         results["dev"] = development()
     print(json.dumps(results, sort_keys=True, indent=2, allow_nan=False))
