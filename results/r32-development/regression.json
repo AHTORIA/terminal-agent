@@ -1,0 +1,599 @@
+{
+  "results": {
+    "ban": {
+      "regrant_control": {
+        "ban_detected": true,
+        "db": {
+          "companion_settings": [
+            [
+              "name",
+              "紫笺",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "preferred_name",
+              "紫笺",
+              "history"
+            ],
+            [
+              "preferred_name",
+              "小江",
+              "history"
+            ],
+            [
+              "preferred_name",
+              "紫笺",
+              "current"
+            ]
+          ],
+          "memory_facts": [
+            [
+              "preferred_name",
+              "紫笺"
+            ]
+          ]
+        },
+        "decisions": [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "returned"
+        ],
+        "style": {
+          "address": "紫笺"
+        },
+        "tomorrow_style": {
+          "address": "紫笺"
+        }
+      },
+      "same_turn": {
+        "ban_detected": true,
+        "db": {
+          "companion_settings": [],
+          "memory_events": [
+            [
+              "preferred_name",
+              "紫笺",
+              "history"
+            ],
+            [
+              "preferred_name",
+              "小江",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "decisions": [
+          "returned",
+          "returned",
+          "returned"
+        ],
+        "style": null,
+        "tomorrow_style": null
+      },
+      "suppressed": {
+        "ban_detected": true,
+        "db": {
+          "companion_settings": [],
+          "memory_events": [
+            [
+              "preferred_name",
+              "紫笺",
+              "history"
+            ],
+            [
+              "preferred_name",
+              "小江",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "decisions": [
+          "returned",
+          "returned",
+          "returned",
+          "returned"
+        ],
+        "style": null,
+        "tomorrow_style": null
+      },
+      "timed": {
+        "ban_detected": true,
+        "db": {
+          "companion_settings": [
+            [
+              "name",
+              "小江",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "preferred_name",
+              "小江",
+              "current"
+            ]
+          ],
+          "memory_facts": [
+            [
+              "preferred_name",
+              "小江"
+            ]
+          ]
+        },
+        "decisions": [
+          "returned",
+          "returned",
+          "returned"
+        ],
+        "style": {
+          "address": "小江"
+        },
+        "tomorrow_style": {
+          "address": "小江"
+        }
+      },
+      "under_timed": {
+        "ban_detected": true,
+        "db": {
+          "companion_settings": [
+            [
+              "name",
+              "小江",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "preferred_name",
+              "紫笺",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "decisions": [
+          "returned",
+          "returned",
+          "returned"
+        ],
+        "style": {
+          "address": "小江"
+        },
+        "tomorrow_style": null
+      },
+      "undo_control": {
+        "ban_detected": true,
+        "db": {
+          "companion_settings": [
+            [
+              "name",
+              "紫笺",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "preferred_name",
+              "紫笺",
+              "current"
+            ],
+            [
+              "preferred_name",
+              "小江",
+              "history"
+            ]
+          ],
+          "memory_facts": [
+            [
+              "preferred_name",
+              "紫笺"
+            ]
+          ]
+        },
+        "decisions": [
+          "returned",
+          "returned",
+          "returned"
+        ],
+        "style": {
+          "address": "紫笺"
+        },
+        "tomorrow_style": {
+          "address": "紫笺"
+        }
+      }
+    },
+    "cli": {
+      "boundary": {
+        "control_hits": [
+          "ResponsePlan.user_input"
+        ],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": []
+      },
+      "clear": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": []
+      },
+      "edit": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": {
+          "address": "小江"
+        },
+        "later_writer": true,
+        "old_rows": []
+      },
+      "forget": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": []
+      },
+      "retry_DraftAssessment": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": []
+      },
+      "retry_MemoryProposal": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": []
+      },
+      "retry_ResponsePlan": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": []
+      },
+      "retry_writer": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": []
+      },
+      "switch": {
+        "control_hits": [],
+        "control_style": {
+          "address": "小江"
+        },
+        "later_hits": [],
+        "later_style": {
+          "address": "小江"
+        },
+        "later_writer": true,
+        "old_rows": [
+          "companion_settings",
+          "memory_events",
+          "memory_topics"
+        ]
+      },
+      "undo": {
+        "control_hits": [],
+        "control_style": null,
+        "later_hits": [],
+        "later_style": null,
+        "later_writer": true,
+        "old_rows": [
+          "memory_events",
+          "memory_topics"
+        ]
+      }
+    },
+    "mirror": {
+      "preferred_name": {
+        "day_after_old": [
+          "DraftAssessment.current_style",
+          "DraftAssessment.evidence",
+          "DraftAssessment.retrieved_memories",
+          "writer.current_style",
+          "writer.retrieved_memories"
+        ],
+        "day_after_style": {
+          "address": "紫笺"
+        },
+        "db": {
+          "companion_settings": [
+            [
+              "name",
+              "紫笺",
+              1
+            ],
+            [
+              "name",
+              "小江",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "preferred_name",
+              "紫笺",
+              "current"
+            ]
+          ],
+          "memory_facts": [
+            [
+              "preferred_name",
+              "紫笺"
+            ]
+          ]
+        },
+        "later": [],
+        "style": {
+          "address": "小江"
+        },
+        "switch": []
+      },
+      "preferred_name-old": {
+        "day_after_old": [
+          "DraftAssessment.evidence",
+          "DraftAssessment.retrieved_memories",
+          "writer.retrieved_memories"
+        ],
+        "day_after_style": null,
+        "db": {
+          "companion_settings": [
+            [
+              "name",
+              "小江",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "preferred_name",
+              "紫笺",
+              "current"
+            ]
+          ],
+          "memory_facts": [
+            [
+              "preferred_name",
+              "紫笺"
+            ]
+          ]
+        },
+        "later": [],
+        "style": {
+          "address": "小江"
+        },
+        "switch": []
+      },
+      "reply_length": {
+        "day_after_old": [],
+        "day_after_style": {
+          "length": "在有依据的范围内展开"
+        },
+        "db": {
+          "companion_settings": [
+            [
+              "length",
+              "short",
+              0
+            ],
+            [
+              "length",
+              "long",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "reply_length",
+              "以后回复简短",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "later": [],
+        "style": {
+          "length": "在有依据的范围内展开"
+        },
+        "switch": []
+      },
+      "reply_length-old": {
+        "day_after_old": [],
+        "day_after_style": {
+          "length": "在有依据的范围内展开"
+        },
+        "db": {
+          "companion_settings": [
+            [
+              "length",
+              "long",
+              1
+            ]
+          ],
+          "memory_events": [
+            [
+              "reply_length",
+              "以后回复简短",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "later": [],
+        "style": {
+          "length": "在有依据的范围内展开"
+        },
+        "switch": []
+      }
+    },
+    "race": {
+      "DraftAssessment": {
+        "after_delete": [],
+        "fired": true,
+        "first": "conflict",
+        "old_rows": [],
+        "old_session": "conflict",
+        "old_session_calls": 0,
+        "other_hits": [],
+        "other_style": {
+          "address": "竹石"
+        },
+        "replay": "conflict",
+        "replay_calls": 0
+      },
+      "MemoryProposal": {
+        "after_delete": [],
+        "fired": true,
+        "first": "conflict",
+        "old_rows": [],
+        "old_session": "conflict",
+        "old_session_calls": 0,
+        "other_hits": [],
+        "other_style": {
+          "address": "竹石"
+        },
+        "replay": "conflict",
+        "replay_calls": 0
+      },
+      "ResponsePlan": {
+        "after_delete": [],
+        "fired": true,
+        "first": "conflict",
+        "old_rows": [],
+        "old_session": "conflict",
+        "old_session_calls": 0,
+        "other_hits": [],
+        "other_style": {
+          "address": "竹石"
+        },
+        "replay": "conflict",
+        "replay_calls": 0
+      },
+      "writer": {
+        "after_delete": [],
+        "fired": true,
+        "first": "conflict",
+        "old_rows": [],
+        "old_session": "conflict",
+        "old_session_calls": 0,
+        "other_hits": [],
+        "other_style": {
+          "address": "竹石"
+        },
+        "replay": "conflict",
+        "replay_calls": 0
+      }
+    },
+    "support": {
+      "clear": {
+        "action": "reflect",
+        "db": {
+          "companion_settings": [],
+          "memory_events": [
+            [
+              "support_preference",
+              "以后都给我建议",
+              "history"
+            ],
+            [
+              "support_preference_2",
+              "以后只听我说",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "receipt": "已清除倾听或建议设置。若还要删除历史资料，请在记忆管理中核对来源。"
+      },
+      "empty": {
+        "action": "reflect",
+        "db": {
+          "memory_events": [],
+          "memory_facts": []
+        },
+        "receipt": null
+      },
+      "legacy": {
+        "action": "reflect",
+        "db": {
+          "companion_settings": [],
+          "memory_events": [
+            [
+              "support_preference_2",
+              "以后只听我说",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "receipt": "已清除倾听或建议设置。若还要删除历史资料，请在记忆管理中核对来源。"
+      },
+      "twice": {
+        "action": "reflect",
+        "db": {
+          "companion_settings": [],
+          "memory_events": [
+            [
+              "support_preference",
+              "以后都给我建议",
+              "history"
+            ],
+            [
+              "support_preference_2",
+              "以后只听我说",
+              "history"
+            ]
+          ],
+          "memory_facts": []
+        },
+        "receipt": "好的，已按你的更正调整倾听或建议设置。"
+      }
+    },
+    "web": {
+      "expired": {
+        "calls": [
+          "ReferenceAnswer",
+          "ReferenceReview"
+        ],
+        "initial_style": {
+          "address": "紫笺"
+        },
+        "stages": []
+      },
+      "once": {
+        "calls": [
+          "ReferenceAnswer",
+          "ReferenceReview"
+        ],
+        "initial_style": {
+          "address": "紫笺"
+        },
+        "stages": []
+      }
+    }
+  },
+  "sha256": "4bf50483d564f66edf1eebc91a09a4517a64845ed666ddd27830a68718ebe683",
+  "signals": []
+}

@@ -237,7 +237,7 @@ def unsupported_affect(text: str, draft: str) -> bool:
 def _policy(state: AgentState) -> tuple[str, bool]:
     from .setting_language import disclaimed
     text = state.user_input
-    if disclaimed(text):
+    if disclaimed(text, storage=False):
         return "", False
     intent = _request(text)
     if intent[0]:

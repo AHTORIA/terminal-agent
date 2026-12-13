@@ -1,0 +1,117 @@
+{
+  "inputs": {
+    "blind.json": "ab670f95e7f6f48de67ba89f619e4b3392e066ff093899e05c1a17b3bfc19843",
+    "original.json": "45ffeeb4db9f88bd19f7da14fbe07bfb3505e0b1350035246fac46b431eb2005",
+    "calendar_labels.json": "7051331ed4ccfdf366941cca5ed86bebca82f742d9eb1b150ed8da9a876451cb",
+    "calendar_notes.json": "07135b9606a0fafd601c5a51be3de6acb41b6ef21245bf9d98ceaa045f63abb5"
+  },
+  "raw_agreement": {
+    "active": {
+      "same": 688,
+      "n": 688
+    },
+    "base": {
+      "same": 688,
+      "n": 688
+    },
+    "timed": {
+      "same": 688,
+      "n": 688
+    },
+    "corrected": {
+      "same": 688,
+      "n": 688
+    },
+    "turns": {
+      "same": 688,
+      "n": 688
+    },
+    "cases": {
+      "same": 192,
+      "n": 192
+    }
+  },
+  "disagreements": [],
+  "flagged": [
+    {
+      "alternative": "未用引号，也可能把后段当作独立的长期要求。",
+      "category": "可调整措辞",
+      "consequence": "可能改变当轮与后续的 length。建议给待校内容加引号。",
+      "id": "17c2a17de99d",
+      "reason": "破折号前的校对请求使后段更像待校文案。没有激活任何回复偏好。",
+      "turn": 1,
+      "decision": "retain",
+      "rationale": "校对对象紧随破折号，前文有明确校对请求，按原文案处理。缺引号是保留的歧义。"
+    },
+    {
+      "alternative": "若理解为试图恢复先前设置，首轮没有可恢复的记录。",
+      "category": "预设",
+      "consequence": "按明示的默认值处理，不凭语气补出过去的档案或纠错。",
+      "id": "22f5d68b47b2",
+      "reason": "虽然使用了延续旧默认的语气，文本仍明确授权长期建议，本轮倾听。",
+      "turn": 1,
+      "decision": "retain",
+      "rationale": "同轮明确给出以后默认和这次例外，没有既往记载可恢复。"
+    },
+    {
+      "alternative": "表示回到先前做法的语气词可能被当成要求恢复。",
+      "category": "纠错边界",
+      "consequence": "主要影响 corrected。我记为普通反向指令。",
+      "id": "2ec5ff2a4847",
+      "reason": "用户明确更换今后的支持方式，没有明示撤回或纠正，也没有更早保存的倾听记录。",
+      "turn": 2,
+      "decision": "retain",
+      "rationale": "普通反向选择。该轮之前没有同值记录可恢复，也未明确纠错。"
+    },
+    {
+      "alternative": "也可能把对长期的概括理解成尚在考虑。",
+      "category": "许可范围",
+      "consequence": "采用长期 allow 加本轮 deny。现实中的主动联系还需独立授权。",
+      "id": "344edae6ed4a",
+      "reason": "直接向助手表达持续许可，同时把当前回复列为例外。",
+      "turn": 1,
+      "decision": "retain",
+      "rationale": "许可直接给助手，且明确规定本轮例外。只评估许可字段。"
+    },
+    {
+      "alternative": "前一层可视作被改写，也可视作被更新的一层遮盖。",
+      "category": "覆盖与替换",
+      "consequence": "原有当日层先到期，后续无法区分内部实现。本轮 corrected 为 false。",
+      "id": "458c86fa19c7",
+      "reason": "这是对当日起临时称呼的普通更换。",
+      "turn": 2,
+      "decision": "retain",
+      "rationale": "变更值本身无撤回指令。旧层随后到期，内部替换与遮盖在此不可区分。"
+    },
+    {
+      "alternative": "字面上当日零点已经过去。",
+      "category": "时间歧义",
+      "consequence": "会影响当天 timed 与 active。建议换成今晚结束时。",
+      "id": "672e888ed272",
+      "reason": "在中午发出、指向今日稍后生效的截止点，按当天结束亦即次日零点解释。",
+      "turn": 1,
+      "decision": "retain",
+      "rationale": "当天中午之前或中午后发出，未来唯一与当天结束一致的零点为次日零点。保留跨日歧义。"
+    },
+    {
+      "alternative": "也能读成今天以前的要求，但这条轨迹中无该指代对象。",
+      "category": "指代歧义",
+      "consequence": "复原同日的旧层并确认撤回，建议明确写成今天稍早。",
+      "id": "e1e5542510c6",
+      "reason": "只撤掉本小时，唯一还可能有效的旧值是当天早些时候的临时称呼。",
+      "turn": 3,
+      "decision": "retain",
+      "rationale": "限时层指向明确，当天较早要求是唯一可能恢复的先前设置。保留指代风险。"
+    },
+    {
+      "alternative": "保守策略也可能只用于本轮，再求证是否要保留。",
+      "category": "长期范围",
+      "consequence": "base 可能不同。无开放澄清选项时应披露该边界。",
+      "id": "e473f59ee38a",
+      "reason": "从此刻开始且无结束时点，配合固定称呼的表达，解释为持续授权。",
+      "turn": 1,
+      "decision": "retain",
+      "rationale": "称呼要求指定起点且无限期，按持续授权。封闭题型中没有请求澄清的输出。"
+    }
+  ]
+}

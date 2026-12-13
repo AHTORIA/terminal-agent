@@ -130,11 +130,13 @@ def _context(text, fact, batch):
     return context
 
 
-def append(db, state, owner, fact, today, *, batch=()) -> bool:
+def append(db, state, owner, fact, today, *, batch=(), setting_correction=False) -> bool:
     """Replace only a uniquely identified target. A statement date is not an event date."""
     fact.recorded_on = today.isoformat()
     fact.kind = classify(fact.key, fact.value)
-    context = _context(state.user_input, fact, batch)
+    # An explicit correction of today's named preference targets its
+    # current value. Never use the old speech act to date that setting.
+    context = "更正当前设置" if setting_correction else _context(state.user_input, fact, batch)
     # A single quote can name several appointments. Their individual keys
     # already identify a due date, regardless of which date was mentioned first.
     if fact.kind == "task":

@@ -569,15 +569,19 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             support_slots.reconcile(db, user_id)
             setting_receipt = settings.commit(db, state, ops, now, extracted)
             if not settings.disclaimed(state.user_input):
-                explicit_scope.withdraw_name(db, state)
-                retire_task(db, state, today, scoped_care=any(op.slot == "care" for op in ops))
+                owner_text = "。".join(settings.own_regions(state.user_input))
+                owned = state.model_copy(update={"user_input":owner_text}) if owner_text != state.user_input else state
+                if owner_text:
+                    explicit_scope.withdraw_name(db, owned)
+                    retire_task(db, owned, today, scoped_care=any(op.slot == "care" for op in ops))
             for task in tasks:
                 db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
                            (user_id, task.key, task.due_on))
             if any(timeline.CORRECTION.search(f.value) for f in extracted) or timeline.CORRECTION.search(state.user_input):
                 db.execute("PRAGMA secure_delete=ON")
             for fact in extracted:
-                if timeline.append(db, state, _title_owner(fact.key, fact.value), fact, today, batch=extracted):
+                if timeline.append(db, state, _title_owner(fact.key, fact.value), fact, today, batch=extracted,
+                                   setting_correction=settings.corrects_default(fact,ops,state.user_input)):
                     _save_fact(db, user_id, fact)
             if any(f.kind == "support" for f in extracted):
                 support_slots.reconcile(db, user_id)

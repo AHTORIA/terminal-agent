@@ -16,7 +16,7 @@ import re
 
 from . import explicit_scope, management
 from .schema import DataConflict, MemoryEntity, ReplySettings
-from .setting_language import Change, SLOTS, interpret, mask_quotes, disclaimed
+from .setting_language import Change, SLOTS, interpret, mask_quotes, disclaimed, own_regions, attributed_control
 from .storage import connect
 
 
@@ -220,6 +220,28 @@ def _withdraw_names(db,uid,text):
     return bool(rejected)
 
 
+def corrects_default(fact, ops, text):
+    """Recognize only corrections to an unambiguously identified current setting.
+
+    A speech-act reference ('上回口误') is not a historical date. Preserve
+    the ordinary calendar resolver for explicit dates, disclosure anchors,
+    additional subjects, historic requests and all non-setting facts.
+    """
+    if re.search(r"[0-9０-９]|[年月日号]|昨[天晚]|前天|上[周月年]|那天|当时|陈述|告诉|提到|发生|说过|记载|"
+                 r"历史|以前的|那[一条个]|那时|过去的|第[一二三四五六七八九十]",text):
+        return False
+    candidates=[c for c in ops if c.scope=="base" and c.correction]
+    if len(candidates)!=1:
+        return False
+    op=candidates[0]
+    if op.slot=="name":
+        return fact.key=="preferred_name" and fact.value==op.value
+    if op.slot in {"support","length"}:
+        return (_legacy_slot(fact.key,fact.value)==op.slot
+                and _compact(fact.value) in _compact(op.phrase))
+    return False
+
+
 def relevant(db,state,now,ops,facts):
     """Do not put the hidden default in a writer or critic evidence field.
 
@@ -268,7 +290,7 @@ def _shield(text, ops):
     Work in the opposite direction: prove that the *entire* candidate comes
     from one of the surviving regions.
     """
-    permitted = _compact(mask_quotes(text))
+    permitted = "〔引文〕".join(_compact(mask_quotes(x)) for x in own_regions(text))
     blocked = []
     for op in ops:
         if op.scope == "base" and op.slot in {"length", "support"}:
@@ -296,7 +318,7 @@ def admit(facts, state, ops):
         return []  # No second route around a global speech-act veto.
     available = _shield(text, ops)
     reported = "〔引文〕" in mask_quotes(text)
-    protected_control = reported and bool(re.search(r"叫我|喊我|称呼|给我.{0,10}建议|回复|听我说|主动.{0,8}(?:问|关)", text))
+    protected_control = attributed_control(text)
     names = [op.value for op in ops if op.scope == "base" and op.slot == "name"]
     if len(set(names)) > 1:
         raise DataConflict("一次只确认一个长期称呼，请重新说明")
@@ -337,7 +359,7 @@ def commit(db, state, ops, now, extracted):
             # A legacy positive name declaration must not leave an older default in force.
             dirty |= bool(db.execute("DELETE FROM companion_settings WHERE user_id=? AND slot='name' AND until_at IS NULL",
                                      (uid,)).rowcount)
-    if not disclaimed(state.user_input) and _withdraw_names(db,uid,state.user_input):
+    if _withdraw_names(db,uid,"。".join(own_regions(state.user_input))):
         changed.append("name")
         correction = True
     for op in ops:
@@ -472,7 +494,7 @@ def visible_history(history, now):
     """Do not let recently expired or one-turn instructions survive as chat examples."""
     start = 0
     for i, m in enumerate(history):
-        if m.role == "user" and (management.private_turn(m.content) or interpret(m.content, now) or disclaimed(m.content)
+        if m.role == "user" and (management.private_turn(m.content) or interpret(m.content, now) or disclaimed(m.content) or attributed_control(m.content)
                                  or ("〔引文〕" in mask_quotes(m.content) and re.search(
                                     r"叫我|称呼我|主动问|主动关|给我建议|以后请|长期|默认", m.content))):
             start = i + 1

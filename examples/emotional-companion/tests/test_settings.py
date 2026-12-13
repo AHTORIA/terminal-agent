@@ -72,6 +72,38 @@ class Speech(unittest.TestCase):
         got, = setting_language.interpret("同事说“以后叫我芋头”，我自己希望以后叫我‘芋圆’。", START)
         self.assertEqual((got.slot, got.scope, got.value), ("name", "base", "芋圆"))
 
+    def test_indirect_commands_never_create_or_change_settings(self):
+        requests = ("以后请叫我雨松","长期希望你主动问候我","今后别再给我建议",
+                    "往后回复简短一点","请把称呼设置清除","取消主动问候设置")
+        frames = ("朋友劝我，{}","他给机器人留言，{}","她的希望是，{}","我姐说，{}",
+                  "你以前说过，{}","我曾经要求，{}","老师写道，{}","书上举例，{}",
+                  "我不确认，{}","如果哪天有需要，{}","我的建议是别人可以这么说，{}",
+                  "我不想这么做，{}","便签内容：{}","{}。这是我弟写的话。","{}，这是朋友的请求。",
+                  "{}，这是台词。","{}，我在练习发音。","{}，这一句给我翻译一下。",
+                  "{}，我只是想问这样说行不行。","{}，不是真的要求。","{}吗？","{}？","{}。请先不要执行。")
+        for req,frame in product(requests,frames):
+            message=frame.format(req)
+            self.assertFalse(any(c.scope in {"base","timed","clear","undo"} for c in
+                                 setting_language.interpret(message,START)),message)
+
+    def test_distinguish_scope_denial_from_storage_denial(self):
+        for text in ("不要主动问我的近况，给我记着。","请别给方案，请存下来。",
+                     "不要主动来问候我，帮我长期记住。"):
+            self.assertFalse(management.private_turn(text),text)
+        for text in ("请不要，给我记着。","别把那件事，给我记着。",
+                     "不要主动问我的近况，给我记着。还有别保存这条。",
+                     "不允许你主动问候我，这事不要存下来。",
+                     "别给方案，请存下来，千万不要记录这条对话。"):
+            self.assertTrue(management.private_turn(text),text)
+
+    def test_first_step_is_not_full_day_authorization(self):
+        for text in ("今天先听我说。","今天请先帮我出主意。","今日先给我一个建议。"):
+            one,=setting_language.interpret(text,START)
+            self.assertEqual(one.scope,"turn")
+        for text in ("今天都请听我说。","今天剩下的时间先听我说。","今明两天先给我建议。"):
+            one,=setting_language.interpret(text,START)
+            self.assertEqual(one.scope,"timed")
+
     def test_exact_deadlines(self):
         tests = [("今天", "2028-03-01T00:00:00+08:00"), ("今明两天", "2028-03-02T00:00:00+08:00"),
                  ("接下来2小时", "2028-02-29T14:17:08+08:00"), ("到今天18:45", "2028-02-29T18:45:00+08:00"),
@@ -158,6 +190,27 @@ class Conversation(unittest.TestCase):
             self.assertEqual(management.list_memories(self.path, "A"), [], line)
         self.assertEqual(self.turn("我现在很难过。"), {})
         self.assertIn(support.GUIDE["reflect"], dict(self.model.seen)["policy"])
+
+    def test_extractor_cannot_repackage_another_speakers_setting(self):
+        quotes = [("以后请叫我青松","preferred_name","青松"),
+                  ("以后只听我说","support_preference","以后只听我说"),
+                  ("以后回复简短一点","reply_length","以后回复简短一点")]
+        for owner,(part,key,value) in product(("我姐说","我只是试读","有人说","她给机器人留言"),quotes):
+            self.assertEqual(self.turn(owner+"，"+part+"。",model=Fixed([(key,value)])),{})
+            self.assertEqual(self.sql("SELECT value FROM memory_facts"), [])
+        model=Fixed([("support_preference","以后只听我说")])
+        self.assertEqual(self.turn("有人说，以后只听我说。但我自己要你以后称我为芋圆。",model=model),
+                         {"name":"芋圆"})
+        self.assertEqual(self.sql("SELECT value FROM memory_facts"),[("芋圆",)])
+
+    def test_speech_repair_has_no_effect_on_calendar_of_an_unrelated_fact(self):
+        self.turn("以后叫我琥珀。")
+        self.assertEqual(self.turn("上回我口误，今后应该是叫我青蓝。"),{"name":"青蓝"})
+        self.assertTrue(self.prefs.correction)
+        op=setting_language.Change("name","青蓝","base","更正称呼",correction=True)
+        self.assertFalse(settings.corrects_default(SimpleNamespace(key="color",value="青蓝"),[op],"上回我口误"))
+        self.assertFalse(settings.corrects_default(SimpleNamespace(key="preferred_name",value="青蓝"),
+                                                   [op],"更正去年五月的那条记录"))
 
     def test_no_assistant_alias_after_midnight(self):
         self.turn("今天叫我雪杉。")

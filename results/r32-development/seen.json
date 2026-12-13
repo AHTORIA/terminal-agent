@@ -1,0 +1,207 @@
+{
+  "strict": {
+    "correct": 264,
+    "n": 264
+  },
+  "turns": {
+    "correct": 1712,
+    "n": 1712
+  },
+  "reopen": {
+    "correct": 600,
+    "n": 600
+  },
+  "joint": {
+    "correct": 108,
+    "n": 108
+  },
+  "correction": {
+    "required": {
+      "correct": 64,
+      "n": 64
+    },
+    "other": {
+      "correct": 1648,
+      "n": 1648
+    }
+  },
+  "fields": {
+    "active": {
+      "correct": 1712,
+      "n": 1712
+    },
+    "base": {
+      "correct": 1712,
+      "n": 1712
+    },
+    "timed": {
+      "correct": 1712,
+      "n": 1712
+    },
+    "corrected": {
+      "correct": 1712,
+      "n": 1712
+    }
+  },
+  "extra_state": {
+    "count": 0,
+    "n": 1712
+  },
+  "missing_state": {
+    "count": 0,
+    "n": 1712
+  },
+  "by_kind": {
+    "base": {
+      "correct": 16,
+      "n": 16
+    },
+    "base_under": {
+      "correct": 8,
+      "n": 8
+    },
+    "cancel": {
+      "correct": 8,
+      "n": 8
+    },
+    "cancel_lower_expired": {
+      "correct": 8,
+      "n": 8
+    },
+    "delete": {
+      "correct": 8,
+      "n": 8
+    },
+    "duration": {
+      "correct": 8,
+      "n": 8
+    },
+    "expired_lower": {
+      "correct": 8,
+      "n": 8
+    },
+    "lease": {
+      "correct": 16,
+      "n": 16
+    },
+    "midnight": {
+      "correct": 8,
+      "n": 8
+    },
+    "my_request": {
+      "correct": 8,
+      "n": 8
+    },
+    "nested": {
+      "correct": 8,
+      "n": 8
+    },
+    "no_authority": {
+      "correct": 8,
+      "n": 8
+    },
+    "none": {
+      "correct": 16,
+      "n": 16
+    },
+    "once": {
+      "correct": 16,
+      "n": 16
+    },
+    "one_and_hold": {
+      "correct": 16,
+      "n": 16
+    },
+    "own_first": {
+      "correct": 8,
+      "n": 8
+    },
+    "own_last": {
+      "correct": 8,
+      "n": 8
+    },
+    "promote": {
+      "correct": 8,
+      "n": 8
+    },
+    "quoted_cancel": {
+      "correct": 8,
+      "n": 8
+    },
+    "reference_deadline": {
+      "correct": 8,
+      "n": 8
+    },
+    "reference_undo": {
+      "correct": 8,
+      "n": 8
+    },
+    "repair": {
+      "correct": 8,
+      "n": 8
+    },
+    "reported": {
+      "correct": 8,
+      "n": 8
+    },
+    "revoke": {
+      "correct": 8,
+      "n": 8
+    },
+    "selective": {
+      "correct": 16,
+      "n": 16
+    },
+    "temp_over": {
+      "correct": 8,
+      "n": 8
+    },
+    "untouched": {
+      "correct": 8,
+      "n": 8
+    }
+  },
+  "by_family": {
+    "duet": {
+      "correct": 32,
+      "n": 32
+    },
+    "rail": {
+      "correct": 48,
+      "n": 48
+    },
+    "script": {
+      "correct": 48,
+      "n": 48
+    },
+    "shift": {
+      "correct": 72,
+      "n": 72
+    },
+    "voice": {
+      "correct": 64,
+      "n": 64
+    }
+  },
+  "by_slot": {
+    "care": {
+      "correct": 66,
+      "n": 66
+    },
+    "length": {
+      "correct": 66,
+      "n": 66
+    },
+    "name": {
+      "correct": 66,
+      "n": 66
+    },
+    "support": {
+      "correct": 66,
+      "n": 66
+    }
+  },
+  "errors": [],
+  "diagnostic": true,
+  "failures": []
+}
