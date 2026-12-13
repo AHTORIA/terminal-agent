@@ -1,0 +1,18 @@
+{
+  "challenge": "6cdc97d21f09903cd4c555d095730288df2b39136db0ce7ee1b52cfc8b5fcffc",
+  "head": "991d9241985dcd00f36adcf9c9796590ce2595c2",
+  "order": [
+    "candidate",
+    "replay",
+    "challenger",
+    "prior",
+    "no_reference",
+    "no_suffix",
+    "no_undo",
+    "one_timer",
+    "no_deadlines"
+  ],
+  "parallel": 2,
+  "registered": "8e960f6c9d0e7b46a92aa3e5e769b2b4afa9a12fe971697d819478e084da0b45",
+  "start": "2026-12-13T23:15:44.408804+00:00"
+}

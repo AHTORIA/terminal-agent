@@ -1,0 +1,59 @@
+{
+  "end": "2026-12-13T23:19:07.919606+00:00",
+  "records": [
+    {
+      "method": "replay",
+      "started": "2026-12-13T23:15:44.411804+00:00",
+      "summary_sha256": "84057ed04be21bdb3c98b61f7fa0a217ed52200ffd58157078b5992b277cf9df",
+      "verified": "2026-12-13T23:15:55.157401+00:00"
+    },
+    {
+      "method": "challenger",
+      "started": "2026-12-13T23:15:55.158414+00:00",
+      "summary_sha256": "7c5524f2ad5140e37fbd3856b76a9034a87a8baf8aa69580c95af1360e85b30e",
+      "verified": "2026-12-13T23:16:02.693810+00:00"
+    },
+    {
+      "method": "candidate",
+      "started": "2026-12-13T23:15:44.410804+00:00",
+      "summary_sha256": "3cbf5bb75c0006aaf2618b6508a09e762cb7c9d312a5e9885106f960e4fc72f4",
+      "verified": "2026-12-13T23:16:39.655148+00:00"
+    },
+    {
+      "method": "prior",
+      "started": "2026-12-13T23:16:02.694818+00:00",
+      "summary_sha256": "229386223b23f9726a904deabc38be06e00cd17759015d71f51a975e96580c57",
+      "verified": "2026-12-13T23:16:56.189146+00:00"
+    },
+    {
+      "method": "no_reference",
+      "started": "2026-12-13T23:16:39.657168+00:00",
+      "summary_sha256": "20042d4f3b2edd55b22b9ba5ca3299591fc91de595bc43536367dab1d3bae9bf",
+      "verified": "2026-12-13T23:17:30.796698+00:00"
+    },
+    {
+      "method": "no_suffix",
+      "started": "2026-12-13T23:16:56.191185+00:00",
+      "summary_sha256": "d4db688a90d4004121c1175cf47c3c15a446979e2cf7751297166d32b3b3862c",
+      "verified": "2026-12-13T23:17:47.167983+00:00"
+    },
+    {
+      "method": "no_undo",
+      "started": "2026-12-13T23:17:30.798242+00:00",
+      "summary_sha256": "6e2c7cdda80fdc5018ca5194ca943b3d158864e05375002670b28238c20bc5c0",
+      "verified": "2026-12-13T23:18:21.641492+00:00"
+    },
+    {
+      "method": "one_timer",
+      "started": "2026-12-13T23:17:47.168992+00:00",
+      "summary_sha256": "a0c4a1ad7861b156039503bae6b8d5c33247ac1de10c5848d2ebec09114dd126",
+      "verified": "2026-12-13T23:18:38.055327+00:00"
+    },
+    {
+      "method": "no_deadlines",
+      "started": "2026-12-13T23:18:21.643490+00:00",
+      "summary_sha256": "8636ba8f8f0ebd81a4057ff453585d6a56a528c761087c2ca2a576f0f90ff416",
+      "verified": "2026-12-13T23:19:07.681589+00:00"
+    }
+  ]
+}
