@@ -1,0 +1,172 @@
+{
+  "actions": 93,
+  "domain": {
+    "common": 92,
+    "matches": 80
+  },
+  "eligible_outside_marked_sessions": 2,
+  "model": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "observer": "classic",
+  "ratings": "1b3bcafcf124564c40b2e8c99bebb65e1859a08d67892b4ba715da23c3faa222",
+  "raw_action_polarity": {
+    "agreement_in_all": [
+      2,
+      1
+    ],
+    "confusion": {
+      "+": {
+        "-": 9,
+        "missing": 29
+      },
+      "-": {
+        "-": 1,
+        "missing": 18
+      },
+      "?": {
+        "+": 5,
+        "-": 6,
+        "missing": 14
+      }
+    },
+    "exact_including_neutral": 1,
+    "hits": 1,
+    "missed": 61,
+    "n": 82,
+    "signed_in_all": 23,
+    "signed_precision": 0.047619047619047616,
+    "signed_prediction": 21,
+    "signed_recall": 0.017543859649122806,
+    "signed_reference": 57,
+    "unscored_in_all": 70
+  },
+  "reference": {
+    "domain": {
+      "agree": 92,
+      "counts": [
+        [
+          46,
+          0,
+          0
+        ],
+        [
+          0,
+          45,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "kappa": 0.9791526563550773,
+      "labels": [
+        "professional",
+        "personal",
+        "unclear"
+      ],
+      "n": 93
+    },
+    "polarity": {
+      "agree": 82,
+      "counts": [
+        [
+          38,
+          0,
+          0
+        ],
+        [
+          0,
+          19,
+          3
+        ],
+        [
+          5,
+          3,
+          25
+        ]
+      ],
+      "kappa": 0.817549491706795,
+      "labels": [
+        "+",
+        "-",
+        "?"
+      ],
+      "n": 93
+    },
+    "scope": {
+      "agree": 93,
+      "counts": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          93,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "kappa": null,
+      "labels": [
+        "standing",
+        "unspecified",
+        "temporary"
+      ],
+      "n": 93
+    }
+  },
+  "responses": "53f6184a7d0b0b587206cacb62d578844fa27397983cc6c86f804bc1b246bfbd",
+  "scope": {
+    "common": 93,
+    "matches": 0
+  },
+  "scopes": {
+    "standing": 7,
+    "temporary": 92
+  },
+  "session_reasons": {
+    "eligible": 4,
+    "invalid_setting": 13,
+    "temporary": 43,
+    "unclear": 3,
+    "unmatched": 18,
+    "unverified": 18
+  },
+  "sessions": 99,
+  "setting": "public synthetic user_a, two same-family model assessments, not ground truth",
+  "usable_action_polarity": {
+    "agreement_in_all": [
+      0,
+      0
+    ],
+    "confusion": {
+      "+": {
+        "missing": 38
+      },
+      "-": {
+        "missing": 19
+      },
+      "?": {
+        "missing": 25
+      }
+    },
+    "exact_including_neutral": 0,
+    "hits": 0,
+    "missed": 82,
+    "n": 82,
+    "signed_in_all": 0,
+    "signed_precision": null,
+    "signed_prediction": 0,
+    "signed_recall": 0.0,
+    "signed_reference": 57,
+    "unscored_in_all": 93
+  },
+  "visible": "8914c5e7ec334e0c826a65d571924e90b6c1407f40e0344b1499c7f7de5bd40a"
+}

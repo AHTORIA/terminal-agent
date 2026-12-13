@@ -76,8 +76,8 @@ def _stated_venues(text: str, title: str) -> list[str]:
 def venue_evidence(state: AgentState, title: str, history: list[dict[str, str]]) -> list[dict[str, str]]:
     # Turn IDs are opaque. Prefer the current user's words, then current extraction and recall.
     for group in ([(state.turn_id, state.user_input)],
-                  [(m.source_turn_id, m.value) for m in state.extracted_memories],
-                  [(m.source_turn_id, m.value) for m in state.retrieved_memories]):
+                  [(m.source_turn_id, m.value) for m in state.extracted_memories if m.key != "reply_length"],
+                  [(m.source_turn_id, m.value) for m in state.retrieved_memories if m.key != "reply_length"]):
         found = [{"source": source, "venue": venue} for source, value in group for venue in _stated_venues(value, title)]
         if found:
             return found

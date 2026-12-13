@@ -1,0 +1,209 @@
+{
+  "methods": {
+    "r21x_fast": {
+      "context1_after_one_contradiction": -0.09841782,
+      "context1_without_observations": 0.18996055,
+      "crossed_slots": 0.81710815,
+      "delay_sessions": [
+        2,
+        2
+      ],
+      "equal_counts_alternating": -0.06526927,
+      "equal_counts_blocked": -0.37745673,
+      "fixed_slots": 0.62708771,
+      "one_positive_source_three_negative": -0.28196234,
+      "single_contradiction": 0.15757179,
+      "two_positive_sources_one_negative": 0.17779306
+    },
+    "r21x_fixed": {
+      "context1_after_one_contradiction": -0.0566201,
+      "context1_without_observations": 0.2279968,
+      "crossed_slots": 0.90786936,
+      "delay_sessions": [
+        7,
+        6
+      ],
+      "equal_counts_alternating": -0.03083807,
+      "equal_counts_blocked": -0.2554895,
+      "fixed_slots": 0.6771732,
+      "one_positive_source_three_negative": -0.32093121,
+      "single_contradiction": 0.35166446,
+      "two_positive_sources_one_negative": 0.20262994
+    },
+    "r21x_ogd": {
+      "context1_after_one_contradiction": -0.5,
+      "context1_without_observations": 0.0,
+      "crossed_slots": 1.0,
+      "delay_sessions": [
+        3,
+        3
+      ],
+      "equal_counts_alternating": 0.0,
+      "equal_counts_blocked": -1.0,
+      "fixed_slots": 1.0,
+      "one_positive_source_three_negative": -1.0,
+      "single_contradiction": 0.5,
+      "two_positive_sources_one_negative": 1.0
+    },
+    "r21x_ordered": {
+      "context1_after_one_contradiction": -0.05209306,
+      "context1_without_observations": 0.23693104,
+      "crossed_slots": 0.92444225,
+      "delay_sessions": [
+        3,
+        3
+      ],
+      "equal_counts_alternating": -0.01340023,
+      "equal_counts_blocked": -0.37731519,
+      "fixed_slots": 0.68162416,
+      "one_positive_source_three_negative": -0.34864527,
+      "single_contradiction": 0.38772705,
+      "two_positive_sources_one_negative": -0.09136236
+    },
+    "r21x_project": {
+      "context1_after_one_contradiction": -0.46875,
+      "context1_without_observations": 0.0,
+      "crossed_slots": 1.0,
+      "delay_sessions": [
+        2,
+        2
+      ],
+      "equal_counts_alternating": 0.0,
+      "equal_counts_blocked": -1.0,
+      "fixed_slots": 1.0,
+      "one_positive_source_three_negative": -1.0,
+      "single_contradiction": 0.36938111,
+      "two_positive_sources_one_negative": 1.0
+    },
+    "r21x_raw": {
+      "context1_after_one_contradiction": -0.08246732,
+      "context1_without_observations": 0.42148255,
+      "crossed_slots": 0.92168957,
+      "delay_sessions": [
+        3,
+        3
+      ],
+      "equal_counts_alternating": -0.02329092,
+      "equal_counts_blocked": -0.68912612,
+      "fixed_slots": 0.92168957,
+      "one_positive_source_three_negative": -0.46480018,
+      "single_contradiction": 0.67304074,
+      "two_positive_sources_one_negative": 0.30283124
+    },
+    "r21x_ridge": {
+      "context1_after_one_contradiction": -0.05209306,
+      "context1_without_observations": 0.23693104,
+      "crossed_slots": 0.92444225,
+      "delay_sessions": [
+        3,
+        3
+      ],
+      "equal_counts_alternating": -0.01340023,
+      "equal_counts_blocked": -0.37731519,
+      "fixed_slots": 0.68162416,
+      "one_positive_source_three_negative": -0.32529653,
+      "single_contradiction": 0.38772705,
+      "two_positive_sources_one_negative": 0.20549232
+    },
+    "r21x_slow": {
+      "context1_after_one_contradiction": -0.02869796,
+      "context1_without_observations": 0.25387429,
+      "crossed_slots": 0.96885576,
+      "delay_sessions": [
+        19,
+        15
+      ],
+      "equal_counts_alternating": -0.00576503,
+      "equal_counts_blocked": -0.09133175,
+      "fixed_slots": 0.71066038,
+      "one_positive_source_three_negative": -0.34721657,
+      "single_contradiction": 0.48835266,
+      "two_positive_sources_one_negative": 0.21939086
+    },
+    "r21x_uncapped": {
+      "context1_after_one_contradiction": -0.05209306,
+      "context1_without_observations": 0.23693104,
+      "crossed_slots": 0.92444225,
+      "delay_sessions": [
+        3,
+        3
+      ],
+      "equal_counts_alternating": -0.01340023,
+      "equal_counts_blocked": -0.37731519,
+      "fixed_slots": 0.68162416,
+      "one_positive_source_three_negative": -0.33094622,
+      "single_contradiction": 0.38772705,
+      "two_positive_sources_one_negative": 0.13245695
+    },
+    "r21x_within": {
+      "context1_after_one_contradiction": 0.0,
+      "context1_without_observations": 0.0,
+      "crossed_slots": 0.93762764,
+      "delay_sessions": [
+        null,
+        null
+      ],
+      "equal_counts_alternating": 0.0,
+      "equal_counts_blocked": 0.0,
+      "fixed_slots": 0.0,
+      "one_positive_source_three_negative": 0.0,
+      "single_contradiction": 0.0,
+      "two_positive_sources_one_negative": 0.0
+    }
+  },
+  "project_ties": {
+    "down_first": {
+      "action": 0,
+      "score": 0.0
+    },
+    "up_first": {
+      "action": 1,
+      "score": 0.0
+    }
+  },
+  "repetition": {
+    "discounted_mass_after_eight": {
+      "2": 3.20082521,
+      "32": 7.42505347,
+      "8": 6.02438985
+    },
+    "first_eight_updates": {
+      "r21x_ordered": [
+        0.05745063,
+        0.0398461,
+        0.01314709,
+        -0.0124447,
+        -0.03541522,
+        -0.05594525,
+        -0.07446943,
+        -0.09136236
+      ],
+      "r21x_ridge": [
+        0.1025641,
+        0.14348045,
+        0.16544176,
+        0.179189,
+        0.18867157,
+        0.1956718,
+        0.2011066,
+        0.20549232
+      ],
+      "r21x_uncapped": [
+        -0.01941748,
+        0.02903957,
+        0.06284982,
+        0.08609606,
+        0.10276043,
+        0.11520099,
+        0.12481315,
+        0.13245695
+      ]
+    }
+  },
+  "scope": "hand-written visible tuples only, signed margins and delays, no accuracy",
+  "silence": {
+    "before_gap": -0.06219828,
+    "internal_after_gap": 0.0643916,
+    "reported_after_gap": -0.00388739
+  }
+}

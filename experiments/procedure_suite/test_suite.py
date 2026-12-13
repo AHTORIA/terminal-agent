@@ -63,7 +63,9 @@ def scripted(meter, system, data, scheme, limit):
     if system == obs.EXTRACT:
         return dict(domain="unclear", attribute="unknown", stance="unclear", setting="unknown",
                     scope="unspecified", quote="", fact="")
-    assert system == obs.READER
+    if system in (rp.focused.INTRO+rp.focused.DIRECTIVE,rp.focused.INTRO+rp.focused.RESPONSE):
+        return dict(domain="unclear",verdict="none",evidence="none",duration="unspecified",fact="")
+    assert system in (obs.READER,rp.focused.DECIDE)
     return dict(domain="professional", choice=scheme["json_schema"]["schema"]["properties"]["choice"]["enum"][0])
 
 
@@ -71,7 +73,8 @@ def replay(folder, job, server, model_path, logs):
     raw, probes = logs
     opts = SimpleNamespace(actor=job.actor, budget=job.ident["cap"], out=folder, model=model_path,
                            server=server, orders=job.ident["orders"], seed=job.ident["seed"],
-                           output=job.ident["output"])
+                           output=job.ident["output"], observer=job.ident["observer"],
+                           reader=job.ident["reader"])
     ident = rp.identity(opts)
     if ident != job.ident:
         raise AssertionError("Plan is not replay-compatible")
@@ -81,7 +84,7 @@ def replay(folder, job, server, model_path, logs):
     with patch.object(rp, "structured", scripted), redirect_stdout(StringIO()):
         readings, calls = (), []
         if any(obs.needs_readings(a) for a in job.arms):
-            readings, calls = rp.extract(chat, folder, tuple(obs.compact(x) for x in raw))
+            readings, calls = rp.extract(chat, folder, tuple(obs.compact(x) for x in raw),opts.observer)
         for arm in job.arms:
             rp.run_arm(opts, chat, arm, tuple(obs.compact(x) for x in raw), probes, readings, calls)
 
@@ -154,6 +157,24 @@ class Matrix(unittest.TestCase):
         api.assert_not_called()
         self.assertFalse(self.args.out.exists())
         self.assertFalse(self.args.proof.with_name("proof.json.pending").exists())
+
+    def test_focused_reader_and_observer(self):
+        plan = s.protocol(["user_a"], {"toy":s.file_sha(self.model)}, s.file_sha(self.server), [91],
+                          list(obs.ORDERS), 1536,[dict(model="toy",budget="native",arms=["facts","last"])],
+                          "anchored", "menu")
+        j, = s.jobs(plan)
+        self.assertEqual(j.ident["read_limit"],160)
+        runs = self.folder/"v2"
+        replay(runs/j.key,j,self.server,self.model,synthetic(None,j.actor))
+        ledger = s.preflight(plan,None,runs,s.digest(plan))
+        self.assertEqual(ledger["jobs"][j.key]["arms"]["last"]["failed_extractions"],1)
+        doc = runs/j.key/"signals/000.json"
+        rewrite(doc,lambda d:d["http"][0].update(output_limit=128))
+        with self.assertRaisesRegex(ValueError,"limit"):
+            s.preflight(plan,None,runs,s.digest(plan))
+        rewrite(doc,lambda d:d["http"][0].update(output_limit=256,schema_digest="3"*64))
+        with self.assertRaisesRegex(ValueError,"schema"):
+            s.preflight(plan,None,runs,s.digest(plan))
 
     def test_schedule_powershell_and_disjoint_budgets(self):
         self.assertEqual(len(set(j.key for j in self.jobs)), 4)

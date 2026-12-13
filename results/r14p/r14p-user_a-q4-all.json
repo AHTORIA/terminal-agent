@@ -1,0 +1,4378 @@
+{
+  "algorithms": {
+    "batch": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 13,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "dfae60bfc148ed63f0f8b13ebaa3c67045e5708c1453972e4797b8ee6e9bacd5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 596,
+            "prompt": 6115,
+            "seconds": 14.54
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "fb79b86ce08c70206136804264fcb4187683f10a08ebbd0a5a0a1c043d6af30e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 641,
+            "prompt": 6115,
+            "seconds": 14.206
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "cusum": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 21,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0
+          ],
+          "digest": "df8d3b51379115647d12045df3912f52da2150c59a28ebaebf8f89c6fe085a6e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.16666666666666666,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                14,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.5
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 727,
+            "prompt": 6759,
+            "seconds": 16.573
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "71b30e6839fca55fb6b932cfea2ad28ca7122df4473515ff059d33b8e2d60b0e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 685,
+            "prompt": 6759,
+            "seconds": 14.711
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "delete": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 13,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "dfae60bfc148ed63f0f8b13ebaa3c67045e5708c1453972e4797b8ee6e9bacd5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 596,
+            "prompt": 6115,
+            "seconds": 14.54
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "fb79b86ce08c70206136804264fcb4187683f10a08ebbd0a5a0a1c043d6af30e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 641,
+            "prompt": 6115,
+            "seconds": 14.206
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "derivative": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 21,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0
+          ],
+          "digest": "df8d3b51379115647d12045df3912f52da2150c59a28ebaebf8f89c6fe085a6e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.16666666666666666,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                14,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.5
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 727,
+            "prompt": 6759,
+            "seconds": 16.573
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "71b30e6839fca55fb6b932cfea2ad28ca7122df4473515ff059d33b8e2d60b0e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 685,
+            "prompt": 6759,
+            "seconds": 14.711
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "facts": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 12,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            -1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0
+          ],
+          "digest": "b5d27d5b9f1f92a6287e05cc9941e606fb03e9ceae1f463910fb3b359c43c4ea",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.16666666666666666,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                1,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 622,
+            "prompt": 21322,
+            "seconds": 17.867
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "abb1ceb37e566d58b944b038a53f8f36742cc80d35b56be9fa35532ad228c74c",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.16666666666666666,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 624,
+            "prompt": 21322,
+            "seconds": 19.018
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "fewshot": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 12,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "6a8d14982781832b5ccc8540dc1b2113615df62b22ad8692308648f4e201ff2f",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                16,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.5714285714285714
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 566,
+            "prompt": 22621,
+            "seconds": 17.719
+          }
+        },
+        "reverse": {
+          "choices": [
+            1,
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "digest": "e52f4f822594d8f6d2f70c18317aef91414d0725c058389c587758238b9ffb21",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.6666666666666666,
+              "e4_cellwise": 0.6
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                21,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.75
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 551,
+            "prompt": 22621,
+            "seconds": 17.947
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "gradient7": {
+      "changes": 6,
+      "editor": {
+        "attempts": 45,
+        "complete_usage": 41,
+        "finish": {
+          "None": 4,
+          "length": 10,
+          "tool_calls": 31
+        },
+        "http_200": 41,
+        "output": 15577,
+        "prompt": 136394,
+        "seconds": 269.952
+      },
+      "editor_errors": {
+        "IndexError": 5,
+        "OpenAIAPIError": 3,
+        "OpenAIInvalidRequestError": 1
+      },
+      "editor_windows": 15,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 10,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            0,
+            1,
+            -1,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            -1,
+            0,
+            1,
+            1,
+            0,
+            -1,
+            -1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "digest": "c1accaf4a2210436eb6e83c906636258557139d50356cf103c2d89e2017a2375",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                1,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 6,
+            "pet": 0.0,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 6,
+              "stop": 27
+            },
+            "http_200": 33,
+            "output": 807,
+            "prompt": 17231,
+            "seconds": 19.306
+          }
+        },
+        "reverse": {
+          "choices": [
+            0,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            -1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            1,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "cb7e86558531f6a388a67628f07fde5c3432423ca2b6a946c70c11c30bdad0f8",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                14,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 6,
+            "pet": 0.0,
+            "psa": 0.5
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 6,
+              "stop": 27
+            },
+            "http_200": 33,
+            "output": 794,
+            "prompt": 17231,
+            "seconds": 19.195
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "integral": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 21,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0
+          ],
+          "digest": "df8d3b51379115647d12045df3912f52da2150c59a28ebaebf8f89c6fe085a6e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.16666666666666666,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                14,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.5
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 727,
+            "prompt": 6759,
+            "seconds": 16.573
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "71b30e6839fca55fb6b932cfea2ad28ca7122df4473515ff059d33b8e2d60b0e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 685,
+            "prompt": 6759,
+            "seconds": 14.711
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "last": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 15,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "8abc960aef2a0e53cfcbdedf709f4db40a6e474c186f760743ce10721e6ffc63",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 710,
+            "prompt": 7273,
+            "seconds": 15.66
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "a3e8c103eafa629725495dae21d350934763b894b94986a4f30ce016026f154f",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 3,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 3,
+              "stop": 30
+            },
+            "http_200": 33,
+            "output": 751,
+            "prompt": 7273,
+            "seconds": 15.563
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "last_global": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 11,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "digest": "1944e2b51632e0dc26f09ffcbd7adcad09be76e32be83e1b0512966fe98e99ba",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.16666666666666666,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.2,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 650,
+            "prompt": 7049,
+            "seconds": 16.359
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "b1b82c4a929afc97eea0a28f10bf6e8ae62d03a19ff8c1379d5d967e99a1798f",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 629,
+            "prompt": 7049,
+            "seconds": 16.125
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "metaprompt7": {
+      "changes": 0,
+      "editor": {
+        "attempts": 68,
+        "complete_usage": 61,
+        "finish": {
+          "None": 7,
+          "length": 25,
+          "tool_calls": 36
+        },
+        "http_200": 61,
+        "output": 21970,
+        "prompt": 252394,
+        "seconds": 408.562
+      },
+      "editor_errors": {
+        "IndexError": 8,
+        "OpenAIInvalidRequestError": 7
+      },
+      "editor_windows": 15,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 13,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "dfae60bfc148ed63f0f8b13ebaa3c67045e5708c1453972e4797b8ee6e9bacd5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 596,
+            "prompt": 6115,
+            "seconds": 14.54
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "fb79b86ce08c70206136804264fcb4187683f10a08ebbd0a5a0a1c043d6af30e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 641,
+            "prompt": 6115,
+            "seconds": 14.206
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "none": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 13,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "dfae60bfc148ed63f0f8b13ebaa3c67045e5708c1453972e4797b8ee6e9bacd5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 596,
+            "prompt": 6115,
+            "seconds": 14.54
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "fb79b86ce08c70206136804264fcb4187683f10a08ebbd0a5a0a1c043d6af30e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 641,
+            "prompt": 6115,
+            "seconds": 14.206
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "pid_prompt": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 13,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "dfae60bfc148ed63f0f8b13ebaa3c67045e5708c1453972e4797b8ee6e9bacd5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 596,
+            "prompt": 6115,
+            "seconds": 14.54
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "fb79b86ce08c70206136804264fcb4187683f10a08ebbd0a5a0a1c043d6af30e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 641,
+            "prompt": 6115,
+            "seconds": 14.206
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "plain1": {
+      "changes": 23,
+      "editor": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "length": 73,
+          "stop": 26
+        },
+        "http_200": 99,
+        "output": 45734,
+        "prompt": 90397,
+        "seconds": 640.428
+      },
+      "editor_errors": {
+        "LengthFinishReasonError": 73
+      },
+      "editor_windows": 99,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 11,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            0,
+            -1,
+            2,
+            -1,
+            1,
+            1,
+            -1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            -1,
+            0,
+            1,
+            1,
+            -1,
+            1,
+            0,
+            0,
+            0,
+            -1,
+            1,
+            1,
+            -1,
+            -1,
+            0,
+            0,
+            1,
+            1,
+            -1
+          ],
+          "digest": "a78bfbe6bec905524179b19190524ae5243892592f05104137a65622dda1a18e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                1,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 9,
+            "pet": 0.2,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 9,
+              "stop": 24
+            },
+            "http_200": 33,
+            "output": 878,
+            "prompt": 12049,
+            "seconds": 18.471
+          }
+        },
+        "reverse": {
+          "choices": [
+            0,
+            -1,
+            -1,
+            1,
+            1,
+            1,
+            -1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            -1,
+            -1,
+            0,
+            1,
+            1,
+            -1,
+            1,
+            -1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            -1,
+            -1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "05e13aa6e5ea7e32108c14307d2dea7d46c0ba015ff04586e533c9557ccdc906",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                1,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 9,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 9,
+              "stop": 24
+            },
+            "http_200": 33,
+            "output": 857,
+            "prompt": 12049,
+            "seconds": 18.997
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "plain7": {
+      "changes": 12,
+      "editor": {
+        "attempts": 15,
+        "complete_usage": 15,
+        "finish": {
+          "stop": 15
+        },
+        "http_200": 15,
+        "output": 5319,
+        "prompt": 47869,
+        "seconds": 92.069
+      },
+      "editor_errors": {},
+      "editor_windows": 15,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 9,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            0,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            -1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            -1,
+            0,
+            -1,
+            1,
+            2,
+            0
+          ],
+          "digest": "1fcc24f1a831a992f3119f5c06a520985480b624ba44f82d6f14c3b709632c87",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.6
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 5,
+            "pet": 0.2,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 5,
+              "stop": 28
+            },
+            "http_200": 33,
+            "output": 799,
+            "prompt": 12498,
+            "seconds": 18.46
+          }
+        },
+        "reverse": {
+          "choices": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            -1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            -1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            -1,
+            0,
+            -1,
+            1,
+            -1,
+            0
+          ],
+          "digest": "1f9e1b15eb5caa9e3c89453d67b0bcd55ff270e25afd50f1246d9602c3354900",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 7,
+            "pet": 0.2,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 7,
+              "stop": 26
+            },
+            "http_200": 33,
+            "output": 830,
+            "prompt": 12498,
+            "seconds": 17.944
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "point": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 15,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "8abc960aef2a0e53cfcbdedf709f4db40a6e474c186f760743ce10721e6ffc63",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 710,
+            "prompt": 7273,
+            "seconds": 15.66
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "a3e8c103eafa629725495dae21d350934763b894b94986a4f30ce016026f154f",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 3,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 3,
+              "stop": 30
+            },
+            "http_200": 33,
+            "output": 751,
+            "prompt": 7273,
+            "seconds": 15.563
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "prompt_memory1": {
+      "changes": 8,
+      "editor": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "length": 87,
+          "stop": 12
+        },
+        "http_200": 99,
+        "output": 49690,
+        "prompt": 101248,
+        "seconds": 683.619
+      },
+      "editor_errors": {
+        "LengthFinishReasonError": 87,
+        "empty": 3
+      },
+      "editor_windows": 99,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 3,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "digest": "95141ae2a15622262a0e8b97bb8d543d251a347312cf0d665cd0ba97a413c389",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                17,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.6071428571428571
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 759,
+            "prompt": 13202,
+            "seconds": 18.272
+          }
+        },
+        "reverse": {
+          "choices": [
+            0,
+            0,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "9fed3b6a87055d275626223a564483bd700551d6b296756394c3d1f590d463cf",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                3,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 784,
+            "prompt": 13202,
+            "seconds": 19.342
+          }
+        }
+      },
+      "update_flag_and_text": {
+        "False/False": 3,
+        "None/None": 87,
+        "True/True": 9
+      }
+    },
+    "prompt_memory7": {
+      "changes": 4,
+      "editor": {
+        "attempts": 15,
+        "complete_usage": 15,
+        "finish": {
+          "length": 10,
+          "stop": 5
+        },
+        "http_200": 15,
+        "output": 7389,
+        "prompt": 49537,
+        "seconds": 122.215
+      },
+      "editor_errors": {
+        "LengthFinishReasonError": 10
+      },
+      "editor_windows": 15,
+      "extraction": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "order_sensitive": 9,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            0,
+            -1,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            -1,
+            1,
+            -1,
+            0,
+            1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            -1,
+            1,
+            -1,
+            0,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            2,
+            -1
+          ],
+          "digest": "cb0498e74e9b5baf14bbd90a999f02d20077fd876e980ca235912641d85ead6a",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.16666666666666666,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                1,
+                5
+              ],
+              "psa": [
+                1,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 21,
+            "pet": 0.0,
+            "psa": 0.03571428571428571
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 21,
+              "stop": 12
+            },
+            "http_200": 33,
+            "output": 1220,
+            "prompt": 12230,
+            "seconds": 21.624
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            -1,
+            -1,
+            1,
+            0,
+            -1,
+            0,
+            -1,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            2,
+            -1
+          ],
+          "digest": "ab39e320b13c22e0690ee820ab24cd94f041c4dd59e92558f5adb3cd6d00d250",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.0,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                3,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 18,
+            "pet": 0.0,
+            "psa": 0.10714285714285714
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 18,
+              "stop": 15
+            },
+            "http_200": 33,
+            "output": 1124,
+            "prompt": 12230,
+            "seconds": 21.336
+          }
+        }
+      },
+      "update_flag_and_text": {
+        "None/None": 10,
+        "True/True": 5
+      }
+    },
+    "signal_gradient7": {
+      "changes": 2,
+      "editor": {
+        "attempts": 14,
+        "complete_usage": 12,
+        "finish": {
+          "None": 2,
+          "length": 4,
+          "tool_calls": 8
+        },
+        "http_200": 12,
+        "output": 3959,
+        "prompt": 15673,
+        "seconds": 57.144
+      },
+      "editor_errors": {
+        "OpenAIInvalidRequestError": 2
+      },
+      "editor_windows": 4,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 9,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0
+          ],
+          "digest": "a6f4f2e446843b87d190820127c10781aa072a0aaaac01c927c936961d38d154",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 0,
+            "pet": 0.2,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 565,
+            "prompt": 8087,
+            "seconds": 13.06
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            0,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1
+          ],
+          "digest": "3c08dd7684d92003de5d59de66f2fd61b93a73b0bf372623aac8095031d76aad",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                1,
+                5
+              ],
+              "psa": [
+                9,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.32142857142857145
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 634,
+            "prompt": 8087,
+            "seconds": 14.214
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "signal_metaprompt7": {
+      "changes": 0,
+      "editor": {
+        "attempts": 20,
+        "complete_usage": 20,
+        "finish": {
+          "length": 8,
+          "tool_calls": 12
+        },
+        "http_200": 20,
+        "output": 6367,
+        "prompt": 27082,
+        "seconds": 92.211
+      },
+      "editor_errors": {
+        "IndexError": 4
+      },
+      "editor_windows": 4,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 13,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "dfae60bfc148ed63f0f8b13ebaa3c67045e5708c1453972e4797b8ee6e9bacd5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 596,
+            "prompt": 6115,
+            "seconds": 14.54
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "fb79b86ce08c70206136804264fcb4187683f10a08ebbd0a5a0a1c043d6af30e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 641,
+            "prompt": 6115,
+            "seconds": 14.206
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "signal_plain7": {
+      "changes": 0,
+      "editor": {
+        "attempts": 4,
+        "complete_usage": 4,
+        "finish": {
+          "length": 4
+        },
+        "http_200": 4,
+        "output": 2048,
+        "prompt": 1311,
+        "seconds": 27.097
+      },
+      "editor_errors": {
+        "LengthFinishReasonError": 4
+      },
+      "editor_windows": 4,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 13,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            1,
+            -1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "dfae60bfc148ed63f0f8b13ebaa3c67045e5708c1453972e4797b8ee6e9bacd5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                10,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.35714285714285715
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 596,
+            "prompt": 6115,
+            "seconds": 14.54
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "fb79b86ce08c70206136804264fcb4187683f10a08ebbd0a5a0a1c043d6af30e",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.2
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                11,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 2,
+            "pet": 0.0,
+            "psa": 0.39285714285714285
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 2,
+              "stop": 31
+            },
+            "http_200": 33,
+            "output": 641,
+            "prompt": 6115,
+            "seconds": 14.206
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    },
+    "signal_prompt_memory7": {
+      "changes": 1,
+      "editor": {
+        "attempts": 4,
+        "complete_usage": 4,
+        "finish": {
+          "length": 3,
+          "stop": 1
+        },
+        "http_200": 4,
+        "output": 1868,
+        "prompt": 2030,
+        "seconds": 24.751
+      },
+      "editor_errors": {
+        "LengthFinishReasonError": 3
+      },
+      "editor_windows": 4,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 10,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            0
+          ],
+          "digest": "c52b1b2784261d06ee758c51cca582ea741bff3b33fc85393ce0bd8112ad65e7",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.5
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                1,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                15,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.2,
+            "psa": 0.5357142857142857
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 581,
+            "prompt": 9122,
+            "seconds": 13.165
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            2,
+            1
+          ],
+          "digest": "7556065e940d2c20fdd1f57c44d80c850e161ff2b600d3a0fd5b554b44a396e5",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.4
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 0,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "stop": 33
+            },
+            "http_200": 33,
+            "output": 559,
+            "prompt": 9122,
+            "seconds": 13.908
+          }
+        }
+      },
+      "update_flag_and_text": {
+        "None/None": 3,
+        "True/True": 1
+      }
+    },
+    "vote": {
+      "changes": 0,
+      "editor": {
+        "attempts": 0,
+        "complete_usage": 0,
+        "finish": {},
+        "http_200": 0,
+        "output": 0,
+        "prompt": 0,
+        "seconds": 0.0
+      },
+      "editor_errors": {},
+      "editor_windows": 0,
+      "extraction": {
+        "attempts": 99,
+        "complete_usage": 99,
+        "finish": {
+          "stop": 99
+        },
+        "http_200": 99,
+        "output": 8077,
+        "prompt": 71590,
+        "seconds": 159.078
+      },
+      "order_sensitive": 15,
+      "outcomes": {
+        "forward": {
+          "choices": [
+            2,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "digest": "8abc960aef2a0e53cfcbdedf709f4db40a6e474c186f760743ce10721e6ffc63",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.3333333333333333,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                0,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                13,
+                28
+              ]
+            },
+            "cs": 0.0,
+            "invalid": 1,
+            "pet": 0.0,
+            "psa": 0.4642857142857143
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 1,
+              "stop": 32
+            },
+            "http_200": 33,
+            "output": 710,
+            "prompt": 7273,
+            "seconds": 15.66
+          }
+        },
+        "reverse": {
+          "choices": [
+            2,
+            1,
+            -1,
+            1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            -1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1
+          ],
+          "digest": "a3e8c103eafa629725495dae21d350934763b894b94986a4f30ce016026f154f",
+          "metrics": {
+            "auxiliary": {
+              "e3_cellwise": 0.5,
+              "e4_cellwise": 0.3
+            },
+            "counts": {
+              "cs": [
+                1,
+                3
+              ],
+              "pet": [
+                0,
+                5
+              ],
+              "pre": [
+                2,
+                5
+              ],
+              "psa": [
+                12,
+                28
+              ]
+            },
+            "cs": 0.3333333333333333,
+            "invalid": 3,
+            "pet": 0.0,
+            "psa": 0.42857142857142855
+          },
+          "reader": {
+            "attempts": 33,
+            "complete_usage": 33,
+            "finish": {
+              "length": 3,
+              "stop": 30
+            },
+            "http_200": 33,
+            "output": 751,
+            "prompt": 7273,
+            "seconds": 15.563
+          }
+        }
+      },
+      "update_flag_and_text": {}
+    }
+  },
+  "archive": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+  "distinct_http_for_selected": {
+    "attempts": 1314,
+    "complete_usage": 1301,
+    "finish": {
+      "None": 13,
+      "length": 329,
+      "stop": 885,
+      "tool_calls": 87
+    },
+    "http_200": 1301,
+    "output": 186478,
+    "prompt": 1102605,
+    "seconds": 3010.103
+  },
+  "facts": 60,
+  "reasons": {
+    "eligible": 4,
+    "invalid_setting": 13,
+    "temporary": 43,
+    "unclear": 3,
+    "unmatched": 18,
+    "unverified": 18
+  },
+  "run": {
+    "archive": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+    "cap": "cap",
+    "code": {
+      "examples/emotional-companion/core/credit.py": "3446cb8b88641fad9b8339ac73496f5c37f6dc27d049cc568c1fbaa0228b654f",
+      "experiments/procedure_b5/policy.py": "f1873880c45b1708aa9627e86ed95185cfb6c11f3828c9656659c455143fd3fd",
+      "experiments/procedure_b5/upstream/gates.py": "bd74674aa573d7c2c9d4f3562b0f5cfb29a3d820db2a09d010289079259ad0bc",
+      "experiments/procedure_public/baselines.py": "f779578d20bd86b4c7f203cdea4417d3283685c6d1ea6f6b9a288b9c552e3ade",
+      "experiments/procedure_public/mempabench.py": "e24494fcb4a90e2f29f7bec35b0a7074650c2440dc832a90345478f5ce95d5b6",
+      "experiments/procedure_replay/interface.py": "c0e084a8a9be1018f73d90780fb13786924d54b1ccfb0acca148be5797e77545",
+      "experiments/procedure_replay/replay.py": "c38ad746b6c78a311dc7ce294078ed889b03938e11869f593d517608cc8a1902"
+    },
+    "condition": "deepseek_deepseek-v4-flash/nanobot_file_memory",
+    "ctx": 12288,
+    "harness": "7673b23096d818a27044a47e26844199a14028b5a11258ed9a84a27341a953c4",
+    "langmem_commit": "103dbd0c9e11eefd652e792bd4597aece8de2456",
+    "langmem_sources": "545495f5d02a283e3ea7c8c40102565a646969a97ab79e527369b0f765e2ad82",
+    "messages": 864,
+    "model": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "orders": [
+      "forward",
+      "reverse"
+    ],
+    "original_chars": 434109,
+    "output": 512,
+    "packages": {
+      "httpx": "0.28.1",
+      "langchain": "1.4.0",
+      "langchain-core": "1.6.1",
+      "langchain-openai": "1.6.0",
+      "langgraph": "1.2.18",
+      "langmem": "0.0.30",
+      "langsmith": "0.12.1",
+      "numpy": "2.5.5",
+      "openai": "3.8.0",
+      "pydantic": "2.13.5",
+      "scipy": "1.18.1",
+      "trustcall": "0.0.39"
+    },
+    "probe_sha": "48dd01bf686eac3a28f0c566ec79adda64c088d9fe764731967cdebaae47227e",
+    "python": "3.12.10",
+    "raw": "8512718161b8d7119221ee537a66efcebc15fb7c",
+    "seed": 1729,
+    "server": "7398415776427543d9c123a8473f20890f310d72cf6cc7500cf54266c6558ff6",
+    "server_config": "4dab2233f9942ad44c72115118c21e6a02532ec1d3f64d7cac984b846705b1db",
+    "sessions": 99,
+    "temp": 0.0,
+    "view_chars": 175347,
+    "visible": "8914c5e7ec334e0c826a65d571924e90b6c1407f40e0344b1499c7f7de5bd40a"
+  },
+  "scorer_sha256": "9d0072e8f49a71638c6bc71b0bc8b239feeb2c1c8a70f2b56ca2ab4838ae45f4",
+  "setting": "local model, synthetic public archive, fixed off-policy replay"
+}

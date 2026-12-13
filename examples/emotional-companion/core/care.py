@@ -53,14 +53,32 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
 
 def retire_task(db: sqlite3.Connection, state: AgentState) -> None:
     """An explicit cancellation/completion silences the matching future check-in."""
-    if not re.search(r"取消|考完|面试完|已经结束|不要再提|别再提|不要再问|别再问|改到|推迟|延期", state.user_input):
+    from .support import _direct_clauses
+
+    direct, routines = _direct_clauses(state.user_input)
+    direct.extend(c for c in routines if re.match(r"^(?:我)?(?:以后|今后)", c))
+    retired = []
+    for clause in direct:
+        if re.search(r"吗|是否|可能|也许|听说|据说|[？?]", clause):
+            continue
+        change = re.search(r"取消|考完|面试完|已经结束|改到|推迟|延期", clause)
+        stop = re.search(r"(?:不要|别)再(?:提(?!问|建议)|问)", clause)
+        if change and not re.search(r"(?:没|未|不|并非|别|差点|考虑|打算|计划|准备).{0,6}$",
+                                    clause[:change.start()]):
+            retired.append(clause)
+        elif stop and not re.search(r"先|暂时|今天|本次|这次|这轮|现在|这会", clause[:stop.start()]):
+            retired.append(clause)
+    if not retired:
         return
     rows = db.execute("""SELECT t.key,f.value FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
                          WHERE t.user_id=? AND t.delivered_turn IS NULL AND t.cancelled=0""", (state.user_id,)).fetchall()
+    # The activity must be named in the operative clause. A lone pending task
+    # does not make "别再提住址" a cancellation of an unrelated appointment.
     matches = [(key, value) for key, value in rows if any(
-        word in value and word in state.user_input for word in ("考", "面试", "答辩", "比赛", "汇报", "演出", "开会", "作业")
+        word in value and word in clause for clause in retired
+        for word in ("考", "面试", "答辩", "比赛", "汇报", "演出", "开会", "作业")
     )]
-    if not matches and re.search(r"别再提|别再问|不要再提|不要再问", state.user_input) and len(rows) == 1:
+    if not matches and len(rows) == 1 and any(re.search(r"这(?:个|项)待办", c) for c in retired):
         matches = rows
     if len(matches) == 1:
         db.execute("UPDATE companion_tasks SET cancelled=1 WHERE user_id=? AND key=?",

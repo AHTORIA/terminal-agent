@@ -13,7 +13,7 @@ import numpy as np
 
 from data import HERE, ROOT, WORK, goals, require
 from goals import text_risk
-from run import compact, compare, source_receipts
+from run import compact, compare, source_receipts, expected
 
 
 def train_only_threshold(train):
@@ -85,7 +85,7 @@ if __name__ == "__main__":
     encoded = (json.dumps(out, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     stamp = hashlib.sha256(encoded).hexdigest()
     if args.verify:
-        compare(json.loads((HERE / "risk.json").read_text("utf8")), out)
+        compare(expected("risk"), out)
         print("verified post-hoc sensitivity")
     if args.save:
         dest = WORK / f"risk-{stamp[:12]}.json"

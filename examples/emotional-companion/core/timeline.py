@@ -36,7 +36,6 @@ FEELING = re.compile(r"紧张|焦虑|开心|委屈|难过|烦[躁恼]|不安|安
                      r"压力|高兴|沮丧|期待|害怕|平静|生气|失落|心情|情绪|感受|感觉|担心|自豪|慌|疲惫|孤单|孤独|失望")
 DURABLE = re.compile(r"以后|今后|一直|每次|希望你|喜欢|通常|平常|平时|默认|习惯|总是")
 MOMENT = re.compile(r"此刻|今天|刚才|现在|这一?次|这轮|暂时|这会儿")
-BOUNDARY = re.compile(r"先不聊|不想聊|别(?:再)?提|不要(?:再)?提|先放一放|别问|不想再说")
 QUESTION = re.compile(r"什么|怎么|怎样|如何|谁|哪里|哪儿|哪个|多少|几[月日号点次]|记得|何时|为何|吗[？?]?$|[？?]")
 NONFACT = re.compile(r"如果|假如|假设|要是|倘若|比如说|举例|也许|不确定|据说|听说|可能会|说不定|"
                       r"(?:她|他|对方|同学|同事|室友|朋友|老师)(?:曾|跟我|对我)?(?:说|问|写)|[“「].*?[”」].*?这句")
@@ -218,7 +217,7 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     scope = ablate != "scope"
     asked = set(titles)
     support = bool(FEELING.search(text) or SUPPORT.search(text)) and not query
-    if BOUNDARY.search(text):
+    if purpose.current_request(text) == "pause":
         return [m for m in initial if m.key == "reply_length"]
     fields = "key,value,source_turn_id,recorded_on,event_on,kind,status,owner,id"
     columns = "SELECT " + fields + " FROM memory_events WHERE user_id=? AND source_turn_id<>?"

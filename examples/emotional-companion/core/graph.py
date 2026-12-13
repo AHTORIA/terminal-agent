@@ -217,6 +217,13 @@ def _reply_context(state: AgentState, history: list[dict[str, str]], *, reduced=
     return payload
 
 
+def _venue_target(state: AgentState, payload: dict[str, object], *, reduced: bool) -> str | None:
+    """Both stages must use the same history scope before constructing any evidence channel."""
+    if reduced or "required_reply" in payload:
+        return None
+    return venue_question(state.user_input)
+
+
 _CURRENT_PROMPT = """直接给用户写一段短而自然的中文回复。此刻只回应 user_input。
 先留意用户想怎么聊。用第二人称回应一个具体细节，不能把对方的经历说成自己的经历。
 没有听到的感受、动机和后果留给对方自己说。即使是用问句，也不要替对方猜测。
@@ -249,7 +256,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
             # Do not pass an unsupported psychological interpretation from the internal plan to the writer.
             payload.pop("plan", None)
         prompt += "\n" + support.GUIDE[strategy]
-    title = venue_question(state.user_input) if "required_reply" not in payload else None
+    title = _venue_target(state, payload, reduced=reduced)
     if state.care_task:
         payload.pop("care_task", None)
         prompt += "\n只用一句不带问题的简短回应。程序随后会附上基于待办原话的关怀问题。"
@@ -275,7 +282,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         items = recall_records(state)
         if title:
             # A different title, a style preference or assistant history cannot answer this query.
-            items = [row for row in items if title in row.value]
+            items = [row for row in items if row.key != "reply_length" and title in row.value]
         draft = answer_from_records(runtime.context.model, state, items, prompt)
         return {"draft_response": draft, "draft_count": state.draft_count + 1}
 
@@ -353,7 +360,7 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     reduced = purpose.isolated(state.user_input, runtime.context.ablate)
     payload = _reply_context(state, history, reduced=reduced)
     payload["draft_response"] = state.draft_response
-    title = venue_question(state.user_input) if "required_reply" not in payload else None
+    title = _venue_target(state, payload, reduced=reduced)
     evidence_rows = records(state)
     if state.stored_turn:
         verify_snapshot(runtime.context.memory_db, state, evidence_rows)

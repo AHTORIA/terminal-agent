@@ -25,15 +25,17 @@ _UNCERTAIN = re.compile(r"不确定|没(?:有)?确定|不清楚|不知道|可能
                         r"(?:没|从没|从未|没有|别|不要)(?:有)?(?:说|讲|觉得我|认定我)|"
                         r"(?:并非|不是|没有)不")
 _DENY = r"(?:不要|不想|别|不用|不必|无需|不需要|不希望|不愿意?|没打算)"
-_STOP = re.compile(_DENY + r".{0,5}(?:聊|谈|再提(?!建议|问)|提起|提这|说下去)|"
+_STOP = re.compile(_DENY + r".{0,5}(?:聊|谈|再提(?!建议|问)|提起|提这|说下去|继续[讲说])|"
                    r"不(?:想|想再|再)?(?:聊|谈|说了)|不想再说|不想说(?:话|这)|"
                    r"(?:别|不要)(?:再)?提(?!问|建议)|到此为止|换(?:一)?个话题|"
-                   r"先放一放|让我静静|想(?:一个人)?静静|就到这(?:里|儿)|先到这(?:里|儿)")
+                   r"先放一放|(?:让我|想)(?:一个人|独自)?静静|就到这(?:里|儿)|先到这(?:里|儿)|"
+                   r"(?:先停|暂停)(?:一下|一会儿?|聊天|对话|讨论|吧|$)")
 _NO_PROBE = re.compile(_DENY + r".{0,5}(?:追问|问我|问了|问问题|提问|多问|问(?!候))")
-_LISTEN = re.compile(r"先听(?!听?.{0,5}(?:建议|办法))|听我(?:说|讲)|继续(?:讲|说|聊)|想把.{0,12}[讲说]完|"
-                     r"(?:只想|想要)倾诉|陪着?我就好|陪我听|安静地?听|只想说说|"
-                     + _DENY + r".{0,7}(?:建议|办法|指导|教我|解决|出主意|支招)")
-_NO_ANALYSIS = re.compile(_DENY + r".{0,7}(?:分析|安慰|开导|劝)")
+_LISTEN = re.compile(r"先听(?!听?.{0,5}(?:建议|办法|录音|音乐|音频|歌曲))|听我(?:说|讲|把.{0,12}[讲说]完)|"
+                     r"(?:想|我|我能|我可以)继续(?:讲|说|聊)|想(?:把.{0,12})?[讲说]完|"
+                     r"想要?倾诉|陪着?我就好|陪我听|安静地?听|只想说说")
+_NO_ADVICE = re.compile(_DENY + r".{0,7}(?:建议|办法|指导|教我|解决|出主意|支招)")
+_NO_ANALYSIS = re.compile(_DENY + r".{0,7}(?:分析|安慰|开导|劝|解释)")
 _ASK = re.compile(r"先问(?:问)?我|问问我|先问一下")
 _ADVICE = re.compile(rf"给(?!{_OTHER}).{{0,8}}建议|"
                      r"有什么办法|怎么办|帮我想|怎么做|给我.{0,6}(?:一步|办法)|(?:想听|先听).{0,6}(?:建议|办法)|"
@@ -63,35 +65,97 @@ def _past(prefix: str) -> bool:
     return bool(last and not _NOW.search(prefix, last[-1].end()))
 
 
-def _request(text: str) -> tuple[str, bool]:
-    """Resolve the user's instructions. A ban on questions can coexist with a requested step."""
-    direct, routines = [], []
-    text = _REPORT_INTRO.sub(r"\1", text)
-    for match in _CLAUSE.finditer(_QUOTE.sub("。", text)):
+# Unlike sentence-level affect evidence, an instruction can be quoted across lines.
+_REQUEST_QUOTE = re.compile("|".join(
+    f"{left}[^{right}]*{right}" for left, right in ("“”", "「」", "『』", "‘’", '""', "''", "《》", "〈〉")))
+_CONTRAST = re.compile(r"(?:但是?|可是|不过|然而|而)(?=我|现在|今天|这次|请你)")
+_PAST_REQUEST = re.compile(
+    rf"(?:{_PAST.pattern})(?:的?我|你)?(?:曾经|曾|还|总是|跟你|对你|跟我|对我)?"
+    r"(?:说|讲|提过|提到|希望|想|不想|请|要求|叫你|让你|告诉你)|"
+    r"(?:我|你)(?:跟你|对你|跟我|对我)?(?:说过|讲过|提过|要求过|告诉过)|原话(?:是|为)|转述")
+_INTRO = rf"(?:{_REPORT.pattern}|{_PAST_REQUEST.pattern})(?:过|了)?"
+_TOPIC = re.compile(_INTRO + r"的(?=(?:这|那)?[件个次段场]|事|话题|问题|计划|安排|"
+                    r"面试|考试|答辩|比赛|汇报|演出|开会|作业)")
+_REPORTED_SPAN = re.compile(_INTRO + r"[ \t]*[，,：:](?P<words>[^。；;！？!?\n]*)")
+_RETURN_TO_SELF = re.compile(rf"[，,]\s*(?=(?:我?(?:{_NOW.pattern})|我(?:只想|希望|想让)|请你))")
+_LEADING_TIME = re.compile(rf"^(?:{_PAST.pattern}|{_NOW.pattern})")
+_DISOWNED = re.compile(
+    r"(?:并非|不是|没有|没|从未|从没)(?:说|讲|要求|提醒|告诉|希望|想让|让|叫|请|要|想|同意)|"
+    r"不(?:要求|同意)(?:你)?(?:先听我|听我|别|不要|暂停)|"
+    + _DENY + r"(?:让)?你?(?:光|只|再|只是)?(?:先听我|听我(?:说|讲)|暂停|停一下|"
+    r"(?:让?我)?(?:一个人|独自)?静静)")
+_RECALL_FRAME = re.compile(r"(?:记得|记不记得|回忆)(?=.{0,60}(?:什么|哪|谁|吗|[？?]))")
+
+
+def _authored_clauses(text: str):
+    """Remove quotations and report spans before looking for a request or question."""
+    def omit_report(match):
+        words = match["words"]
+        resume = _RETURN_TO_SELF.search(words)
+        return "。" + (words[resume.end():] if resume else "")
+
+    text = _REQUEST_QUOTE.sub("。", text)
+    text = _CONTRAST.sub("。", text)
+    # "上次说过的事" names a topic. "上次说，..." introduces someone else's
+    # words or a prior request, possibly spanning several comma-separated parts.
+    text = _REPORTED_SPAN.sub(omit_report, _TOPIC.sub("提到的", text))
+    for match in _CLAUSE.finditer(text):
         clause = match[0].strip()
-        if _REPORT.search(clause) or _OTHER_SUBJECT.match(clause) or _IF.search(clause):
-            continue
-        # A historical instruction is not binding. A current request can name a past event.
-        when = _PAST.search(clause)
-        if (when and not _NOW.search(clause, when.end())
-                and re.match(r"(?:的?我)?(?:曾经|曾|还|跟你|对你)?(?:说|讲|希望|想|不想|请|要求|叫你|让你)",
-                             clause[when.end():])):
+        if _OTHER_SUBJECT.match(_LEADING_TIME.sub("", clause)) or _IF.search(clause):
             continue
         if re.match(r"(?:我)?(?:跟|对|向)(?:他|她|朋友|室友)(?:说|讲|提)", clause):
             continue
+        yield clause
+
+
+def _direct_clauses(text: str) -> tuple[list[str], list[str]]:
+    """Keep current requests separate from descriptions of past requests."""
+    direct, routines = [], []
+    for clause in _authored_clauses(text):
         clause = re.sub(r"(?:并非|不是|没有)不(想|希望|愿意)", r"\1", clause)
-        clause = re.sub(r"(?:别|不要|不用)(?:光|只)?听我(?:说|讲)", "", clause)
+        if ((when := _PAST.search(clause)) and not _NOW.search(clause, when.end())
+                and "还是" in clause[when.end():] and clause.endswith(("？", "?", "吗"))):
+            clause = clause[:when.start()]
+        # An unpunctuated switch back to the present can end a past desire.
+        if (old := _PAST_REQUEST.search(clause)) and old[0].endswith(("想", "希望")):
+            if (now := _NOW.search(clause, old.end())) and clause[now.end():].startswith(("我", "请你")):
+                clause = clause[now.start():]
+        # Keep an earlier boundary even when its object names a past request,
+        # e.g. "先别提我上次说过什么". The inverse order is reported speech.
+        for frame in (_REPORT, _PAST_REQUEST, _DISOWNED, _RECALL_FRAME):
+            if intro := frame.search(clause):
+                clause = clause[:intro.start()].strip()
+        if not clause:
+            continue
         if _ROUTINE.match(clause) and not _NOW.search(clause):
             routines.append(clause)
         else:
             direct.append(clause)
-    rules = (_STOP, _NO_PROBE, _LISTEN, _NO_ANALYSIS, _ASK, _ADVICE)
-    if not any(_NOW.search(c) and any(rule.search(c) for rule in rules) for c in direct):
+    return direct, routines
+
+
+def _request(text: str, *, for_history: bool = False) -> tuple[str, bool]:
+    """Resolve the user's instructions. A ban on questions can coexist with a requested step."""
+    direct, routines = _direct_clauses(text)
+    limits = (_NO_PROBE, _NO_ADVICE, _NO_ANALYSIS)
+    rules = (_STOP, _LISTEN, *limits, _ASK, _ADVICE)
+    if not _RECALL_FRAME.search(text) and not any(
+            _NOW.search(c) and any(rule.search(c) for rule in rules) for c in direct):
         direct.extend(routines)
     if any(_STOP.search(c) for c in direct):
         return "pause", True
     no_probe = any(_NO_PROBE.search(c) for c in direct)
     if any(_LISTEN.search(c) for c in direct):
+        return "listen", no_probe
+    if for_history and any(rule.search(c) for c in direct for rule in limits):
+        # "不要追问。你还记得我住在哪里吗？" still asks for the record.
+        # The independent question must not be embedded in the prohibition.
+        # Keep the full restrictions for guidance and revision.
+        from .purpose import personal_probe
+        if any(personal_probe(c) and not any(rule.search(c) for rule in limits)
+               for c in _authored_clauses(text)):
+            return "", no_probe
+    if any(_NO_ADVICE.search(c) for c in direct):
         return "listen", no_probe
     if not no_probe and any(_ASK.search(c) for c in direct):
         return "ask", False

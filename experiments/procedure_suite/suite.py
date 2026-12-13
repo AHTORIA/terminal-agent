@@ -83,7 +83,8 @@ def binaries(pairs, server):
     return paths, {k: file_sha(v) for k, v in paths.items()}, file_sha(server)
 
 
-def protocol(actors, models, server, seeds, orders, output, profiles):
+def protocol(actors, models, server, seeds, orders, output, profiles,
+             observer="classic", reader="legacy"):
     """No archive access. Generate the original --freeze schema plus the exact study matrix."""
     for seq, name in ((actors, "actor"), (seeds, "seed"), (orders, "order"),
                       (list(models.values()), "model fingerprint")):
@@ -98,7 +99,8 @@ def protocol(actors, models, server, seeds, orders, output, profiles):
     # Replay computes the shared code and environment identity. Replace only the two
     # binary fingerprints, which are independently measured at freeze and command generation.
     common = rp.identity(SimpleNamespace(actor=actors[0], model=Path(__file__), server=Path(__file__),
-                                         orders=orders, output=output, seed=seeds[0], budget="cap"))
+                                         orders=orders, output=output, seed=seeds[0], budget="cap",
+                                         observer=observer,reader=reader))
     common.pop("archive")
     allowed, union = [], []
     for p in profiles:
@@ -111,7 +113,7 @@ def protocol(actors, models, server, seeds, orders, output, profiles):
             allowed.append(dict(common, server=server, model=models[p["model"]], cap=p["budget"], seed=seed))
     files = [Path(__file__), Path(audit.__file__), EXP/"procedure_replay/first_message.py",
              EXP/"procedure/verify_source.py", EXP/"procedure_b5/__init__.py"]
-    return dict(format="R14P-1", actors=actors, archives={a: mp.HASHES[a] for a in actors},
+    return dict(format="R14P-2", observer=observer, reader=reader, actors=actors, archives={a: mp.HASHES[a] for a in actors},
                 models=models, server=server, seeds=seeds, orders=orders, output=output,
                 profiles=profiles, allowed=allowed, arms=union,
                 controls={p.relative_to(EXP).as_posix(): file_sha(p) for p in files})
@@ -120,7 +122,7 @@ def protocol(actors, models, server, seeds, orders, output, profiles):
 def verified_plan(path, sha):
     plan = read(path, sha)
     expected = protocol(*(plan[k] for k in ("actors", "models", "server", "seeds", "orders",
-                                            "output", "profiles")))
+                                            "output", "profiles", "observer", "reader")))
     require(digest(plan) == digest(expected), "Registered source, environment or plan mismatch")
     return plan
 
@@ -161,7 +163,7 @@ def commands(plan, args):
                "--root", args.root.resolve(), "--out", args.runs.resolve()/job.key, "--actor", job.actor,
                "--server", args.server.resolve(), "--model", paths[job.model], "--seed", job.ident["seed"],
                "--output", plan["output"], "--budget", job.ident["cap"], "--orders", *plan["orders"],
-               "--arms", *arms]
+               "--observer", plan["observer"], "--reader", plan["reader"], "--arms", *arms]
         if job.actor != "user_a":
             cmd.append("--release")
         if args.resume:
@@ -238,12 +240,13 @@ def account(folder, job, raw, probes, files):
             require(r["value"] is None and isinstance(r["error"], str) and r["error"], "Inconsistent failure")
         if stage != "edit":
             require(r["cap"] == 1 and len(r["http"]) <= 1, "Exceeded single-call allowance")
-        limit = {"read": 48, "extract": 256, "edit": job.ident["output"]}[stage]
+        limit = {"read": job.ident["read_limit"], "extract": 256, "edit": job.ident["output"]}[stage]
         for c in r["http"]:
             require(c["stage"] == stage and hash_ok(c["body"]) and hash_ok(c["prompt_digest"]),
                     "Transport identity mismatch")
             for k in ("input", "output"):
                 require(c.get(k) is None or (type(c[k]) is int and c[k] >= 0), "Invalid token count")
+            require(c.get("output_limit")==limit, "Transport limit differs from registration")
             require((c.get("output") or 0) <= limit, "Output token limit exceeded")
             require(math.isfinite(c.get("ms", 0)) and c.get("ms", 0) >= 0, "Invalid latency")
         return r
@@ -404,6 +407,8 @@ def arguments():
             p.add_argument("--seeds", type=int, nargs="+", default=[1729])
             p.add_argument("--orders", nargs="+", choices=obs.ORDERS, default=list(obs.ORDERS))
             p.add_argument("--output", type=int, default=512)
+            p.add_argument("--observer", choices=rp.focused.OBSERVERS, default="classic")
+            p.add_argument("--reader", choices=tuple(rp.focused.READERS), default="legacy")
             continue
         p.add_argument("--sha256", type=str.lower, required=True, help="Previously recorded SHA-256 of the plan file")
         p.add_argument("--runs", required=True, type=Path)
@@ -431,7 +436,8 @@ def main():
         for token in args.profile:
             label, budget, pattern = token.split(":", 2)
             profiles.append(dict(model=label, budget=budget, arms=methods(pattern)))
-        plan = protocol(args.actors, models, server, args.seeds, args.orders, args.output, profiles)
+        plan = protocol(args.actors, models, server, args.seeds, args.orders, args.output, profiles,
+                        args.observer, args.reader)
         write_once(args.plan, plan)
         print("plan", file_sha(args.plan), "jobs", sum(1 for _ in jobs(plan)))
         return

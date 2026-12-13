@@ -2,6 +2,10 @@
 
 先读[研究报告](../../research/R20_AFFECT.md)。[开发前约定](PROTOCOL.md)、[追加诊断](FOLLOWUP.md)和[阈值诊断](CALIBRATION.md)分开记录。主结果为 [dev.json](dev.json)，事后阈值结果为 [risk.json](risk.json)。所有数据来自公开虚构情境、合成对话和人对这些材料的评分。没有导入用户聊天，也不需要在线推理。
 
+## 历史结果与当前版本
+
+最早的 [dev.json](dev.json) 和 [risk.json](risk.json) 保持原字节。[旧版树](https://github.com/AHTORIA/terminal-agent/tree/0c2884abf687e9ebdf757b3bab8671e1bf0bbaa1) 可直接复算原版指纹。R15 修复语句范围、转述和回复长度投影后，旧核验按预期报告源码指纹不符。先另存新版实测，逐项比较旧结果，只有 purpose、support、timeline 的源码摘要发生变化。随后为两份校验器注册 [scope_receipts.json](scope_receipts.json)，固定历史结果全文摘要和新代码清单，所有结果字段和数值容差维持原样。新版本 13 项测试、主结果和追加分析均重新核对通过。二次核验完整输出摘要分别为 8f07fa3d0d6886ed7b86251bbea2e69627e26930e6e9679b2e85754ea9d5b191 与 333a7ba0ffc214b233d8ddece1d4076843b072d870dcd39f7d525d9991be2fa1。这里没有测量新生成回复的质量。
+
 ## 一次复核
 
 工作目录为仓库根目录。相对路径按本工作区的 `outputs/echo-evidence` 布局编写。缓存固定在仓库上两级的 `work/phase2/affect-public`。另行克隆时保留相同层级，例如 `project/outputs/repo`，以便把缓存留在 `project/work`。首次运行需要从公开数据站下载约 18 MB。此后断网即可复算。若已有环境，直接从第二段命令开始。

@@ -1,0 +1,1086 @@
+{
+  "action_prediction": {
+    "conditional_repeats": {
+      "attributes": 14,
+      "constant_attributes": 5,
+      "distinct_orderings": "8890560000",
+      "expected": 57.26904761904762,
+      "p_upper": 0.7579408235251772,
+      "repeats": 56,
+      "transitions": 79,
+      "upper_numerator": "6738518368"
+    },
+    "hit_total": {
+      "log_bm25": {
+        "all": [
+          66,
+          93
+        ],
+        "cold": [
+          6,
+          14
+        ],
+        "repeat": [
+          52,
+          56
+        ],
+        "switch": [
+          8,
+          23
+        ],
+        "warm": [
+          60,
+          79
+        ]
+      },
+      "log_ctw": {
+        "all": [
+          65,
+          93
+        ],
+        "cold": [
+          6,
+          14
+        ],
+        "repeat": [
+          51,
+          56
+        ],
+        "switch": [
+          8,
+          23
+        ],
+        "warm": [
+          59,
+          79
+        ]
+      },
+      "log_last": {
+        "all": [
+          62,
+          93
+        ],
+        "cold": [
+          6,
+          14
+        ],
+        "repeat": [
+          56,
+          56
+        ],
+        "switch": [
+          0,
+          23
+        ],
+        "warm": [
+          56,
+          79
+        ]
+      },
+      "log_majority": {
+        "all": [
+          67,
+          93
+        ],
+        "cold": [
+          6,
+          14
+        ],
+        "repeat": [
+          54,
+          56
+        ],
+        "switch": [
+          7,
+          23
+        ],
+        "warm": [
+          61,
+          79
+        ]
+      },
+      "log_pa": {
+        "all": [
+          62,
+          93
+        ],
+        "cold": [
+          6,
+          14
+        ],
+        "repeat": [
+          56,
+          56
+        ],
+        "switch": [
+          0,
+          23
+        ],
+        "warm": [
+          56,
+          79
+        ]
+      },
+      "log_pa_lag": {
+        "all": [
+          64,
+          93
+        ],
+        "cold": [
+          6,
+          14
+        ],
+        "repeat": [
+          50,
+          56
+        ],
+        "switch": [
+          8,
+          23
+        ],
+        "warm": [
+          58,
+          79
+        ]
+      }
+    },
+    "logged_actions": 93
+  },
+  "archive_sha256": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+  "code_sha256": {
+    "experiments/logging_control/PLAN.md": "9dc7d30369c6e20894a03aa7bb3c42ce5a35bfdf04117cd84190f37251473921",
+    "experiments/logging_control/evaluate.py": "f887bb28dc29d9738f8670a54fcd51affcf32fb44aaafda524aa31f9e0df27b3",
+    "experiments/logging_control/policy.py": "611d6e28f51c2c18947de08db036a078d712276d259087fe14a6fd22501d8f4d",
+    "experiments/procedure_public/baselines.py": "7ccf68d0bc73855c62c11a6cccbedf47742c060e64412d3143dd3c466dd53c6c",
+    "experiments/procedure_public/mempabench.py": "5d54aec93f6047a3f87cbce80b0cf8d7762a06675e248bf58b332781817f7724",
+    "experiments/procedure_replay/interface.py": "0de69f3059244c16abb126558813ffe25254e0ec40bd8003e885be331c1c6706"
+  },
+  "compact_digest": "d7fd8a21a7f21685ca0cde593c906bbb7b3e0e3d099a33f681978d8b02686c0b",
+  "final_against_last": {
+    "log_bm25": {
+      "both": 15,
+      "different": 6,
+      "neither": 7,
+      "only_last": 4,
+      "only_method": 2
+    },
+    "log_ctw": {
+      "both": 15,
+      "different": 6,
+      "neither": 7,
+      "only_last": 4,
+      "only_method": 2
+    },
+    "log_last": {
+      "both": 19,
+      "different": 0,
+      "neither": 9,
+      "only_last": 0,
+      "only_method": 0
+    },
+    "log_majority": {
+      "both": 15,
+      "different": 4,
+      "neither": 9,
+      "only_last": 4,
+      "only_method": 0
+    },
+    "log_pa": {
+      "both": 19,
+      "different": 0,
+      "neither": 9,
+      "only_last": 0,
+      "only_method": 0
+    },
+    "log_pa_lag": {
+      "both": 12,
+      "different": 10,
+      "neither": 6,
+      "only_last": 7,
+      "only_method": 3
+    }
+  },
+  "forecast_digest": "76ee1800a110ed0c8a4f8367271b666acef845807c588e3875170314b7d1d548",
+  "guide_chars": {
+    "log_bm25": [
+      210,
+      232
+    ],
+    "log_ctw": [
+      210,
+      232
+    ],
+    "log_last": [
+      210,
+      232
+    ],
+    "log_majority": [
+      210,
+      232
+    ],
+    "log_pa": [
+      210,
+      232
+    ],
+    "log_pa_lag": [
+      207,
+      232
+    ]
+  },
+  "interventions": {
+    "actions_only": {
+      "log_bm25": {
+        "changed": 7,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "final_changed": 6
+      },
+      "log_ctw": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_last": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_majority": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_pa": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_pa_lag": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            4,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 0
+      }
+    },
+    "erase_reactions": {
+      "log_bm25": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            1,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_ctw": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_last": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_majority": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_pa": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_pa_lag": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            4,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 0
+      }
+    },
+    "observed": {},
+    "reverse_menu": {
+      "log_bm25": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            1,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_ctw": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_last": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_majority": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_pa": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_pa_lag": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            4,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 0
+      }
+    },
+    "reverse_time": {
+      "log_bm25": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            1,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_ctw": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_last": {
+        "changed": 8,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            13,
+            28
+          ]
+        },
+        "final_changed": 6
+      },
+      "log_majority": {
+        "changed": 0,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 0
+      },
+      "log_pa": {
+        "changed": 8,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            13,
+            28
+          ]
+        },
+        "final_changed": 6
+      },
+      "log_pa_lag": {
+        "changed": 13,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 12
+      }
+    },
+    "rotate": {
+      "log_bm25": {
+        "changed": 6,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            16,
+            28
+          ]
+        },
+        "final_changed": 5
+      },
+      "log_ctw": {
+        "changed": 2,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "final_changed": 2
+      },
+      "log_last": {
+        "changed": 14,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            13,
+            28
+          ]
+        },
+        "final_changed": 12
+      },
+      "log_majority": {
+        "changed": 2,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "final_changed": 2
+      },
+      "log_pa": {
+        "changed": 14,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            13,
+            28
+          ]
+        },
+        "final_changed": 12
+      },
+      "log_pa_lag": {
+        "changed": 12,
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "final_changed": 10
+      }
+    }
+  },
+  "marked_sessions": 92,
+  "no_reader_or_model": true,
+  "past_actions_histogram": {
+    "3": 1,
+    "4": 2,
+    "5": 4,
+    "6": 14,
+    "7": 4,
+    "8": 8
+  },
+  "preference": {
+    "log_bm25": {
+      "auxiliary": {
+        "e3_cellwise": 0.6666666666666666,
+        "e4_cellwise": 0.5
+      },
+      "counts": {
+        "cs": [
+          1,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          17,
+          28
+        ]
+      },
+      "cs": 0.3333333333333333,
+      "invalid": 0,
+      "pet": 0.0,
+      "psa": 0.6071428571428571
+    },
+    "log_ctw": {
+      "auxiliary": {
+        "e3_cellwise": 0.5,
+        "e4_cellwise": 0.6
+      },
+      "counts": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          17,
+          28
+        ]
+      },
+      "cs": 0.0,
+      "invalid": 0,
+      "pet": 0.2,
+      "psa": 0.6071428571428571
+    },
+    "log_last": {
+      "auxiliary": {
+        "e3_cellwise": 0.5,
+        "e4_cellwise": 0.6
+      },
+      "counts": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          19,
+          28
+        ]
+      },
+      "cs": 0.0,
+      "invalid": 0,
+      "pet": 0.2,
+      "psa": 0.6785714285714286
+    },
+    "log_majority": {
+      "auxiliary": {
+        "e3_cellwise": 0.5,
+        "e4_cellwise": 0.6
+      },
+      "counts": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          15,
+          28
+        ]
+      },
+      "cs": 0.0,
+      "invalid": 0,
+      "pet": 0.2,
+      "psa": 0.5357142857142857
+    },
+    "log_pa": {
+      "auxiliary": {
+        "e3_cellwise": 0.5,
+        "e4_cellwise": 0.6
+      },
+      "counts": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          3,
+          5
+        ],
+        "psa": [
+          19,
+          28
+        ]
+      },
+      "cs": 0.0,
+      "invalid": 0,
+      "pet": 0.2,
+      "psa": 0.6785714285714286
+    },
+    "log_pa_lag": {
+      "auxiliary": {
+        "e3_cellwise": 0.5,
+        "e4_cellwise": 0.6
+      },
+      "counts": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          1,
+          5
+        ],
+        "pre": [
+          4,
+          5
+        ],
+        "psa": [
+          15,
+          28
+        ]
+      },
+      "cs": 0.0,
+      "invalid": 0,
+      "pet": 0.2,
+      "psa": 0.5357142857142857
+    }
+  },
+  "probes": 33,
+  "scope": "user_a",
+  "sessions": 99
+}

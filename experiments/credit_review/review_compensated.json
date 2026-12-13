@@ -1,0 +1,168 @@
+{
+  "cases": "constructed numeric inputs only",
+  "crossings": {
+    "denominator": 512,
+    "lookahead": {
+      "blocks": 41,
+      "min_heads": 28,
+      "terminal_tail": 0.013766577914793743,
+      "terminal_tail_fraction": "3784128123/274877906944",
+      "threshold": 80
+    },
+    "symmetric_9_step_crossings": [
+      14,
+      14,
+      28
+    ]
+  },
+  "exhaustive": {
+    "exact_paths": 34952,
+    "max_abs_log_wealth_error": 8.881784197001252e-16,
+    "max_abs_score_error": 3.0531133177191805e-16,
+    "prefix_budget_cases": 8288,
+    "prefix_parameter_cases": 2072
+  },
+  "long_tie": {
+    "days": 600,
+    "direction": null,
+    "exact_score": 0,
+    "measured_score": 0.0,
+    "naive_score": -1.0439427100550347e-12,
+    "tie_recognized": true
+  },
+  "rejected_inputs": 13,
+  "source_sha256_lf": "20a45fea96b0a88f7fff1800a73c99c4a642a91566f64eca1ab673e92fb46344",
+  "stress": [
+    {
+      "abs_log_error": 1.7763568394002505e-15,
+      "exact_rounded": 1.0,
+      "gain": 0.8,
+      "hazard": 1e-17,
+      "legacy_log_error": null,
+      "legacy_score": "math domain error",
+      "legacy_stage": "c7d46b9e",
+      "log_abs_below_1e_12": true,
+      "n": 19,
+      "score": 1.0
+    },
+    {
+      "abs_log_error": 3.552713678800501e-15,
+      "exact_rounded": 2.832490602229819e-10,
+      "gain": 0.8,
+      "hazard": 1e-08,
+      "legacy_log_error": 7.105427357601002e-15,
+      "legacy_score": -1.0052629284551529e-09,
+      "legacy_stage": "c7d46b9e",
+      "log_abs_below_1e_12": true,
+      "n": 24,
+      "score": 2.832490908488694e-10
+    },
+    {
+      "abs_log_error": 8.881784197001252e-16,
+      "exact_rounded": -9.46030690880182e-09,
+      "gain": 0.8,
+      "hazard": 1e-10,
+      "legacy_log_error": 7.105427357601002e-15,
+      "legacy_score": 5.951538373238911e-08,
+      "legacy_stage": "c7d46b9e",
+      "log_abs_below_1e_12": true,
+      "n": 26,
+      "score": -9.460302319297398e-09
+    },
+    {
+      "abs_log_error": 3.552713678800501e-15,
+      "exact_rounded": -1.0352020306179377e-08,
+      "gain": 0.8,
+      "hazard": 1e-12,
+      "legacy_log_error": 7.105427357601002e-15,
+      "legacy_score": 1.6421342014039642e-05,
+      "legacy_stage": "c7d46b9e",
+      "log_abs_below_1e_12": true,
+      "n": 28,
+      "score": -1.0352011359238134e-08
+    },
+    {
+      "abs_log_error": 1.7763568394002505e-15,
+      "exact_rounded": -9.831024432159495e-09,
+      "gain": 0.8,
+      "hazard": 1e-14,
+      "legacy_log_error": 5.329070518200751e-15,
+      "legacy_score": 0.00027952232165907165,
+      "legacy_stage": "c7d46b9e",
+      "log_abs_below_1e_12": true,
+      "n": 30,
+      "score": -9.83102704799066e-09
+    },
+    {
+      "abs_log_error": 1.7763568394002505e-15,
+      "exact_rounded": 2.1776309411217315e-08,
+      "gain": 0.8,
+      "hazard": 1e-16,
+      "legacy_log_error": 5.329070518200751e-15,
+      "legacy_score": -0.0027968332774577476,
+      "legacy_stage": "c7d46b9e",
+      "log_abs_below_1e_12": true,
+      "n": 30,
+      "score": 2.1776312308929843e-08
+    },
+    {
+      "abs_log_error": 1.7763568394002505e-15,
+      "exact_rounded": -2.217658806841623e-08,
+      "gain": 0.8,
+      "hazard": 1e-17,
+      "legacy_log_error": 5.329070518200751e-15,
+      "legacy_score": 0.004120606032313947,
+      "legacy_stage": "c7d46b9e",
+      "log_abs_below_1e_12": true,
+      "n": 30,
+      "score": -2.2176589897782147e-08
+    },
+    {
+      "abs_log_error": 0.0,
+      "exact_rounded": -2.0833335786811154e-10,
+      "gain": 0.999999995,
+      "hazard": 0.0,
+      "legacy_log_error": 3.33333360913457e-09,
+      "legacy_score": 2.0833337832648624e-10,
+      "legacy_stage": "750bd59f",
+      "log_abs_below_1e_12": true,
+      "n": 3,
+      "score": -2.083324346369153e-10
+    },
+    {
+      "abs_log_error": 0.0,
+      "exact_rounded": -0.003890591841585737,
+      "gain": 0.9999999999999999,
+      "hazard": 5e-324,
+      "legacy_log_error": 1.2505552149377763e-12,
+      "legacy_score": 0.0038614626032603314,
+      "legacy_stage": "3b3e34de",
+      "log_abs_below_1e_12": true,
+      "n": 41,
+      "score": -0.0038905918415054756
+    }
+  ],
+  "target": "examples/emotional-companion/core/credit_bounds.py",
+  "witness": {
+    "fractional": {
+      "arithmetic": {
+        "min_total_q_for_linear_condition": "8/9",
+        "q_per_day": 0.5,
+        "squared_factor": "41/125"
+      },
+      "geometric": {
+        "min_total_q_for_linear_condition": "8/7",
+        "q_per_day": 0.5,
+        "squared_factor": "533/625"
+      }
+    },
+    "min_positive_wealth": 1.4,
+    "minimum_score": 0.16,
+    "not_supermartingale": [
+      1.0,
+      0.19999999999999998,
+      0.36
+    ],
+    "reserve_final_wealth": "36/125"
+  }
+}

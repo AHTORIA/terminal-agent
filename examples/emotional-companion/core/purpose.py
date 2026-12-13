@@ -16,18 +16,20 @@ _ATTRIBUTE = re.compile(r"名字|昵称|称呼|目标|住址|住哪|住在|工�
 _FEELING_QUERY = re.compile(r"(?:什么|哪种|什么样的|怎样的)?(?:心情|感受|情绪|心态)|"
                             r"(?:当时|那次|那时|之前|第一次).{0,18}感觉(?:怎样|怎么样|如何)")
 _HELP = re.compile(r"帮我(?:想|选|写|翻译|做|整理|安排|解释|分析)|怎么办|该怎么|给.{0,5}建议|怎么做")
-_LISTEN = re.compile(r"听我|先听|想说完|想讲完|想继续说|想继续讲|想把.{0,12}[讲说]完|想倾诉|陪我听|"
-                     r"陪着?我就好|先别出主意|(?:先别|不想|不要|不用|别|不需要).{0,7}"
-                     r"(?:问|安慰|建议|办法|指导|分析|劝|追问|解释|解决|出主意|教我)")
 _MOOD = re.compile(r"疲惫|累了|难受|难过|失落|紧张|焦虑|开心|兴奋|失望|不安|开心|伤心|难受|"
                    r"失眠|生气|委屈|沮丧|崩溃|低落|担心|害怕|烦恼|压力|不开心|高兴|心情")
-_SCOPE_STOP = re.compile(r"先不聊|不想聊|别(?:再)?提|不要(?:再)?提|换个话题|先不谈|到此为止|不想再说")
 _SELF_CONTAINED = re.compile(r"翻译(?:成|为)|把[「“\"].{1,180}[」”\"](?:译|翻)|(?:帮我|请)计算[0-9０-９]")
 _FOLLOWS = re.compile(r"前面|刚才你|刚才说的|刚才提到|前面说的|上面|如前|那个|那件|那个人|从前|"
                       r"还记得|我们聊过|根据之前|接着上次|沿用|继续刚才|你说的|刚刚说|关于这件事")
 _THIRD_PERSON = re.compile(r"(?:他|她|别人|室友|朋友|老师|同事|同学)(?:跟我|对我|之前|刚才)?(?:说|问|写|告诉)|"
                            r"帮我分析|这句话|转述|原话|什么语气")
-_NUMERIC = re.compile(r"(?:不超过|至多|最多|少于|限制在|控制在|不多于)?\s*\d{1,5}\s*(?:个)?字(?:内|以内)?")
+_LIMIT = re.compile(r"(?:不超过|别超过|不要超过|至多|最多|少于|限制在|控制在|不多于)?"
+                    r"[0-9０-９]{1,5}个?字(?:以内|内)?|简短")
+_REPLY_PREFIX = re.compile(
+    r"(?:^|回复|答复|回答|回应|回话|回我|每条消息)"
+    r"(?:以后|今后|每次|平时|通常|请你?|希望你?|尽量|最好|都|只用|用|要|字数|长度|的|时|在|为|是|保持){0,7}$")
+_REPLY_SUFFIX = re.compile(r"^(?:$|左右|即可|就好|就行|为宜|为限|就够|就可以|一点|些|点|吧|"
+                           r"回复|答复|回答|回应|因为|以免|免得)")
 
 
 def personal_probe(text: str) -> bool:
@@ -54,20 +56,29 @@ def seeks_affect(text: str) -> bool:
                 and not re.search(r"怎么(?:缓解|改变|处理|面对|改善)|怎么办|如何(?:面对|调节|应对)", text))
 
 
+def current_request(text: str) -> str:
+    """Resolve history scope before reading memory, including independent recall."""
+    from .support import _request  # support imports timeline, which imports purpose
+    return _request(text, for_history=True)[0]
+
+
 def standalone(text: str) -> bool:
     """Conservative pre-plan route. Never ask a language model to decide which secrets it may see."""
+    # A different clause can mention another speaker or the very event being
+    # set aside. A direct boundary takes precedence over those lexical cues.
+    if current_request(text) in {"pause", "listen"}:
+        return True
     if _THIRD_PERSON.search(text):
         return False
-    if _SCOPE_STOP.search(text):
-        return True
     if personal_probe(text) or _FOLLOWS.search(text) or "《" in text:
         return False
     if _SELF_CONTAINED.search(text):
         return True
-    if _LISTEN.search(text):
-        return True
     if _MOOD.search(text) and not _HELP.search(text):
-        return bool(re.search(r"我|今天|现在|这会|这次|有点|刚刚|真[是的]|特别|好[累烦]", text))
+        from .support import _direct_clauses
+        clauses, _ = _direct_clauses(text)
+        return any(_MOOD.search(c) and re.search(r"我|今天|现在|这会|这次|有点|刚刚|真[是的]|特别|好[累烦]", c)
+                   for c in clauses)
     return False
 
 
@@ -82,12 +93,22 @@ def redact_history(text: str, ablate: str, *, writing=False) -> bool:
 
 
 def style_capsule(style_rows) -> str:
-    """Whitelist only a numeric length constraint. No identifiers, free text or labels."""
+    """Only project the reply constraint, not unrelated counts in its explanation."""
+    from .support import _authored_clauses
+
+    fallback = ""
     for row in style_rows:
         if row.key != "reply_length" or row.historical:
             continue
-        if found := _NUMERIC.search(row.value):
-            return found[0]
-        if "简短" in row.value:
-            return "简短"
-    return ""
+        for clause in _authored_clauses(row.value):
+            compact = re.sub(r"\s+", "", clause)
+            for match in _LIMIT.finditer(compact):
+                prefix = compact[:match.start()]
+                if (not _REPLY_PREFIX.search(prefix) or not _REPLY_SUFFIX.match(compact[match.end():])
+                        or re.search(r"(?:不要|不用|不必|取消|不再|并非|不是).{0,8}$", prefix)):
+                    continue
+                if match[0] == "简短":
+                    fallback = "简短"
+                else:
+                    return match[0]
+    return fallback

@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/"procedure")]
 from native import add_cli, aggregate, config, digest, file_sha, live, write_once
 import interface as obs
+import focused
 import mempabench as mp
 from langmem import create_prompt_optimizer
 
@@ -25,10 +26,16 @@ from interface import ARMS, CONTROLLED, KINDS, LEARN, ORDERS, TYPED, accepted, n
 
 
 def identity(args):
-    paths = [Path(__file__), Path(obs.__file__), Path(mp.__file__), obs.EXP/"procedure_public/baselines.py",
+    opts = focused.options(getattr(args,"observer","classic"),getattr(args,"reader","legacy"))
+    paths = [Path(__file__), Path(obs.__file__), Path(focused.__file__), Path(mp.__file__),
+             obs.EXP/"procedure_public/baselines.py",obs.EXP/"procedure_public/baseline_plan.json",
              obs.ROOT/"examples/emotional-companion/core/credit.py", obs.EXP/"procedure_b5/policy.py",
-             obs.EXP/"procedure_b5/upstream/gates.py"]
-    return dict(**config(args), raw=mp.REVISION, condition=mp.CONDITION,
+             obs.EXP/"procedure_b5/upstream/gates.py",Path(obs.logging_policy.__file__),
+             Path(obs.styles.__file__),Path(obs.styles.competitor.__file__),
+             obs.EXP/"implicit_control/upstream/value_driven.py",
+             obs.ROOT/"examples/emotional-companion/core/credit_bounds.py",
+             obs.ROOT/"examples/emotional-companion/core/disputed_style.py"]
+    return dict(**config(args), **opts, raw=mp.REVISION, condition=mp.CONDITION,
                 code={p.relative_to(obs.ROOT).as_posix():digest(p.read_text(encoding="utf8")) for p in paths},
                 cap=args.budget, orders=args.orders, archive=mp.HASHES[args.actor])
 
@@ -83,14 +90,14 @@ def structured(model, system, data, scheme, cap):
     return obs.decode(answer.content,scheme)
 
 
-def extract(chat, folder, views):
+def extract(chat, folder, views, observer="classic"):
     readings, calls = [], []
     for i,s in enumerate(views):
-        data = obs.render(s)
-        row = frozen_call(folder/"signals"/f"{i:03}.json",data,
-                          lambda model:structured(model,obs.EXTRACT,data,obs.EXTRACTION,256),chat,"extract",1)
+        key,system,data,fmt = focused.extract_call(s,observer)
+        row = frozen_call(folder/"signals"/f"{i:03}.json",key,
+                          lambda model:structured(model,system,data,fmt,256),chat,"extract",1)
         calls.extend(row["http"])
-        readings.append(obs.verify(s,row["value"]))
+        readings.append(focused.extract_reading(s,row["value"],observer))
         if (i+1)%10==0:
             print("extract",i+1,dict(Counter(r.reason for r in readings)),flush=True)
     write_once(folder/"verified.json",dict(readings=[asdict(r) for r in readings],usage=aggregate(calls)))
@@ -110,6 +117,8 @@ def read_guide(arm, q, views, readings, states):
     n = q.cutoff
     if n<=0 or n>len(views):
         raise ValueError("Missing visible prefix")
+    if arm in obs.logging_policy.ARMS:
+        return obs.logging_policy.guide(arm,q,views[:n])
     if arm=="none":
         return obs.BASE
     if arm=="fewshot":
@@ -149,12 +158,11 @@ def run_arm(args, chat, arm, views, probes, readings, extractor):
             guide = read_guide(arm,this,views,readings,states)
             if len(guide)>obs.MAX_GUIDE:
                 raise ValueError("Reader guide outside the common budget")
-            prompt,fmt = obs.reader_input(this,guide),obs.choose_schema(this)
-            signature = [obs.READER,prompt,fmt]
+            signature,system,prompt,fmt,limit = focused.choose_call(this,guide,getattr(args,"reader","legacy"))
             # Identical reader prompts within one user, model and run can reuse a
             # deterministic output. Logical and distinct HTTP totals are separate.
             row = frozen_call(args.out/"reads"/(digest(signature)+".json"),signature,
-                              lambda m:structured(m,obs.READER,prompt,fmt,48),chat,"read",1)
+                              lambda m:structured(m,system,prompt,fmt,limit),chat,"read",1)
             reader_http.extend(row["http"])
             if row["error"]:
                 failed.append([i,row["error"]])
@@ -178,6 +186,8 @@ def main():
     cli.add_argument("--release",action="store_true")
     cli.add_argument("--freeze",type=Path)
     cli.add_argument("--budget",choices=("cap","native"),default="cap")
+    cli.add_argument("--observer",choices=focused.OBSERVERS,default="classic")
+    cli.add_argument("--reader",choices=tuple(focused.READERS),default="legacy")
     cli.add_argument("--orders",choices=ORDERS,nargs="+",default=list(ORDERS))
     cli.add_argument("--arms",choices=(*ARMS,"extract"),nargs="+",required=True)
     args = cli.parse_args()
@@ -208,7 +218,7 @@ def main():
     with live(args.server,args.model,seed=args.seed,output=args.output) as chat:
         readings, extractor = (), []
         if any(needs_readings(a) or a=="extract" for a in args.arms):
-            readings,extractor = extract(chat,args.out,views)
+            readings,extractor = extract(chat,args.out,views,args.observer)
         for arm in args.arms:
             if arm!="extract":
                 run_arm(args,chat,arm,views,probes,readings,extractor)

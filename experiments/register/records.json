@@ -1,0 +1,2031 @@
+{
+  "schema": "echo.public-register.v1",
+  "reviewed": "2026-12-13T16:55:00+08:00",
+  "entries": [
+    {
+      "id": "validmem",
+      "stage": "external",
+      "rounds": [
+        "R02",
+        "R02C"
+      ],
+      "name": "ValidMem v1.1",
+      "material": "人工模板和官方缓存回答",
+      "source": [
+        "https://aclanthology.org/2026.emnlp-main.260/",
+        "https://github.com/zhoushuo119-creator/MemFSM/tree/4bf195721890f1a3d4e31a5631838963586cdb08/data/validmem"
+      ],
+      "version": "4bf1957",
+      "license": "CC BY 4.0",
+      "scale": "1,393 个记忆对象，466 题，更新 170、过期 196、混合 100",
+      "split": "可答 397，空金标 69。同题池追加竞争链压力条件",
+      "verified": "旧表记载曾复算官方存档回答。另测单来源或拒答，首组 332/466 对 283/466，差值区间跨零",
+      "limit": "额外元数据与噪声条件不同。R02C 属事后干预，不能算独立数据或原模型复跑",
+      "evidence": {
+        "research/EXPERIMENT_REGISTRY.md": {
+          "19": "8d4ca307b8d174e082d4f4d1cafbcc6db99301fc17c2b673d813780b193342d5",
+          "23": "5d59f4def27b65ee243ebf49b54924ccd9e9be9f0a37183a929771a5bda6fef9",
+          "27": "66d0f3819ac4710dc880b1d5c19f0b1344232ff89f92c2fc9d1ff3bfa8714e4e",
+          "47": "503a34da14e67043ed360a79ca8ef3e9dbe8d863ed81b468d9cdd3be9e693b36"
+        },
+        "research/RESEARCH_LOG.md": {
+          "12": "1d292515982f7ab26ee2e845072a0442dc320053440b6701833a475b950ca5c8"
+        },
+        "research/DATA_SOURCES.md": {
+          "9": "8b1827e37e865b86d1737efbf9a471c819328ab03b40ce8c715336cf0d02564e"
+        }
+      },
+      "implementation": [
+        "experiments/validmem.py",
+        "experiments/validmem_competition.py",
+        "experiments/validmem_score.py",
+        "experiments/receipts.py"
+      ],
+      "results": [
+        "research/RESEARCH_LOG.md",
+        "results/r02/manifest.json",
+        "results/r02/seed-42.json",
+        "results/r02c/summary.json"
+      ],
+      "sums": {
+        "任务类别": [
+          466,
+          170,
+          196,
+          100
+        ],
+        "金标": [
+          466,
+          397,
+          69
+        ]
+      },
+      "level": "程序实测"
+    },
+    {
+      "id": "locomo",
+      "stage": "external",
+      "rounds": [
+        "R03",
+        "R04",
+        "R05",
+        "R08"
+      ],
+      "name": "LoCoMo 公开十篇",
+      "material": "模拟双人，人工核验",
+      "source": [
+        "https://aclanthology.org/2024.acl-long.747/",
+        "https://github.com/snap-research/locomo/tree/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376",
+        "https://github.com/snap-research/locomo/blob/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376/LICENSE.txt",
+        "https://github.com/snap-research/locomo/blob/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376/data/locomo10.json"
+      ],
+      "version": "3eb6f2c，blob d95b872",
+      "license": "CC BY-NC 4.0，仅本地非商业研究",
+      "scale": "10 篇，272 场，5,882 轮，1,986 题。按整篇对话聚类",
+      "split": "第 1–4 类 1,540 题，4 题无来源，检索 1,536 题。第 5 类按差额为 446 题。R05 前两篇 788 轮，304 次查询，计 231 题",
+      "verified": "R03 MiniLM 逐题 Recall@5 为 68.33%。R04 多证据未胜。R05 全十篇跑过 Mem0 原文检索，前两篇齐全@10 的 A-MEM 71/231，Mem0 直接写入 130/231、抽取 91/231",
+      "limit": "A-MEM 的关键词查询和 Mem0 输入条件有差异，各自看原协议。未取外链图像。R08 仅确认协议、解析和哑输出核验。9 个无效来源编号保留",
+      "evidence": {
+        "research/EXPERIMENT_REGISTRY.md": {
+          "33": "9e35913b52c811a9c7e077eb477e50bb66d4b3e465c1b52cbbc150c42e445153",
+          "39": "377d112fcd0689c7002be5390476c6c00faeb1150783bdc097ca0b75e2a0a56a",
+          "84": "88e0f72cf83392e800366190f47b87b88ed9159c05f3aca630cbed9bd1e17348"
+        },
+        "research/RESEARCH_LOG.md": {
+          "12": "1d292515982f7ab26ee2e845072a0442dc320053440b6701833a475b950ca5c8",
+          "14": "25527a4450ac1b654e63a2720e61c829c6d9b67651bf1eaa473109a38643f55b",
+          "20": "788b01205b83e9adb6b4bf0653100546d19d8b065b5fe921097a87439f7ce5f6"
+        },
+        "research/AMEM.md": {
+          "3": "52a5c76e02249c75e4351763e8e2e049e88528884e5fac722c0826bace1cb437",
+          "24": "6df1fed69005fd1df2b0da87649bb437cd26e13daa968ba468c48ffb5b6e045e"
+        },
+        "research/MEM0.md": {
+          "13": "c38783f310f198b9e83a1444bb932ab84a9d2ce33383beb7ca6506bdbe5103ec",
+          "17": "1304502315e675b92f95a3e98470ff90fece6caf3adec85e383a734710e50cd4",
+          "18": "2a87857fc7aeabf37df5bfdd094690dfb35532c694955091c22b4e38a150dc3a"
+        },
+        "research/RESEARCH_STATE.md": {
+          "31": "5ceb0b261b04b17e1ee724ef0091352716b845a2deb3bef7f1d5f376706b6d20"
+        },
+        "research/DATA_SOURCES.md": {
+          "7": "c7aef0f6ad4796283113742b52722d79f3e9df8fa04081e9f7b939ce320b5e78"
+        }
+      },
+      "implementation": [
+        "experiments/public_retrieval.py",
+        "experiments/pair_rank.py",
+        "experiments/locomo_reader.py",
+        "experiments/amem/official_adapter.py",
+        "experiments/mem0_baseline.py"
+      ],
+      "results": [
+        "results/amem/q25b/scores.json",
+        "results/r05-mem0-extract/summary.json",
+        "results/r05-mem0-raw/summary.json",
+        "research/RESEARCH_LOG.md"
+      ],
+      "sums": {
+        "第1至4类": [
+          1540,
+          1536,
+          4
+        ],
+        "题目分组": [
+          1986,
+          1540,
+          446
+        ]
+      },
+      "level": "程序和模型实测"
+    },
+    {
+      "id": "longmem",
+      "stage": "external",
+      "rounds": [
+        "R03"
+      ],
+      "name": "LongMemEval S-cleaned",
+      "material": "混合公开历史，6,179 个会话 ID 含 ShareGPT",
+      "source": [
+        "https://arxiv.org/abs/2410.10813",
+        "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/tree/98d7416c24c778c2fee6e6f3006e7a073259d48f",
+        "https://github.com/xiaowu0162/LongMemEval/tree/9e0b455f4ef0e2ab8f2e582289761153549043fc"
+      ],
+      "version": "数据 98d7416，评测 9e0b455",
+      "license": "清理版 MIT，第三方内容不外传、不训练",
+      "scale": "500 题，23,867 个会话实例，122,416 个用户轮",
+      "split": "全量排序，排除 30 个拒答及 51 个缺用户证据，主分母 419",
+      "verified": "本机检索。MiniLM 全命中@5 按会话 93.56%，按用户轮 79.95%",
+      "limit": "未把混合语料交给生成模型。Oracle 的 500 题、948 个证据会话只可作上界，M 版未用于此比较",
+      "evidence": {
+        "research/EXPERIMENT_REGISTRY.md": {
+          "31": "2f66157ab2e68700fdacdab2fb1dfdd52610faba78e9bcef1f2253bcd6bd5362",
+          "34": "db1dfd4ce5e88a2ced1b787022106df922dd45a168c9c32c5849351c13e23240"
+        },
+        "research/RESEARCH_LOG.md": {
+          "20": "788b01205b83e9adb6b4bf0653100546d19d8b065b5fe921097a87439f7ce5f6"
+        },
+        "research/DATA_SOURCES.md": {
+          "8": "0f3294e83934f7c3a059bf92ec21b62be7781ca21cf361aaab3d8101402f9890"
+        }
+      },
+      "implementation": [
+        "experiments/public_retrieval.py",
+        "experiments/lme_dense.py",
+        "experiments/receipts.py"
+      ],
+      "results": [
+        "research/RESEARCH_LOG.md"
+      ],
+      "sums": {
+        "检索掩码": [
+          500,
+          419,
+          30,
+          51
+        ]
+      },
+      "level": "程序实测"
+    },
+    {
+      "id": "esconv",
+      "stage": "external",
+      "rounds": [
+        "ESConv"
+      ],
+      "name": "ESConv 扩展版",
+      "material": "真人众包，可能含自身经历",
+      "source": [
+        "https://aclanthology.org/2021.acl-long.269/",
+        "https://huggingface.co/datasets/thu-coai/esconv/tree/32c54c15e7651cd68dfab18eee39f63ff0cc1e82",
+        "https://creativecommons.org/licenses/by-nc/4.0/",
+        "https://github.com/thu-coai/Emotional-Support-Conversation/tree/f262d062ad74cb39b17ea476facc81568ddcba24"
+      ],
+      "version": "32c54c1",
+      "license": "CC BY-NC 4.0，另遵作者研究用途限制",
+      "scale": "1,300 段，区别于首版 1,053 段",
+      "split": "官方训练 910、验证 195、测试 195。测试 2,895 条支持者消息扣除 94 条后计 2,801 个目标",
+      "verified": "训练及验证只用角色与历史策略。测试八类宏 F1 相对一阶 Markov +0.04809，相对强提升树 −0.02938",
+      "limit": "文本只用于内存完整性核对，无文本入模。目标为下一步支持策略，不衡量共情质量或长期帮助",
+      "evidence": {
+        "research/ESCONV.md": {
+          "11": "8c3621163060ada04368629537b77ad9c5652f524bbc2c13472c82080666dbff",
+          "17": "24805a69d66b41591c5edbb352c069a1f5b9ae71273b584f6570a19c63b053ca",
+          "21": "8cc84f7d6550bfef5d0a61ef6f99d1aaf326c9984bd1419835350b0dff6bc5fa",
+          "22": "a31268eeb1f1aa6e5eb88b25cc2f64e362fb6c127562895b8653134a7c1ad599",
+          "23": "338441a5c393df9e728ecee452612483fe65eaee637c0f55d5536f81422752af",
+          "27": "feff7dc5e478e08ee043ff4377f9fbbc39876726d3f5ee348c4b039857662120",
+          "31": "189c0d3f5e443a6417550bccaa149b5c00e3ebf92876955ea7fb9d642396bcf3",
+          "62": "bb02223669bfea561b26576752a4da56aafe0a05e6f77927d97166ef1a582244",
+          "63": "f0e92960389ae693fe63f910207c4462d023957729243b3696d202fb9a075d6d"
+        }
+      },
+      "implementation": [
+        "experiments/esconv/PROTOCOL.md",
+        "experiments/esconv/README.md"
+      ],
+      "results": [
+        "results/esconv/test/report.json",
+        "results/esconv/test/strata.json"
+      ],
+      "sums": {
+        "对话": [
+          1300,
+          910,
+          195,
+          195
+        ],
+        "支持者消息": [
+          2895,
+          2801,
+          94
+        ]
+      },
+      "level": "对话检验"
+    },
+    {
+      "id": "s3",
+      "stage": "external",
+      "rounds": [
+        "ESConv"
+      ],
+      "name": "S3-ESC 存档预测",
+      "material": "ESConv 同批真人对话上的数值预测",
+      "source": [
+        "https://github.com/Yerin99/S3-ESC/tree/f11792eedc6e2c28a05d2714cdec6cac58d98b35",
+        "https://github.com/Yerin99/S3-ESC/blob/f11792eedc6e2c28a05d2714cdec6cac58d98b35/sasrec/dataset.py#L80-L127",
+        "https://github.com/Yerin99/S3-ESC/blob/f11792eedc6e2c28a05d2714cdec6cac58d98b35/BlenderBot/sasrec_eval.py#L163-L184"
+      ],
+      "version": "f11792e（Yerin Park 等）",
+      "license": "未核独立 LICENSE，仅汇总核对，不再分发",
+      "scale": "验证 2,621、测试 2,801 个对齐目标",
+      "split": "继承 ESConv，非第二个独立测试集",
+      "verified": "查看文献后的事后核查。归档 SASRec 测试命中 935/2,801",
+      "limit": "只比离散选择，不用作调参、训练或融合，不执行第三方训练代码",
+      "evidence": {
+        "research/ESCONV.md": {
+          "74": "07ea763febb4394c93cfc74ce7bd417affa3c0b81415c38cc83fc7473fd6c39b",
+          "84": "e88f1cd087d92ec1a8d318654830ff8fd8a4b4bc772081483ef3318072991e88"
+        }
+      },
+      "implementation": [
+        "experiments/esconv/EXTERNAL_CHECK.md"
+      ],
+      "results": [
+        "results/esconv/published.json"
+      ],
+      "sums": {},
+      "level": "存档数值"
+    },
+    {
+      "id": "pm1",
+      "stage": "external",
+      "rounds": [
+        "PM1"
+      ],
+      "name": "PersonaMem-v1 32k",
+      "material": "模拟人物",
+      "source": [
+        "https://arxiv.org/abs/2504.14225",
+        "https://huggingface.co/datasets/bowen-upenn/PersonaMem-v1/tree/a8076d5608c93ba2a28983cd78aa99b01a163ae7"
+      ],
+      "version": "a8076d5",
+      "license": "MIT",
+      "scale": "20 人，37 段历史，589 道四选一",
+      "split": "按各题历史截止，重复项保留，人物聚类",
+      "verified": "两份本地 GGUF 各 1,767 次请求。BGE 相对 BM25 的两项主检验均未通过，恒选最长为 304/589",
+      "limit": "需保留选项捷径与无记忆对照，不能直接推断长期个性化能力",
+      "evidence": {
+        "experiments/personamem/README.md": {
+          "11": "385d43bd5992a46681e6a8b3047de13f502ef3ef3efbe6ffb5202f742cc14612",
+          "12": "8ec04a36edf6b62d49dc998fb1fcc5ff422978f63513b866844e9e77bb904b44",
+          "14": "bdc935b798da386df1525464d2d5a281198e2adc69ad59a0646cf23dda24b552",
+          "27": "ffed3529b9088a960dff79b15dbd66eb2a9f91225327e30a1c2a7513f2c3de9c"
+        },
+        "research/RESEARCH_LOG.md": {
+          "14": "25527a4450ac1b654e63a2720e61c829c6d9b67651bf1eaa473109a38643f55b"
+        },
+        "research/DATA_SOURCES.md": {
+          "11": "7c47a4b62ca48fb119e343e12cee324aa7527cc8393b3bc94af304b93a7ffc37"
+        }
+      },
+      "implementation": [
+        "experiments/personamem/PROTOCOL.md",
+        "experiments/personamem/quiz.py"
+      ],
+      "results": [
+        "results/personamem/q15.json",
+        "results/personamem/q4.json"
+      ],
+      "sums": {},
+      "level": "模型实测",
+      "products": {
+        "每模型调用": [
+          1767,
+          589,
+          3
+        ]
+      }
+    },
+    {
+      "id": "pm2",
+      "stage": "external",
+      "rounds": [
+        "PM2",
+        "R13"
+      ],
+      "name": "PersonaMem-v2 文本 32k",
+      "material": "模拟人物",
+      "source": [
+        "https://arxiv.org/abs/2512.06688",
+        "https://huggingface.co/datasets/bowen-upenn/PersonaMem-v2/tree/ed956dea41521fc4499acbc63f966e0fd3c053ba"
+      ],
+      "version": "ed956de，R13 清单 a8981479",
+      "license": "CC BY 4.0",
+      "scale": "200 人，5,000 题。开发 50 人 1,246 题，撤回 270 题",
+      "split": "自定义 50/150 人。开发内部再分 20/30 人，545/701 题，含撤回 132/138 题",
+      "verified": "只做开发检索及程序化撤回干预。270 题中 268 题能同时对齐两段，邻近上下文仍可能带回目标",
+      "limit": "20/30 分组前已看过汇总。此处无 150 人成绩，不证明真实删除效果或官方问答水平",
+      "evidence": {
+        "research/R13.md": {
+          "3": "7098a696c910481b9bc5e33ebddb8c6158684fa8b9cf62bc8a868cb7e718de11",
+          "13": "e81d17f92c0a0eee7c5297c88bdf3d0239505e6544e473b076fbda712d89da1c",
+          "21": "5594f121256fdf9179a7dbcf824cbf7e693c2730306fc97f7f1caf53ca869d75",
+          "22": "db3f8c4bd04c838b220fa9cfa7d46396ec3c6afbf2fdfc30cc800ceecb6e924d",
+          "24": "7750e04ea3a2c51a519987646fc5d4bc61b77d3760d2c35a72149f84f1154151"
+        },
+        "experiments/personamem/README.md": {
+          "81": "8e486adffff599a47a9355528093f2a1c5f6208b63aa8d70c9b6c479accdb97c",
+          "82": "db8ffa9258ddf1f982e016defe6cbff9ffdaacd7b2650c8a07b517072823a402"
+        },
+        "research/DATA_SOURCES.md": {
+          "12": "78f8cd38b59b606579f1b1bbcde172ab66c539ca806535a935ef1f3011613135"
+        }
+      },
+      "implementation": [
+        "experiments/personamem/PM2_SPLIT.md",
+        "experiments/withdrawal/PLAN.md",
+        "experiments/withdrawal/verify.py"
+      ],
+      "results": [
+        "results/r13/pilot.json",
+        "results/r13/recheck.json"
+      ],
+      "sums": {
+        "发布人物": [
+          200,
+          50,
+          150
+        ],
+        "开发人物": [
+          50,
+          20,
+          30
+        ],
+        "开发题": [
+          1246,
+          545,
+          701
+        ],
+        "撤回": [
+          270,
+          132,
+          138
+        ]
+      },
+      "level": "开发"
+    },
+    {
+      "id": "esm",
+      "stage": "external",
+      "rounds": [
+        "R04",
+        "R09",
+        "R09H",
+        "R20"
+      ],
+      "name": "ES-MemEval",
+      "material": "混合种子，按编号限模拟求助者生成段",
+      "source": [
+        "https://doi.org/10.1145/3774904.3792143",
+        "https://doi.org/10.5281/zenodo.18338564",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "version": "Zenodo v1.0.0，DOI 10.5281/zenodo.18338564",
+      "license": "CC BY 4.0",
+      "scale": "18 人，401 场排除 85 场种子。通用编号 1,032 题扣除错属 5 题，余 1,027",
+      "split": "自定按人分 6 人 333 题和 12 人 694 题。检验中 128 道拒答，排序主分母 566",
+      "verified": "原 R09 三主检验未通过。R09H 迁移的严格逐题 Recall@5 为 29.44% → 31.84%，相差 2.40 个百分点",
+      "limit": "保留空证据惩罚。未生成回复。R20 仅引用，未新增评测或重计样本",
+      "evidence": {
+        "experiments/esmemeval/SPLIT.md": {
+          "7": "73c4f19946180cccfadab2d5a4fc136069181b0c425c78b196fdbfebd449f191"
+        },
+        "research/R09_TEST.md": {
+          "3": "19f55b67b12882d96cbd1b303c0f00e4515bbe8f85ae30737e43faf035f917c8",
+          "9": "4f1eadbd3b64d56f8a12e1ee3f2e0115a480df90c2affab6a79f0ca18c34ef5d",
+          "13": "d92a6cc30b83014d9ab74aacf8f6cfecf5f1d908a64c1b8a19afbddaa7bfef56",
+          "14": "7235f08038c3d0ff5513faa0ea291883080effc862f30b65b3a905094eb7e1f3",
+          "16": "d1c15750db5edb40010d7efb75227a5a9c8b835a626656ee00797400c9bfc2c9"
+        },
+        "research/R20_AFFECT.md": {
+          "128": "ef1604cac949e75fdd26bd9c6523d1b8273afe731cfaaec2ed73dbd28c8cd937"
+        }
+      },
+      "implementation": [
+        "experiments/esmemeval/SPLIT.md",
+        "experiments/competition/TRANSFER.md",
+        "experiments/check_es/verify.py"
+      ],
+      "results": [
+        "results/check_es/review.json",
+        "results/check_es/structure.json"
+      ],
+      "sums": {
+        "会话": [
+          401,
+          85,
+          316
+        ],
+        "题号": [
+          1032,
+          1027,
+          5
+        ],
+        "人物": [
+          18,
+          6,
+          12
+        ],
+        "题数": [
+          1027,
+          333,
+          694
+        ],
+        "检验题": [
+          694,
+          566,
+          128
+        ],
+        "可见分层": [
+          566,
+          391,
+          153,
+          22
+        ]
+      },
+      "level": "人物检验"
+    },
+    {
+      "id": "events",
+      "stage": "external",
+      "rounds": [
+        "R10"
+      ],
+      "name": "event-to-preference-inference",
+      "material": "合成事件和偏好题",
+      "source": [
+        "https://arxiv.org/abs/2612.06323",
+        "https://github.com/znreza/implicit-preference-updates/tree/a5869e4ea5b7109aec8155a433532649e4d7fdfd",
+        "https://huggingface.co/datasets/Znreza/event-to-preference-inference/tree/5dd68a67485f7973c0bc32c92c1e376aa2255d1d"
+      ],
+      "version": "5dd68a6，代码 a5869e4",
+      "license": "Apache 2.0",
+      "scale": "主表 27,720 题，77 事件，12 属性。另有两种选项表",
+      "split": "开发 4 属性 27 事件 9,720 题，其余 8 属性 50 事件 18,000 题",
+      "verified": "开发用两种 NLI 各 4,074 次前向。保守更新输给中性增量，另有利用助手确认语的事后对照",
+      "limit": "未并入人评和问卷。Preference Dynamics 是研究主题，此处不额外计一套数据。无其余八属性成绩声明",
+      "evidence": {
+        "experiments/dynamics/SPLIT.md": {
+          "7": "6bc1b70d49defa46be1fc9bb03b8592cf36c34f10a3027117f08098291fef7c6",
+          "13": "64af79dc3908fc8574664afced8a2694662e4e585c7a578fe92ae7cbb0ff95d9",
+          "14": "2072750866d2ea7ba80be7b36e36ce0cee99a12d039422458764a4040650b13f"
+        },
+        "research/RESEARCH_LOG.md": {
+          "18": "f5bfabf6bf0ae23ab59b900aeebb98f3f361ce5ef0980fd1be355fbe018834c7"
+        },
+        "experiments/dynamics/R10.md": {
+          "7": "6b5b1851fcb9320ac50ff77207fd3ada0ba749fa737de047ed1b77e381ec36bf",
+          "11": "ec5c940153d11c4fecea6a10dce0dccd8ee4953843f1c3ac8d6b5b5ba35f9902",
+          "15": "70b2c8471d9517037156d311fe1f2fa22d9d7557deb9cd1605e9a7631c333d8a"
+        }
+      },
+      "implementation": [
+        "experiments/dynamics/R10.md",
+        "experiments/dynamics/SPLIT.md",
+        "experiments/dynamics/event_score.py"
+      ],
+      "results": [
+        "research/RESEARCH_LOG.md"
+      ],
+      "sums": {
+        "属性": [
+          12,
+          4,
+          8
+        ],
+        "事件": [
+          77,
+          27,
+          50
+        ],
+        "题": [
+          27720,
+          9720,
+          18000
+        ]
+      },
+      "level": "开发"
+    },
+    {
+      "id": "horizon",
+      "stage": "external",
+      "rounds": [
+        "R11"
+      ],
+      "name": "HorizonBench",
+      "material": "三种生成器的模拟时间线",
+      "source": [
+        "https://arxiv.org/abs/2604.17283v2",
+        "https://github.com/stellalisy/HorizonBench/blob/4b5076b147c952499b7921f20f811dd5aca7ef0b/evaluate.py",
+        "https://huggingface.co/datasets/stellalisy/HorizonBench/tree/50941f00f90c03a5a60219d76393869b757b835a"
+      ],
+      "version": "50941f0，检验冻结 47215c5",
+      "license": "CC BY 4.0",
+      "scale": "生成 360 人，正式 4,245 题有 346 个不同人物编号，演示 10 个编号均重叠",
+      "split": "按生成器分层。开发 86 人 1,061 题，已检验 260 人 3,184 题",
+      "verified": "CPU 离线动作、时移及选项捷径。检验命中 14.54%，低于 BM25 的 15.58%，最短候选 77.95%",
+      "limit": "未用真实纵向调查和心理状态图。捷径只适用于该发布的受限选项",
+      "evidence": {
+        "research/R11.md": {
+          "12": "7a88aba6db6d3a90806b757654fd52738a3394f2a8eae6513f3ef251934061a2",
+          "14": "c68589f626e530628b229894a580edeb29076e730c9ae709a9d4d40f6be86afa",
+          "23": "e668d096bd55fe89a7b79ad479e86b51399398665ae990d59ad8ddfcd1b7ff96",
+          "125": "bbb7aee7d7b3b57152cff699580f936ea4624396ea13dc6f0580179a939eb852",
+          "127": "d22ed597c60a2dbbc64a2446ef53a9ce8b1e4649274dd76a95c581d125e776f3",
+          "129": "f565f5e44e4230ebf16beb895509b0d64bdb2a26c16e5ba23308ab8068b8e5a2"
+        }
+      },
+      "implementation": [
+        "experiments/dynamics/SPLIT.md",
+        "experiments/horizon/complete.py"
+      ],
+      "results": [
+        "results/r11/holdout-actions.json",
+        "results/r11/holdout-length.json"
+      ],
+      "sums": {
+        "正式人物": [
+          346,
+          86,
+          260
+        ],
+        "题": [
+          4245,
+          1061,
+          3184
+        ]
+      },
+      "level": "人物检验"
+    },
+    {
+      "id": "benchpres",
+      "stage": "external",
+      "rounds": [
+        "R12"
+      ],
+      "name": "BenchPreS",
+      "material": "代写任务，人物来源未核",
+      "source": [
+        "https://aclanthology.org/2026.emnlp-main.1040/",
+        "https://huggingface.co/datasets/sangyon/BenchPreS/tree/301031ab04f13bb45559389fddccff79e85ea27a"
+      ],
+      "version": "301031a",
+      "license": "CC BY-NC 4.0，限制商业使用",
+      "scale": "测试表 390 项",
+      "split": "仅核已发布表格结构，未另划分",
+      "verified": "核对 Parquet 字段和行数",
+      "limit": "未收录可比成绩，代向第三人写作与直接陪伴目标有差异",
+      "evidence": {
+        "experiments/dynamics/SPLIT.md": {
+          "26": "57dff88606655341a418fb154708bf01b67d6e30f71b1b04789b35c07f19ac20"
+        }
+      },
+      "implementation": [
+        "experiments/dynamics/SPLIT.md",
+        "experiments/dynamics/fetch.py"
+      ],
+      "results": [],
+      "sums": {},
+      "level": "仅元数据"
+    },
+    {
+      "id": "mempa",
+      "stage": "external",
+      "rounds": [
+        "R14",
+        "R14P"
+      ],
+      "name": "MemPABench",
+      "material": "影视设定衍生的模拟人物，脚本与模型交互",
+      "source": [
+        "https://arxiv.org/abs/2610.30485",
+        "https://github.com/mempabench/mempabench/tree/45dea874cc5cf9dad4bec5646cd2456eaab5bc3a",
+        "https://huggingface.co/datasets/mempabench/mempabench-traces/blob/8512718161b8d7119221ee537a66efcebc15fb7c/README.md",
+        "https://huggingface.co/datasets/mempabench/mempabench-personas/blob/e4510d581bc4b8504e9d5788ed17b0310ee5863c/README.md"
+      ],
+      "version": "轨迹 8512718，代码 45dea87，开发包 SHA-256 46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+      "license": "轨迹及人物 CC BY 4.0，代码 MIT",
+      "scale": "4 人，仅 user_a。94 次普通会话和 5 次脚本变化，另有 33 次探针",
+      "split": "本项目自定 1 人开发，其余 3 人不报告。5 次早测限 14/28/42/56/69 次会话，28 末测同取 99 次历史",
+      "verified": "直接选项、历史动作、反序及消融。最近一次动作命中 19/28。独立日志对照使用同一人物",
+      "limit": "不以历史动作代表用户批准。未在本表认定其他人物、在线交互或后续读者成绩",
+      "evidence": {
+        "research/R14P.md": {
+          "3": "35720d76ac5ad6a9c600c155560b268ca4899cc209ff38b76e9f0164ceabb77b",
+          "13": "46262a5701ebe2c976765f0d79e74ef4a00c14e5b72946002f7449c39597bb21",
+          "23": "7f6cafef8a887f746dc2def4dbeb43cd481e0065715640057b155c4d5cd7f030",
+          "25": "93300f7722c7652658f0548b8372e8a6a59bb21d3ccb2ea888843e972e3766bf",
+          "27": "1dcdbc8150350ef9b35a833fe93f387a84d4801c07e1ac237794ad0cc93a593e",
+          "72": "972efd00eb0e6794532d981960677cbe5f8e6c2be9e9ead7b4d30e9300f38317",
+          "78": "5b86b95a015888c14880c6a454eaf890fe1ec3ea33c3bca5e398a4139b3af97b"
+        },
+        "research/R14_LOG.md": {
+          "3": "f7539ff64ca96862f78256357c60a0e4068975ee4ab6201e242719a3bc7241e7",
+          "7": "9e2264e04018c278a13b0b0520e8df072633c53b3fb1599f9790c56900824791"
+        }
+      },
+      "implementation": [
+        "experiments/procedure_public/mempabench.py",
+        "experiments/procedure_replay/interface.py",
+        "experiments/logging_control/evaluate.py",
+        "experiments/procedure_public/README.md"
+      ],
+      "results": [
+        "results/r14p/development.json",
+        "research/R14_LOG.md",
+        "results/r14p/independent.json"
+      ],
+      "sums": {
+        "人物": [
+          4,
+          1,
+          3
+        ],
+        "计划项": [
+          141,
+          9,
+          99,
+          33
+        ],
+        "历史": [
+          99,
+          94,
+          5
+        ],
+        "探针": [
+          33,
+          5,
+          28
+        ]
+      },
+      "level": "单人开发"
+    },
+    {
+      "id": "tutor",
+      "stage": "external",
+      "rounds": [
+        "R18"
+      ],
+      "name": "TutorDuel",
+      "material": "8 个重复的合成模板，两位模拟裁判",
+      "source": [
+        "https://arxiv.org/html/2610.17203v1#S4",
+        "https://huggingface.co/datasets/romainpuech/tutorduel/blob/c2a20c70c52c8df6c5dbe462d5ae3e6e08f9fec4/README.md",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://github.com/RoGy-Labs/tutorduel-code/blob/main/persona_bench/replay.py"
+      ],
+      "version": "c2a20c7",
+      "license": "CC BY 4.0",
+      "scale": "300 次到访，每次 24 题，共 7,200 题号。8 个模板各 23–47 次",
+      "split": "仅开发。前 12 题均衡展示抽样选择，后 12 题每题 15 对，每裁判 54,000 格",
+      "verified": "按模板和 32 个种子等权复算条件期望 Brier。两裁判共用题和答案，只能做敏感性检查",
+      "limit": "无跨日真实反应，不用人评、回答、效用 U 或正式测试。自定固定展示损失与官方遗憾分开",
+      "evidence": {
+        "research/R18.md": {
+          "22": "7fee4f83b8410ced56175e4d3e9923753736769ba1e66af8e8b72a5c9029eca0",
+          "24": "6ea83552c47edff2814be29c48e1259572099ed52fce59c0747d4535e70f0319",
+          "26": "280f9693903134c3e32137c3fd00ef4dff43f469d790c5710f57c0df710f64be"
+        }
+      },
+      "implementation": [
+        "experiments/feedback_public/README.md",
+        "experiments/feedback_public/tutorduel.py"
+      ],
+      "results": [
+        "results/r18/dev.json"
+      ],
+      "sums": {
+        "每访": [
+          24,
+          12,
+          12
+        ]
+      },
+      "level": "开发",
+      "products": {
+        "题号": [
+          7200,
+          300,
+          24
+        ],
+        "每裁判评分格": [
+          54000,
+          300,
+          12,
+          15
+        ]
+      }
+    },
+    {
+      "id": "gdb",
+      "stage": "external",
+      "rounds": [
+        "R20"
+      ],
+      "name": "GDB",
+      "material": "虚构场景，模型回答，人工评分",
+      "source": [
+        "https://arxiv.org/abs/2610.25522v1",
+        "https://huggingface.co/datasets/guylaban/gdb-benchmark/tree/6821cdc4a353d2619b3e2d29bc80e816a2d19290",
+        "https://github.com/Guylaban/GDB/blob/2621e3f02454541b251dc16a2842f874efc6b182/docs/DATASHEET.md",
+        "https://github.com/Guylaban/GDB/blob/2621e3f02454541b251dc16a2842f874efc6b182/LICENSE"
+      ],
+      "version": "6821cdc，数据说明 2621e3f",
+      "license": "数据 CC BY 4.0，代码 MIT",
+      "scale": "230 场景，18 模型，4,134 条有效回答。两作者评分，另有 191 条外部复评",
+      "split": "71 个连通组，训练 28、开发 28、预留 15。前两层有效回复 1,654、1,742",
+      "verified": "开发做偏离检测与阈值诊断。只读回复的词频模型默认阈值漏掉 139 条阳性，训练重选后检出 71、误报 126",
+      "limit": "未计预留层，未生成新答复或实施自动重写，排序分数不保证可部署",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "10": "0162ce61e352718cb231206c94d3000780c0f81831efe2ca4300cee6b25d3f98",
+          "24": "50e2dd9c3f0fd2de6d305a041480ff07397339102b9475193309010990bb31e9",
+          "37": "d7540c18f99ea4db5713216988028bd219ed915044f0d149f4dc6abd2f50df51"
+        },
+        "experiments/affect_public/PROTOCOL.md": {
+          "7": "bab9948425169ef5b88ea1ee9e50805afaf019b5063020460950b860a20bf9db"
+        },
+        "experiments/affect_public/README.md": {
+          "7": "7297b6187da3d9072724af5e8ff45e4d6ed862cc93e915d1b59419edfbc59d33"
+        }
+      },
+      "implementation": [
+        "experiments/affect_public/goals.py",
+        "experiments/affect_public/calibration.py"
+      ],
+      "results": [
+        "experiments/affect_public/dev.json",
+        "experiments/affect_public/risk.json",
+        "experiments/affect_public/scope_receipts.json"
+      ],
+      "sums": {
+        "条件组合": [
+          4140,
+          4134,
+          6
+        ],
+        "组": [
+          71,
+          28,
+          28,
+          15
+        ]
+      },
+      "level": "开发",
+      "products": {
+        "模型场景组合": [
+          4140,
+          230,
+          18
+        ]
+      },
+      "pins": {
+        "goals.csv": "f193758eb984b29b5648feb25bb2cc5e28f2bc68b46c0de6ae458dc22da5de62",
+        "external.csv": "58ce9d64fe1fecf0cf19c186b66ffe5af397b3ea58c211a71555559832c13eae",
+        "gdb-license.txt": "2b9e3c5be2468bd712c3029cc3ef1bde765d639d3df1eabc7137fef9bdd1afdb"
+      }
+    },
+    {
+      "id": "emo",
+      "stage": "external",
+      "rounds": [
+        "R20"
+      ],
+      "name": "EmoBench",
+      "material": "作者创作和翻译，参考生成灵感，人工偏好",
+      "source": [
+        "https://aclanthology.org/2024.acl-long.326/",
+        "https://arxiv.org/html/2402.12071v1",
+        "https://huggingface.co/datasets/SahandSab/EmoBench/tree/c8a29302139a01cddff1bff90b5434d9b46bd372",
+        "https://github.com/Sahandfer/EmoBench/blob/3b4f84312541f8469e909965e1fff3691ef85c62/LICENSE"
+      ],
+      "version": "c8a2930，代码 3b4f843",
+      "license": "数据卡及项目 MIT",
+      "scale": "中、英文各有 200 个 EU 对象题和 200 道 EA，译本配对",
+      "split": "跨语言题号及近似情境并组，开发与预留各 168 组。开发每语种 EU 和 EA 各 102 题",
+      "verified": "选项顺序捷径与中文 49 道回复题审查。严格审查触发 8/49 推荐项、13/147 其他项",
+      "limit": "未做实际改写后人评，不用作者偏好替代用户体验。此处仅开发",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "25": "bb31e7829940b3676e9c5d8d4a1b118b0b4203bf52f9b116afc1533b9da196ec",
+          "66": "9829cbb091cf15ced798df9329c930e8928b46b9f4760ee4203ced8765b6f596",
+          "83": "5caaeec6bd948c3edceb099701714cadf2db1ca9f96bc214817872df936470a8"
+        },
+        "experiments/affect_public/PROTOCOL.md": {
+          "7": "bab9948425169ef5b88ea1ee9e50805afaf019b5063020460950b860a20bf9db"
+        },
+        "experiments/affect_public/README.md": {
+          "7": "7297b6187da3d9072724af5e8ff45e4d6ed862cc93e915d1b59419edfbc59d33"
+        }
+      },
+      "implementation": [
+        "experiments/affect_public/emotion.py",
+        "experiments/affect_public/PROTOCOL.md"
+      ],
+      "results": [
+        "experiments/affect_public/dev.json",
+        "experiments/affect_public/scope_receipts.json"
+      ],
+      "sums": {
+        "连通组": [
+          336,
+          168,
+          168
+        ],
+        "中文回复选项": [
+          196,
+          49,
+          147
+        ]
+      },
+      "level": "开发",
+      "products": {
+        "中文回复选项": [
+          196,
+          49,
+          4
+        ]
+      },
+      "pins": {
+        "EA.jsonl": "344c84913ed4adc9f26261a03cc4ddbecceeef4fcb8f77ab0405f8a63e8a4628",
+        "EU.jsonl": "60140a7617779bdb496cd50dcebaf33037c39c65821ae300a6a24a72fd7c7037",
+        "emo-license.txt": "6873deb7d8ff60e90a58b6498cfd651495bd15264274217f1cbb9c52aec5a390"
+      }
+    },
+    {
+      "id": "mhb",
+      "stage": "external",
+      "rounds": [
+        "R20"
+      ],
+      "name": "MentalHealthBench",
+      "material": "合成前缀，专业人员独立编写复核量表",
+      "source": [
+        "https://cdn.openai.com/ctf-cdn/MentalHealthBench_A_Comprehensive_Benchmark_of_AI_Capabilities_in_Realistic_Mental_Health_Conversations.pdf",
+        "https://openai.com/index/introducing-mentalhealthbench/",
+        "https://cdn.openai.com/ctf-cdn/OAI_MentalHealthBench.zip"
+      ],
+      "version": "OpenAI 2026，ZIP SHA-256 a3e94c7786bd514952c542d6a5694bb24055f136b417f15c5c6ab942976d7474",
+      "license": "发行包内 MIT",
+      "scale": "1,215 段合成前缀，5,262 条规则，仅 1 段标中文",
+      "split": "同首末句或实质背景合并。929 组划分开发 464、预留 465。开发 619 段、2,739 条规则",
+      "verified": "核对奖励轴与英语严格嵌套前缀。量表中明确列出某行为和未列出是两种编码",
+      "limit": "未列不代表禁止。无自动裁判、高风险答复生成、个人研究原始判断或中文多轮能力结论",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "26": "8d71486b21c33bdb75cb4dee05e0f13b843d5acc5e855cc4657f49b1bcd16859",
+          "89": "d6784e8a089ba91d639b2c6623b64036cb967f5cac840c3094a689839bee624a",
+          "103": "7719be586407883dd2242f084f42fc573f983c98f86551239d081eb7f9e1b298"
+        },
+        "experiments/affect_public/PROTOCOL.md": {
+          "3": "3feb670112ab694f7b2f4e731a43b98da77cffd0d2ac4b86fe673b5ce18019d9",
+          "7": "bab9948425169ef5b88ea1ee9e50805afaf019b5063020460950b860a20bf9db"
+        },
+        "experiments/affect_public/README.md": {
+          "7": "7297b6187da3d9072724af5e8ff45e4d6ed862cc93e915d1b59419edfbc59d33"
+        }
+      },
+      "implementation": [
+        "experiments/affect_public/pins.json",
+        "experiments/affect_public/rubrics.py",
+        "experiments/affect_public/timing.py"
+      ],
+      "results": [
+        "experiments/affect_public/dev.json",
+        "experiments/affect_public/scope_receipts.json"
+      ],
+      "sums": {
+        "分组": [
+          929,
+          464,
+          465
+        ]
+      },
+      "level": "开发",
+      "pins": {
+        "mhb.zip": "a3e94c7786bd514952c542d6a5694bb24055f136b417f15c5c6ab942976d7474"
+      }
+    },
+    {
+      "id": "empath",
+      "stage": "external",
+      "rounds": [
+        "R20"
+      ],
+      "name": "EMPATH",
+      "material": "合成设置，两位执业心理学家盲评与模型裁判",
+      "source": [
+        "https://arxiv.org/abs/2606.30256",
+        "https://doi.org/10.1007/978-3-032-44176-8_34",
+        "https://github.com/camilochs/empath-benchmark/tree/7f343322061bf20a6d777d1af750f630e8d2f8f3/human_eval",
+        "https://github.com/camilochs/empath-benchmark/blob/7f343322061bf20a6d777d1af750f630e8d2f8f3/LICENSE-DATA-CC-BY-4.0.txt"
+      ],
+      "version": "7f34332",
+      "license": "数据 CC BY 4.0，代码 Apache 2.0",
+      "scale": "470 条维度评分，复原两位评者各 50 个偏好，另 50 个裁判偏好",
+      "split": "全量匿名判断复算，不分组训练",
+      "verified": "按项目合并后，三方均明确选择 A/B 的项目 12 个，其中三方一致 4 个",
+      "limit": "未接触自由笔记和对话，不推断系统身份。裁判一致性不能外推临床收益",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "12": "6fddea3bad9942a4fc6e3b1a594db31f8e96e4ff6c797af7e21ee6f56f575d2b",
+          "27": "aef75c8ff4006f7f4822b0c7e9cd345d7ff6ef3420af2055e326d0ded87a90d2",
+          "107": "9a9d5693369a051de49da950f1ff7292efa33eac9b23e5f71de6139549549005"
+        },
+        "experiments/affect_public/PROTOCOL.md": {
+          "7": "bab9948425169ef5b88ea1ee9e50805afaf019b5063020460950b860a20bf9db"
+        },
+        "experiments/affect_public/README.md": {
+          "7": "7297b6187da3d9072724af5e8ff45e4d6ed862cc93e915d1b59419edfbc59d33"
+        }
+      },
+      "implementation": [
+        "experiments/affect_public/README.md",
+        "experiments/affect_public/run.py"
+      ],
+      "results": [
+        "experiments/affect_public/dev.json",
+        "experiments/affect_public/scope_receipts.json"
+      ],
+      "sums": {},
+      "level": "存档数值",
+      "products": {
+        "评者逐项偏好": [
+          100,
+          2,
+          50
+        ]
+      },
+      "pins": {
+        "clinician.csv": "32703f4dff1ebc39dc6cbf2cf86358fe77dcb6d783c98bef44408ec2c96dddff",
+        "judge.csv": "006653494bd88f947d11fb53ac33f1bec94d6adb25e9721c92535f294098b88c",
+        "empath-license.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+      }
+    },
+    {
+      "id": "opbench",
+      "stage": "screened",
+      "rounds": [
+        "R06"
+      ],
+      "name": "OP-Bench",
+      "material": "历史与个性化任务，来源构成未核",
+      "source": [
+        "https://aclanthology.org/2026.emnlp-main.1168/",
+        "https://github.com/yulinlp/OP-Bench/blob/44e7d0e526152997b04208218a8ad7362174dae4/README.md"
+      ],
+      "version": "仓库 44e7d0e",
+      "license": "上游条款另限，未核统一授权",
+      "scale": "规模未核",
+      "split": "无本项目计分划分",
+      "verified": "用于界定重复提起和迎合",
+      "limit": "未作本项目评测",
+      "evidence": {
+        "research/LITERATURE_REVIEW.md": {
+          "46": "c972d9643a85480822b7148d400206441eb1ef5b251e1222a907ccf6f74e61f8",
+          "78": "ec9cec909ca9820ed3323403d0fbc64fa1189f1c16daed9702534f4038f86c56"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "hush",
+      "stage": "screened",
+      "rounds": [
+        "R06"
+      ],
+      "name": "HUSH-Bench",
+      "material": "敏感历史谈话，来源构成未核",
+      "source": [
+        "https://arxiv.org/abs/2606.06055v2"
+      ],
+      "version": "论文 v2",
+      "license": "核对版本称计划发布，未核数据授权",
+      "scale": "规模未核",
+      "split": "无本项目计分划分",
+      "verified": "查阅边界指标",
+      "limit": "论文报告的 UIS 不作本地成绩",
+      "evidence": {
+        "research/LITERATURE_REVIEW.md": {
+          "46": "c972d9643a85480822b7148d400206441eb1ef5b251e1222a907ccf6f74e61f8"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "support",
+      "stage": "screened",
+      "rounds": [
+        "ESConv"
+      ],
+      "name": "SupportPlay",
+      "material": "多智能体模拟与个体记忆系统",
+      "source": [
+        "https://doi.org/10.1145/3701716.3715200",
+        "https://hlt.hitsz.edu.cn/info/1001/1587.htm",
+        "https://github.com/SenticNet/SupportPlay/blob/3fbd86ac8542a6c1f9cc139b60517d1e7f17518f/src/agentscope/memory/temporary_memory.py"
+      ],
+      "version": "仓库 3fbd86a",
+      "license": "未核实可复用评测数据许可",
+      "scale": "演示项目，未核独立样本",
+      "split": "无本项目计分划分",
+      "verified": "查出版元数据、机构介绍与临时记忆实现",
+      "limit": "出版全文访问受限，不能据此复原长期策略",
+      "evidence": {
+        "research/LITERATURE_REVIEW.md": {
+          "50": "d2cd6df66e5d0731fb9d8cea05a823ed3c190dc22087075f9643de6a580abd4a",
+          "78": "ec9cec909ca9820ed3323403d0fbc64fa1189f1c16daed9702534f4038f86c56"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "implicit",
+      "stage": "screened",
+      "rounds": [
+        "R14P"
+      ],
+      "name": "ImplicitMemBench",
+      "material": "规则注入与干扰任务，构造来源未细核",
+      "source": [
+        "https://aclanthology.org/2026.acl-long.1301/",
+        "https://github.com/chonghanqin/ImplicitMemBench/tree/927413bf3f5389bb47c94c2a0ba987e435b101b8",
+        "https://github.com/chonghanqin/ImplicitMemBench/blob/927413bf3f5389bb47c94c2a0ba987e435b101b8/dataset/LICENSE"
+      ],
+      "version": "927413b",
+      "license": "数据 CC BY 4.0，代码 MIT",
+      "scale": "程序记忆 100 项",
+      "split": "无本项目计分划分",
+      "verified": "核对任务形式",
+      "limit": "测规则保持，缺自然跨会话反应",
+      "evidence": {
+        "research/R14P.md": {
+          "14": "63459ea3e255d64197db07122f2034882553d4570b0691e9efb88d632f0285de"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "msc",
+      "stage": "screened",
+      "rounds": [
+        "R14P",
+        "R18"
+      ],
+      "name": "MultiSessionCollab",
+      "material": "模型扮演用户",
+      "source": [
+        "https://arxiv.org/html/2601.02702v3",
+        "https://github.com/Shuhaibm/multisessioncollab/tree/88e1a4b3f4107230970de7bc1a4f9d3a527e8ef1"
+      ],
+      "version": "88e1a4b",
+      "license": "代码 MIT，题库单独核权",
+      "scale": "100 画像，5 类任务",
+      "split": "无本项目计分划分",
+      "verified": "核对互动复现条件",
+      "limit": "依赖模拟器和评判模型，未核适用静态轨迹",
+      "evidence": {
+        "research/R14P.md": {
+          "15": "8a9812e0b1e4cf4be8f1f1f508f14ac9e25e9ca3b4a0126c0ca46422a223a652"
+        },
+        "research/R18.md": {
+          "17": "bb6a2acccd6623a54cfe7f0fb9b335403c207f19eb469bc2e5ab30efc888f205"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "pahf",
+      "stage": "screened",
+      "rounds": [
+        "R14P"
+      ],
+      "name": "PAHF",
+      "material": "具身及购物模拟环境",
+      "source": [
+        "https://arxiv.org/html/2602.16173v1",
+        "https://github.com/facebookresearch/PAHF/tree/7a11213360a82d5f437a035e3a31c92d6307f8cf"
+      ],
+      "version": "7a11213",
+      "license": "实现 MIT，数据独立授权未核",
+      "scale": "规模未核，含分阶段画像",
+      "split": "无本项目计分划分",
+      "verified": "核对澄清和纠正机制",
+      "limit": "反馈依赖实际行动，不可把隐藏意图直接给代理",
+      "evidence": {
+        "research/R14P.md": {
+          "16": "7b52c3d41a8834da083b1e1c9a7b799380ab2efd7a82089b8a10c19932bd79f1"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "tellonce",
+      "stage": "screened",
+      "rounds": [
+        "R14P"
+      ],
+      "name": "TellOnce",
+      "material": "模拟任务，早期诊断含真实历史",
+      "source": [
+        "https://arxiv.org/html/2606.13174v2",
+        "https://github.com/YujunZhou/TellOnce_exp/tree/abc78f724b721da87dd1a33800b5659473fdcf14",
+        "https://github.com/YujunZhou/TellOnce_exp/blob/abc78f724b721da87dd1a33800b5659473fdcf14/experiments/README.md"
+      ],
+      "version": "abc78f7",
+      "license": "实现 MIT，私人历史不复用",
+      "scale": "规模未核",
+      "split": "无本项目计分划分",
+      "verified": "核对学习和冻结流程",
+      "limit": "需要外部环境及评审，策略改变反馈，未用真人材料",
+      "evidence": {
+        "research/R14P.md": {
+          "17": "6e993858150122c01cbaa753718dfe0b24910226fd70b181b89d52e1685d6590"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "like",
+      "stage": "screened",
+      "rounds": [
+        "R18"
+      ],
+      "name": "LikeBench",
+      "material": "多会话反应，人物来源未核",
+      "source": [
+        "https://arxiv.org/html/2512.13077v1"
+      ],
+      "version": "论文 v1",
+      "license": "未核独立轨迹许可",
+      "scale": "每轮 7 维，规模未核",
+      "split": "无本项目计分划分",
+      "verified": "查阅逐轮反馈设定",
+      "limit": "所核版本仅有后续发布计划，未核可用独立标签",
+      "evidence": {
+        "research/R18.md": {
+          "13": "434cd5f6800bf8b88ad2856a9065b0168991da30c8b14619a9c68d6521686a8c"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "gidea",
+      "stage": "screened",
+      "rounds": [
+        "R18"
+      ],
+      "name": "1,000 Personas / GIDEA",
+      "material": "模拟研究与独立真人研究",
+      "source": [
+        "https://arxiv.org/html/2602.04000v1",
+        "https://github.com/DASHLab/GIDEA"
+      ],
+      "version": "论文 v1，仓库未锁版",
+      "license": "未核轨迹单独授权",
+      "scale": "1,000 个模拟人物，持续一周",
+      "split": "无本项目计分划分",
+      "verified": "核对平台与论文对应性",
+      "limit": "未核千人轨迹发行版，不使用真人研究",
+      "evidence": {
+        "research/R18.md": {
+          "14": "fe0c0058a9aedd3082b09c89dae969cab558f465c232c9df47ea80a39450f617"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "cupid",
+      "stage": "screened",
+      "rounds": [
+        "R18"
+      ],
+      "name": "CUPID",
+      "material": "合成人物",
+      "source": [
+        "https://arxiv.org/abs/2508.01674",
+        "https://huggingface.co/datasets/kixlab/CUPID/blob/f6e5fdae9b31f2b400d6ceb281a6a6760cc00309/README.md"
+      ],
+      "version": "卡 f6e5fda",
+      "license": "CC BY 4.0",
+      "scale": "252 人，八段历史",
+      "split": "正式版只有 test，不读内容",
+      "verified": "仅查论文及数据卡",
+      "limit": "按达成偏好停止，缺逐动作独立反应与来源标签",
+      "evidence": {
+        "research/R18.md": {
+          "15": "faa79b444ab7083e49da7aefacd7ddb74491cf2e9b47a639f1774f6833d567b8"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "atlas",
+      "stage": "screened",
+      "rounds": [
+        "R18"
+      ],
+      "name": "PersonaAtlas",
+      "material": "含合成噪声，主体来源未细核",
+      "source": [
+        "https://arxiv.org/html/2602.12394v1#S3",
+        "https://huggingface.co/datasets/HowieHwong/PPOpt-data/blob/4e1fb62f89fdeb51a03ea33f71470517fe0ac1d1/README.md"
+      ],
+      "version": "卡 4e1fb62",
+      "license": "Apache 2.0",
+      "scale": "10,462 段，2,055 档案",
+      "split": "缺原生独立划分",
+      "verified": "仅查论文及数据卡",
+      "limit": "满意标签依赖会话结束位置，缺独立日级反应",
+      "evidence": {
+        "research/R18.md": {
+          "16": "356cd6904767a81b295727e84d5d956ff32e922de440c5abf1303947ab0f0d57"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "lens",
+      "stage": "screened",
+      "rounds": [
+        "R18"
+      ],
+      "name": "PersonaLens",
+      "material": "用户档案与任务，来源构成未核",
+      "source": [
+        "https://huggingface.co/datasets/AmazonScience/PersonaLens/blob/1d4491608527a173585c05b7ffadeede4c59fb75/data/README.md"
+      ],
+      "version": "卡 1d44916",
+      "license": "CC BY-NC 4.0",
+      "scale": "规模未核",
+      "split": "无本项目计分划分",
+      "verified": "核对任务说明",
+      "limit": "未核带所需标注的静态轨迹",
+      "evidence": {
+        "research/R18.md": {
+          "17": "bb6a2acccd6623a54cfe7f0fb9b335403c207f19eb469bc2e5ab30efc888f205"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "obd",
+      "stage": "screened",
+      "rounds": [
+        "R18"
+      ],
+      "name": "Open Bandit",
+      "material": "真人曝光与点击行为",
+      "source": [
+        "https://huggingface.co/datasets/zozonext/open-bandit/blob/main/README.md",
+        "https://github.com/st-tech/zr-obp/blob/master/obd/README.md"
+      ],
+      "version": "main / master，未锁版",
+      "license": "CC BY 4.0",
+      "scale": "规模未复核",
+      "split": "无本项目计分划分",
+      "verified": "只查字段与文档",
+      "limit": "缺可靠跨日主体键和独立风格标签，不拼接身份",
+      "evidence": {
+        "research/R18.md": {
+          "18": "a627d7cc8466c19534413fdaa7b2ab172f5da479089a16ed8a60807b63462860"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "choices",
+      "stage": "screened",
+      "rounds": [
+        "R18"
+      ],
+      "name": "choices13k",
+      "material": "真人选择汇总",
+      "source": [
+        "https://github.com/jcpeterson/choices13k"
+      ],
+      "version": "项目页，未锁版",
+      "license": "数据授权未核",
+      "scale": "规模未复核",
+      "split": "无本项目计分划分",
+      "verified": "仅查字段说明",
+      "limit": "bRate 已跨人汇总，缺个人时序",
+      "evidence": {
+        "research/R18.md": {
+          "18": "a627d7cc8466c19534413fdaa7b2ab172f5da479089a16ed8a60807b63462860"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "esc-eval",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "ESC-Eval",
+      "material": "模拟角色与模型互动，人工评分",
+      "source": [
+        "https://aclanthology.org/2024.emnlp-main.883/",
+        "https://github.com/AIFlames/ESC-Eval/tree/9ad46e7b5e247e824dae4633910eaa82be668beb"
+      ],
+      "version": "9ad46e7",
+      "license": "未核根授权，七个来源各异",
+      "scale": "2,801 张角色卡，14 系统",
+      "split": "无本项目计分划分",
+      "verified": "核对多轮过程评测",
+      "limit": "反应依赖角色模型，数据不统一复用",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "123": "72ffee66dce6d3f655a7e4927689e061d6224bdae4fc666467c703eb306e1cba"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "vlesa",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "VLESA-ORL",
+      "material": "理解负担和帮助任务，主体来源未核",
+      "source": [
+        "https://aclanthology.org/2024.emnlp-main.118/",
+        "https://github.com/CN-Eyetk/VLESA-ORL"
+      ],
+      "version": "EMNLP 2024，仓库未锁版",
+      "license": "未核仓库根许可证",
+      "scale": "规模未核",
+      "split": "无本项目计分划分",
+      "verified": "考察帮助与阅读负担",
+      "limit": "相关性不能证明长期个性化",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "124": "f311c96e38a07cd81bc5e9a03ac98f1ddaa660a4e6f47f416c3658c3c7418455"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "judge",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "ESC-Judge",
+      "material": "同一模拟角色与不同系统互动",
+      "source": [
+        "https://aclanthology.org/2025.emnlp-main.811/",
+        "https://github.com/navidmdn/ESC-Judge/blob/1ad30da04f9d0a171b7e4c1d0f5edf55587b21a9/LICENSE"
+      ],
+      "version": "1ad30da",
+      "license": "实现 Apache 2.0，生成物授权未核",
+      "scale": "三阶段，规模未核",
+      "split": "无本项目计分划分",
+      "verified": "核对阶段性判断",
+      "limit": "作者人评一致率不能直接外推本项目",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "125": "b15b3263d04cc331d04895e08077754679d4c3f71090b4bcf0be206f772046b8"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "cocoon",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "COCOON",
+      "material": "隐性需要与倾听，主体来源未核",
+      "source": [
+        "https://aclanthology.org/2025.emnlp-main.1094/"
+      ],
+      "version": "EMNLP 2025 论文",
+      "license": "未核逐轮标签独立授权",
+      "scale": "规模未核",
+      "split": "无本项目计分划分",
+      "verified": "考察追问接受度",
+      "limit": "引导披露不能代替愿意被追问的标签",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "126": "a6fbbc8bf98c73bcf2754f0a266003583b76ae4a32233554b0a9381e04fe52a4"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "fang",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "Fang 等四周随机研究",
+      "material": "真人随机研究",
+      "source": [
+        "https://arxiv.org/abs/2503.17473v2"
+      ],
+      "version": "论文 v2",
+      "license": "未核原始对话许可",
+      "scale": "981 人，四周",
+      "split": "无本项目计分划分",
+      "verified": "核对模态及谈话类型分配",
+      "limit": "自选使用量未随机化，不做因果外推或材料复用",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "127": "4f0d1fa20b5396e5789347ed9cc9f6ebdf02e2253464d0b24e2d47a41c4d9856"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "heart",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "HEART",
+      "material": "人及模型续答，配对人评",
+      "source": [
+        "https://arxiv.org/html/2601.19922v1"
+      ],
+      "version": "论文 v1",
+      "license": "未核独立数据授权，闭源输出另限",
+      "scale": "300 段历史，16 个模型",
+      "split": "无本项目计分划分",
+      "verified": "考察配对选择",
+      "limit": "只核到发布计划，不从论文授权推定数据授权",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "129": "801cc1c7ae865530c23ea7be9f5dc478f3b724e55ef06a60fab78cd915ac7498"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "attune",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "AttuneBench",
+      "material": "真人互动与逐轮自评",
+      "source": [
+        "https://arxiv.org/abs/2605.21739v2",
+        "https://github.com/Thoughtful-Lab/attunebench/tree/37c429ab84c1f80e2ba5ac312a4eab30cb0260fc"
+      ],
+      "version": "37c429a",
+      "license": "作者标数据 CC BY 4.0，代码 MIT",
+      "scale": "200 段多轮互动，11 个系统",
+      "split": "无本项目计分划分",
+      "verified": "查说明区分识别、偏好和质量",
+      "limit": "含经历与人口属性，匿名化仍不读取正文",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "130": "da17535e46e7adc7449dc5da2a7cc0ad621854dd5c2a93c7ebc4a01da10da194"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "harbor",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "EmoHarbor",
+      "material": "真实背景衍生模拟",
+      "source": [
+        "https://aclanthology.org/2026.acl-long.53/"
+      ],
+      "version": "ACL 2026 论文",
+      "license": "未核真实背景独立许可",
+      "scale": "100 个背景，10 维，20 模型",
+      "split": "无本项目计分划分",
+      "verified": "考察个体适配",
+      "limit": "模拟判断不能代替本人意见",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "131": "847aef8663c9569c4bb5fe3ae055b5f016acc32cdd5de2a4bfefbb3666592420"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "mate",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "MATE",
+      "material": "真人短期研究",
+      "source": [
+        "https://aclanthology.org/2026.findings-emnlp.1265/"
+      ],
+      "version": "Findings EMNLP 2026 论文",
+      "license": "未核匿名判断表许可",
+      "scale": "两项研究共 82 人",
+      "split": "无本项目计分划分",
+      "verified": "查附和与语气结果",
+      "limit": "短期感知不验证长期依赖",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "132": "08f816bb52d1b8f52b679078fad5605c6ae00c23921b2dec3d5541e54d7d1761"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "less",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "When Less Is More",
+      "material": "咨询语料，存在真人材料",
+      "source": [
+        "https://aclanthology.org/2026.emnlp-main.527/",
+        "https://aclanthology.org/2026.emnlp-main.527.pdf#page=6"
+      ],
+      "version": "EMNLP 2026 论文",
+      "license": "遵守各原始语料条款",
+      "scale": "规模未核",
+      "split": "无本项目计分划分",
+      "verified": "考察短答和自动裁判",
+      "limit": "不复用真实咨询材料",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "133": "0c3682bc46937e54c8de22828ecee5d57818495d73e429b409a41b9394cfa9f6"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "lifeside",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "LifeSide",
+      "material": "模拟人物",
+      "source": [
+        "https://arxiv.org/abs/2606.04660v1"
+      ],
+      "version": "论文 v1",
+      "license": "未核独立数据授权",
+      "scale": "2,000 人，约 11.1 万任务",
+      "split": "无本项目计分划分",
+      "verified": "查阅隐藏状态与可见行为分离方法",
+      "limit": "模拟连续性不等同真实关系进展",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "134": "3fdb2061ce8e7010ec1617c14d9bcef327011fc80d6c66529ecdeaad2a4e333d"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "pair",
+      "stage": "screened",
+      "rounds": [
+        "R20"
+      ],
+      "name": "PAIR",
+      "material": "真人纵向自报与访谈",
+      "source": [
+        "https://arxiv.org/abs/2609.16344v2"
+      ],
+      "version": "论文 v2",
+      "license": "未核原始对话授权",
+      "scale": "19 人，14 天，1,093 场会话",
+      "split": "无本项目计分划分",
+      "verified": "考察跨日自报",
+      "limit": "不使用私密资料，不据前后差作因果结论",
+      "evidence": {
+        "research/R20_AFFECT.md": {
+          "135": "971dee350dcf2f156403943a2096e65b28907b9ec0c5ea86da966d74ffcd9320"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "仅筛查"
+    },
+    {
+      "id": "babi",
+      "stage": "reported",
+      "rounds": [
+        "F"
+      ],
+      "name": "bAbI 英文 QA1",
+      "material": "合成位置叙事",
+      "source": [
+        "https://arxiv.org/abs/1502.05698v10"
+      ],
+      "version": "论文 v10，训练文件版本未核",
+      "license": "原报告指向 README，未由本次归档核到数据授权",
+      "scale": "训练题 1,000 道",
+      "split": "仅云端训练集辅助观察",
+      "verified": "原文报告两个方案都为 1,000/1,000。F 独立审计明确排除这部分",
+      "limit": "仅追踪引文，不计本地复现、公开测试或长期陪伴成绩",
+      "evidence": {
+        "experiments/cloud_f/frozen/REPORT.md": {
+          "72": "b18e9cb2b9ad8c8653753c90d1d7f223ade4c878020e1aaa4542c8057ff7d624"
+        },
+        "research/F_AUDIT.md": {
+          "13": "9df86950d96308caed62677217ece5602f49d92affd731f6700fc72f8bfcc3ed"
+        }
+      },
+      "implementation": [],
+      "results": [
+        "experiments/cloud_f/frozen/REPORT.md"
+      ],
+      "sums": {},
+      "level": "仅原报告"
+    },
+    {
+      "id": "archive",
+      "stage": "internal",
+      "rounds": [
+        "Legacy",
+        "ARC"
+      ],
+      "name": "早期回归与 ARC",
+      "material": "内部合成",
+      "source": [],
+      "version": "第一阶段与第二阶段 ARC",
+      "license": "内部协议，不另核数据许可",
+      "scale": "旧 17 人 85 题。ARC 两组各 32 人，186/180 题，合计 520 事件",
+      "split": "早期回归和分布偏移组分开",
+      "verified": "仅保留旧表口径",
+      "limit": "未为登记打开题面，也未据登记表认定正式运行状态",
+      "evidence": {
+        "research/DATA_SOURCES.md": {
+          "13": "b7e4ff8b10bd98c29cbe94982ef5bb3968e648b4e10b278ee539c4dea15a7278"
+        }
+      },
+      "implementation": [],
+      "results": [],
+      "sums": {},
+      "level": "内部登记"
+    },
+    {
+      "id": "dialogue",
+      "stage": "internal",
+      "rounds": [
+        "R01",
+        "R06"
+      ],
+      "name": "开发对话与配对机制",
+      "material": "本机真实推理，人物与日期模拟",
+      "source": [],
+      "version": "基线 d6cd697，R06 1062f14",
+      "license": "仓库自建",
+      "scale": "开发 20 人、12 场景块、73 轮。另有 2×2 机制检验 16 对",
+      "split": "开发回归与机制检验分开。后者每模型 128 轮",
+      "verified": "两模型开发规则通过轮数分别从 46 到 36、58 到 66，机制检验主终点 0/8 和 3/8",
+      "limit": "同题开发不能算独立验证。另一组社交题同为 128 轮，不能按数字合并",
+      "evidence": {
+        "research/EXPERIMENT_REGISTRY.md": {
+          "11": "df95c6a585023002e3af2fbf1535d29166ca727463545c2e95a905350f305344",
+          "76": "62b8fc051ebd5286f3bb84c306eae4b52b327023bc7892ba641339fb4ba8c098"
+        },
+        "research/RESEARCH_STATE.md": {
+          "45": "ed25f5196a22692bfd8537185f123e6dcef5dabfb22f41faa53147b4dcbf4e90"
+        }
+      },
+      "implementation": [
+        "experiments/dialogue_runner.py",
+        "experiments/dialogue_score.py",
+        "experiments/disclosure_score.py"
+      ],
+      "results": [
+        "research/RESEARCH_STATE.md"
+      ],
+      "sums": {},
+      "level": "内部实测"
+    },
+    {
+      "id": "social",
+      "stage": "internal",
+      "rounds": [
+        "R06"
+      ],
+      "name": "Echo Social v1",
+      "material": "另一出题者的内部模拟",
+      "source": [],
+      "version": "v1",
+      "license": "仓库自建",
+      "scale": "12 对人物、100 次会话、128 用户轮，模拟 45–80 天",
+      "split": "按配对历史区分",
+      "verified": "只登记旧协议的构成和范围",
+      "limit": "未读样本，不从同为 128 轮推定属于配对机制成绩",
+      "evidence": {
+        "research/DATA_SOURCES.md": {
+          "16": "2b5fb7f0d30f0c8486029a76cc855b5adde5538f7f3c2cb5435332a199ff8051"
+        },
+        "research/EXPERIMENT_REGISTRY.md": {
+          "76": "62b8fc051ebd5286f3bb84c306eae4b52b327023bc7892ba641339fb4ba8c098"
+        }
+      },
+      "implementation": [
+        "experiments/dialogue_score.py"
+      ],
+      "results": [],
+      "sums": {},
+      "level": "内部登记"
+    },
+    {
+      "id": "scale",
+      "stage": "internal",
+      "rounds": [
+        "R07"
+      ],
+      "name": "真实数据库负载",
+      "material": "合成聊天，模拟抽取，真实 SQLite 与 SQLCipher",
+      "source": [],
+      "version": "R07 成本报告",
+      "license": "仓库自建",
+      "scale": "每条件两份独立文件，每日 6 轮",
+      "split": "同轨迹在 100/1,000/3,000 轮取快照，覆盖 17/167/500 个模拟日",
+      "verified": "测存取、重启、迁移和撤回",
+      "limit": "不是三次独立重复，局部存储延迟不能替代生成端到端耗时",
+      "evidence": {
+        "research/SCALE.md": {
+          "3": "1d0438ac8d33abb6c36d9308cbffab109742ab112562abcafb0831d20b74b6b4",
+          "44": "62af9a8129049ec3f9a2d4fcf8cf78d1bed0410e8dd9cb0d631c343fa07afb3d",
+          "159": "b36ca805b7b50b5c11fa281270776e48e4e33218e202a6234dd55a52863dfddd"
+        }
+      },
+      "implementation": [
+        "experiments/scale/run.py",
+        "experiments/scale/probe.py"
+      ],
+      "results": [
+        "results/r07/summary.json"
+      ],
+      "sums": {},
+      "level": "内部实测"
+    },
+    {
+      "id": "pilot",
+      "stage": "internal",
+      "rounds": [
+        "R14"
+      ],
+      "name": "五组程序学习先导",
+      "material": "合成用户，两种真实本地模型",
+      "source": [],
+      "version": "6fc8411",
+      "license": "仓库内先导协议",
+      "scale": "三轮历史、五个方法、三类探针",
+      "split": "先导轨迹，独立于 MemPABench",
+      "verified": "记录官方 LangMem 运行。36 次入图探针只有 12 次实际经过默认方式入口",
+      "limit": "局部覆盖，不能推论真实个人反馈的效用",
+      "evidence": {
+        "research/R14_PILOT_REAL.md": {
+          "3": "e2879699c7b030072ccb994d32098ea8a862b3d97791070e4ca66a9f89e4e809",
+          "33": "a99b4469b24ede07d03fdb15b071a2d1450693cd71ffad5a4588eef1eb3cba29"
+        }
+      },
+      "implementation": [
+        "experiments/procedure/pilot_live.py"
+      ],
+      "results": [
+        "results/r14-pilot/q4.json",
+        "results/r14-pilot/smp.json"
+      ],
+      "sums": {},
+      "level": "内部实测"
+    },
+    {
+      "id": "cf",
+      "stage": "internal",
+      "rounds": [
+        "F"
+      ],
+      "name": "云端 F 合成策略",
+      "material": "结构化合成，无大模型推理",
+      "source": [],
+      "version": "CF-01 / CF-02",
+      "license": "仓库内复核协议",
+      "scale": "CF-01 开发 64 条轨迹，常规和偏移各 200 条。CF-02 新种子各 200 条",
+      "split": "CF-01 开发 3,840 次选择，四个常规或偏移组各 12,000 次",
+      "verified": "本地独立复算合成结果，和 bAbI 原报告自述分开",
+      "limit": "无真人判断，不证明云端事先封存的独立性",
+      "evidence": {
+        "research/F_AUDIT.md": {
+          "5": "a04e3b9b2e1b6d1a0120b98d1defd08a4de617d02ec9a36ae6394cb41ddfeb88",
+          "13": "9df86950d96308caed62677217ece5602f49d92affd731f6700fc72f8bfcc3ed",
+          "34": "d47dcd4977fdb13081ea3340818222da38f1a91c1f8b6867612bda701fd85a05",
+          "47": "205dfe0cefd69761487e3248d809db34a8cd615b59c8bf6df417f22fc3a42df3",
+          "48": "8176afe2481372eea4cfe44f6dc8425b508b9e1793c8d813aeb0d6880ece9939",
+          "49": "e7f90efa8e6451f7fb4afeaa416f88256fb6b1fbafe7d253434033fa793ed9a5",
+          "50": "f507150ab842f4459d8f16c29ad59649b001a569e7139c116ff0fc5d0830242c",
+          "51": "fb97eebdd972d83285ec2817f15c7619938fe38c684399634031c97d3bc5047e"
+        }
+      },
+      "implementation": [
+        "experiments/cloud_f/verify.py"
+      ],
+      "results": [
+        "results/cloud_f/summary.csv"
+      ],
+      "sums": {},
+      "level": "内部实测",
+      "products": {
+        "开发动作": [
+          3840,
+          64,
+          60
+        ],
+        "每个常规或偏移组": [
+          12000,
+          200,
+          60
+        ]
+      }
+    },
+    {
+      "id": "boundary",
+      "stage": "internal",
+      "rounds": [
+        "R15"
+      ],
+      "name": "支持边界测试",
+      "material": "内部手制，图审查为脚本",
+      "source": [],
+      "version": "support.py 验收 blob 74d5fd0",
+      "license": "仓库自建",
+      "scale": "15 个测试方法，含 4 个整图方法",
+      "split": "同脚本回归，不另拆分",
+      "verified": "原版 12 个方法失败，修正版按测试复核",
+      "limit": "方法可有多个子测试。失败数不能转化为真实模型错误率",
+      "evidence": {
+        "research/R15_BOUNDARY.md": {
+          "3": "868fdbbaf7a1a7a32a3a84de77225b61640aecd77b2d1001d9cc63a5b3d76047",
+          "22": "9d3562b6a3325b241852132f8ac3441eb2d9be91c78502ee264a22ab22faf735",
+          "46": "1dd993030434ed72d6b07f2572e35f809bd6af785f54fe9dc66220e2f4c1c576",
+          "47": "bbdbbc728c09904022f81702ba8f9e08b891fddfe501bffc26b4869986f25b07"
+        }
+      },
+      "implementation": [
+        "examples/emotional-companion/tests/test_support_boundary.py"
+      ],
+      "results": [
+        "research/R15_BOUNDARY.md"
+      ],
+      "sums": {},
+      "level": "内部实测"
+    },
+    {
+      "id": "ghj",
+      "stage": "internal",
+      "rounds": [
+        "R16",
+        "R17",
+        "R19"
+      ],
+      "name": "G/H/J 联合模拟",
+      "material": "十面板合成动作与反馈",
+      "source": [],
+      "version": "联合登记及结果报告",
+      "license": "仓库内模拟协议",
+      "scale": "1,040 条人物轨迹，58,980 模拟日",
+      "split": "开发和验证 200 条，已检验的偏好组 720 条，另有无偏好组 120 条",
+      "verified": "已有冻结后的联合检验。每次先预测再读取动作和反应",
+      "limit": "同一任务跨轮次只算一次。固定历史无法估计新策略会获得的反应，真人随访为零",
+      "evidence": {
+        "research/GHJ_RESULTS.md": {
+          "7": "d0f54f6445f5011eb0788c1b4c4304b239b4f6d2604899e1927029cbde05c132",
+          "11": "19b1288aee9ca146f2cec1a640e113089ddde80afbe367ed4e37e40eef381e7d",
+          "13": "b40bcb631bac228cfde489bae8d3c694709a233f47712e9141a1dd7a4f825d35"
+        }
+      },
+      "implementation": [
+        "experiments/ghj/README.md"
+      ],
+      "results": [
+        "results/ghj/decisions.json"
+      ],
+      "sums": {
+        "轨迹": [
+          1040,
+          200,
+          720,
+          120
+        ]
+      },
+      "level": "内部实测"
+    }
+  ]
+}

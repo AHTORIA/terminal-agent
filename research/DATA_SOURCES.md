@@ -12,7 +12,7 @@
 | [PersonaMem-v2，Jiang 等](https://arxiv.org/abs/2512.06688)，[文本版 ed956de，CC BY 4.0](https://huggingface.co/datasets/bowen-upenn/PersonaMem-v2/tree/ed956dea41521fc4499acbc63f966e0fd3c053ba) | 200 个模拟人物，5000 题。按人物哈希分成 50 人探索和 150 人检验，这是本研究自定新划分 | 先做撤回、来源与问题适配。公开题和选项不可当真实体验。见[冻结清单](../experiments/personamem/PM2_SPLIT.md) |
 | [第一阶段自建数据](../research_outputs/echo-continuity/reproduction_report.md)与 [第二阶段 ARC](../benchmarks/arc/README.md) | 前者 17 人 85 题；后者由不读实现的独立助手编写两个 32 人集合，186 / 180 题，520 个事件 | 旧集只回归，新的中文集检验机制与分布偏移，二者都不能代替外部竞争结论 |
 | [R01 开发对话](../benchmarks/dialogue/dev.jsonl) | 20 个虚构身份、12 个场景块、73 轮，真实本地模型，模拟时钟 | 真实图和上游抽取，不是预先抽好关键词的回放。与公开基准严格分表 |
-| [ES-MemEval，Chen 等，WWW 2026](https://doi.org/10.1145/3774904.3792143)，[v1.0.0](https://doi.org/10.5281/zenodo.18338564)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 18 个模拟人物、401 个会话。排除 85 个种子会话和全部支持者话语，仅在 316 个生成会话内使用求助者发言。按人自定切分 6 人开发、12 人检验 | 受限的公开检索适配筛出 1032 道题，开发组 333 道。保留不可见证据的惩罚。官方预测任务和本次检索口径见[适配说明](../experiments/esmemeval/README.md)。不将发表口径、下载包行数、适用题数混用 |
+| [ES-MemEval，Chen 等，WWW 2026](https://doi.org/10.1145/3774904.3792143)，[v1.0.0](https://doi.org/10.5281/zenodo.18338564)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 18 个模拟人物、401 个会话。排除 85 个种子会话和全部支持者话语，仅在 316 个生成会话内使用求助者发言。按人自定切分 6 人开发、12 人检验 | 通用编号匹配 1,032 道，去掉人物错属的 5 道后[实际评测](R09_TEST.md) 1,027 道，其中开发组 333 道，检验组 694 道。保留不可见证据的惩罚。官方预测任务和本次检索口径见[适配说明](../experiments/esmemeval/README.md)。不将发表口径、下载包行数、适用题数混用 |
 | [Echo Social v1](../benchmarks/social/README.md)，仓库自建 | 另一个出题者冻结的 12 对人物、100 次会话、128 用户轮次，模拟 45–80 天 | 配对历史与边界，题面与规则在候选实现冻结前分隔。出题者接触过早期管理接口，属于内部检验 |
 
 ## 评测适配核验

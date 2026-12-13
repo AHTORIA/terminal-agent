@@ -15,6 +15,8 @@ from mempabench import SETTINGS, Session, Probe
 from baselines import ACTION, lexical
 from core.credit import Block, Cue, Filter, Link, Model
 from procedure_b5 import IntegralGate, DerivativeGate, CusumGate
+from logging_control import policy as logging_policy
+import styles
 
 BASE = "Adapt the interaction style to what this user prefers. Follow the current request first."
 MENU = "\n".join(k + " = " + " | ".join(options) for k,options in SETTINGS.items())
@@ -276,6 +278,8 @@ def guide(table):
 
 def typed(readings, mode):
     """Same observed, verified signals for each algorithm. One opportunity per axis per session."""
+    if mode in styles.ARMS:
+        return styles.typed(readings,mode)
     if mode not in ("last","last_global","point","delete","vote","batch","integral","derivative","cusum"):
         raise ValueError(mode)
     tables, trackers, votes, gates, previous = {}, {}, {}, {}, {}
@@ -342,8 +346,8 @@ FORMATS = (1,7)
 KINDS = ("plain","prompt_memory","metaprompt","gradient")
 LEARN = tuple(f"{kind}{n}" for kind in KINDS for n in FORMATS)
 CONTROLLED = ("signal_plain7","signal_prompt_memory7","signal_metaprompt7","signal_gradient7","pid_prompt")
-TYPED = ("last","last_global","point","delete","vote","batch","integral","derivative","cusum")
-ARMS = ("none","fewshot","facts",*TYPED,*LEARN,*CONTROLLED)
+TYPED = ("last","last_global","point","delete","vote","batch","integral","derivative","cusum",*styles.ARMS)
+ARMS = ("none","fewshot","facts",*TYPED,*LEARN,*CONTROLLED,*logging_policy.ARMS)
 ORDERS = ("forward","reverse")
 
 

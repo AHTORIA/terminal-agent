@@ -12,6 +12,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import interface as obs
+import focused
 import mempabench as mp
 
 
@@ -28,12 +29,16 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def evidence(row,stage,cap,system=None,user=None):
+def evidence(row,stage,cap,system=None,user=None,scheme=None):
     require(row["stage"]==stage and row["cap"]==cap,"Wrong transport stage or cap")
     require(cap is None or len(row["http"])<=cap,"Excess HTTP requests")
     if not row["error"]:
         require(row["value"] is not None and row["http"] and row["http"][-1]["http"]==200,
                 "Result has no successful transport")
+    if scheme is not None:
+        for request in row["http"]:
+            if "schema_digest" in request:
+                require(request["schema_digest"]==digest(scheme),"Unexpected schema or option order")
     if system is not None:
         expected = digest([{"role":"system","content":system},{"role":"user","content":user}])
         for request in row["http"]:
@@ -56,15 +61,18 @@ def calls_for(logs, usage):
     return actual
 
 
-def check_reader(run,q,answer,guide,order):
+def check_reader(run,q,answer,guide,order,reader="legacy"):
     probe = mp.Probe(q.cutoff,q.context,q.attribute,q.options[::-1],q.opening) if order=="reverse" else q
-    fmt = obs.choose_schema(probe)
-    signature = digest([obs.READER,obs.reader_input(probe,guide),fmt])
+    key,system,prompt,fmt,limit = focused.choose_call(probe,guide,reader)
+    signature = digest(key)
     require(signature==answer["key"] and digest(guide)==answer["guide_sha"],"Reader consumed wrong history")
     row = read(run/"reads"/(signature+".json"))
     require(row["key"]==signature and row["stage"]=="read" and len(row["http"])<=1,"Reader inconsistency")
-    evidence(row,"read",1,obs.READER,obs.reader_input(probe,guide))
+    evidence(row,"read",1,system,prompt,fmt)
+    require(all((req.get("output") or 0)<=limit for req in row["http"]),"Reader exceeded output limit")
     parsed = row["value"]
+    if parsed is not None:
+        obs.decode(json.dumps(parsed),fmt)
     require((parsed or {}).get("choice")==answer["choice"],"Stored choice changed")
     require((parsed or {}).get("domain")==answer["domain"],"Stored context changed")
     return row["http"]
@@ -75,6 +83,8 @@ def score(run, root, actor, arms):
                     for s in (".writing",".pending",".interrupted")),"Unresolved transport costs")
     meta = read(run/"config.json")
     require(meta["archive"]==mp.HASHES[actor] and meta["raw"]==mp.REVISION,"Wrong archive")
+    opts=focused.options(meta.get("observer","classic"),meta.get("reader","legacy"))
+    require(meta.get("read_limit",48)==opts["read_limit"],"Invalid reader limit")
     raw,probes = mp.load(root,actor=actor)
     require(digest([asdict(q) for q in probes])==meta["probe_sha"],"Probe digest differs")
     views = tuple(obs.compact(s) for s in raw)
@@ -84,11 +94,12 @@ def score(run, root, actor, arms):
         v = read(run/"verified.json")
         for i,s in enumerate(views):
             row=read(run/"signals"/f"{i:03}.json")
-            require(row["key"]==digest(obs.render(s)),"Wrong observation")
-            evidence(row,"extract",1,obs.EXTRACT,obs.render(s))
+            key,system,prompt,fmt=focused.extract_call(s,opts["observer"])
+            require(row["key"]==digest(key),"Wrong observation")
+            evidence(row,"extract",1,system,prompt,fmt)
             physical[f"extract/{i}"] = row["http"]
             extractor.extend(row["http"])
-            signals.append(obs.verify(s,row["value"]))
+            signals.append(focused.extract_reading(s,row["value"],opts["observer"]))
         require([asdict(r) for r in signals]==v["readings"],"Extraction drift")
         calls_for(extractor,v["usage"])
     staged = {}
@@ -147,7 +158,12 @@ def score(run, root, actor, arms):
             predictions[order] = []
             for q,answer in zip(probes,trial["choices"]):
                 n=q.cutoff
-                if arm=="fewshot":
+                if arm in obs.logging_policy.ARMS:
+                    # A deterministic logging-only policy must not depend on menu order.
+                    alt=mp.Probe(q.cutoff,q.context,q.attribute,q.options[::-1],q.opening)
+                    guide=obs.logging_policy.guide(arm,q,views[:n])
+                    require(guide==obs.logging_policy.guide(arm,alt,views[:n]),"Unstable logging control")
+                elif arm=="fewshot":
                     guide=obs.retrieval(views[:n],q)
                 elif arm=="facts":
                     guide=obs.retrieval(views[:n],q,facts=[r.fact for r in signals[:n]])
@@ -155,7 +171,7 @@ def score(run, root, actor, arms):
                     guide=obs.guide(obs.typed(signals[:n],arm))
                 else:
                     guide=states[max(k for k in states if k<=n)]
-                http=check_reader(run,q,answer,guide,order)
+                http=check_reader(run,q,answer,guide,order,opts["reader"])
                 readers.extend(http)
                 physical[answer["key"]]=http
                 value=answer["choice"]

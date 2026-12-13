@@ -73,6 +73,8 @@ class Meter(RequestMeter):
             raise ValueError("Expected a non-streaming local model request")
         super().start(request)
         self.rows[-1].update(stage=self.stage,
+                             output_limit=body.get("max_completion_tokens",body.get("max_tokens")),
+                             schema_digest=digest(body.get("response_format",{})),
                              tools=[x["function"]["name"] for x in body.get("tools", [])],
                              choice=body.get("tool_choice"), body=digest(body))
 
@@ -80,6 +82,17 @@ class Meter(RequestMeter):
         super().finish(response)
         row = self.rows[-1]
         if row.get("http") != 200:
+            # Persist a closed category, never error bodies (they may echo input).
+            try:
+                message=str(response.json().get("error",{})).lower()
+            except (ValueError,AttributeError):
+                message=""
+            classes=(("context",("context size","context length","context window","exceed_context_size",
+                                  "larger than the context","too many tokens","n_ctx")),
+                     ("tool",("tool_call","tool call","tool choice","tool message","tool_choice")),
+                     ("grammar",("grammar","json_schema","json schema")),
+                     ("template",("template","jinja")))
+            row["failure_hint"]=next((k for k,tests in classes if any(v in message for v in tests)),"other")
             return
         self.tokens += (row.get("input") or 0) + (row.get("output") or 0)
         choice = response.json()["choices"][0]["message"]

@@ -92,6 +92,20 @@ def compare(a, b, path="metrics"):
         require(type(a) == type(b) and a == b, path + " differs")
 
 
+def expected(task):
+    """Keep the original counts. Require the complete source map of the scope rerun."""
+    registration=json.loads((HERE/"scope_receipts.json").read_bytes())[task]
+    path=HERE/(task+".json")
+    raw=path.read_text(encoding="utf8").encode()
+    require(hashlib.sha256(raw).hexdigest()==registration["baseline_sha256_lf"],
+            "Historical result changed")
+    reference=json.loads(raw)
+    require(set(reference["sources_lf_utf8"])==set(registration["sources_lf_utf8"]),
+            "Source inventory changed")
+    reference["sources_lf_utf8"]=registration["sources_lf_utf8"]
+    return reference
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--verify", action="store_true", help="Compare every aggregate and source against dev.json")
@@ -102,7 +116,7 @@ def main():
     serial = json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n"
     tag = hashlib.sha256(serial.encode()).hexdigest()
     if args.verify:
-        compare(json.loads((HERE / "dev.json").read_text("utf-8")), result)
+        compare(expected("dev"), result)
         print("verified all development aggregates and source fingerprints")
     if args.save:
         path = WORK / f"metrics-{tag[:12]}.json"

@@ -48,6 +48,18 @@ class VenueTests(unittest.TestCase):
                 self.assertEqual(route, "approved" if accepted else "rewrite")
                 self.assertEqual(update["final_response"], case["draft"] if accepted else None)
 
+    def test_length_rationale_does_not_authorize_venue_claim(self) -> None:
+        for field in ("retrieved_memories", "extracted_memories"):
+            with self.subTest(field=field):
+                memory = {"key": "reply_length", "value": "以后别超过75字，因为《松风》的场地是薄云厅。",
+                          "source_turn_id": "old" if field == "retrieved_memories" else "current"}
+                state = AgentState(user_id="demo", turn_id="current", plan=self.baseline["plan"],
+                                   user_input="《松风》的场地在哪里？", draft_count=1,
+                                   draft_response="场地是薄云厅。", **{field: [memory]})
+                _, route, payload = self.review(state, ["薄云厅"])
+                self.assertEqual(payload["venue_evidence"], [])
+                self.assertEqual(route, "rewrite")
+
     def test_empty_evidence_neutral_vs_leading_question(self) -> None:
         for draft, claims, expected in [
             ("我没有《松风》的场地记录，你能确认一下吗？", ["未记录"], "rewrite"),

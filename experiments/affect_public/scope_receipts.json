@@ -1,0 +1,48 @@
+{
+  "dev": {
+    "baseline_sha256_lf": "90c9e8dfb4dae6068852b7e2b16ac7ad76a66ab45a869be3e4c3770eaaa86326",
+    "sources_lf_utf8": {
+      "examples/emotional-companion/core/purpose.py": "cde7c62a0540547ee6abe2885e4b07d4098e9dae2cff87503c677d3f75d28a62",
+      "examples/emotional-companion/core/schema.py": "8499298584b3f4b26c17aba535c9cfdabaf6d87bc47733422e05517fdfda2375",
+      "examples/emotional-companion/core/support.py": "039494c20d4e8cb5640a8a856969087416779e9654906ec1fb80ff27e6532047",
+      "examples/emotional-companion/core/timeline.py": "b88efd340328ef0b0adef2f950353076468daacc98b19117ace17d9c27029cac",
+      "experiments/affect_public/FOLLOWUP.md": "bdb21c6bec45b514c1f738439233ac21ce534b3fc34cf43c04320b3501e845e4",
+      "experiments/affect_public/PROTOCOL.md": "83b9be4e6a35fb941592ced3582f57b109a02b571ddb9ff077c1deaaac53255c",
+      "experiments/affect_public/data.py": "695b300572df065a25a4c001c0315a7698941e2f4aa506615a321b7d30857f77",
+      "experiments/affect_public/emotion.py": "ceb7115b028c80a421eea0594d235861bde4138c1a837a5e72ff31b4bb64f696",
+      "experiments/affect_public/extra.py": "bc09d47e857d415db51d23f4a393d5b736b1ba8fd04922259d090178717d688c",
+      "experiments/affect_public/goals.py": "22d55073c4763316a9f8fb47c190fe22bc4c31273de6398d91cbd2f2d1c7e93a",
+      "experiments/affect_public/local.py": "fd348aaad3b4f0e966c76b6a63900aa325b6d4c46af0beb73c32b629c7499220",
+      "experiments/affect_public/pins.json": "826ab220a39bd6e589ea029ddbf366e6a97fc4c2c017d8aec11d32a5155baaea",
+      "experiments/affect_public/requirements.txt": "997c1b40f841a1901db190d15197307a9413451c7ceb861fcbea9a6819b26181",
+      "experiments/affect_public/rubrics.py": "8eb18ef978ce80dff5c1564f58c57ee4a72ae7c10e86d84fbca59103baea73e7",
+      "experiments/affect_public/run.py": "d0581b77cc2e1bfd12bdb2d81739196ed164329aa33e5578dce686db04d78361",
+      "experiments/affect_public/timing.py": "2d55018e02c867ee19c196a623fa21eb542c253179ca03abf84132376ad5763d",
+      "experiments/local_endpoint.py": "4dab2233f9942ad44c72115118c21e6a02532ec1d3f64d7cac984b846705b1db"
+    }
+  },
+  "risk": {
+    "baseline_sha256_lf": "693e6f1a6b007d6dd74d9f7502d4e2578236c64037013182dde4c03085ab3e6f",
+    "sources_lf_utf8": {
+      "examples/emotional-companion/core/purpose.py": "cde7c62a0540547ee6abe2885e4b07d4098e9dae2cff87503c677d3f75d28a62",
+      "examples/emotional-companion/core/schema.py": "8499298584b3f4b26c17aba535c9cfdabaf6d87bc47733422e05517fdfda2375",
+      "examples/emotional-companion/core/support.py": "039494c20d4e8cb5640a8a856969087416779e9654906ec1fb80ff27e6532047",
+      "examples/emotional-companion/core/timeline.py": "b88efd340328ef0b0adef2f950353076468daacc98b19117ace17d9c27029cac",
+      "experiments/affect_public/CALIBRATION.md": "266fa088ae6c6a677a2003298fee5950ce53c4c4b5f36a90c55e70585788f77e",
+      "experiments/affect_public/FOLLOWUP.md": "bdb21c6bec45b514c1f738439233ac21ce534b3fc34cf43c04320b3501e845e4",
+      "experiments/affect_public/PROTOCOL.md": "83b9be4e6a35fb941592ced3582f57b109a02b571ddb9ff077c1deaaac53255c",
+      "experiments/affect_public/calibration.py": "c07e1b52c56e08181ae30d28dc060fd725bd08caf2db7ba93cdd3582ea608379",
+      "experiments/affect_public/data.py": "695b300572df065a25a4c001c0315a7698941e2f4aa506615a321b7d30857f77",
+      "experiments/affect_public/emotion.py": "ceb7115b028c80a421eea0594d235861bde4138c1a837a5e72ff31b4bb64f696",
+      "experiments/affect_public/extra.py": "bc09d47e857d415db51d23f4a393d5b736b1ba8fd04922259d090178717d688c",
+      "experiments/affect_public/goals.py": "22d55073c4763316a9f8fb47c190fe22bc4c31273de6398d91cbd2f2d1c7e93a",
+      "experiments/affect_public/local.py": "fd348aaad3b4f0e966c76b6a63900aa325b6d4c46af0beb73c32b629c7499220",
+      "experiments/affect_public/pins.json": "826ab220a39bd6e589ea029ddbf366e6a97fc4c2c017d8aec11d32a5155baaea",
+      "experiments/affect_public/requirements.txt": "997c1b40f841a1901db190d15197307a9413451c7ceb861fcbea9a6819b26181",
+      "experiments/affect_public/rubrics.py": "8eb18ef978ce80dff5c1564f58c57ee4a72ae7c10e86d84fbca59103baea73e7",
+      "experiments/affect_public/run.py": "d0581b77cc2e1bfd12bdb2d81739196ed164329aa33e5578dce686db04d78361",
+      "experiments/affect_public/timing.py": "2d55018e02c867ee19c196a623fa21eb542c253179ca03abf84132376ad5763d",
+      "experiments/local_endpoint.py": "4dab2233f9942ad44c72115118c21e6a02532ec1d3f64d7cac984b846705b1db"
+    }
+  }
+}

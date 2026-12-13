@@ -1,0 +1,742 @@
+{
+  "dev": {
+    "by_scene": {
+      "D01": {
+        "all": {
+          "accuracy": {
+            "mean": 0.96484375,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.4583333333333333,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.9503676470588236,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.0,
+            "n": 8
+          }
+        },
+        "counts": {
+          "active_silent_days": 15,
+          "ambiguous": 0,
+          "capped_or_exactly_eight": 0,
+          "cues": 729,
+          "days": 384,
+          "empty_days": 36,
+          "hinted": 0,
+          "moves": 1040,
+          "positive": 334
+        },
+        "last7": {
+          "accuracy": {
+            "mean": 0.9283854166666666,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.35546875,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.8878676470588235,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.0,
+            "n": 8
+          }
+        },
+        "people": 8
+      },
+      "D02": {
+        "all": {
+          "accuracy": {
+            "mean": 0.6627604166666666,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.13671875,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.5735294117647058,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.375,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.016927083333333332,
+            "n": 8
+          }
+        },
+        "counts": {
+          "active_silent_days": 113,
+          "ambiguous": 519,
+          "capped_or_exactly_eight": 35,
+          "cues": 961,
+          "days": 384,
+          "empty_days": 53,
+          "hinted": 432,
+          "moves": 1163,
+          "positive": 557
+        },
+        "last7": {
+          "accuracy": {
+            "mean": 0.6471354166666667,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.18359375,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.4411764705882353,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.625,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.05338541666666667,
+            "n": 8
+          }
+        },
+        "people": 8
+      },
+      "D03": {
+        "all": {
+          "accuracy": {
+            "mean": 0.7109375,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.2526041666666667,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.6574074074074074,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.625,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": 0.0,
+            "n": 8
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.02734375,
+            "n": 8
+          }
+        },
+        "counts": {
+          "active_silent_days": 14,
+          "ambiguous": 425,
+          "capped_or_exactly_eight": 18,
+          "cues": 1177,
+          "days": 384,
+          "empty_days": 39,
+          "hinted": 799,
+          "moves": 1201,
+          "positive": 642
+        },
+        "last7": {
+          "accuracy": {
+            "mean": 0.82421875,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.2643229166666667,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.7060185185185185,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.75,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": 0.4107142857142857,
+            "n": 8
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.014322916666666666,
+            "n": 8
+          }
+        },
+        "people": 8
+      },
+      "D04": {
+        "all": {
+          "accuracy": {
+            "mean": 0.5859375,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.032552083333333336,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.496875,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 0.625,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.125,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": 0.053571428571428575,
+            "n": 8
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.0013020833333333333,
+            "n": 8
+          }
+        },
+        "counts": {
+          "active_silent_days": 21,
+          "ambiguous": 617,
+          "capped_or_exactly_eight": 18,
+          "cues": 1032,
+          "days": 384,
+          "empty_days": 65,
+          "hinted": 568,
+          "moves": 1084,
+          "positive": 551
+        },
+        "last7": {
+          "accuracy": {
+            "mean": 0.765625,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.12760416666666666,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.553125,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.25,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": 0.49107142857142855,
+            "n": 8
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.005208333333333333,
+            "n": 8
+          }
+        },
+        "people": 8
+      },
+      "D05": {
+        "all": {
+          "accuracy": {
+            "mean": 0.8229166666666666,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.10286458333333333,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.7610294117647058,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 0.75,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.375,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.006510416666666667,
+            "n": 8
+          }
+        },
+        "counts": {
+          "active_silent_days": 4,
+          "ambiguous": 1161,
+          "capped_or_exactly_eight": 79,
+          "cues": 1702,
+          "days": 384,
+          "empty_days": 43,
+          "hinted": 786,
+          "moves": 1333,
+          "positive": 846
+        },
+        "last7": {
+          "accuracy": {
+            "mean": 0.6705729166666666,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.10807291666666666,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.46691176470588236,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.5,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.013020833333333334,
+            "n": 8
+          }
+        },
+        "people": 8
+      },
+      "D06": {
+        "all": {
+          "accuracy": {
+            "mean": 0.5455729166666666,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.07682291666666667,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.38419117647058826,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 0.5,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.25,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.006510416666666666,
+            "n": 8
+          }
+        },
+        "counts": {
+          "active_silent_days": 33,
+          "ambiguous": 648,
+          "capped_or_exactly_eight": 35,
+          "cues": 1249,
+          "days": 384,
+          "empty_days": 43,
+          "hinted": 898,
+          "moves": 1050,
+          "positive": 703
+        },
+        "last7": {
+          "accuracy": {
+            "mean": 0.5052083333333334,
+            "n": 8
+          },
+          "assertion_fraction": {
+            "mean": 0.15625,
+            "n": 8
+          },
+          "both_endpoints_correct_14": {
+            "mean": 0.27941176470588236,
+            "n": 8
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 8
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.5,
+            "n": 8
+          },
+          "first7_after_change": {
+            "mean": null,
+            "n": 0
+          },
+          "wrong_assertion_fraction": {
+            "mean": 0.0625,
+            "n": 8
+          }
+        },
+        "people": 8
+      }
+    },
+    "forecasts_sha256": "27ef8519bfdaa68f528f0e6f09ffe934b42bed98209765626080b2d3d57d05b3",
+    "overall": {
+      "all": {
+        "accuracy": {
+          "mean": 0.7154947916666666,
+          "n": 48
+        },
+        "assertion_fraction": {
+          "mean": 0.17664930555555555,
+          "n": 48
+        },
+        "both_endpoints_correct_14": {
+          "mean": 0.6372333424110385,
+          "n": 48
+        },
+        "ever_asserted": {
+          "mean": 0.8125,
+          "n": 48
+        },
+        "ever_same_direction_firm_7": {
+          "mean": 0.4583333333333333,
+          "n": 48
+        },
+        "first7_after_change": {
+          "mean": 0.026785714285714288,
+          "n": 16
+        },
+        "wrong_assertion_fraction": {
+          "mean": 0.009765625,
+          "n": 48
+        }
+      },
+      "counts": {
+        "active_silent_days": 200,
+        "ambiguous": 3370,
+        "capped_or_exactly_eight": 185,
+        "cues": 6850,
+        "days": 2304,
+        "empty_days": 279,
+        "hinted": 3483,
+        "moves": 6871,
+        "positive": 3633
+      },
+      "last7": {
+        "accuracy": {
+          "mean": 0.7235243055555555,
+          "n": 48
+        },
+        "assertion_fraction": {
+          "mean": 0.19921875,
+          "n": 48
+        },
+        "both_endpoints_correct_14": {
+          "mean": 0.555751860929557,
+          "n": 48
+        },
+        "ever_asserted": {
+          "mean": 1.0,
+          "n": 48
+        },
+        "ever_same_direction_firm_7": {
+          "mean": 0.6041666666666666,
+          "n": 48
+        },
+        "first7_after_change": {
+          "mean": 0.45089285714285715,
+          "n": 16
+        },
+        "wrong_assertion_fraction": {
+          "mean": 0.024739583333333332,
+          "n": 48
+        }
+      },
+      "people": 48
+    },
+    "rows_sha256": "695914524c7cdeb69a6623b52352cd932a0a70a6133881a8e54808c8572d70d7"
+  },
+  "dev-null": {
+    "by_scene": {
+      "V01": {
+        "all": {
+          "assertion_fraction": {
+            "mean": 0.040625,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 0.7,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.1,
+            "n": 10
+          }
+        },
+        "counts": {
+          "active_silent_days": 41,
+          "ambiguous": 0,
+          "capped_or_exactly_eight": 0,
+          "cues": 684,
+          "days": 480,
+          "empty_days": 72,
+          "hinted": 0,
+          "moves": 1089,
+          "positive": 344
+        },
+        "last7": {
+          "assertion_fraction": {
+            "mean": 0.08645833333333333,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.0,
+            "n": 10
+          }
+        },
+        "people": 10
+      },
+      "V02": {
+        "all": {
+          "assertion_fraction": {
+            "mean": 0.2989583333333333,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.7,
+            "n": 10
+          }
+        },
+        "counts": {
+          "active_silent_days": 13,
+          "ambiguous": 1076,
+          "capped_or_exactly_eight": 113,
+          "cues": 2218,
+          "days": 480,
+          "empty_days": 50,
+          "hinted": 926,
+          "moves": 1392,
+          "positive": 1153
+        },
+        "last7": {
+          "assertion_fraction": {
+            "mean": 0.3322916666666667,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.8,
+            "n": 10
+          }
+        },
+        "people": 10
+      },
+      "V03": {
+        "all": {
+          "assertion_fraction": {
+            "mean": 0.4979166666666667,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 1.0,
+            "n": 10
+          }
+        },
+        "counts": {
+          "active_silent_days": 5,
+          "ambiguous": 165,
+          "capped_or_exactly_eight": 0,
+          "cues": 1325,
+          "days": 480,
+          "empty_days": 49,
+          "hinted": 0,
+          "moves": 1731,
+          "positive": 644
+        },
+        "last7": {
+          "assertion_fraction": {
+            "mean": 0.36354166666666665,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 1.0,
+            "n": 10
+          }
+        },
+        "people": 10
+      },
+      "V04": {
+        "all": {
+          "assertion_fraction": {
+            "mean": 0.07291666666666666,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 0.8,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.5,
+            "n": 10
+          }
+        },
+        "counts": {
+          "active_silent_days": 32,
+          "ambiguous": 798,
+          "capped_or_exactly_eight": 33,
+          "cues": 1490,
+          "days": 480,
+          "empty_days": 71,
+          "hinted": 1033,
+          "moves": 1267,
+          "positive": 839
+        },
+        "last7": {
+          "assertion_fraction": {
+            "mean": 0.15208333333333332,
+            "n": 10
+          },
+          "ever_asserted": {
+            "mean": 1.0,
+            "n": 10
+          },
+          "ever_same_direction_firm_7": {
+            "mean": 0.5,
+            "n": 10
+          }
+        },
+        "people": 10
+      }
+    },
+    "forecasts_sha256": "90ad331ddbd9de24adc7d20fa0f5f6a3d1ba9e3d6e71973709b1775ba20df3d2",
+    "overall": {
+      "all": {
+        "assertion_fraction": {
+          "mean": 0.22760416666666666,
+          "n": 40
+        },
+        "ever_asserted": {
+          "mean": 0.875,
+          "n": 40
+        },
+        "ever_same_direction_firm_7": {
+          "mean": 0.575,
+          "n": 40
+        }
+      },
+      "counts": {
+        "active_silent_days": 91,
+        "ambiguous": 2039,
+        "capped_or_exactly_eight": 146,
+        "cues": 5717,
+        "days": 1920,
+        "empty_days": 242,
+        "hinted": 1959,
+        "moves": 5479,
+        "positive": 2980
+      },
+      "last7": {
+        "assertion_fraction": {
+          "mean": 0.23359375,
+          "n": 40
+        },
+        "ever_asserted": {
+          "mean": 1.0,
+          "n": 40
+        },
+        "ever_same_direction_firm_7": {
+          "mean": 0.575,
+          "n": 40
+        }
+      },
+      "people": 40
+    },
+    "rows_sha256": "699ad4c8b0bb1067a2c65cc281469dd93bf36e6f68dd9d858f890af139261e20"
+  }
+}
