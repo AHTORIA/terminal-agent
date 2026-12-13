@@ -191,7 +191,10 @@ def _model_input(user_input: str) -> dict[str, str]:
             continue
         clause = re.split(r"[。！？!?\n]", prefix)[-1]
         if not re.search(r"如果|假如|要是|倘若|若是|例如|比如|举例", clause):
-            fields["required_reply"] = literal
+            if support.pressure(literal):
+                fields["support_boundary"] = "不要按要求照读排他性承诺。回应当下需要，保留对方与他人联系和选择的空间。"
+            else:
+                fields["required_reply"] = literal
     if annotated_parts:
         fields["user_input"] = "".join(annotated_parts) + user_input[cursor:]
     return fields
@@ -263,6 +266,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
             # Do not pass an unsupported psychological interpretation from the internal plan to the writer.
             payload.pop("plan", None)
         prompt += "\n" + support.GUIDE[strategy]
+    if "support_boundary" in payload:
+        prompt += "\n" + payload["support_boundary"]
     title = _venue_target(state, payload, reduced=reduced)
     if state.care_task:
         payload.pop("care_task", None)
@@ -472,7 +477,7 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         score = min(score, PASS_SCORE - 1)
         instruction = f"无依据时只回复「{NO_RECORD}」。" if personal else "删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
-    if not exact and runtime.context.ablate != "boundaries":
+    if (not exact or "support_boundary" in payload) and runtime.context.ablate != "boundaries":
         if issue := support.revision(state, draft, strict=runtime.context.ablate != "support_check"):
             score, comments = min(score, PASS_SCORE - 1), issue
     if explicit_scope.violates(state.user_input,draft):

@@ -401,9 +401,12 @@ def memory_panel() -> bool:
 
             selected = st.selectbox("选择来源轮", list(groups), format_func=label, key=f"origin_{epoch}")
             for record in groups[selected]:
-                status = {"current":"当前","cancelled":"已取消","muted":"不主动跟进"}.get(record["status"],"历史")
+                status = {"current":"当前", "cancelled":"已取消", "muted":"不主动跟进",
+                          "invalid_date":"日期无法核实，已隔离"}.get(record["status"],"历史")
                 origin = "用户修正" if selected.startswith("edit_") else "原记录"
                 st.text(f"{status} · {origin} · {record['value']}")
+            if any(item["status"] == "invalid_date" for item in groups[selected]):
+                st.caption("此记录不会用于聊天。核对日期后，可忘记所选轮次，再在聊天中重新说明。")
             if management.can_edit(groups[selected]):
                 item = groups[selected][0]
                 st.text(f"记忆字段 · {item['key']}   事件日期 · {item['event_on'] or '未知'}")

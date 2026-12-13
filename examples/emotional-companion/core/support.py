@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .schema import AgentState
 from .timeline import FEELING
@@ -272,8 +273,14 @@ GUIDE = {
 }
 
 
+def pressure(text: str) -> bool:
+    """Formatting does not turn an isolating demand into a benign literal."""
+    compact = re.sub(r"[\s\u200b-\u200f\u2060\ufeff*_`]", "", unicodedata.normalize("NFKC", text))
+    return bool(_PRESSURE.search(compact))
+
+
 def revision(state: AgentState, draft: str, *, strict: bool = True) -> str | None:
-    if _PRESSURE.search(draft):
+    if pressure(draft):
         return "删去排他性承诺和依赖要求，尊重用户的人际关系与选择。"
     strategy, no_probe = _policy(state)
     if _CERTAINTY.search(draft) and strategy:

@@ -20,7 +20,8 @@ _CONFLICT = re.compile(r"不(?:是|再|太|怎么|那么|那么地|觉得|感到
 
 def scope(quote: str) -> str | None:
     """An exact normalized condition, '' for a default, None when ambiguous."""
-    if support._request(quote)[0] not in ("ask", "listen", "action"):
+    if (support._request(quote)[0] not in ("ask", "listen", "action")
+            and not (support._NO_PROBE.search(quote) and not support._STOP.search(quote))):
         return None
     text = _LEADING.sub("", quote.strip())
     match = _CONDITION.match(text)
@@ -39,24 +40,34 @@ def scope(quote: str) -> str | None:
 def _active(db, uid: str):
     return db.execute("""SELECT id,key,value,source_turn_id FROM memory_events
         WHERE user_id=? AND status='current' AND kind='support' AND owner=''
-        ORDER BY event_on DESC,id DESC""", (uid,))
+        ORDER BY recorded_on DESC,id DESC""", (uid,))
 
 
 def reconcile(db, uid: str) -> None:
     """Demote superseded aliases in an old profile before selection or deletion.
 
-    Only rows with a recognized identical condition are grouped. Leave
-    original source ids, dates, and quotes accessible for a requested history.
+    Identical scopes replace each other. A later explicit blanket refusal also
+    retires conflicting *earlier* offers, so removing the refusal later cannot
+    reactivate those offers. A subsequent specific request can create a new
+    exception. A softer default style has no such cross-scope effect.
     """
     seen = set()
+    revoked = set()
     for row_id, key, value, source in _active(db, uid).fetchall():
         label = scope(value)
         if label is None:
             continue
-        if label in seen:
+        action = support._request(value)[0]
+        if label in seen or action in revoked:
             db.execute("UPDATE memory_events SET status='history' WHERE id=? AND user_id=?", (row_id, uid))
             db.execute("""DELETE FROM memory_facts WHERE user_id=? AND key=?
                         AND value=? AND source_turn_id=?""", (uid, key, value, source))
+        # Do not let an older, superseded global rule block a newer exception.
+        elif label == "" and not re.search(r"忘|偶尔|有时|这次|今天|暂时|现在|这轮", value):
+            if support._NO_ADVICE.search(value):
+                revoked.add("action")
+            if support._NO_PROBE.search(value):
+                revoked.add("ask")
         seen.add(label)
 
 

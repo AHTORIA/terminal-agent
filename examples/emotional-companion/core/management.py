@@ -288,7 +288,8 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
 
 def can_edit(group: list[dict]) -> bool:
     """A multi-fact turn or a tool receipt cannot safely be rewritten in isolation."""
-    return len(group) == 1 and group[0].get("kind") in {"fact", "emotion", "support"}
+    return (len(group) == 1 and group[0].get("kind") in {"fact", "emotion", "support"}
+            and group[0].get("status") in {"current", "history"})
 
 
 def _same_scope(key: str, kind: str, previous: str, replacement: str) -> bool:
@@ -369,6 +370,8 @@ def correct_memory(path: Database, user_id: str, source: str, replacement: str,
         reconcile(db, user_id)
         rows = db.execute("""SELECT id,key,owner,value,event_on,kind,status FROM memory_events
                            WHERE user_id=? AND source_turn_id=?""", (user_id, source)).fetchall()
+        if len(rows) == 1 and rows[0][6] not in {"current", "history"}:
+            raise ValueError("请先删除这个来源，再重新说明事件和日期。")
         if (len(rows) != 1 or rows[0][5] not in {"fact", "emotion", "support"}
                 or ("companion_care_scopes" in names and db.execute(
                     "SELECT 1 FROM companion_care_scopes WHERE user_id=? AND source_turn_id=?", (user_id,source)).fetchone())
