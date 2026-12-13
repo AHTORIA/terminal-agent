@@ -13,7 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .care import retire_task, upcoming_tasks
-from . import purpose, support_slots, timeline
+from . import purpose, support_slots, timeline, time_repair
 from . import explicit_scope, key_privacy, care as care_policy
 from .management import contains_code, ensure_controls, mark_revision, memory_action, protected, retire_pending
 from .storage import Database, connect
@@ -111,6 +111,19 @@ def _reserve(db, user_id: str, turn_id: str, input_hash: bytes, *, live: bool = 
     return None
 
 
+def _repair_calendar(db, state) -> None:
+    """Leave the caller in an immediate transaction. Never roll back a cache purge on an old retry."""
+    revision = time_repair.repair(db, state.user_id)
+    if revision is None:
+        return
+    db.commit()
+    db.execute("BEGIN IMMEDIATE")
+    observed = db.execute("SELECT revision FROM companion_controls WHERE user_id=?", (state.user_id,)).fetchone()
+    if not observed or observed[0] != revision or getattr(state, "chat_history", None):
+        raise DataConflict("旧版日期已隔离，需重新开始本轮")
+    mark_revision(db, state.user_id, state.turn_id, revision)
+
+
 def reserve_turn(path: Database, state, expected_revision: str | None = None) -> None:
     """Bind an unfinished attempt before planning. Never persist private turns."""
     if (not state.user_input.strip() or contains_code(state.user_input)
@@ -130,6 +143,7 @@ def reserve_turn(path: Database, state, expected_revision: str | None = None) ->
             row = db.execute("SELECT revision FROM companion_controls WHERE user_id=?", (state.user_id,)).fetchone()
             if (row[0] if row else "") != expected_revision:
                 raise DataConflict("会话版本已变化")
+        _repair_calendar(db, state)
         _reserve(db, state.user_id, state.turn_id, digest, live=True)
 
 
@@ -157,7 +171,7 @@ def _read_receipt(
         _verify_facts(db, user_id, facts, direct=True, active_turn=turn_id)
     for item in facts:
         if not db.execute("""SELECT 1 FROM memory_events WHERE user_id=? AND key=? AND value=?
-                           AND source_turn_id=?""", (user_id, item.key, item.value, item.source_turn_id)).fetchone():
+                           AND source_turn_id=? AND status IN ('current','history')""", (user_id, item.key, item.value, item.source_turn_id)).fetchone():
             raise DataConflict("这次重试引用了已撤回的记忆")
     return update
 
@@ -318,7 +332,16 @@ def _extract(
         if (key,"") in by_key:
             raise DataConflict("同一条件下有多条不同的支持偏好")
         by_key[key, ""] = MemoryEntity(key=key,value=quote,source_turn_id=state.turn_id)
-    return list(by_key.values()), list(terms), proposal.important_tasks
+    facts = list(by_key.values())
+    # The order of model proposals is not the user's order of consent.
+    # Keep other fields in place and apply an explicit exception or veto
+    # only after instructions which precede it in the actual message.
+    slots = [i for i, f in enumerate(facts) if timeline.classify(f.key, f.value) == "support"]
+    if len(slots) > 1:
+        ordered = sorted((facts[i] for i in slots), key=lambda f: state.user_input.rfind(f.value))
+        for i, fact in zip(slots, ordered):
+            facts[i] = fact
+    return facts, list(terms), proposal.important_tasks
 
 
 def _recall(
@@ -326,8 +349,10 @@ def _recall(
 ) -> list[MemoryEntity]:
     # 为已保存的长度偏好保留一个位置。本轮新写的值已在 extracted_memories 中。
     preference = db.execute(
-        """SELECT value, source_turn_id FROM memory_facts
-           WHERE user_id = ? AND key = 'reply_length' AND source_turn_id <> ?""",
+        """SELECT m.value,m.source_turn_id FROM memory_facts m
+           WHERE m.user_id = ? AND m.key = 'reply_length' AND m.source_turn_id <> ?
+           AND EXISTS(SELECT 1 FROM memory_events e WHERE e.user_id=m.user_id AND e.key=m.key
+                      AND e.value=m.value AND e.source_turn_id=m.source_turn_id AND e.status='current')""",
         (user_id, turn_id),
     ).fetchone()
     memories: list[MemoryEntity] = []
@@ -346,6 +371,8 @@ def _recall(
           JOIN terms ON (is_title = 1 AND instr(m.value, term) > 0)
                      OR (is_title = 0 AND (m.key = term OR instr(lower(m.value), term) > 0))
          WHERE m.user_id = ? AND m.source_turn_id <> ? AND m.key <> 'reply_length'
+           AND EXISTS(SELECT 1 FROM memory_events e WHERE e.user_id=m.user_id AND e.key=m.key
+                      AND e.value=m.value AND e.source_turn_id=m.source_turn_id AND e.status='current')
          GROUP BY m.key, m.value, m.source_turn_id
          ORDER BY max(is_title) DESC, max(is_title = 0 AND m.key = term) DESC,
                   sum(is_title = 0) DESC, m.key, m.value
@@ -499,6 +526,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             return db.execute("SELECT revision,care FROM companion_controls WHERE user_id=?", (user_id,)).fetchone() or ("", 1)
         with db:
             db.execute("BEGIN IMMEDIATE")
+            _repair_calendar(db, state)
             revision, care = control()
             cached = _reserve(db, user_id, turn_id, input_hash)
             if cached is not None:
@@ -508,7 +536,10 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         tasks = upcoming_tasks(state.user_input, turn_id, today, proposed_tasks) if care else []
         tasks = list({task.key: task for task in tasks}.values())
         for task in tasks:
-            extracted = [m for m in extracted if m.key.startswith("upcoming_task_") or m.value not in task.quote]
+            # Activity clauses drop punctuation; a model may return it. Do
+            # not let a second, ordinary fact bypass expiration or cancellation.
+            extracted = [m for m in extracted if m.key.startswith("upcoming_task_")
+                         or m.value.strip(" ，,。！？!?；;\n") not in task.quote]
             extracted.append(MemoryEntity(key=task.key, value=task.quote, source_turn_id=turn_id))
 
         with db:
@@ -536,6 +567,16 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             for fact in extracted:
                 if timeline.append(db, state, _title_owner(fact.key, fact.value), fact, today, batch=extracted):
                     _save_fact(db, user_id, fact)
+            if any(f.kind == "support" for f in extracted):
+                support_slots.reconcile(db, user_id)
+                # A later veto in this same turn may just have demoted an
+                # earlier offer. Bind its retry receipt to the final status.
+                prior = {r[0] for r in db.execute("""SELECT key FROM memory_events
+                    WHERE user_id=? AND source_turn_id=? AND kind='support' AND status='history'""",
+                    (user_id, turn_id))}
+                for fact in extracted:
+                    if fact.kind == "support" and fact.key in prior:
+                        fact.historical = True
             if tasks:
                 care_policy.sync_withdrawn(db,user_id)
             if (current_revision := control()[0]) != revision:

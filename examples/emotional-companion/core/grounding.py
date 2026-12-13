@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from .schema import AgentState, MemoryEntity
 from . import key_privacy
 from .timeline import TREND
+from .time_scope import axis, planned, range_question
 from .purpose import personal_probe
 
 NO_RECORD = "抱歉，我目前没有相关记录"
@@ -47,14 +48,23 @@ class RecallSelection(BaseModel):
 
 
 def timeline_answer(state: AgentState, items: list[MemoryEntity]) -> str:
-    if not TREND.search(state.user_input) or not 2 <= len(items) <= 5:
+    if not 2 <= len(items) <= 5 or not (TREND.search(state.user_input) or range_question(state.user_input)):
         return ""
     if not (all(row.kind == "emotion" for row in items) or len({row.key for row in items}) == 1):
         return ""
     if any(not row.recorded_on or len(row.value) > 120 for row in items):
         return ""
-    return "你在这几次聊天里提到过这些变化。\n" + "\n".join(
-        f"{row.recorded_on} 你说「{row.value}」" for row in sorted(items, key=lambda m: m.recorded_on))
+    # Use the same clock as selection, including for a retrospective disclosure.
+    # Stable ordering preserves the turn sequence of statements on the same day.
+    recorded = axis(state.user_input) == "recorded_on"
+    order = sorted(items, key=lambda m: m.recorded_on if recorded else (m.event_on, m.recorded_on))
+    if recorded or all(m.event_on == m.recorded_on for m in order):
+        return "按你告诉我的先后顺序。\n" + "\n".join(
+            f"{m.recorded_on} 你说「{m.value}」" for m in order)
+    if not all(m.event_on for m in order):
+        return ""
+    return "按事情发生的时间排列。\n" + "\n".join(
+        f"{m.event_on}（你在 {m.recorded_on} 提到）「{m.value}」" for m in order)
 
 
 def attributed(quote: str) -> str:
@@ -87,9 +97,13 @@ def answer_from_records(model: BaseChatModel, state: AgentState, items: list[Mem
     if answer.index is None or not 0 <= answer.index < len(items):
         return NO_RECORD
     quote = answer.quote.strip()
-    source = items[answer.index].value
+    chosen = items[answer.index]
+    source = chosen.value
     if not quote or quote not in source:
         return NO_RECORD
+    if planned(chosen.kind, chosen.event_on, chosen.recorded_on):
+        # A place name alone can turn an intention into an assertion of fact.
+        quote = source
     if re.search(r"不|没|并非|从未|取消|否认", source) and not re.search(r"不|没|并非|从未|取消|否认", quote):
         quote = source
     return attributed(quote)

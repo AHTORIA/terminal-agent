@@ -397,7 +397,7 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
                    "comments 只写一条简短理由，不写推理过程，不重复字段。")
     dated = personal and state.stored_turn and draft == timeline_answer(state, recall_records(state))
     if dated:
-        prompt += "\n回复逐行引用带有记录日期的原话，日期取自 recorded_on，已由程序核对。请检查意图和长度。"
+        prompt += "\n回复逐行引用原话，陈述日期取自 recorded_on，事件日期取自 event_on，已由程序核对。请检查意图和长度。"
     if personal and draft == NO_RECORD and not recall_records(state):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对无记录答复。"), "final_response": draft}
     schema = DraftAssessment

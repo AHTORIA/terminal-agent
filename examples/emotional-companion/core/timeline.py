@@ -6,7 +6,8 @@ import sqlite3
 from datetime import date, timedelta
 
 from .schema import AgentState, DataConflict, MemoryEntity
-from . import purpose
+from . import purpose, time_scope
+from .time_scope import DATE, number as _number, time_window  # also used by the profile editor
 
 
 SCHEMA = """
@@ -48,7 +49,6 @@ PAST = re.compile(r"那时|那天|当时|那阵|那次|上次|之前|以前|曾�
 BEFORE = re.compile(r"(?:改|换|搬|变|离开|转|调整|更新|入职|毕业|结束)[^，。？！\n]{0,7}(?:之|以)?前")
 EPISODE = re.compile(r"(?:时|后|那会|那回).{0,5}(?:说|提|我|心情|情绪|感受|在[哪何])|当初|曾经|记不记得|那段时间")
 ORDINAL = re.compile(r"第([一二三四五六七八九十两\d]+)(?:次|回|个阶段)")
-DATE = re.compile(r"(?:(\d{4})[-年])?([一二三四五六七八九十\d]{1,3})(?:月|-)(?:([一二三四五六七八九十廿\d]{1,3})[日号]?)?")
 _NOISE = set("我你 我的 你的 我们 之前 以前 那个 时候 现在 最近 什么 哪里 多少 为什么 怎样 哪个 哪儿 当时 今天 昨天 明天 已经 记得 提过 说过 原来 一直 最初 一次 第一次 上次 最早 现在 后来 如何 这个 那天 喜欢 最喜欢 最近 希望 感觉 心情 感受 情绪 有点 那次 后来 过去 目前 能否 有些 记住 还是 我在 我想 我说 我最 的是 知道 事情 那时 什么样 怎么 哪些 最后".split())
 
 
@@ -72,44 +72,6 @@ def _topic(text: str) -> set[str]:
     return tokens(text)
 
 
-def _number(s: str) -> int:
-    if s.isdecimal():
-        return int(s)
-    s = s.replace("廿", "二十")
-    if "十" in s:
-        left, right = s.split("十", 1)
-        return (10 * (_number(left) if left else 1)) + (_number(right) if right else 0)
-    return "〇一二三四五六七八九".index(s)
-
-
-def time_window(text: str, today: date) -> str:
-    """Return an ISO day/month prefix. Invalid explicit constraints match nothing."""
-    if match := DATE.search(text):
-        try:
-            year, month, day = match.groups()
-            month = _number(month)
-            relative = re.search(r"前年|去年|今年|明年", text[:match.start()])
-            offset = {"前年": -2, "去年": -1, "今年": 0, "明年": 1}[relative[0]] if relative else 0
-            d = date(int(year) if year else today.year + offset, month, _number(day) if day else 1)
-            if not year and not relative and d > today:
-                d = d.replace(year=d.year - 1)
-            return d.isoformat()[:10 if day else 7]
-        except ValueError:
-            return "invalid"
-    if match := re.search(r"昨天|昨日|前天|今天|今日|昨晚|上个?月|这个?月|本月", text):
-        word = match[0]
-        if word.endswith("月"):
-            d = today.replace(day=1) - timedelta(days=1 if word.startswith("上") else 0)
-            return d.isoformat()[:7]
-        return (today - timedelta(days=2 if word == "前天" else int(word.startswith("昨")))).isoformat()
-    if match := re.search(r"([一二三四五六七八九十\d]{1,3})(天|周|星期)前", text):
-        try:
-            return (today - timedelta(days=_number(match[1]) * (1 if match[2] == "天" else 7))).isoformat()
-        except ValueError:
-            return "invalid"
-    return ""
-
-
 def classify(key: str, text: str) -> str:
     if key.startswith("upcoming_task_"):
         return "task"
@@ -122,6 +84,10 @@ def classify(key: str, text: str) -> str:
 
 
 def insert_event(db, uid, owner, fact, status):
+    if (status not in {"current", "history"}
+            or (fact.recorded_on and not time_scope.valid(fact.recorded_on, month=False))
+            or (fact.event_on and not time_scope.valid(fact.event_on))):
+        raise DataConflict("事件或陈述日期无法核实，请按来源核对")
     cursor = db.execute("""INSERT INTO memory_events
         (user_id,key,owner,value,source_turn_id,recorded_on,event_on,kind,status)
         VALUES (?,?,?,?,?,?,?,?,?)""", (uid, fact.key, owner, fact.value, fact.source_turn_id,
@@ -144,45 +110,88 @@ def migrate(db: sqlite3.Connection, title_owner) -> None:
     db.execute("INSERT INTO memory_schema VALUES(1)")
 
 
+def _context(text, fact, batch):
+    """Do not drop a correction marker when a model only extracts the value."""
+    sentences = [s.strip() for s in re.split(r"[。！？!?；;\n]", text) if s.strip()]
+    matches = [i for i, s in enumerate(sentences) if fact.value.rstrip("。！？!?；;") in s]
+    if len(matches) != 1:
+        if len(matches) > 1 and any(CORRECTION.search(sentences[i]) for i in matches):
+            raise DataConflict("更正引文有多个可能的来源，请先核对")
+        return fact.value
+    i = matches[0]
+    context = sentences[i]
+    if i and not CORRECTION.search(context) and CORRECTION.search(sentences[i-1]):
+        prior = sentences[i-1]
+        if re.fullmatch(r"(?:我)?(?:更正|纠正|勘误)(?:一下)?", prior) and len(batch) <= 1:
+            return prior + "。" + context
+        # A separate, dated correction cannot silently become today's fact.
+        if not any(other.value.rstrip("。！？!?；;") in prior for other in batch if other is not fact):
+            raise DataConflict("前一句含有更正，请将日期与目标放在同一句中")
+    return context
+
+
 def append(db, state, owner, fact, today, *, batch=()) -> bool:
-    """Return whether this evidence should also replace the legacy current projection."""
+    """Replace only a uniquely identified target. A statement date is not an event date."""
     fact.recorded_on = today.isoformat()
     fact.kind = classify(fact.key, fact.value)
-    sentences = [s for s in re.split(r"[。；;\n]", state.user_input) if fact.value.rstrip("。") in s]
-    context = sentences[0] if len(sentences) == 1 else fact.value
-    window = time_window(context, today)
-    fact.event_on = window if len(window) in (7, 10) else fact.recorded_on
+    context = _context(state.user_input, fact, batch)
+    # A single quote can name several appointments. Their individual keys
+    # already identify a due date, regardless of which date was mentioned first.
+    if fact.kind == "task":
+        row = db.execute("SELECT due_on FROM companion_tasks WHERE user_id=? AND key=?",
+                         (state.user_id, fact.key)).fetchone()
+        if not row or not time_scope.valid(row[0], month=False):
+            raise DataConflict("无法核实待办日期")
+        window = row[0]
+    else:
+        window = time_window(context, today)
+    if window == "invalid":
+        raise DataConflict("时间范围不明确或日期无效，请按单个日期重述")
+    fact.event_on = window or fact.recorded_on
     slot = (state.user_id, fact.key, owner)
     previous = db.execute("""SELECT id,event_on FROM memory_events
         WHERE user_id=? AND key=? AND owner=? AND status='current'""", slot).fetchone()
-    correction = bool(CORRECTION.search(context))
-    if correction:
-        if (window == "invalid" or len(DATE.findall(context)) > 1
-                or (not window and re.search(r"去年|前年|那天|上次的日期|个月前|上周", context))):
+    if CORRECTION.search(context):
+        if time_scope.uncertain_correction(context, window):
             raise DataConflict("更正涉及无法确定的历史日期，请先核对日期")
         target = previous
         if window:
-            versions = db.execute("""SELECT id,event_on FROM memory_events
-                WHERE user_id=? AND key=? AND owner=? AND event_on LIKE ? ORDER BY id DESC LIMIT 2""",
+            axis = time_scope.axis(context)
+            versions = db.execute(f"""SELECT id,event_on FROM memory_events
+                WHERE user_id=? AND key=? AND owner=? AND {axis} LIKE ?
+                AND status IN ('history','current') ORDER BY id DESC LIMIT 2""",
                                   (*slot, window + "%")).fetchall()
             if len(versions) > 1:
                 raise DataConflict("指定时间段内有多条可能的更正对象")
             target = versions[0] if versions else None
+            if not target and axis == "recorded_on":
+                raise DataConflict("未找到对应陈述，无法据此推定事件日期")
+            if target:
+                # Keep the original precision for a month-level correction,
+                # and never copy a disclosure date to an event it describes.
+                fact.event_on = target[1]
+                fact.historical = target != previous
         if target:
-            # Cached observations can repeat a retracted phrase in unrelated, later turns.
-            # Retain opaque turn IDs to prevent old retries from writing those phrases back.
             from .management import _invalidate, _tables
             from .key_privacy import revoke
-            changed = revoke(db,state.user_id,event_id=target[0],replacement=fact.value,
+            changed = revoke(db, state.user_id, event_id=target[0], replacement=fact.value,
                              reserved=(r.key for r in batch))
             for item in batch or (fact,):
-                item.key = changed.get(item.key,item.key)
+                item.key = changed.get(item.key, item.key)
             _invalidate(db, state.user_id, _tables(db))
-            db.execute("DELETE FROM memory_events WHERE id=?", (target[0],))
+            db.execute("DELETE FROM memory_events WHERE user_id=? AND id=?", (state.user_id, target[0]))
             if target == previous:
                 previous = None
-    if previous:
-        if fact.event_on < previous[1] and not previous[1].startswith(fact.event_on):
+    if time_scope.planned(fact.kind, fact.event_on, fact.recorded_on):
+        # Store this report for a later direct question but never promote an
+        # intention to an observed change, even after the target day passes.
+        fact.historical = True
+        if (not owner and "《" not in context and len(fact.value) < len(context) <= 160
+                and context in state.user_input):
+            fact.value = context
+    if previous and not fact.historical:
+        # A month alone cannot establish a change *after* a day in that month.
+        if fact.event_on < previous[1]:
             fact.historical = True
         else:
             db.execute("UPDATE memory_events SET status='history' WHERE id=?", (previous[0],))
@@ -203,21 +212,17 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     query = bool(state.plan and state.plan.personal_fact_query) or probe or bool(QUESTION.search(text) and
         (titles or re.search(r"记得|我.{0,10}(?:上次|说过|提到|最喜欢|当时|最早|第一次|现在住|那时)", text)))
     history = query and ablate != "history"
-    window = time_window(text, today) if history else ""
-    trend = history and TREND.search(text)
-    span = None
-    if history:
-        dates = list(DATE.finditer(text))
-        if len(dates) == 2 and re.search("到|至|—|~", text[dates[0].end():dates[1].start()]):
-            start, end = [time_window(d[0], today) for d in dates]
-            span = (start, end + "\uffff")
-            trend, window = True, ""
+    axis = time_scope.axis(text)
+    window, end = time_scope.bounds(text, today) if history else ("", "")
+    trend = history and (TREND.search(text) or (end and not FIRST.search(text) and not ORDINAL.search(text)))
+    span = (window, end + "\uffff") if end else None
     first = history and FIRST.search(text) and not trend
     before = history and BEFORE.search(text)
     relative_to = history and re.search(r"(?:在|比)([^，,。；;！？?]{2,16})(?:之前|以前)", text)
     ordinal = history and ORDINAL.search(text)
     past = history and (PAST.search(text) or EPISODE.search(text))
-    temporal = bool(window or trend or first or before or ordinal or past)
+    plan = history and time_scope.asks_plan(text)
+    temporal = bool(window or trend or first or before or ordinal or past or plan)
     links = ablate != "links"
     scope = ablate != "scope"
     asked = set(titles)
@@ -228,6 +233,8 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     columns = "SELECT " + fields + " FROM memory_events WHERE user_id=? AND source_turn_id<>?"
     params = (uid, state.turn_id)
     style = [m for m in initial if m.key == "reply_length"]
+    if window == "invalid":
+        return style
     ranked = []
     if support:
         row = db.execute(columns + " AND kind='support' AND status='current' ORDER BY id DESC LIMIT 1", params).fetchone()
@@ -246,7 +253,8 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
                              (*params, old.key, old.value, old.source_turn_id)).fetchone()
             if hit and hit[5] == "emotion" and (not support or (hit[3] and hit[3] < (today-timedelta(days=14)).isoformat())):
                 continue
-            if hit and hit[5] == "task" and not (state.plan and state.plan.care_scope == "same_topic"):
+            if hit and hit[5] == "task" and (hit[4] < today.isoformat()
+                                               or not (state.plan and state.plan.care_scope == "same_topic")):
                 continue
             if hit and hit[5] == "support" and not support:
                 continue
@@ -262,13 +270,11 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
         if noun:
             search_terms.append(noun)
     filters, bindings = [], [*params]
-    if not temporal:
-        filters.append("status='current'")
+    filters.append("status IN ('current','history')" if temporal else "status='current'")
     if span:
-        filters.append("event_on BETWEEN ? AND ?")
+        filters.append(f"{axis} BETWEEN ? AND ?")
         bindings.extend(span)
     elif window:
-        axis = "recorded_on" if re.search(r"说过|提到|我说|记录|告诉|提过", text) else "event_on"
         filters.append(f"{axis} LIKE ?")
         bindings.append(window + "%")
     if scope and asked:
@@ -291,6 +297,14 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     for row in db.execute(sql, bindings):
         key, value, source, recorded, event, kind, status, owner, serial = row
         if key == "reply_length":
+            continue
+        if time_scope.planned(kind, event, recorded) and not (
+                plan or (history and axis == "recorded_on") or (window and event > today.isoformat())):
+            continue
+        # Appointment keys are date-specific. Their projection can remain
+        # current for source management after its due day has passed.
+        if kind == "task" and event < today.isoformat() and not (
+                temporal or (history and axis == "recorded_on")):
             continue
         named = any(t in value for t in asked)
         if scope and asked and not named and ("《" in value or (state.plan and state.plan.personal_fact_query)):
@@ -317,7 +331,8 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
             attribute = any(re.fullmatch(r"[a-z][a-z0-9_]*", t) for t in search_terms)
             if attribute or topical < 2:
                 continue
-        candidates.append((row, (int(named), int(direct) + 2 * int(witnessed), lexical, topical), (event, recorded, serial)))
+        order = (recorded, serial) if axis == "recorded_on" else (event, recorded, serial)
+        candidates.append((row, (int(named), int(direct) + 2 * int(witnessed), lexical, topical), order))
     if not candidates:
         return style
     candidates.sort(key=lambda c: (c[0][0], c[0][1]))
