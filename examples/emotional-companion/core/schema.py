@@ -67,12 +67,26 @@ class TurnInput(BaseModel):
     chat_history: list[ChatMessage] = Field(default_factory=list)
 
 
+class ReplySettings(BaseModel):
+    """Turn-local view of conversational settings. Never stored in the model's transcript."""
+
+    active: dict[str, str] = Field(default_factory=dict)
+    sources: dict[str, int] = Field(default_factory=dict)
+    temporary: list[str] = Field(default_factory=list)
+    due: int | None = None
+    changed: list[str] = Field(default_factory=list)
+    correction: bool = False
+    isolate_history: bool = False
+    notice: str = ""
+
+
 class AgentState(TurnInput):
     """一次图运行处理一轮输入。chat_history 只含此前已完成的对话。"""
 
     extracted_memories: list[MemoryEntity] = Field(default_factory=list)
     retrieved_memories: list[MemoryEntity] = Field(default_factory=list)
     plan: ResponsePlan | None = None
+    settings: ReplySettings | None = None
     care_task: CareTask | None = None
     stored_turn: bool = False  # 由完成记忆事务后的 Proactive_Check 设置
     tool_receipts: list[ToolReceipt] = Field(default_factory=list)

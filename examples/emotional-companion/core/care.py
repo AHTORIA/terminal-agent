@@ -132,10 +132,15 @@ def forget_scopes(db: sqlite3.Connection, user_id: str, source_turn_id: str | No
     return deleted
 
 
-def retire_task(db: sqlite3.Connection, state: AgentState, today: date | None = None) -> None:
+def retire_task(db: sqlite3.Connection, state: AgentState, today: date | None = None, *,
+                scoped_care: bool = False) -> None:
     """Apply event changes and topic permission changes in the memory transaction."""
     today = today or date.today()
     operations = list(changes(state.user_input, today))
+    if scoped_care:
+        # A general interruption rule can expire. Never also turn it into
+        # a permanent veto or reinstatement of all appointments.
+        operations = [op for op in operations if op.activity != "全部" or op.action not in {"mute", "unmute"}]
     if not operations:
         return
     uid = state.user_id
@@ -213,6 +218,9 @@ def pending_care(path: Database, state: AgentState, today: date) -> CareTask | N
     if hold_this_turn(state.user_input) or (not open_chat and not topic_keys):
         return None
     with closing(connect(path)) as db:
+        from .settings import care_paused
+        if care_paused(db, state, today):
+            return None
         spent = db.execute("SELECT key,turn_id FROM companion_care_days WHERE user_id=? AND day=?",
                            (state.user_id, today.isoformat())).fetchone()
         if spent and spent[1] != state.turn_id:
@@ -248,6 +256,9 @@ def deferred_check_in(path: Database, state: AgentState, today: date, draft: str
         current_topics = topics(state.user_input)
         scopes = _scopes(db, state.user_id)
         if db.execute("SELECT 1 FROM companion_controls WHERE user_id=? AND care=0", (state.user_id,)).fetchone():
+            scopes.add(("全部", ""))
+        from .settings import care_paused
+        if care_paused(db, state, today):
             scopes.add(("全部", ""))
         for activity, day in sorted(scopes):
             for clause in clauses:

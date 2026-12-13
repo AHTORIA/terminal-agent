@@ -5,7 +5,7 @@ import json
 import re
 import sqlite3
 from contextlib import closing
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
@@ -13,7 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .care import retire_task, upcoming_tasks
-from . import purpose, support_slots, timeline, time_repair
+from . import purpose, support_slots, timeline, time_repair, settings
 from . import explicit_scope, key_privacy, care as care_policy
 from .management import contains_code, ensure_controls, mark_revision, memory_action, protected, retire_pending
 from .storage import Database, connect
@@ -453,7 +453,7 @@ def _visible_after_mute(db, state, item, care, direct):
     return bool(care_policy.topics(state.user_input) & care_policy.topics(item.value))
 
 
-def verify_snapshot(path: Database, state: AgentState, facts: list[MemoryEntity]) -> None:
+def verify_snapshot(path: Database, state: AgentState, facts: list[MemoryEntity], *, now: datetime | None = None) -> None:
     """Revalidate provenance before review; concurrent corrections invalidate the draft."""
     with closing(connect(path)) as db:
         db.execute("BEGIN")
@@ -461,6 +461,7 @@ def verify_snapshot(path: Database, state: AgentState, facts: list[MemoryEntity]
                 "SELECT 1 FROM memory_turns WHERE user_id=? AND turn_id=? AND input_hash=?",
                 (state.user_id,state.turn_id,hashlib.sha256(state.user_input.encode("utf-8")).digest())).fetchone():
             raise DataConflict("本轮回执已失效")
+        settings.verify(db, state, settings.moment(now=now))
         _verify_facts(db, state.user_id, facts, active_turn=state.turn_id,
                       direct=_solicited_task(state))
         for receipt in state.tool_receipts:
@@ -471,7 +472,7 @@ def verify_snapshot(path: Database, state: AgentState, facts: list[MemoryEntity]
 
 
 def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Database,
-                        today: date | None = None, *, ablate: str = "") -> MemoryUpdate:
+                        today: date | None = None, *, ablate: str = "", now: datetime | None = None) -> MemoryUpdate:
     """模型在事务外运行，提交时核对首次登记的轮次。
 
     纯查询按原轮次重放的是当时的只读快照。不能直接将它当作当前状态。
@@ -482,9 +483,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
     if str(database_path) == ":memory:":
         raise ValueError("重试回执需跨连接保留，请为 memory_db 指定 SQLite 文件路径")
     user_id, turn_id = state.user_id, state.turn_id
-    today = today or date.today()
+    now = settings.moment(today, now)
+    today = now.date()
     if contains_code(state.user_input) or memory_action(state.user_input) or protected(state):
         return {"extracted_memories": [], "retrieved_memories": []}
+    ops = settings.changes(state, now)
     input_hash = hashlib.sha256(state.user_input.encode("utf-8")).digest()
     database_path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(database_path, timeout=10, isolation_level=None)) as db:
@@ -513,7 +516,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             CREATE VIEW IF NOT EXISTS companion_all_facts AS
                 SELECT user_id, key, value, source_turn_id FROM memory_facts UNION ALL
                 SELECT user_id, key, value, source_turn_id FROM memory_title_facts;
-        """ + timeline.SCHEMA + """
+        """ + timeline.SCHEMA + (settings.SCHEMA if ops else "") + """
             CREATE INDEX IF NOT EXISTS active_support ON memory_events(user_id,event_on,id)
             WHERE kind='support' AND status='current' AND owner='';
         """)
@@ -533,7 +536,9 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 return cached
 
         extracted, terms, proposed_tasks = _extract(state, model, db, ablate)
-        tasks = upcoming_tasks(state.user_input, turn_id, today, proposed_tasks) if care else []
+        extracted = settings.admit(extracted, state, ops)
+        tasks = (upcoming_tasks(state.user_input, turn_id, today, proposed_tasks)
+                 if care and not settings.disclaimed(state.user_input) else [])
         tasks = list({task.key: task for task in tasks}.values())
         for task in tasks:
             # Activity clauses drop punctuation; a model may return it. Do
@@ -557,8 +562,10 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 raise DataConflict("待处理的轮次已失效")
             before_write = db.total_changes
             support_slots.reconcile(db, user_id)
-            explicit_scope.withdraw_name(db, state)
-            retire_task(db, state, today)
+            setting_receipt = settings.commit(db, state, ops, now, extracted)
+            if not settings.disclaimed(state.user_input):
+                explicit_scope.withdraw_name(db, state)
+                retire_task(db, state, today, scoped_care=any(op.slot == "care" for op in ops))
             for task in tasks:
                 db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
                            (user_id, task.key, task.due_on))
@@ -579,6 +586,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                         fact.historical = True
             if tasks:
                 care_policy.sync_withdrawn(db,user_id)
+            settings.receipt(db, state, setting_receipt)
             if (current_revision := control()[0]) != revision:
                 mark_revision(db, user_id, turn_id, current_revision)
             if db.total_changes != before_write:

@@ -235,7 +235,10 @@ def unsupported_affect(text: str, draft: str) -> bool:
 
 
 def _policy(state: AgentState) -> tuple[str, bool]:
+    from .setting_language import disclaimed
     text = state.user_input
+    if disclaimed(text):
+        return "", False
     intent = _request(text)
     if intent[0]:
         return intent
@@ -252,11 +255,15 @@ def _policy(state: AgentState) -> tuple[str, bool]:
         if not current:
             return "", False
     if not all(current):
+        strategy = state.settings.active.get("support") if state.settings else None
         for row in state.retrieved_memories:
             if row.kind == "support" and not row.historical:
+                from .support_slots import scope
                 choice = _request(row.value)
-                if choice[0]:
+                if choice[0] and (not strategy or (scope(row.value) and "support" not in state.settings.temporary)):
                     return choice
+        if strategy:
+            return ("listen", True) if strategy == "listen" else ("action", False)
     return "reflect", False
 
 

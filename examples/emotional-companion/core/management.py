@@ -204,6 +204,9 @@ def list_memories(path: Database, user_id: str) -> list[dict]:
             ):
                 result.append(dict(key="care_control", value=scope_label(activity, due), source_turn_id=source,
                                    recorded_on="", status="current", kind="control"))
+        if "companion_settings" in names:
+            from .settings import cards
+            result.extend(cards(db, user_id, result))
         if "companion_tools" in names:
             for name, receipt, source in db.execute(
                 "SELECT name,receipt,turn_id FROM companion_tools WHERE user_id=?", (user_id,)
@@ -217,6 +220,8 @@ def list_memories(path: Database, user_id: str) -> list[dict]:
 
 def _invalidate(db: sqlite3.Connection, user_id: str, names: set[str]) -> None:
     retire_pending(db, user_id)
+    if "companion_setting_receipts" in names:
+        db.execute("DELETE FROM companion_setting_receipts WHERE user_id=?", (user_id,))
     if "companion_revision_origin" in names:
         db.execute("DELETE FROM companion_revision_origin WHERE user_id=?", (user_id,))
     if "companion_tools" in names:
@@ -270,6 +275,9 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
                     (SELECT key FROM memory_facts WHERE user_id=? AND source_turn_id=?)""",
                            (user_id, *args))
         changed = 0
+        if "companion_settings" in names:
+            from .settings import forget as forget_settings
+            changed += forget_settings(db, user_id, source_turn_id)
         if "companion_care_scopes" in names:
             if source_turn_id is None:
                 changed += db.execute("DELETE FROM companion_care_scopes WHERE user_id=?", args).rowcount
@@ -394,6 +402,9 @@ def correct_memory(path: Database, user_id: str, source: str, replacement: str,
         timeline.insert_event(db, user_id, owner, edited, status)
         if status == "current":
             _save_fact(db, user_id, edited)
+        if "companion_settings" in names:
+            from .settings import edited as update_settings
+            update_settings(db, user_id, source, edit_id, key, replacement)
         ensure_controls(db)
         _invalidate(db, user_id, names)
         return edit_id

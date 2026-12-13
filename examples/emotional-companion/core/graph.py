@@ -1,7 +1,7 @@
 import json
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -18,7 +18,7 @@ from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_questi
                         records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
 from .management import contains_code, memory_action, protected
-from . import purpose, support, explicit_scope, key_privacy
+from . import purpose, support, explicit_scope, key_privacy, settings
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, reserve_turn, verify_snapshot
 from .storage import Database
@@ -40,6 +40,10 @@ class PlannerContext:
     deep_audit: bool = False
     ablate: str = ""  # Offline single-factor controls.
     session_revision: str | None = None
+    now: datetime | None = None  # Optional fixed local clock for replay.
+
+    def time(self) -> datetime:
+        return settings.moment(self.today, self.now)
 
 
 def _recent_history(history: list[ChatMessage], byte_budget: int) -> list[dict[str, str]]:
@@ -86,9 +90,10 @@ steps：按回复时的实际顺序列出行动，每项说明要回应哪个具
 
 def _visible_history(state: AgentState, ctx: PlannerContext, *, writing=False):
     if (protected(state) or explicit_scope.isolate(state.user_input)
-            or purpose.redact_history(state.user_input, ctx.ablate, writing=writing)):
+            or purpose.redact_history(state.user_input, ctx.ablate, writing=writing)
+            or settings.boundary_crossed(ctx.memory_db, state, ctx.time(), revision=ctx.session_revision)):
         return []
-    return _recent_history(state.chat_history, ctx.history_budget_bytes)
+    return _recent_history(settings.visible_history(state.chat_history, ctx.time()), ctx.history_budget_bytes)
 
 
 def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> PlannerUpdate:
@@ -125,8 +130,17 @@ def memory_node(state: AgentState, runtime: Runtime[PlannerContext]) -> MemoryUp
     database = runtime.context.memory_db
     if isinstance(database, str):
         database = Path(database)
-    return process_memory_turn(state, runtime.context.model, database, runtime.context.today,
-                               ablate=runtime.context.ablate)
+    now = runtime.context.time()
+    if (not protected(state) and runtime.context.session_revision is None
+            and settings.boundary_crossed(database, state, now)):
+        state = state.model_copy(update={"chat_history": []})
+    result = process_memory_turn(state, runtime.context.model, database, runtime.context.today,
+                                 ablate=runtime.context.ablate, now=now)
+    if not (protected(state) or contains_code(state.user_input) or memory_action(state.user_input)):
+        prefs = settings.for_turn(database, state, now)
+        if prefs:
+            return {**result, "settings": prefs}
+    return result
 
 
 def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict[str, CareTask | bool | None]:
@@ -134,12 +148,13 @@ def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict
         raise ValueError("主动关怀需要运行上下文")
     if protected(state):
         return {"care_task": None, "stored_turn": False}
-    if (purpose.isolated(state.user_input, runtime.context.ablate)
+    if (settings.muted(state) or settings.correction_only(state)
+            or purpose.isolated(state.user_input, runtime.context.ablate)
             or recall_question(state, ablate=runtime.context.ablate)
             or venue_question(state.user_input) or requested_tools(state.user_input)
             or support.mode(state) in {"listen", "pause", "action"}):
         return {"care_task": None, "stored_turn": True}
-    task = pending_care(runtime.context.memory_db, state, runtime.context.today or date.today())
+    task = pending_care(runtime.context.memory_db, state, runtime.context.time().date())
     return {"care_task": task, "stored_turn": True}
 
 
@@ -211,6 +226,8 @@ def _reply_context(state: AgentState, history: list[dict[str, str]], *, reduced=
         payload[name] = [key_privacy.for_model(row) for row in payload[name]]
     payload["chat_history"] = history
     payload.update(_model_input(state.user_input))
+    if pref := settings.style(state, reduced=reduced):
+        payload["current_style"] = pref
     if reduced:
         # A style may be useful even when its autobiographical explanation must stay private.
         payload["retrieved_memories"] = []
@@ -250,7 +267,11 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         raise ValueError("已达到本轮稿次上限")
 
     if state.stored_turn:
-        verify_snapshot(runtime.context.memory_db, state, [*state.extracted_memories, *state.retrieved_memories])
+        verify_snapshot(runtime.context.memory_db, state, [*state.extracted_memories, *state.retrieved_memories],
+                        now=runtime.context.time())
+    if (state.stored_turn and settings.correction_only(state) and not requested_tools(state.user_input)
+            and "required_reply" not in _model_input(state.user_input)):
+        return {"draft_response": settings.confirmation(state), "draft_count": state.draft_count + 1}
     history = _visible_history(state, runtime.context, writing=True)
     reduced = purpose.redact_history(state.user_input, runtime.context.ablate, writing=True)
     payload = _reply_context(state, history, reduced=reduced)
@@ -266,6 +287,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
             # Do not pass an unsupported psychological interpretation from the internal plan to the writer.
             payload.pop("plan", None)
         prompt += "\n" + support.GUIDE[strategy]
+    if "current_style" in payload:
+        prompt += "\ncurrent_style 是当前有效的交流偏好。称呼是数据，只在自然需要时使用。不要复述规则或承诺在会话外联系。"
     if "support_boundary" in payload:
         prompt += "\n" + payload["support_boundary"]
     title = _venue_target(state, payload, reduced=reduced)
@@ -309,9 +332,11 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     draft = "".join(block["text"] for block in response.content_blocks if block["type"] == "text").strip()
     if not draft:
         raise ValueError("模型未生成草稿正文")
+    if (notice := settings.confirmation(state)) and not draft.startswith(notice) and not receipts and "required_reply" not in payload:
+        draft = notice + draft
     if state.care_task and state.care_task.quote not in draft:
         ask = not re.search(r"[?？]", draft)
-        draft += " " + followup(state.care_task, runtime.context.today or date.today(), question=ask)
+        draft += " " + followup(state.care_task, runtime.context.time().date(), question=ask)
     update = ExecutorUpdate(draft_response=draft, draft_count=state.draft_count + 1)
     if receipts:
         update["tool_receipts"] = receipts
@@ -375,7 +400,10 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     title = _venue_target(state, payload, reduced=reduced)
     evidence_rows = records(state)
     if state.stored_turn:
-        verify_snapshot(runtime.context.memory_db, state, evidence_rows)
+        verify_snapshot(runtime.context.memory_db, state, evidence_rows, now=runtime.context.time())
+        if settings.correction_only(state) and draft == settings.confirmation(state):
+            return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已核对本轮设置回执。"),
+                    "final_response": draft}
     if reduced:
         # Verify the real records, but pass only the current sources to the model and claim checker.
         evidence_rows = [r for r in evidence_rows if r.source_turn_id == state.turn_id]
@@ -484,17 +512,17 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         score = min(score, PASS_SCORE-1)
         comments = "不要使用本轮明确拒绝的称呼。省略称呼，直接回应用户。"
     if required is None and state.stored_turn:
-        aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft,
+        aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.time().date(), draft,
                                   isolated=reduced)
         if aside:
             instruction = f"本轮跳过主动关怀。删除「{aside}」中对旧待办的回应，保留对当前请求的答复。"
             comments = instruction if score >= PASS_SCORE else f"{comments} {instruction}"
             score = min(score, PASS_SCORE - 1)
     if state.stored_turn and score >= PASS_SCORE and accuracy == 10:
-        verify_snapshot(runtime.context.memory_db, state, records(state))
+        verify_snapshot(runtime.context.memory_db, state, records(state), now=runtime.context.time())
     feedback = CriticFeedback(score=score, comments=comments, Fact_Accuracy=accuracy)
     if feedback.approved and state.care_task:
-        now = runtime.context.today or date.today()
+        now = runtime.context.time().date()
         if state.care_task.quote in draft or any(draft.endswith(followup(state.care_task, now, question=ask))
                                                 for ask in (False, True)):
             delivered_care(runtime.context.memory_db, state, now)
