@@ -189,6 +189,52 @@ class Conversation(unittest.TestCase):
         self.assertEqual(self.turn("你好。", START+timedelta(days=30)), {"name":"芒果"})
         self.assertEqual(self.turn("你好。", uid="B"), {})
 
+    def test_no_reviving_banned_alias_and_no_removal_of_other_layers(self):
+        self.turn("以后叫我雪花。")
+        self.turn("以后叫我海星。")
+        self.turn("以后别再叫我雪花了。")
+        self.assertEqual(self.turn("撤销默认称呼设置。"), {})
+        self.assertEqual(self.turn("你好。"), {})
+        self.turn("以后叫我小米。")
+        self.turn("今天叫我山竹。")
+        self.assertEqual(self.turn("以后别再叫我山竹了。"), {"name":"小米"})
+        self.turn("今天叫我柿子。")
+        self.assertEqual(self.turn("以后别再叫我小米了。"), {"name":"柿子"})
+        self.assertEqual(self.turn("你好。",START+timedelta(days=1)), {})
+
+    def test_numbered_support_alias_not_restored_after_clear(self):
+        self.turn("以后都给我建议。")
+        self.turn("以后只听我说。")
+        self.assertEqual(self.turn("清除所有支持方式设置。"), {})
+        self.assertFalse(self.sql("SELECT key FROM memory_facts WHERE key LIKE 'support_preference%'"))
+        self.assertFalse(self.sql("SELECT id FROM memory_events WHERE kind='support' AND status='current'"))
+        self.turn("我今天很难过。")
+        self.assertIn(support.GUIDE["reflect"],dict(self.model.seen)["policy"])
+
+    def test_intake_clock_survives_retry_before_extraction(self):
+        late=START.replace(hour=23,minute=59,second=59)
+        text="今天叫我柚子。"
+        turn=TurnInput(user_id="A",turn_id="night",user_input=text)
+        graph.reserve_turn(self.path,turn,now=late)
+        model=Fixed()
+        with self.assertRaises(DataConflict):
+            self.turn(text,late+timedelta(seconds=1),tid="night",model=model)
+        self.assertFalse(model.seen)
+        self.assertEqual(self.turn("早上好。",late+timedelta(minutes=1)),{})
+        self.assertFalse(self.sql("SELECT * FROM companion_windows"))
+        with self.assertRaises(DataConflict):
+            self.turn(text,late+timedelta(minutes=2),tid="night",model=model)
+        self.assertFalse(model.seen)
+
+    def test_retry_before_expiry_uses_original_absolute_limit(self):
+        text="接下来两小时叫我樱桃。"
+        turn=TurnInput(user_id="A",turn_id="two",user_input=text)
+        graph.reserve_turn(self.path,turn,now=START)
+        self.assertEqual(self.turn(text,START+timedelta(minutes=55),tid="two"),{"name":"樱桃"})
+        end=START+timedelta(hours=2)
+        self.assertEqual(self.turn("再见。",end),{})
+        self.assertEqual(self.sql("SELECT * FROM companion_windows"),[])
+
     def test_undo_and_explicit_clear_do_not_have_the_same_effect(self):
         self.turn("以后请叫我米糕。")
         self.turn("以后请叫我松饼。")

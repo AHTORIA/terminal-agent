@@ -124,7 +124,8 @@ def _repair_calendar(db, state) -> None:
     mark_revision(db, state.user_id, state.turn_id, revision)
 
 
-def reserve_turn(path: Database, state, expected_revision: str | None = None) -> None:
+def reserve_turn(path: Database, state, expected_revision: str | None = None, *,
+                 now: datetime | None = None) -> None:
     """Bind an unfinished attempt before planning. Never persist private turns."""
     if (not state.user_input.strip() or contains_code(state.user_input)
             or memory_action(state.user_input) or protected(state)):
@@ -144,7 +145,8 @@ def reserve_turn(path: Database, state, expected_revision: str | None = None) ->
             if (row[0] if row else "") != expected_revision:
                 raise DataConflict("会话版本已变化")
         _repair_calendar(db, state)
-        _reserve(db, state.user_id, state.turn_id, digest, live=True)
+        cached = _reserve(db, state.user_id, state.turn_id, digest, live=True)
+        settings.bind_window(db, state, settings.moment(now=now), pending=cached is None)
 
 
 def _read_receipt(
@@ -532,8 +534,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             _repair_calendar(db, state)
             revision, care = control()
             cached = _reserve(db, user_id, turn_id, input_hash)
+            issued = settings.bind_window(db, state, now, pending=cached is None)
             if cached is not None:
                 return cached
+            if issued != now:
+                ops = settings.changes(state,issued)
 
         extracted, terms, proposed_tasks = _extract(state, model, db, ablate)
         extracted = settings.admit(extracted, state, ops)
@@ -586,6 +591,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                         fact.historical = True
             if tasks:
                 care_policy.sync_withdrawn(db,user_id)
+            settings.keep_window(db, state, issued, ops)
             settings.receipt(db, state, setting_receipt)
             if (current_revision := control()[0]) != revision:
                 mark_revision(db, user_id, turn_id, current_revision)
@@ -598,6 +604,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             recalled = [r for r in recalled if explicit_scope.permit_recall(state.user_input,r)
                         and _visible_after_mute(db,state,r,care,direct)]
             recalled = support_slots.for_current_turn(db, state, recalled)
+            recalled = settings.relevant(db, state, now, ops, recalled)
             # 本轮写入已包含在 extracted 中。
             update: MemoryUpdate = {
                 "extracted_memories": extracted,

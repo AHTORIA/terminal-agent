@@ -79,6 +79,60 @@ def changes(state, now) -> list[Change]:
     return interpret(state.user_input, now, _previous(state))
 
 
+def bind_window(db, state, now, *, pending):
+    """Pin relative deadlines at first intake, before any model call.
+
+    The only extra data for an unfinished timed instruction are the absolute
+    intake and cutoff. A later retry cannot lengthen a window by reparsing
+    'today' or 'two hours' against its own clock.
+    """
+    key = (state.user_id, state.turn_id)
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='companion_windows'").fetchone():
+        if pending:
+            # Retire unrelated stale attempts, even if the next turn is only
+            # a greeting. A tombstoned id cannot renew the original request.
+            scope = (state.user_id,int(now.timestamp()),state.turn_id)
+            db.execute("""INSERT OR IGNORE INTO retired_turns
+                          SELECT user_id,turn_id FROM companion_windows
+                          WHERE user_id=? AND deadline<=? AND turn_id<>?""", scope)
+            db.execute("""DELETE FROM companion_pending WHERE user_id=? AND turn_id IN
+                          (SELECT turn_id FROM companion_windows
+                           WHERE user_id=? AND deadline<=? AND turn_id<>?)""",
+                       (state.user_id,*scope))
+            db.execute("""DELETE FROM companion_windows
+                          WHERE user_id=? AND deadline<=? AND turn_id<>?""",scope)
+        row = db.execute("SELECT issued,deadline FROM companion_windows WHERE user_id=? AND turn_id=?",
+                         key).fetchone()
+        if row:
+            issued = datetime.fromisoformat(row[0])
+            if now < issued or int(now.timestamp()) >= row[1]:
+                raise DataConflict("原请求的时限已经变化，请按当前意愿重新发送")
+            return issued
+    if not pending:
+        return now
+    if deadline := _end(changes(state, now)):
+        _remember(db, key, now, deadline)
+    return now
+
+
+def _end(ops):
+    return min((c.until for c in ops if c.scope == "timed" and c.until), default=None)
+
+
+def _remember(db, key, issued, until):
+    db.execute("""CREATE TABLE IF NOT EXISTS companion_windows(
+        user_id TEXT NOT NULL, turn_id TEXT NOT NULL, issued TEXT NOT NULL,
+        deadline INTEGER NOT NULL, PRIMARY KEY(user_id,turn_id))""")
+    db.execute("INSERT OR IGNORE INTO companion_windows VALUES(?,?,?,?)",
+               (*key, issued.isoformat(), int(until.timestamp())))
+
+
+def keep_window(db, state, issued, ops):
+    # A write invalidates earlier attempts. Keep this turn's own deadline.
+    if deadline := _end(ops):
+        _remember(db, (state.user_id,state.turn_id), issued, deadline)
+
+
 def rows(db, uid, now) -> list[Rule]:
     at = int(now.timestamp())
     return [Rule(*r) for r in db.execute(
@@ -100,29 +154,90 @@ def _remove(db, uid, slot, *, restore):
         _mirror(db, uid, slot, None)
 
 
-def _mirror(db, uid, slot, desired):
-    """Deactivate the corresponding legacy view on undo/clear. Retain reviewable history.
+def _legacy_slot(key, value, kind=""):
+    """Return the flat default this old fact represents, preserving contextual rules."""
+    if key in {"preferred_name","preferred_nickname","nickname","user_name"}:
+        return "name"
+    if key == "reply_length":
+        slot = "length"
+    elif kind == "support" or re.fullmatch(r"(?:(?:emotional_)?support|comfort)(?:_preference)?(?:_\d+)?", key):
+        from .support_slots import scope
+        matched = scope(value)
+        if matched == "":
+            return "support"
+        if matched is not None:
+            return None  # E.g. a request limited to exam anxiety.
+        slot = "support"
+    else:
+        return None
+    # Unknown legacy semantics (such as precise character caps) are preserved.
+    if any(op.slot == slot and op.scope == "base" for op in interpret(value, moment())):
+        return slot
+    return None
 
-    This is never permission to delete facts from the archive by chat. Archive
-    deletion still goes through the existing authenticated management surface.
+
+def _mirror(db, uid, slot, desired, *, except_keys=()):
+    """Reconcile every unqualified alias, including migrated and numbered keys.
+
+    Preserve unrelated title facts, contextual requests and numeric limits.
+    Undo can restore only matching history from the authorized source. A new
+    input never makes a different person's or earlier source's value current.
     """
     if slot not in {"name", "length", "support"}:
         return
-    field = {"name": "preferred_name", "length": "reply_length", "support": "support_preference"}[slot]
-    if slot != "name":
-        row = db.execute("SELECT value FROM memory_facts WHERE user_id=? AND key=?", (uid, field)).fetchone()
-        if not row or not any(c.slot == slot and c.scope == "base" for c in interpret(row[0], moment())):
-            return  # Different semantics, e.g. a numeric cap or situation-specific preference.
-    db.execute("""UPDATE memory_events SET status='history'
-                  WHERE user_id=? AND key=? AND owner='' AND status='current'""", (uid, field))
-    db.execute("DELETE FROM memory_facts WHERE user_id=? AND key=?", (uid, field))
-    if desired is not None:
-        prior = db.execute("""SELECT id,value FROM memory_events WHERE user_id=? AND source_turn_id=?
-                             AND key=? AND owner='' AND status='history' ORDER BY id DESC LIMIT 1""",
-                           (uid, desired.source, field)).fetchone()
-        if prior and (slot != "name" or prior[1] == desired.value):
-            db.execute("UPDATE memory_events SET status='current' WHERE id=?", (prior[0],))
-            db.execute("INSERT INTO memory_facts VALUES(?,?,?,?)", (uid, field, prior[1], desired.source))
+    active = list(db.execute("""SELECT f.key,f.value,f.source_turn_id,coalesce(e.kind,'')
+        FROM memory_facts AS f LEFT JOIN memory_events AS e ON
+             e.user_id=f.user_id AND e.key=f.key AND e.source_turn_id=f.source_turn_id
+             AND e.owner='' AND e.status='current'
+        WHERE f.user_id=?""",(uid,)))
+    for key, value, source, kind in active:
+        if key in except_keys or _legacy_slot(key,value,kind) != slot:
+            continue
+        db.execute("""UPDATE memory_events SET status='history'
+                    WHERE user_id=? AND key=? AND owner='' AND status='current'""", (uid, key))
+        db.execute("DELETE FROM memory_facts WHERE user_id=? AND key=?", (uid, key))
+    if desired is None:
+        return
+    for rid,key,value,kind in db.execute("""SELECT id,key,value,kind FROM memory_events
+                WHERE user_id=? AND source_turn_id=? AND owner='' AND status='history'
+                ORDER BY id DESC""", (uid, desired.source)):
+        if (_legacy_slot(key,value,kind) != slot
+                or (slot == "name" and value != desired.value)
+                or db.execute("SELECT 1 FROM memory_facts WHERE user_id=? AND key=?",(uid,key)).fetchone()):
+            continue
+        db.execute("UPDATE memory_events SET status='current' WHERE user_id=? AND id=?", (uid,rid))
+        db.execute("INSERT INTO memory_facts VALUES(?,?,?,?)", (uid, key, value, desired.source))
+        return
+
+
+def _withdraw_names(db,uid,text):
+    """Remove exactly the rejected values, including predecessors hidden by a later name."""
+    rejected = [i for i,v in db.execute(
+        "SELECT id,value FROM companion_settings WHERE user_id=? AND slot='name'",(uid,))
+        if explicit_scope.forbidden(text,v,durable=True)]
+    db.executemany("DELETE FROM companion_settings WHERE user_id=? AND id=?",
+                   ((uid,i) for i in rejected))
+    return bool(rejected)
+
+
+def relevant(db,state,now,ops,facts):
+    """Do not put the hidden default in a writer or critic evidence field.
+
+    A direct question about a previous setting may still retrieve an explicitly
+    historical answer. It does not license use of a conflicting current value.
+    """
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='companion_settings'").fetchone():
+        return facts
+    base,timed = layers(db,state.user_id,now)
+    temporary = set(timed) | {o.slot for o in ops if o.scope == "turn"}
+    result = []
+    for f in facts:
+        slot = _legacy_slot(f.key, f.value, f.kind)
+        if slot and not f.historical and (slot in temporary or (
+                slot in base and f.source_turn_id != base[slot].source)):
+            continue
+        result.append(f)
+    return result
 
 
 def _undo(db, uid, op, now) -> str:
@@ -222,11 +337,9 @@ def commit(db, state, ops, now, extracted):
             # A legacy positive name declaration must not leave an older default in force.
             dirty |= bool(db.execute("DELETE FROM companion_settings WHERE user_id=? AND slot='name' AND until_at IS NULL",
                                      (uid,)).rowcount)
-        if any(explicit_scope.forbidden(state.user_input, r.value, durable=True)
-               for r in rows(db, uid, now) if r.slot == "name"):
-            _remove(db, uid, "name", restore=True)
-            changed.append("name")
-            correction = True
+    if not disclaimed(state.user_input) and _withdraw_names(db,uid,state.user_input):
+        changed.append("name")
+        correction = True
     for op in ops:
         if op.scope == "turn":
             continue
@@ -249,8 +362,10 @@ def commit(db, state, ops, now, extracted):
                                   AND until_at IS NULL AND current=1""", (uid, slot))
                 db.execute("""UPDATE companion_settings SET current=0
                               WHERE user_id=? AND slot=? AND until_at IS NULL""", (uid, slot))
-                if slot == "name" and not name:
-                    _mirror(db, uid, slot, None)
+                # Normal append will supersede keys present in this same transaction.
+                # Also retire old defaults when the model extracts nothing, or
+                # assigns the replacement to a different numbered key.
+                _mirror(db, uid, slot, None, except_keys={f.key for f in extracted})
             db.execute("""INSERT INTO companion_settings(user_id,slot,value,issued_on,until_at,source_turn_id)
                           VALUES(?,?,?,?,?,?)""", (uid, slot, op.value, now.isoformat(),
                                                    int(op.until.timestamp()) if op.until else None, state.turn_id))
@@ -303,6 +418,7 @@ def for_turn(path, state, now):
 
 
 def verify(db, state, now):
+    bind_window(db, state, now, pending=False)
     if state.settings and _view(db, state, now) != state.settings:
         raise DataConflict("撰写期间对话设置已发生变化或到期，请重新发起本轮")
 
@@ -407,6 +523,9 @@ def boundary_crossed(path, state, now, *, revision=None):
     """A reply may repeat a name on the next day, even without its original instruction."""
     if not state.chat_history or str(path) == ":memory:":
         return False
+    if (explicit_scope.isolate(state.user_input)
+            or any(c.scope != "clarify" for c in changes(state,now))):
+        return True
     if state.settings and (state.settings.isolate_history or state.settings.correction):
         return True
     if isinstance(path, str):

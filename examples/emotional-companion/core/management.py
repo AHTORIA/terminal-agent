@@ -147,6 +147,9 @@ def retire_pending(db: sqlite3.Connection, user_id: str) -> None:
         return
     db.execute("""INSERT OR IGNORE INTO retired_turns
                 SELECT user_id,turn_id FROM companion_pending WHERE user_id=?""", (user_id,))
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='companion_windows'").fetchone():
+        db.execute("""DELETE FROM companion_windows WHERE user_id=? AND turn_id IN
+                   (SELECT turn_id FROM companion_pending WHERE user_id=?)""",(user_id,user_id))
     db.execute("DELETE FROM companion_pending WHERE user_id=?", (user_id,))
 
 
@@ -222,6 +225,8 @@ def _invalidate(db: sqlite3.Connection, user_id: str, names: set[str]) -> None:
     retire_pending(db, user_id)
     if "companion_setting_receipts" in names:
         db.execute("DELETE FROM companion_setting_receipts WHERE user_id=?", (user_id,))
+    if "companion_windows" in names:
+        db.execute("DELETE FROM companion_windows WHERE user_id=?", (user_id,))
     if "companion_revision_origin" in names:
         db.execute("DELETE FROM companion_revision_origin WHERE user_id=?", (user_id,))
     if "companion_tools" in names:

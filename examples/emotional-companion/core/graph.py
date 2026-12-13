@@ -105,7 +105,8 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
 
     if contains_code(state.user_input) or memory_action(state.user_input):
         raise ValueError("请用本地记忆管理功能核对，不能将此消息作为普通对话处理。")
-    reserve_turn(runtime.context.memory_db, state, runtime.context.session_revision)
+    reserve_turn(runtime.context.memory_db, state, runtime.context.session_revision,
+                 now=runtime.context.time())
     conversation = {
         "chat_history": _visible_history(state, runtime.context),
         **_model_input(state.user_input),
