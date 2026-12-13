@@ -1,0 +1,164 @@
+{
+  "strict": {
+    "correct": 96,
+    "n": 168
+  },
+  "turns": {
+    "correct": 648,
+    "n": 888
+  },
+  "reopen": {
+    "correct": 264,
+    "n": 344
+  },
+  "joint": {
+    "correct": 40,
+    "n": 72
+  },
+  "correction": {
+    "required": {
+      "correct": 24,
+      "n": 32
+    },
+    "other": {
+      "correct": 856,
+      "n": 856
+    }
+  },
+  "fields": {
+    "active": {
+      "correct": 784,
+      "n": 888
+    },
+    "base": {
+      "correct": 888,
+      "n": 888
+    },
+    "timed": {
+      "correct": 648,
+      "n": 888
+    },
+    "corrected": {
+      "correct": 880,
+      "n": 888
+    }
+  },
+  "extra_state": {
+    "count": 0,
+    "n": 888
+  },
+  "missing_state": {
+    "count": 240,
+    "n": 888
+  },
+  "by_kind": {
+    "base": {
+      "correct": 16,
+      "n": 16
+    },
+    "cancel": {
+      "correct": 0,
+      "n": 8
+    },
+    "clock": {
+      "correct": 0,
+      "n": 8
+    },
+    "erase": {
+      "correct": 0,
+      "n": 8
+    },
+    "layer_base": {
+      "correct": 0,
+      "n": 8
+    },
+    "lease": {
+      "correct": 0,
+      "n": 16
+    },
+    "mixed": {
+      "correct": 8,
+      "n": 8
+    },
+    "mixed_revoke": {
+      "correct": 8,
+      "n": 8
+    },
+    "nested": {
+      "correct": 0,
+      "n": 8
+    },
+    "none": {
+      "correct": 8,
+      "n": 8
+    },
+    "once": {
+      "correct": 16,
+      "n": 16
+    },
+    "once_over": {
+      "correct": 0,
+      "n": 8
+    },
+    "promote": {
+      "correct": 8,
+      "n": 8
+    },
+    "repair": {
+      "correct": 8,
+      "n": 8
+    },
+    "report": {
+      "correct": 8,
+      "n": 8
+    },
+    "reported_first": {
+      "correct": 8,
+      "n": 8
+    },
+    "shadow": {
+      "correct": 0,
+      "n": 8
+    },
+    "undo": {
+      "correct": 8,
+      "n": 8
+    }
+  },
+  "by_family": {
+    "calendar": {
+      "correct": 0,
+      "n": 48
+    },
+    "desk": {
+      "correct": 40,
+      "n": 56
+    },
+    "empty": {
+      "correct": 8,
+      "n": 8
+    },
+    "letters": {
+      "correct": 48,
+      "n": 56
+    }
+  },
+  "by_slot": {
+    "care": {
+      "correct": 24,
+      "n": 42
+    },
+    "length": {
+      "correct": 24,
+      "n": 42
+    },
+    "name": {
+      "correct": 24,
+      "n": 42
+    },
+    "support": {
+      "correct": 24,
+      "n": 42
+    }
+  }
+}
