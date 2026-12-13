@@ -350,6 +350,23 @@ def preflight(plan, root, runs, plan_sha):
                 logical=add(x["logical"] for x in ledger.values()))
 
 
+def validate_joint(row):
+    trials = row["outcomes"]
+    if set(trials) != {"forward", "reverse"}:
+        require("both_orders" not in row, "Two orders required for intersection")
+        return
+    counts = row.get("both_orders", {})
+    require(set(counts) == {"psa", "pre", "cs", "pet"}, "Missing paired endpoints")
+    for key, (both, n) in counts.items():
+        (left, nl), (right, nr) = [trials[o]["metrics"]["counts"][key] for o in ("forward", "reverse")]
+        require(type(both) is int and type(n) is int and nl == nr == n and
+                max(0, left + right - n) <= both <= min(left, right) <= n,
+                "Invalid joint numerator or denominator")
+    same = sum(a == b and a >= 0 for a, b in zip(
+        trials["forward"]["choices"], trials["reverse"]["choices"], strict=True))
+    require(counts["pre"][0] + counts["psa"][0] <= same, "Joint hits exceed valid agreements")
+
+
 def release(args, plan):
     require(args.release, "Explicit --release is required")
     proof = read(args.proof, args.proof_sha256)
@@ -360,6 +377,14 @@ def release(args, plan):
     require(not args.out.exists() and not args.out.with_suffix(".writing").exists(), "Use a new release file")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     marker = args.proof.with_name(args.proof.name + ".pending")
+    claim = args.proof.with_name(args.proof_sha256 + ".started")
+    receipt = args.proof.with_name(args.proof_sha256 + ".released.json")
+    if receipt.exists() or marker.exists():
+        raise FileExistsError("A scoring attempt exists for this proof")
+    # One exclusive, durable attempt per proof digest in the registered
+    # study directory. A change of output path must not rescore the matrix.
+    with claim.open("x", encoding="utf8") as started:
+        started.write(args.sha256)
     with marker.open("x", encoding="utf8") as started:
         started.write(args.proof_sha256)
     reports, context_pairs = {}, {}
@@ -388,9 +413,12 @@ def release(args, plan):
                     require(m["invalid"] == failed and counts["pre"][1] == len(mp.PRE)
                             and counts["pet"][1] == len(mp.PRE) and counts["psa"][1] == len(mp.FINAL),
                             "Failed reads or probe denominators changed")
+                validate_joint(row)
             reports[j.key] = result
     same_runs(args.runs, {k:v["files_sha256"] for k, v in proof["jobs"].items()})
     write_once(args.out, dict(plan_sha256=args.sha256, proof_sha256=args.proof_sha256, reports=reports))
+    write_once(receipt, dict(plan_sha256=args.sha256, proof_sha256=args.proof_sha256,
+                             report_sha256=file_sha(args.out)))
     marker.unlink()
 
 

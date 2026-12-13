@@ -3,7 +3,7 @@ from core.disputed_style import StyleLedger
 from implicit_control import policy as competitor
 from mempabench import SETTINGS
 
-VARIANTS=("k_scope0","k_advice","k_commit","k_carry","k_advice_fast")
+VARIANTS=("k_scope0","k_advice","k_commit","k_carry","k_advice_fast","k_scope0_fast")
 ARMS=(*competitor.ARMS,"ix_request",*VARIANTS)
 
 
@@ -23,8 +23,8 @@ def typed(readings,arm):
             raise ValueError("Malformed observation")
         key=("any" if r.domain=="unclear" else r.domain,r.attribute)
         if key not in history:
-            history[key]=StyleLedger(SETTINGS[r.attribute],budget=int(arm!="k_scope0"),
-                                      hazard=1/8 if arm=="k_advice_fast" else 1/24)
+            history[key]=StyleLedger(SETTINGS[r.attribute],budget=int(arm not in ("k_scope0","k_scope0_fast")),
+                                      hazard=1/8 if arm.endswith("_fast") else 1/24)
         ledger=history[key]
         if r.stance=="request":
             ledger.reset(r.setting)

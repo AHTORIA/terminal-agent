@@ -195,7 +195,7 @@ class Bridge(unittest.TestCase):
                         cap="cap",orders=list(rp.ORDERS))
             rp.write_once(args.out/"config.json",info)
             with patch.object(rp.mp,"load",return_value=((S,),(P,))), patch.object(
-                    rp.mp,"score",return_value=dict(mock=True)):
+                    rp.mp,"score",return_value=dict(mock=True,counts={})):
                 with self.assertRaises(FileNotFoundError):
                     inspect.score(args.out,None,"user_a",["none","plain7"])
                 rp.mp.score.assert_not_called()

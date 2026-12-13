@@ -276,8 +276,32 @@ class Matrix(unittest.TestCase):
                 self.assertEqual(row["failed_extractions"], int(obs.needs_readings(arm)))
         with patch.object(mp, "score", side_effect=fake_score) as fake:
             s.release(self.args, self.plan)
-        self.assertEqual(fake.call_count, 24)
+        self.assertEqual(fake.call_count, 36)  # 12 arms x two orders and their intersection
+        receipt = self.args.proof.with_name(self.args.proof_sha256 + ".released.json")
+        self.assertEqual(s.read(receipt)["report_sha256"], s.file_sha(self.args.out))
         self.assertEqual(set(s.read(self.args.out)["reports"]), set(ledger["jobs"]))
+        self.args.out = self.folder / "renamed-after-success.json"
+        with patch.object(mp, "score", side_effect=forbidden) as fake, self.assertRaises(FileExistsError):
+            s.release(self.args, self.plan)
+        fake.assert_not_called()
+
+    def test_joint_pairs_not_average_or_changed_denominator(self):
+        self.assertEqual(s.audit.common_choices(["A", "B", None], ["B", "B", None]), [None, "B", None])
+        with self.assertRaises(ValueError):
+            s.audit.common_choices(["A"], [])
+        def trial(ids):
+            return dict(metrics=fake_score(None, ids, None), choices=ids)
+        a, b = trial([1, 2, 0]), trial([2, 1, 0])
+        row = dict(outcomes=dict(forward=a, reverse=b), both_orders=fake_score(None,[0]*3,None)["counts"])
+        s.validate_joint(row)
+        row["both_orders"]["psa"][0] = 1
+        with self.assertRaisesRegex(ValueError, "joint"):
+            s.validate_joint(row)
+        for rec in (a, b):
+            rec["metrics"]["counts"]["psa"][0] = 2
+        row["both_orders"]["psa"][0] = 2
+        with self.assertRaisesRegex(ValueError, "agreements"):
+            s.validate_joint(row)
 
 
     def test_final_job_missing_or_extra_stops_all_scoring(self):
@@ -349,7 +373,7 @@ class Matrix(unittest.TestCase):
             return fake_score(root, predictions, actor)
         with patch.object(mp, "score", side_effect=fail_late), self.assertRaises(RuntimeError):
             s.release(self.args, self.plan)
-        self.assertEqual(len(seen), 12)
+        self.assertEqual(len(seen), 18)
         self.assertFalse(self.args.out.exists())
         self.assertTrue(self.args.proof.with_name("proof.json.pending").exists())
         self.args.out = self.folder/"renamed.json"

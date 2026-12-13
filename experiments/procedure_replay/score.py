@@ -78,6 +78,11 @@ def check_reader(run,q,answer,guide,order,reader="legacy"):
     return row["http"]
 
 
+def common_choices(forward, reverse):
+    """The canonical setting must agree on both menus. Never count two errors as a hit."""
+    return [a if a == b else None for a, b in zip(forward, reverse, strict=True)]
+
+
 def score(run, root, actor, arms):
     require(not any(next(run.rglob("*"+s),None) is not None
                     for s in (".writing",".pending",".interrupted")),"Unresolved transport costs")
@@ -195,6 +200,14 @@ def score(run, root, actor, arms):
     # has completed its independent checkpoint and transport audit.
     for (arm,order), predictions in staged.items():
         report[arm]["outcomes"][order]["metrics"]=mp.score(root,predictions,actor=actor)
+    for arm, row in report.items():
+        if set(row["outcomes"]) == {"forward", "reverse"}:
+            # Reuse the *same* scorer and the same pairs. Disagreements are
+            # deliberately masked here, not treated as failed reader calls.
+            union = common_choices(staged[arm, "forward"], staged[arm, "reverse"])
+            counts = mp.score(root, union, actor=actor)
+            if counts is not None:  # In preflight the label resolver is a no-op.
+                row["both_orders"] = counts["counts"]
     return dict(archive=mp.HASHES[actor],run=meta,algorithms=report,
                 setting="local model, synthetic public archive, fixed off-policy replay",
                 reasons=dict(Counter(s.reason for s in signals)),facts=sum(bool(s.fact) for s in signals),
