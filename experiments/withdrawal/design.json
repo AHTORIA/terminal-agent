@@ -1,0 +1,26 @@
+{
+  "id": "R13-v1-dev-only",
+  "scope": "PersonaMem-v2 32k text. Only the project's dev split. Never release the outer holdout.",
+  "inner_salt": "r13/dev-persona/v1/",
+  "inner_digest": {
+    "pilot": "5ebf11078746c7228bd9710ee2bc024bc905ce90b0245150dddf0ae0d32a38d6",
+    "recheck": "0fb7d9128f8e17072d615f041d950db42ff6e99044124d22709ad07c6312f1e9"
+  },
+  "score_cache": "f91d129f21081121986cec9529e40c1c83b7f59e7869b49189e1ef2c69e1e2d2",
+  "pool": "original user turns only. Natural audit uses BM25, BGE and RRF frozen rankings. Primary stress arms use identical RRF centers and one preceding user turn. A secondary independently reproducible BM25-only sensitivity run changes the common slate, never the resolver.",
+  "budget": 5,
+  "methods": ["overlap", "bm25", "idf", "trigram", "hybrid"],
+  "selection": "Maximize pilot person-macro mirrored success on the noisy ownership-correction task, tie by method order. Same binder in all confirmatory contrasts.",
+  "natural": "Scoring only. Previous preference exact contiguous lowercase Latin tokens, width 4 primary, 3 and 5 sensitivity. No answer text.",
+  "contrasts": [
+    ["verbatim/withdraw", "bound", "center"],
+    ["verbatim/withdraw", "bound", "whole"],
+    ["noisy/correct", "joint", "bound"],
+    ["offpair/correct", "joint", "bound"],
+    ["noisy-minus-offpair", "joint", "bound"]
+  ],
+  "target": "both mirrored actions with the revoked record absent and paired live record retained among exactly five unique delivered user turns",
+  "resamples": 5000,
+  "seed": 130041,
+  "tests": "two-sided exact paired sign tests on per-person differences excluding ties, Holm step-down across five contrasts on the primary run. Person bootstrap percentile intervals of mean differences. Secondary BM25 reports descriptive estimates only."
+}

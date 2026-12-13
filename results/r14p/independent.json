@@ -1,0 +1,35 @@
+{
+  "actor": "user_a",
+  "development_only": true,
+  "history_steps": 99,
+  "official_counts": {
+    "cs": [
+      0,
+      3
+    ],
+    "pet": [
+      0,
+      5
+    ],
+    "pre": [
+      2,
+      5
+    ],
+    "psa": [
+      18,
+      28
+    ]
+  },
+  "plan_entries": 141,
+  "probe_checks": 33,
+  "skipped_placeholders": 9,
+  "source_sha256": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+  "visibility_counts": {
+    "actions": 93,
+    "delayed": 2,
+    "dialogue": 855,
+    "trigger_probes": 2,
+    "triggers": 6
+  },
+  "yaml_version": "6.0.4"
+}

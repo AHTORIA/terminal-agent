@@ -1,0 +1,73 @@
+{
+  "all10": {
+    "amem.keywords": 71,
+    "amem.raw": 89,
+    "analysis.keywords": 123,
+    "analysis.raw": 129,
+    "anchors.keywords": 100,
+    "anchors.raw": 112,
+    "bm25.keywords": 120,
+    "bm25.raw": 105,
+    "dense.keywords": 116,
+    "dense.raw": 120,
+    "losses": 52,
+    "n": 231,
+    "rrf.keywords": 119,
+    "rrf.raw": 126,
+    "ties": 172,
+    "wins": 7
+  },
+  "exploratory": {
+    "anchor_sources_kept_in_top10": {
+      "keywords": {
+        "histogram": {
+          "2": 27,
+          "3": 71,
+          "4": 58,
+          "5": 40,
+          "6": 27,
+          "7": 8
+        },
+        "mean": 3.9696969696969697,
+        "median": 4
+      },
+      "raw": {
+        "histogram": {
+          "2": 15,
+          "3": 55,
+          "4": 67,
+          "5": 48,
+          "6": 39,
+          "7": 6,
+          "8": 1
+        },
+        "mean": 4.2727272727272725,
+        "median": 4
+      }
+    },
+    "eligible_queries_with_keyword_length_stop": {
+      "amem.keywords": 0,
+      "amem.raw": 1,
+      "analysis.keywords": 0,
+      "analysis.raw": 1,
+      "anchors.keywords": 0,
+      "anchors.raw": 1,
+      "bm25.keywords": 0,
+      "bm25.raw": 0,
+      "dense.keywords": 0,
+      "dense.raw": 0,
+      "n": 2,
+      "rrf.keywords": 0,
+      "rrf.raw": 0
+    }
+  },
+  "included": 231,
+  "questions": 304,
+  "variable_budget_hits": {
+    "dense.keywords": 149,
+    "dense.raw": 152,
+    "linked.keywords": 121,
+    "linked.raw": 127
+  },
+  "verified": true
+}

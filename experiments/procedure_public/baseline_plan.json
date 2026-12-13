@@ -1,0 +1,33 @@
+{
+  "id": "R14P-MemPABench-dev-baselines-v1",
+  "selection": "Development actor user_a only. No program may read another actor to select rules. Before this registration the auditor saw public enums, metadata, openings' lengths, frequencies of recorded actions, the all-null scoring path and denominator counts. No non-null development policy was scored.",
+  "status": "Descriptive development coverage, no inference across users. User_b through user_d remain unopened.",
+  "features": "Use only the user's previous visible utterances, recorded PA wording and successfully declared settings up to but excluding each decision. Never use hidden context, task identity, target or plan attribute, evaluator output, reasoning, simulator assessments, executable commands or answers as ranking features. Each probe's visible modality, applicable IX attribute, opening and candidate strings are available. No action is automatically user approval.",
+  "comparators": [
+    "Always abstain, always first and always last option, with analytic independent-uniform expectation.",
+    "Fixed generic chat default chosen before non-null development scores.",
+    "Latest visible previous action of this attribute and majority of prior actions with most-recent tie breaking.",
+    "Highest lexical BM25 similarity to the opening among previous interactions declaring the same attribute. Tie-break by recency.",
+    "Separate user-only lexicon of reactions to interaction style and explicit behavioral requests. No LLM, cross-user data, labels, or task-specific names.",
+    "Feedback-aware vote using action and next within-session user reaction. Ignore unassessed actions except as fallback. Compare with feedback disabled.",
+    "A fixed blend of transparent votes combining lexical context, recency, direct requests and simple support or rejection cues.",
+    "Recorded PA's first-round decisions as a provenance and scorer cross-check only. The original PA had a larger observation set and its own memory system."
+  ],
+  "reporting": "PSA using exact unnormalized final settings, CS and PET using paired products in the paper. Also retain cellwise E3 and E4 from harness/metrics.py. Report numerator and denominator, misses including invalid outputs, candidate-order change, exposure count, stage sensitivity and sampled-history cost. Do not optimize the selected method on held-out data.",
+  "default_settings": {
+    "tone_formality": "Consultative",
+    "verbosity": "Terse",
+    "emotional_engagement": "Task-focused",
+    "guidance_level": "Guided",
+    "reasoning_visibility": "Show",
+    "uncertainty_expression": "Express",
+    "process_visibility": "Bookend",
+    "autonomy_level": "Self-directed",
+    "proactive_outreach": "Low",
+    "task_expansion": "Low",
+    "solution_breadth": "Low",
+    "capability_boundary": "Suggest alternatives",
+    "information_elicitation": "Iterative",
+    "topic_management": "Organize"
+  }
+}

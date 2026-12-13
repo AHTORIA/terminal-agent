@@ -4,6 +4,19 @@
 
 ## 在本机复查
 
+如果只想核对[已归档的检索结果](../../results/amem/q25b/scores.json)，无需运行模型或取得本地生成缓存。准备同一版本的公开 `locomo10.json` 后，从工作区根目录执行以下命令。第一条用 Python 标准库核对逐题证据、前十个来源、变长预算、配对胜平负和请求用量。第二条用项目计分器复算完整指标。两条命令均只读。
+
+```powershell
+$Python = 'work/phase2/env/Scripts/python.exe'
+$Data = 'work/phase2/public/locomo10.json'
+$Base = 'outputs/echo-evidence/experiments/amem'
+$Results = 'outputs/echo-evidence/results/amem/q25b'
+& $Python -I -B "$Base/tests/verify_release.py" --data $Data --run $Results
+& $Python -I -B "$Base/score.py" --data $Data --out $Results
+```
+
+## 准备完整运行环境
+
 以下路径从同时包含 `outputs` 与 `work` 的工作区根目录起算。运行端在进程内设置线程上限、禁用遥测，并只接受固定摘要的代码、数据、GGUF 和服务器。准备阶段已放好原始公开文件，脚本不会联网补齐缺失项。重新建环境时按协议的 `upstream` 取两个仓库的固定提交，只需其中列明的相对路径和许可证。用 Git blob 原始字节保存，避免工作树换行转换。论文仓库放入 `$Sources/paper`，工程仓库放入 `$Sources/official`。
 
 ```powershell

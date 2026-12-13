@@ -1,0 +1,86 @@
+{
+  "accounting": {
+    "at": "2026-12-13T06:15:49.254+00:00",
+    "block": 1,
+    "cached": 1880,
+    "calls": 1880,
+    "costs": {
+      "analyze": {
+        "input_tokens": 211941,
+        "length_stops": 10,
+        "n": 788,
+        "output_tokens": 92305,
+        "request_seconds": 693.878
+      },
+      "evolve": {
+        "input_tokens": 1077840,
+        "length_stops": 162,
+        "n": 788,
+        "output_tokens": 457379,
+        "request_seconds": 3440.202
+      },
+      "keywords": {
+        "input_tokens": 27755,
+        "length_stops": 3,
+        "n": 304,
+        "output_tokens": 8617,
+        "request_seconds": 58.424
+      }
+    },
+    "errors": [],
+    "stats": {
+      "empty_context": 0,
+      "empty_keywords": 0,
+      "empty_query": 0,
+      "empty_tags": 0,
+      "other_action": 0,
+      "positive_decisions": 625,
+      "strengthen": 625,
+      "unparsed_analyze": 10,
+      "unparsed_evolve": 162,
+      "unparsed_keywords": 3,
+      "update_neighbor": 625
+    },
+    "step": 104
+  },
+  "contract": "74b023dfed238c9a2fc06e869bfa36d768ada66ef4b5225440bb9fda47e5e632",
+  "elapsed_seconds": 60.844,
+  "ended": "2026-12-13T06:15:49.254+00:00",
+  "exit_status": 0,
+  "inputs": [
+    {
+      "probes": 199,
+      "sessions": 19,
+      "turns": 419,
+      "unique_probes": 199
+    },
+    {
+      "probes": 105,
+      "sessions": 19,
+      "turns": 369,
+      "unique_probes": 104
+    }
+  ],
+  "mode": "replay",
+  "peak_python_mib": 269.36,
+  "primary": {
+    "delta_all10": -0.19480519480519481,
+    "delta_recall10": -0.22546897546897549,
+    "losses": 52,
+    "n": 231,
+    "ties": 172,
+    "wins": 7
+  },
+  "resume": false,
+  "sha256": {
+    "measurements.json": "4b46f87922139f9f06e1f2bd6144d27f0e980088ec8ac8876f5bc3d46e61a355",
+    "meter.json": "6f3c500d4267b2c0efb56c16781da8b41af72ed5fc2819a2613b94bc95b1b852",
+    "outcomes.json": "c121b94de537938e76b3a6066f2bea5c411824e68a1b472a489e6ccdf6722f5c",
+    "predictions.json": "ec06251ac090ba4f74ba7b224d88e3e95b055e92227b21524c7de2441f34d36d",
+    "scores.json": "951cdfbe494b746efd347c0f7b8d5e991748ae21452529887a43f0ca0556b1a3"
+  },
+  "signature": "586edc31bf2e2eb818d4be1a33362d6078f77206dbc06b9393838c1e0c69cc3a",
+  "started": "2026-12-13T06:14:48.406+00:00",
+  "status": "replayed",
+  "verified": true
+}

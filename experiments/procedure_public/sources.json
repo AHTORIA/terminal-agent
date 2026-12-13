@@ -1,0 +1,79 @@
+{
+  "audit_utc": "2026-12-13T06:30:00Z",
+  "scope": "Public documentation and code inspection, single CC BY 4.0 development trajectory. No model generation or non-development histories.",
+  "git_note": "The file values below are Git blob IDs at the recorded commit. No upstream code was run.",
+  "repositories": [
+    {
+      "repo": "mempabench/mempabench",
+      "ref": "45dea874cc5cf9dad4bec5646cd2456eaab5bc3a",
+      "files": {
+        "LICENSE": "f658f7b3b30c2ce9f874d40d22cbe8d5f87f569c",
+        "README.md": "02daf8e1080456375731d5404bfac56ced6897d5",
+        "configs/setting_definitions.yaml": "f3fcd2d1d6e3083fb3520888f751d491819612a5",
+        "pa/agent/ix/tools.py": "3ecef14e31e5741013482a5b0e8694056a6a32af",
+        "pa/agent/loop.py": "b65ccad77bca16cddb316214c4f69d0cbb60f3c7",
+        "simulator/loop.py": "24b9c2b40749e8b62b19441e37a4da147207f59e",
+        "memory/event_writer.py": "f5a5c1d612fcbfc8262a5f94e32d01bcb02b531e",
+        "memory/turn_experience.py": "4b071d12c876ef396172a1d5fd36a155bcb50624",
+        "harness/run_plan_builder.py": "d2a0b9051e5f0309866af50666d7027b2b460135",
+        "harness/metrics.py": "c89435a17e2e877f2529de8fcaca547e6ea557ae",
+        "judge/ix_match.py": "d9aa35869cda05ec1725ad4b1bc9ac56a70a5d41",
+        "harness/forced_event_executor.py": "5a6c98e048afc8b104fcea83e281e5b0c9394ed3"
+      }
+    },
+    {
+      "repo": "chonghanqin/ImplicitMemBench",
+      "ref": "927413bf3f5389bb47c94c2a0ba987e435b101b8",
+      "files": {
+        "LICENSE": "806eecd5d9752ed55d1d34194b4bd7c6dac582a6",
+        "README.md": "fb4364efc03842503d8504f302aedde5b46d16e5",
+        "dataset/LICENSE": "97cd521e39ebce1e6fba3568aa3668192548dde3",
+        "src/evaluation/evaluation.py": "3ffe7521d03b5ddfdfff9ab11504bd5b71d30a62"
+      }
+    },
+    {
+      "repo": "Shuhaibm/multisessioncollab",
+      "ref": "88e1a4b3f4107230970de7bc1a4f9d3a527e8ef1",
+      "files": {
+        "LICENSE": "582549150b569ac50dc2553bc8d588f30ab91582",
+        "README.md": "84008467fec5d56e1380dc1f445d94f0999c2148"
+      }
+    },
+    {
+      "repo": "facebookresearch/PAHF",
+      "ref": "7a11213360a82d5f437a035e3a31c92d6307f8cf",
+      "files": {
+        "LICENSE": "0eb714dcf816fbe5f83967182448643b0d37759c",
+        "README.md": "7b088f26c5af90d92e041444f80f4be62d4b9bfa"
+      }
+    },
+    {
+      "repo": "YujunZhou/TellOnce_exp",
+      "ref": "abc78f724b721da87dd1a33800b5659473fdcf14",
+      "files": {
+        "LICENSE": "0b5dfe2acdd83e8e024eb8acd3e2c5bac2d932d4",
+        "README.md": "e39584eb23083a07f7f4a3590cd78bec88285058",
+        "experiments/README.md": "d3b16e6e4e554e4e7c938669bda8e703e15d3aa7"
+      }
+    }
+  ],
+  "dataset": {
+    "traces": {
+      "revision": "8512718161b8d7119221ee537a66efcebc15fb7c",
+      "url": "https://huggingface.co/datasets/mempabench/mempabench-traces",
+      "readme_sha256": "278f7ee854d03a2c261806e8542dcc8949f0d58e279796798f4bb6ed57a0ab79",
+      "manifest_sha256": "191cd70b1d49b0004551c315ed70b2b021c9935c1baa07608200478e911ba393",
+      "archive": "traces/user_a/deepseek_deepseek-v4-flash__nanobot_file_memory.tar.gz",
+      "archive_sha256": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+      "bytes": 1696673,
+      "license": "CC-BY-4.0"
+    },
+    "personas": {
+      "revision": "e4510d581bc4b8504e9d5788ed17b0310ee5863c",
+      "url": "https://huggingface.co/datasets/mempabench/mempabench-personas",
+      "scope": "README and public release metadata only. No persona materials pulled.",
+      "readme_sha256": "25bfef3739b12c0265948babdb845356ffd3ac4d256d2826980cd298d53ed108",
+      "license": "CC-BY-4.0"
+    }
+  }
+}

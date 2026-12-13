@@ -1,0 +1,19 @@
+{
+  "protocol": "R14P-MemPABench-offline-v1",
+  "declared_utc": "2026-12-13T06:20:05Z",
+  "scope": "Offline replay of externally generated simulated interaction transcripts. Not direct on-policy agent evaluation.",
+  "selection": "Choose the authors' DeepSeek-V4-Flash x File source trajectory also used for No Memory and Oracle checkpoints, one trajectory per user. Use the first probe round, no replacement for bad model behavior or missing data. Never feed probe outcomes into history.",
+  "history": "deepseek_deepseek-v4-flash__nanobot_file_memory",
+  "round": 1,
+  "development": ["user_a"],
+  "sealed": ["user_b", "user_c", "user_d"],
+  "locks": {
+    "code": "45dea874cc5cf9dad4bec5646cd2456eaab5bc3a",
+    "traces": "8512718161b8d7119221ee537a66efcebc15fb7c",
+    "personas_metadata": "e4510d581bc4b8504e9d5788ed17b0310ee5863c"
+  },
+  "exclusions": "No hidden user profiles, future transcripts, tool feedback, simulator thoughts, agent scratchpads, internal actions, evaluation labels, probes or source identities as training messages. Strip all non-user-facing side channels. Only user-visible dialogue up to a probe's checkpoint may enter memory.",
+  "method": "Use the public attribute settings as choices. Freeze all decision rules and report passing, failed and excluded comparisons separately. Distinguish privileged problem framing from what the on-policy agent can observe. Precise exposure and scoring require verification against the source and development data.",
+  "holdout": "No sealed archive is to be downloaded, opened, scored or used in development. Only published release manifests are accessible. Require a separately authorized evaluation after freezing policies.",
+  "license": "Dataset CC BY 4.0. Preserve attribution. No redistribution of source text in results."
+}

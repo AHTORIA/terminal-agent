@@ -1,0 +1,14 @@
+{
+  "id": "R07-crossover-v1",
+  "purpose": "Secondary paired timing of the identical frozen revision under the Path and VaultDatabase adapters",
+  "turns": 1000,
+  "warmup": 100,
+  "profile": "a",
+  "block": 20,
+  "order": "Path first on positions 1-10 of each 20-turn block, Vault first on positions 11-20",
+  "raw_columns": ["turn", "type", "first", "path_us", "vault_us", "path_guarded_us", "vault_guarded_us"],
+  "contrast": "vault minus path",
+  "bootstrap": "Fixed-seed percentile bootstrap of the mean of paired 20-turn block differences, treating temporal blocks as exchangeable only for sensitivity analysis",
+  "bootstrap_reps": 10000,
+  "seed": 731
+}

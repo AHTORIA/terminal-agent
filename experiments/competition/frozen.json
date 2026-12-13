@@ -1,0 +1,77 @@
+{
+  "development": {
+    "dev-audit.json": "3c8ddb60945c490c62ff097addc0b478a0d1055662f8ef89557441d136f8e97f",
+    "dev-deletion-predictions.json": "f3aefa9d7da6ab7f9e10295f4058137c3d6be2dc7eeccad234697ed83c802ebb",
+    "dev-deletion.json": "ff9ccb3b849e0a2db8fbc8c98eb3dd25dab413b2b4c614d71cc06af89a8c3d2c",
+    "dev-hybrid-predictions.json": "85fab688b9fbaba83cf4e6e17e4fe4689c555c5acd626d4bbabfa5ecb1c4a11e",
+    "dev-predictions.json": "a424df24274948a67d589ade7c68110a4b291e85e4fe5f6ba1b7123fbd32d192",
+    "dev-rank-predictions.json": "0dc314d698556790625675b853f08619cf5fd346262cb200858cae7a65e356a2",
+    "dev-rank.json": "2a89adf246287c7021a5405f5952d045a15bc2e02c585079dab67a35997c2cec",
+    "dev-style-predictions.json": "5dd1c74aaca1430a780d9a72abf377743360aa51240ad4f1f87dfca7b278dae1",
+    "dev-style.json": "7b1cf1be7003b7411f2ed04df034930a21f86e15d7b87ca0ce506b20dc0c3aea",
+    "dev.json": "a6dfcdfac3b38b01fb5e3ce8ce26a6b9872d5a3dfa7035f8c44a11160e73eac4"
+  },
+  "scope": "dev only; independent actors remain sealed",
+  "sources": {
+    "encoders": {
+      "bge-small-en-v1.5": {
+        "files": {
+          "onnx/model_quantized.onnx": {
+            "bytes": 34014426,
+            "git": "e5f3a4e07c216a5b862d3ce4858052a8521ac3c9",
+            "sha256": "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4"
+          },
+          "tokenizer.json": {
+            "bytes": 711396,
+            "git": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+            "sha256": null
+          }
+        },
+        "project": "Xenova/bge-small-en-v1.5",
+        "revision": "ea104dacec62c0de699686887e3f920caeb4f3e3"
+      },
+      "ms-marco-MiniLM-L-6-v2": {
+        "files": {
+          "onnx/model_quantized.onnx": {
+            "bytes": 23143499,
+            "git": "986a4ccb25b78389d17aed591208c24fea6c9c23",
+            "sha256": "e9d8ebf845c413e981c175bfe49a3bfa9b3dcce2a3ba54875ee5df5a58639fbe"
+          },
+          "tokenizer.json": {
+            "bytes": 711396,
+            "git": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+            "sha256": null
+          }
+        },
+        "project": "Xenova/ms-marco-MiniLM-L-6-v2",
+        "revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec"
+      }
+    },
+    "sources_sha256_lf": {
+      "experiments/competition/DELETION.md": "cb83aa9688b82f1e358eccf1aa42645a67e0e27d55a88047497f8953c97a7988",
+      "experiments/competition/PROTOCOL.md": "3118db7f6bd664913e10c536a0b7ad60022778d55dd81835a629c860658724fd",
+      "experiments/competition/RERANK.md": "849d5e90f20758cb71f21418799a2dfe815b40be6f2037a58eb0d34abf09ffc4",
+      "experiments/competition/STYLE.md": "12b6559bcb1a8ac4da3fe62f1d8abe06b94b64b77df6c2beddd03904d6399b51",
+      "experiments/competition/TRANSFER.md": "41fb7e071ac3219a5f25468b9b02e595194eec6ff858fa910cbc4b4cb45eaf6d",
+      "experiments/competition/audit.py": "a0d49ee39c6a88d5d3aa629d33042d1b36247ee876d3ea23e483c6625f45875d",
+      "experiments/competition/deletion_predict.py": "23c4653f467d0d6fa8b16f239b4a31f3d446c453dfaee16f329e8a6fad4f2e26",
+      "experiments/competition/deletion_score.py": "396414be73769301a226cf5c299e57562b787d39dcad5f2ef37359e87709f130",
+      "experiments/competition/hybrid.py": "4454f203d8ac2f6ba4d0aa3676a48fe8bf85ed9241aa5a23a29b43b49210b195",
+      "experiments/competition/local_support.py": "8df835b1a90d8ed25389f5c143e9959ef0dc9b33291d84d4272931be5c5f73d2",
+      "experiments/competition/person_folds.py": "6c1696307d0261e9f788e113268f24d06de5882946b5ee3d8a403b8c28bd3f1b",
+      "experiments/competition/predict.py": "e67b2bc40d9c42273de28c9aaff0ee38ed3aa00a48975eba7ed26c1448505b1f",
+      "experiments/competition/rerank.py": "09fca488170a801c23fc88164fa3937f40bdf98878e42e6ac527bf12b4478305",
+      "experiments/competition/rerank_score.py": "683306bebb81ca993e033a6323032a5e509d7d487179de5d4d48fab41bfd1d4e",
+      "experiments/competition/run.py": "296337d10d4e157cf40c3ed9af2edcbec03160be7573a3ab5c214fb0bbcdafaf",
+      "experiments/competition/score.py": "aa701051c75b84525473692b18d5ecd5d8015636917e11dfa4641968ebc7c025",
+      "experiments/competition/style.py": "e10cdcf7db2f37e7141cd1dfcfdbe43cb0a32b575bfd51ad33a76a586dfc51ae",
+      "experiments/competition/style_score.py": "8e094bbff262d2a84e94851edaccfba554cdcf6cabf84fe2118deef5aca1d8fb",
+      "experiments/encoders.py": "c15de4b7e4424a4a98464851cc79e22c75769f9ae9e96d3792b5833a37dd54b6",
+      "experiments/esmemeval/esm_data.py": "851e293a0de26d2c202f6208598d4344a58ee98e95dd36c2bc0610d0b8b3ec5b",
+      "experiments/esmemeval/esm_score.py": "067f5f8986467281224078a20f787629a274f281258965e5c9834a172b6c1d97",
+      "experiments/fetch_encoders.py": "3f3d2891214c923f874c9fa5d03180044bda5c39c9acc96a8bcd2cc6214cb866",
+      "experiments/ranking.py": "8aa333a5a2a8a880d8e734b1eaf8f6ad94e5f93da8052b09173049b46bf7459c"
+    }
+  },
+  "study": "R09"
+}

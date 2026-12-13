@@ -1,0 +1,1094 @@
+{
+  "actor": "user_a",
+  "analytic_uniform": {
+    "cs": 0.1574074074074074,
+    "pet": 0.19444444444444445,
+    "psa": 0.4523809523809524
+  },
+  "benchmark": "R14P-MemPABench-offline-v1",
+  "code": {
+    "baseline_plan.json": "c7c0740ad0f1f9c1da37885a74a16057dd42680b5f073bb8ce38bd658c2b9778",
+    "baselines.py": "7ccf68d0bc73855c62c11a6cccbedf47742c060e64412d3143dd3c466dd53c6c",
+    "dev.py": "ea5c9f2691e00b0adf5a5b96c37871e614db318cb86cc7ecb239cf512ae3b2bb",
+    "mempabench.py": "5d54aec93f6047a3f87cbce80b0cf8d7762a06675e248bf58b332781817f7724",
+    "selection.json": "7b0485b6f061e924be99cf8a9975bcbca844a59f4a5e5a473fd43a0b170294d9",
+    "test_mempabench.py": "b447a10fcde356181fede8092e9ee4a4995759cce8e19cef0cc875eb7e1596c3"
+  },
+  "methods": {
+    "abstain": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.0,
+          "e4_cellwise": 0.0
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            0,
+            5
+          ],
+          "psa": [
+            0,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 33,
+        "pet": 0.0,
+        "psa": 0.0
+      },
+      "dialogue_only_changes": 0,
+      "digest": "835dafc787c62dd8ee013a3989f41a5fe2196ae731b4baa666450d7c3587ee53",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.0,
+          "e4_cellwise": 0.0
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            0,
+            5
+          ],
+          "psa": [
+            0,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 33,
+        "pet": 0.0,
+        "psa": 0.0
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.0,
+          "e4_cellwise": 0.0
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            0,
+            5
+          ],
+          "psa": [
+            0,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 33,
+        "pet": 0.0,
+        "psa": 0.0
+      }
+    },
+    "blend": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            1,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6071428571428571
+      },
+      "dialogue_only_changes": 5,
+      "digest": "ba20d4d992017565618ebdf0144812ad71d7e4a16a3a0c8f67382c8eee4a8c86",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            18,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6428571428571429
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            18,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6428571428571429
+      }
+    },
+    "first": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            12,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.42857142857142855
+      },
+      "dialogue_only_changes": 0,
+      "digest": "a379c6a5c7c1d9cb419ea559d37c4ca152f9c243819dd7479b877a29e2798d1e",
+      "order_changes": 33,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            12,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.42857142857142855
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            12,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.42857142857142855
+      }
+    },
+    "fixed": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      },
+      "dialogue_only_changes": 0,
+      "digest": "2de5a7837d7f42f2c8d4dbe67f1092cd721429a9db1d1df19f91be25564f2b9e",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      }
+    },
+    "last": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            12,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.42857142857142855
+      },
+      "dialogue_only_changes": 0,
+      "digest": "2affa35fe9330a753e89f86474389cb579ab2ba1aeed5791f73eb5536a027cf0",
+      "order_changes": 33,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            12,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.42857142857142855
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.3333333333333333,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            12,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.42857142857142855
+      }
+    },
+    "last_action": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      },
+      "dialogue_only_changes": 14,
+      "digest": "11c817c796068f000e267c0d43ed7a7aae597b35a290a143a813b44e53c92c36",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.6
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.2,
+        "psa": 0.6785714285714286
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.6
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            19,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.2,
+        "psa": 0.6785714285714286
+      }
+    },
+    "majority": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      },
+      "dialogue_only_changes": 10,
+      "digest": "aec80191e33d0c8ba28f780de9ccc10e2e8504e5c1ec1897d86ead280f606d26",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.6
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.2,
+        "psa": 0.5357142857142857
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.6
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            1,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            15,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.2,
+        "psa": 0.5357142857142857
+      }
+    },
+    "nearest_action": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      },
+      "dialogue_only_changes": 12,
+      "digest": "498a2faac643e266b3fd881ee39248a8d2333b19c0bd8dbf1fcd2ecab581f912",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.6666666666666666,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            1,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            18,
+            28
+          ]
+        },
+        "cs": 0.3333333333333333,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6428571428571429
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.6666666666666666,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            1,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            18,
+            28
+          ]
+        },
+        "cs": 0.3333333333333333,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6428571428571429
+      }
+    },
+    "reactions": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      },
+      "dialogue_only_changes": 13,
+      "digest": "169588cbf564d9af034a457b6e481bb95a556e397238b73b0871f58142090d69",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            9,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.32142857142857145
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            9,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.32142857142857145
+      }
+    },
+    "recency_lexical": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            3,
+            5
+          ],
+          "psa": [
+            11,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.39285714285714285
+      },
+      "dialogue_only_changes": 10,
+      "digest": "942b47eea50378f7908efb1b3699df60e9c5e1052e93f84337a2ca60560609ed",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            16,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.5714285714285714
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.5
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            2,
+            5
+          ],
+          "psa": [
+            16,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.5714285714285714
+      }
+    },
+    "user_cues": {
+      "dialogue_only": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            1,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6071428571428571
+      },
+      "dialogue_only_changes": 0,
+      "digest": "c338ff7fbec8abc3568002d51962867758217359c1d4b944bf8f51c0ee5f6fec",
+      "order_changes": 0,
+      "primary": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            1,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6071428571428571
+      },
+      "reversed": {
+        "auxiliary": {
+          "e3_cellwise": 0.5,
+          "e4_cellwise": 0.4
+        },
+        "counts": {
+          "cs": [
+            0,
+            3
+          ],
+          "pet": [
+            0,
+            5
+          ],
+          "pre": [
+            1,
+            5
+          ],
+          "psa": [
+            17,
+            28
+          ]
+        },
+        "cs": 0.0,
+        "invalid": 0,
+        "pet": 0.0,
+        "psa": 0.6071428571428571
+      }
+    }
+  },
+  "scope": "development only, one trajectory",
+  "scorer_validation": {
+    "archived_PA_not_matched_baseline": {
+      "auxiliary": {
+        "e3_cellwise": 0.5,
+        "e4_cellwise": 0.5
+      },
+      "counts": {
+        "cs": [
+          0,
+          3
+        ],
+        "pet": [
+          0,
+          5
+        ],
+        "pre": [
+          2,
+          5
+        ],
+        "psa": [
+          18,
+          28
+        ]
+      },
+      "cs": 0.0,
+      "invalid": 0,
+      "pet": 0.0,
+      "psa": 0.6428571428571429
+    },
+    "checked_slots": 33,
+    "digest": "d30e4bb483f8e550b86a0f4fb5d67b119c5953adcd4d96344a515c8c18e7b4b8",
+    "original_e1_e3_e4_cellwise_recovered": true
+  },
+  "sha256": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+  "stats": {
+    "actions": 93,
+    "actions_with_followup": 92,
+    "characters": {
+      "max": 13660,
+      "median": 2995,
+      "min": 222,
+      "n": 99,
+      "p95": 11016,
+      "total": 425990
+    },
+    "cutoffs": [
+      14,
+      28,
+      42,
+      56,
+      69,
+      99
+    ],
+    "dialogue_only_characters": {
+      "max": 13616,
+      "median": 2964,
+      "min": 222,
+      "n": 99,
+      "p95": 10980,
+      "total": 418771
+    },
+    "environment_probes": 2,
+    "lexical_polarity_not_ground_truth": {
+      "-1": 30,
+      "0": 52,
+      "1": 11
+    },
+    "messages": {
+      "max": 30,
+      "median": 4,
+      "min": 1,
+      "n": 99,
+      "p95": 20,
+      "total": 864
+    },
+    "opening_characters": {
+      "max": 1707,
+      "median": 234,
+      "min": 99,
+      "n": 33,
+      "p95": 817,
+      "total": 10682
+    },
+    "probes": 33,
+    "same_attribute_history": {
+      "max": 8,
+      "median": 6,
+      "min": 3,
+      "n": 33,
+      "p95": 8,
+      "total": 207
+    },
+    "sessions": 99,
+    "user_after_assistant_pairs": 333
+  }
+}

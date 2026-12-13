@@ -1,0 +1,2494 @@
+{
+ "conditions": {
+  "path": {
+   "100": {
+    "cipher": null,
+    "combined_cumulative_turns": 200,
+    "cumulative_first_matches": {
+     "current": 20,
+     "earliest": 20,
+     "title": 20
+    },
+    "cumulative_mean_cpu_us": 17265.62,
+    "cumulative_mean_wall_us": 21482.06,
+    "cumulative_retrieved_items": 60,
+    "days": 17,
+    "db_bytes": [
+     262144,
+     262144
+    ],
+    "deletion": {
+     "clear_db_bytes": 286720,
+     "clear_free_bytes": 163840,
+     "clear_retired_ids": 101,
+     "remaining_us": 21352,
+     "single_us": 19005,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "edit_us": 34428,
+    "first_open_plus_point_us": [
+     3656,
+     1629
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 28378,
+      "low": 14120,
+      "mean": 20487.3,
+      "n": 160,
+      "p50": 20221,
+      "p95": 25448
+     },
+     "chat": {
+      "high": 22305,
+      "low": 14120,
+      "mean": 18099.09,
+      "n": 32,
+      "p50": 18058,
+      "p95": 21905
+     },
+     "current": {
+      "high": 22748,
+      "low": 15138,
+      "mean": 19157.44,
+      "n": 16,
+      "p50": 18784,
+      "p95": 22748
+     },
+     "earliest": {
+      "high": 22845,
+      "low": 14719,
+      "mean": 19154.88,
+      "n": 16,
+      "p50": 19344,
+      "p95": 22845
+     },
+     "guard_delta": {
+      "high": 166,
+      "low": 16,
+      "mean": 30.44,
+      "n": 160,
+      "p50": 28,
+      "p95": 46
+     },
+     "guarded": {
+      "high": 28412,
+      "low": 14147,
+      "mean": 20517.74,
+      "n": 160,
+      "p50": 20246,
+      "p95": 25485
+     },
+     "query": {
+      "high": 24790,
+      "low": 14719,
+      "mean": 19536.75,
+      "n": 48,
+      "p50": 19482,
+      "p95": 22845
+     },
+     "title": {
+      "high": 24790,
+      "low": 16346,
+      "mean": 20297.94,
+      "n": 16,
+      "p50": 20475,
+      "p95": 24790
+     },
+     "write": {
+      "high": 28378,
+      "low": 14340,
+      "mean": 22012.91,
+      "n": 80,
+      "p50": 21819,
+      "p95": 27265
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 13,
+     "low": 6,
+     "mean": 9.5,
+     "n": 160,
+     "p50": 9,
+     "p95": 13
+    },
+    "payload_bytes": {
+     "high": 433,
+     "low": 294,
+     "mean": 362.3,
+     "n": 160,
+     "p50": 360,
+     "p95": 421
+    },
+    "queries_per_type": 20,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 50,
+     "memory_facts": 13,
+     "memory_title_facts": 10,
+     "memory_topics": 450,
+     "memory_turns": 100,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 7,
+      "current_initial": 8,
+      "earliest_enrich": 10,
+      "earliest_initial": 8,
+      "known_keys": 7,
+      "returned_keys": 14,
+      "title_enrich": 11,
+      "title_initial": 20
+     },
+     {
+      "current_enrich": 7,
+      "current_initial": 8,
+      "earliest_enrich": 10,
+      "earliest_initial": 8,
+      "known_keys": 7,
+      "returned_keys": 14,
+      "title_enrich": 11,
+      "title_initial": 20
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 5785,
+      "low": 2627,
+      "mean": 4249.25,
+      "n": 20,
+      "p50": 4261,
+      "p95": 5531
+     },
+     "replay_us": {
+      "high": 13793,
+      "low": 4163,
+      "mean": 7871.45,
+      "n": 20,
+      "p50": 7002,
+      "p95": 11287
+     },
+     "restore_us": null,
+     "verify_us": {
+      "high": 4300,
+      "low": 1857,
+      "mean": 3071.4,
+      "n": 20,
+      "p50": 3182,
+      "p95": 4041
+     }
+    }
+   },
+   "1000": {
+    "cipher": null,
+    "combined_cumulative_turns": 2000,
+    "cumulative_first_matches": {
+     "current": 200,
+     "earliest": 200,
+     "title": 200
+    },
+    "cumulative_mean_cpu_us": 17484.38,
+    "cumulative_mean_wall_us": 22362.5,
+    "cumulative_retrieved_items": 600,
+    "days": 167,
+    "db_bytes": [
+     1724416,
+     1716224
+    ],
+    "deletion": {
+     "clear_db_bytes": 1953792,
+     "clear_free_bytes": 1626112,
+     "clear_retired_ids": 1001,
+     "remaining_us": 98357,
+     "single_us": 46597,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "edit_us": 81005,
+    "first_open_plus_point_us": [
+     3403,
+     3936
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 90590,
+      "low": 12367,
+      "mean": 23862.65,
+      "n": 160,
+      "p50": 23558,
+      "p95": 33060
+     },
+     "chat": {
+      "high": 22978,
+      "low": 12367,
+      "mean": 17652.69,
+      "n": 32,
+      "p50": 18152,
+      "p95": 21159
+     },
+     "current": {
+      "high": 32526,
+      "low": 14467,
+      "mean": 21228.88,
+      "n": 16,
+      "p50": 20054,
+      "p95": 32526
+     },
+     "earliest": {
+      "high": 29245,
+      "low": 18786,
+      "mean": 23463.69,
+      "n": 16,
+      "p50": 23721,
+      "p95": 29245
+     },
+     "guard_delta": {
+      "high": 83,
+      "low": 15,
+      "mean": 27.44,
+      "n": 160,
+      "p50": 25,
+      "p95": 45
+     },
+     "guarded": {
+      "high": 90612,
+      "low": 12384,
+      "mean": 23890.09,
+      "n": 160,
+      "p50": 23578,
+      "p95": 33091
+     },
+     "query": {
+      "high": 35166,
+      "low": 14467,
+      "mean": 22347.6,
+      "n": 48,
+      "p50": 21163,
+      "p95": 29245
+     },
+     "title": {
+      "high": 35166,
+      "low": 15667,
+      "mean": 22350.25,
+      "n": 16,
+      "p50": 20670,
+      "p95": 35166
+     },
+     "write": {
+      "high": 90590,
+      "low": 20177,
+      "mean": 27255.66,
+      "n": 80,
+      "p50": 25814,
+      "p95": 34120
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 80,
+     "low": 80,
+     "mean": 80.0,
+     "n": 160,
+     "p50": 80,
+     "p95": 80
+    },
+    "payload_bytes": {
+     "high": 1505,
+     "low": 1478,
+     "mean": 1490.3,
+     "n": 160,
+     "p50": 1492,
+     "p95": 1505
+    },
+    "queries_per_type": 200,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 500,
+     "memory_facts": 103,
+     "memory_title_facts": 100,
+     "memory_topics": 4500,
+     "memory_turns": 1000,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 60,
+      "current_initial": 66,
+      "earliest_enrich": 100,
+      "earliest_initial": 66,
+      "known_keys": 49,
+      "returned_keys": 80,
+      "title_enrich": 96,
+      "title_initial": 172
+     },
+     {
+      "current_enrich": 60,
+      "current_initial": 66,
+      "earliest_enrich": 100,
+      "earliest_initial": 66,
+      "known_keys": 49,
+      "returned_keys": 80,
+      "title_enrich": 96,
+      "title_initial": 172
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 13887,
+      "low": 7356,
+      "mean": 10106.15,
+      "n": 20,
+      "p50": 9987,
+      "p95": 12461
+     },
+     "replay_us": {
+      "high": 11166,
+      "low": 4647,
+      "mean": 8048.05,
+      "n": 20,
+      "p50": 7771,
+      "p95": 10581
+     },
+     "restore_us": null,
+     "verify_us": {
+      "high": 4430,
+      "low": 2068,
+      "mean": 3248.55,
+      "n": 20,
+      "p50": 3239,
+      "p95": 4183
+     }
+    }
+   },
+   "3000": {
+    "cipher": null,
+    "combined_cumulative_turns": 6000,
+    "cumulative_first_matches": {
+     "current": 600,
+     "earliest": 600,
+     "title": 600
+    },
+    "cumulative_mean_cpu_us": 21260.42,
+    "cumulative_mean_wall_us": 26521.81,
+    "cumulative_retrieved_items": 1800,
+    "days": 500,
+    "db_bytes": [
+     4972544,
+     4997120
+    ],
+    "deletion": {
+     "clear_db_bytes": 5660672,
+     "clear_free_bytes": 4874240,
+     "clear_retired_ids": 3001,
+     "remaining_us": 236145,
+     "single_us": 130660,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "edit_us": 116946,
+    "first_open_plus_point_us": [
+     4023,
+     3253
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 93535,
+      "low": 17411,
+      "mean": 32509.46,
+      "n": 160,
+      "p50": 32123,
+      "p95": 43828
+     },
+     "chat": {
+      "high": 38986,
+      "low": 17411,
+      "mean": 23120.88,
+      "n": 32,
+      "p50": 22082,
+      "p95": 31983
+     },
+     "current": {
+      "high": 40291,
+      "low": 25858,
+      "mean": 31612.62,
+      "n": 16,
+      "p50": 30081,
+      "p95": 40291
+     },
+     "earliest": {
+      "high": 57354,
+      "low": 34175,
+      "mean": 41426.81,
+      "n": 16,
+      "p50": 39418,
+      "p95": 57354
+     },
+     "guard_delta": {
+      "high": 106,
+      "low": 13,
+      "mean": 28.63,
+      "n": 160,
+      "p50": 27,
+      "p95": 41
+     },
+     "guarded": {
+      "high": 93562,
+      "low": 17447,
+      "mean": 32538.09,
+      "n": 160,
+      "p50": 32146,
+      "p95": 43863
+     },
+     "query": {
+      "high": 57354,
+      "low": 25858,
+      "mean": 35615.77,
+      "n": 48,
+      "p50": 35403,
+      "p95": 46881
+     },
+     "title": {
+      "high": 42394,
+      "low": 26509,
+      "mean": 33807.88,
+      "n": 16,
+      "p50": 33238,
+      "p95": 42394
+     },
+     "write": {
+      "high": 93535,
+      "low": 24113,
+      "mean": 34401.1,
+      "n": 80,
+      "p50": 33258,
+      "p95": 43574
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 80,
+     "low": 80,
+     "mean": 80.0,
+     "n": 160,
+     "p50": 80,
+     "p95": 80
+    },
+    "payload_bytes": {
+     "high": 1505,
+     "low": 1478,
+     "mean": 1490.3,
+     "n": 160,
+     "p50": 1492,
+     "p95": 1505
+    },
+    "queries_per_type": 600,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 1500,
+     "memory_facts": 303,
+     "memory_title_facts": 300,
+     "memory_topics": 13500,
+     "memory_turns": 3000,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 178,
+      "current_initial": 194,
+      "earliest_enrich": 298,
+      "earliest_initial": 194,
+      "known_keys": 143,
+      "returned_keys": 80,
+      "title_enrich": 284,
+      "title_initial": 510
+     },
+     {
+      "current_enrich": 178,
+      "current_initial": 194,
+      "earliest_enrich": 298,
+      "earliest_initial": 194,
+      "known_keys": 143,
+      "returned_keys": 80,
+      "title_enrich": 284,
+      "title_initial": 510
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 127933,
+      "low": 16649,
+      "mean": 32617.0,
+      "n": 20,
+      "p50": 27832,
+      "p95": 36000
+     },
+     "replay_us": {
+      "high": 14338,
+      "low": 5948,
+      "mean": 9139.4,
+      "n": 20,
+      "p50": 8659,
+      "p95": 13229
+     },
+     "restore_us": null,
+     "verify_us": {
+      "high": 6057,
+      "low": 1819,
+      "mean": 4112.75,
+      "n": 20,
+      "p50": 4446,
+      "p95": 5190
+     }
+    }
+   }
+  },
+  "profile": {
+   "100": {
+    "cipher": null,
+    "combined_cumulative_turns": 200,
+    "cumulative_first_matches": {
+     "current": 20,
+     "earliest": 20,
+     "title": 20
+    },
+    "cumulative_mean_cpu_us": 18046.88,
+    "cumulative_mean_wall_us": 22121.37,
+    "cumulative_retrieved_items": 60,
+    "days": 17,
+    "db_bytes": [
+     262144,
+     262144
+    ],
+    "deletion": {
+     "clear_db_bytes": 286720,
+     "clear_free_bytes": 163840,
+     "clear_retired_ids": 101,
+     "remaining_us": 22165,
+     "single_us": 18994,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "first_open_plus_point_us": [
+     3171,
+     3938
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 38463,
+      "low": 12267,
+      "mean": 20988.42,
+      "n": 160,
+      "p50": 20547,
+      "p95": 27551
+     },
+     "chat": {
+      "high": 26098,
+      "low": 12267,
+      "mean": 18060.88,
+      "n": 32,
+      "p50": 17495,
+      "p95": 23001
+     },
+     "current": {
+      "high": 29795,
+      "low": 13303,
+      "mean": 19792.75,
+      "n": 16,
+      "p50": 19957,
+      "p95": 29795
+     },
+     "earliest": {
+      "high": 38463,
+      "low": 15145,
+      "mean": 21791.56,
+      "n": 16,
+      "p50": 19693,
+      "p95": 38463
+     },
+     "guard_delta": {
+      "high": 4873,
+      "low": 1598,
+      "mean": 3234.41,
+      "n": 160,
+      "p50": 3367,
+      "p95": 4245
+     },
+     "guarded": {
+      "high": 41179,
+      "low": 14974,
+      "mean": 24222.83,
+      "n": 160,
+      "p50": 23762,
+      "p95": 31384
+     },
+     "query": {
+      "high": 38463,
+      "low": 13303,
+      "mean": 20719.62,
+      "n": 48,
+      "p50": 19957,
+      "p95": 28565
+     },
+     "title": {
+      "high": 27745,
+      "low": 15558,
+      "mean": 20574.56,
+      "n": 16,
+      "p50": 19863,
+      "p95": 27745
+     },
+     "write": {
+      "high": 29543,
+      "low": 16259,
+      "mean": 22320.71,
+      "n": 80,
+      "p50": 22299,
+      "p95": 27474
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 13,
+     "low": 6,
+     "mean": 9.5,
+     "n": 160,
+     "p50": 9,
+     "p95": 13
+    },
+    "migration": [
+     {
+      "ciphertext_bytes": 262144,
+      "explicit_consent": true,
+      "intact_source": true,
+      "migration_us": 91940,
+      "no_fallback": true,
+      "source_bytes": 262144,
+      "valid_content": true
+     },
+     {
+      "ciphertext_bytes": 262144,
+      "explicit_consent": true,
+      "intact_source": true,
+      "migration_us": 84356,
+      "no_fallback": true,
+      "source_bytes": 262144,
+      "valid_content": true
+     }
+    ],
+    "payload_bytes": {
+     "high": 433,
+     "low": 294,
+     "mean": 362.3,
+     "n": 160,
+     "p50": 360,
+     "p95": 421
+    },
+    "queries_per_type": 20,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 50,
+     "memory_facts": 13,
+     "memory_title_facts": 10,
+     "memory_topics": 450,
+     "memory_turns": 100,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 7,
+      "current_initial": 8,
+      "earliest_enrich": 10,
+      "earliest_initial": 8,
+      "known_keys": 7,
+      "returned_keys": 14,
+      "title_enrich": 11,
+      "title_initial": 20
+     },
+     {
+      "current_enrich": 7,
+      "current_initial": 8,
+      "earliest_enrich": 10,
+      "earliest_initial": 8,
+      "known_keys": 7,
+      "returned_keys": 14,
+      "title_enrich": 11,
+      "title_initial": 20
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 4666,
+      "low": 2247,
+      "mean": 3305.5,
+      "n": 20,
+      "p50": 3006,
+      "p95": 4583
+     },
+     "replay_us": {
+      "high": 14381,
+      "low": 4087,
+      "mean": 6828.45,
+      "n": 20,
+      "p50": 6978,
+      "p95": 7958
+     },
+     "restore_us": {
+      "high": 788,
+      "low": 215,
+      "mean": 367.0,
+      "n": 20,
+      "p50": 366,
+      "p95": 552
+     },
+     "verify_us": {
+      "high": 4131,
+      "low": 1647,
+      "mean": 2929.05,
+      "n": 20,
+      "p50": 2959,
+      "p95": 4102
+     }
+    }
+   },
+   "1000": {
+    "cipher": null,
+    "combined_cumulative_turns": 2000,
+    "cumulative_first_matches": {
+     "current": 200,
+     "earliest": 200,
+     "title": 200
+    },
+    "cumulative_mean_cpu_us": 19640.62,
+    "cumulative_mean_wall_us": 24418.03,
+    "cumulative_retrieved_items": 600,
+    "days": 167,
+    "db_bytes": [
+     1724416,
+     1716224
+    ],
+    "deletion": {
+     "clear_db_bytes": 1953792,
+     "clear_free_bytes": 1626112,
+     "clear_retired_ids": 1001,
+     "remaining_us": 92731,
+     "single_us": 52318,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "first_open_plus_point_us": [
+     3675,
+     2991
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 34293,
+      "low": 14977,
+      "mean": 24874.67,
+      "n": 160,
+      "p50": 24902,
+      "p95": 31843
+     },
+     "chat": {
+      "high": 26144,
+      "low": 14977,
+      "mean": 19202.22,
+      "n": 32,
+      "p50": 19388,
+      "p95": 21813
+     },
+     "current": {
+      "high": 28050,
+      "low": 17726,
+      "mean": 21455.94,
+      "n": 16,
+      "p50": 20949,
+      "p95": 28050
+     },
+     "earliest": {
+      "high": 31383,
+      "low": 18967,
+      "mean": 25585.38,
+      "n": 16,
+      "p50": 25714,
+      "p95": 31383
+     },
+     "guard_delta": {
+      "high": 5051,
+      "low": 1710,
+      "mean": 3113.47,
+      "n": 160,
+      "p50": 3106,
+      "p95": 4367
+     },
+     "guarded": {
+      "high": 38676,
+      "low": 18083,
+      "mean": 27988.14,
+      "n": 160,
+      "p50": 28056,
+      "p95": 35373
+     },
+     "query": {
+      "high": 31383,
+      "low": 17726,
+      "mean": 23842.96,
+      "n": 48,
+      "p50": 23487,
+      "p95": 30869
+     },
+     "title": {
+      "high": 30869,
+      "low": 20392,
+      "mean": 24487.56,
+      "n": 16,
+      "p50": 23738,
+      "p95": 30869
+     },
+     "write": {
+      "high": 34293,
+      "low": 20317,
+      "mean": 27762.67,
+      "n": 80,
+      "p50": 27921,
+      "p95": 32663
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 80,
+     "low": 80,
+     "mean": 80.0,
+     "n": 160,
+     "p50": 80,
+     "p95": 80
+    },
+    "migration": [
+     {
+      "ciphertext_bytes": 1634304,
+      "explicit_consent": true,
+      "intact_source": true,
+      "migration_us": 281880,
+      "no_fallback": true,
+      "source_bytes": 1724416,
+      "valid_content": true
+     },
+     {
+      "ciphertext_bytes": 1634304,
+      "explicit_consent": true,
+      "intact_source": true,
+      "migration_us": 263408,
+      "no_fallback": true,
+      "source_bytes": 1716224,
+      "valid_content": true
+     }
+    ],
+    "payload_bytes": {
+     "high": 1505,
+     "low": 1478,
+     "mean": 1490.3,
+     "n": 160,
+     "p50": 1492,
+     "p95": 1505
+    },
+    "queries_per_type": 200,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 500,
+     "memory_facts": 103,
+     "memory_title_facts": 100,
+     "memory_topics": 4500,
+     "memory_turns": 1000,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 60,
+      "current_initial": 66,
+      "earliest_enrich": 100,
+      "earliest_initial": 66,
+      "known_keys": 49,
+      "returned_keys": 80,
+      "title_enrich": 96,
+      "title_initial": 172
+     },
+     {
+      "current_enrich": 60,
+      "current_initial": 66,
+      "earliest_enrich": 100,
+      "earliest_initial": 66,
+      "known_keys": 49,
+      "returned_keys": 80,
+      "title_enrich": 96,
+      "title_initial": 172
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 12317,
+      "low": 6434,
+      "mean": 9075.3,
+      "n": 20,
+      "p50": 8779,
+      "p95": 12313
+     },
+     "replay_us": {
+      "high": 10916,
+      "low": 5250,
+      "mean": 8471.85,
+      "n": 20,
+      "p50": 8703,
+      "p95": 10883
+     },
+     "restore_us": {
+      "high": 871,
+      "low": 267,
+      "mean": 476.1,
+      "n": 20,
+      "p50": 442,
+      "p95": 752
+     },
+     "verify_us": {
+      "high": 4605,
+      "low": 2063,
+      "mean": 3449.85,
+      "n": 20,
+      "p50": 3388,
+      "p95": 4596
+     }
+    }
+   },
+   "3000": {
+    "cipher": null,
+    "combined_cumulative_turns": 6000,
+    "cumulative_first_matches": {
+     "current": 600,
+     "earliest": 600,
+     "title": 600
+    },
+    "cumulative_mean_cpu_us": 21466.15,
+    "cumulative_mean_wall_us": 26440.67,
+    "cumulative_retrieved_items": 1800,
+    "days": 500,
+    "db_bytes": [
+     4972544,
+     4997120
+    ],
+    "deletion": {
+     "clear_db_bytes": 5660672,
+     "clear_free_bytes": 4874240,
+     "clear_retired_ids": 3001,
+     "remaining_us": 295390,
+     "single_us": 161117,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "first_open_plus_point_us": [
+     3727,
+     5196
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 74106,
+      "low": 18566,
+      "mean": 31540.62,
+      "n": 160,
+      "p50": 31606,
+      "p95": 43344
+     },
+     "chat": {
+      "high": 28554,
+      "low": 18566,
+      "mean": 22035.69,
+      "n": 32,
+      "p50": 20728,
+      "p95": 27731
+     },
+     "current": {
+      "high": 35752,
+      "low": 26191,
+      "mean": 29578.0,
+      "n": 16,
+      "p50": 29040,
+      "p95": 35752
+     },
+     "earliest": {
+      "high": 44958,
+      "low": 30668,
+      "mean": 39259.5,
+      "n": 16,
+      "p50": 40431,
+      "p95": 44958
+     },
+     "guard_delta": {
+      "high": 5355,
+      "low": 1713,
+      "mean": 3150.04,
+      "n": 160,
+      "p50": 3118,
+      "p95": 4489
+     },
+     "guarded": {
+      "high": 78169,
+      "low": 20869,
+      "mean": 34690.66,
+      "n": 160,
+      "p50": 34693,
+      "p95": 47073
+     },
+     "query": {
+      "high": 44958,
+      "low": 24291,
+      "mean": 34294.79,
+      "n": 48,
+      "p50": 33382,
+      "p95": 43780
+     },
+     "title": {
+      "high": 43780,
+      "low": 24291,
+      "mean": 34046.88,
+      "n": 16,
+      "p50": 33936,
+      "p95": 43780
+     },
+     "write": {
+      "high": 74106,
+      "low": 23011,
+      "mean": 33690.09,
+      "n": 80,
+      "p50": 32969,
+      "p95": 42903
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 80,
+     "low": 80,
+     "mean": 80.0,
+     "n": 160,
+     "p50": 80,
+     "p95": 80
+    },
+    "migration": [
+     {
+      "ciphertext_bytes": 4648960,
+      "explicit_consent": true,
+      "intact_source": true,
+      "migration_us": 715511,
+      "no_fallback": true,
+      "source_bytes": 4972544,
+      "valid_content": true
+     },
+     {
+      "ciphertext_bytes": 4648960,
+      "explicit_consent": true,
+      "intact_source": true,
+      "migration_us": 584555,
+      "no_fallback": true,
+      "source_bytes": 4997120,
+      "valid_content": true
+     }
+    ],
+    "payload_bytes": {
+     "high": 1505,
+     "low": 1478,
+     "mean": 1490.3,
+     "n": 160,
+     "p50": 1492,
+     "p95": 1505
+    },
+    "queries_per_type": 600,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 1500,
+     "memory_facts": 303,
+     "memory_title_facts": 300,
+     "memory_topics": 13500,
+     "memory_turns": 3000,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 178,
+      "current_initial": 194,
+      "earliest_enrich": 298,
+      "earliest_initial": 194,
+      "known_keys": 143,
+      "returned_keys": 80,
+      "title_enrich": 284,
+      "title_initial": 510
+     },
+     {
+      "current_enrich": 178,
+      "current_initial": 194,
+      "earliest_enrich": 298,
+      "earliest_initial": 194,
+      "known_keys": 143,
+      "returned_keys": 80,
+      "title_enrich": 284,
+      "title_initial": 510
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 112377,
+      "low": 17176,
+      "mean": 27987.95,
+      "n": 20,
+      "p50": 23911,
+      "p95": 30370
+     },
+     "replay_us": {
+      "high": 12540,
+      "low": 5708,
+      "mean": 8730.9,
+      "n": 20,
+      "p50": 8327,
+      "p95": 12242
+     },
+     "restore_us": {
+      "high": 898,
+      "low": 287,
+      "mean": 484.85,
+      "n": 20,
+      "p50": 471,
+      "p95": 734
+     },
+     "verify_us": {
+      "high": 5149,
+      "low": 2680,
+      "mean": 4059.2,
+      "n": 20,
+      "p50": 3929,
+      "p95": 5139
+     }
+    }
+   }
+  },
+  "session": {
+   "100": {
+    "cipher": null,
+    "combined_cumulative_turns": 200,
+    "cumulative_first_matches": {
+     "current": 20,
+     "earliest": 2,
+     "title": 20
+    },
+    "cumulative_mean_cpu_us": 11875.0,
+    "cumulative_mean_wall_us": 15536.01,
+    "cumulative_retrieved_items": 120,
+    "days": 17,
+    "db_bytes": [
+     94208,
+     94208
+    ],
+    "first_open_plus_point_us": [
+     2341,
+     2670
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 74
+    },
+    "hot_us": {
+     "all": {
+      "high": 39543,
+      "low": 8861,
+      "mean": 14879.08,
+      "n": 160,
+      "p50": 14594,
+      "p95": 18788
+     },
+     "chat": {
+      "high": 18986,
+      "low": 8861,
+      "mean": 13633.28,
+      "n": 32,
+      "p50": 13379,
+      "p95": 18718
+     },
+     "current": {
+      "high": 22288,
+      "low": 11767,
+      "mean": 15840.81,
+      "n": 16,
+      "p50": 15950,
+      "p95": 22288
+     },
+     "earliest": {
+      "high": 39543,
+      "low": 10289,
+      "mean": 16442.69,
+      "n": 16,
+      "p50": 14543,
+      "p95": 39543
+     },
+     "guard_delta": {
+      "high": 75,
+      "low": 13,
+      "mean": 27.77,
+      "n": 160,
+      "p50": 25,
+      "p95": 46
+     },
+     "guarded": {
+      "high": 39572,
+      "low": 8878,
+      "mean": 14906.85,
+      "n": 160,
+      "p50": 14625,
+      "p95": 18814
+     },
+     "query": {
+      "high": 39543,
+      "low": 10289,
+      "mean": 15614.73,
+      "n": 48,
+      "p50": 15421,
+      "p95": 18788
+     },
+     "title": {
+      "high": 17461,
+      "low": 10606,
+      "mean": 14560.69,
+      "n": 16,
+      "p50": 15218,
+      "p95": 17461
+     },
+     "write": {
+      "high": 22795,
+      "low": 9733,
+      "mean": 14936.01,
+      "n": 80,
+      "p50": 14625,
+      "p95": 19027
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 13,
+     "low": 6,
+     "mean": 9.5,
+     "n": 160,
+     "p50": 9,
+     "p95": 13
+    },
+    "payload_bytes": {
+     "high": 411,
+     "low": 272,
+     "mean": 340.3,
+     "n": 160,
+     "p50": 338,
+     "p95": 399
+    },
+    "queries_per_type": 20,
+    "rows": {
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_facts": 13,
+     "memory_title_facts": 10,
+     "memory_turns": 100
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_initial": 8,
+      "earliest_initial": 8,
+      "known_keys": 7,
+      "returned_keys": 14,
+      "title_initial": 20
+     },
+     {
+      "current_initial": 8,
+      "earliest_initial": 8,
+      "known_keys": 7,
+      "returned_keys": 14,
+      "title_initial": 20
+     }
+    ],
+    "warm": {
+     "manage_list_us": null,
+     "replay_us": {
+      "high": 6517,
+      "low": 2395,
+      "mean": 4380.2,
+      "n": 20,
+      "p50": 3886,
+      "p95": 6314
+     },
+     "restore_us": null,
+     "verify_us": {
+      "high": 4426,
+      "low": 1456,
+      "mean": 2664.7,
+      "n": 20,
+      "p50": 2647,
+      "p95": 3638
+     }
+    }
+   },
+   "1000": {
+    "cipher": null,
+    "combined_cumulative_turns": 2000,
+    "cumulative_first_matches": {
+     "current": 200,
+     "earliest": 2,
+     "title": 200
+    },
+    "cumulative_mean_cpu_us": 11585.94,
+    "cumulative_mean_wall_us": 15266.43,
+    "cumulative_retrieved_items": 1380,
+    "days": 167,
+    "db_bytes": [
+     643072,
+     643072
+    ],
+    "first_open_plus_point_us": [
+     2845,
+     3262
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 80
+    },
+    "hot_us": {
+     "all": {
+      "high": 64410,
+      "low": 9095,
+      "mean": 15001.74,
+      "n": 160,
+      "p50": 14659,
+      "p95": 18201
+     },
+     "chat": {
+      "high": 20074,
+      "low": 9095,
+      "mean": 13702.16,
+      "n": 32,
+      "p50": 13374,
+      "p95": 18222
+     },
+     "current": {
+      "high": 18753,
+      "low": 12351,
+      "mean": 15036.69,
+      "n": 16,
+      "p50": 14637,
+      "p95": 18753
+     },
+     "earliest": {
+      "high": 17492,
+      "low": 10278,
+      "mean": 15011.5,
+      "n": 16,
+      "p50": 15090,
+      "p95": 17492
+     },
+     "guard_delta": {
+      "high": 66,
+      "low": 16,
+      "mean": 27.76,
+      "n": 160,
+      "p50": 26,
+      "p95": 42
+     },
+     "guarded": {
+      "high": 64436,
+      "low": 9111,
+      "mean": 15029.49,
+      "n": 160,
+      "p50": 14682,
+      "p95": 18227
+     },
+     "query": {
+      "high": 18846,
+      "low": 10278,
+      "mean": 15348.25,
+      "n": 48,
+      "p50": 15370,
+      "p95": 17873
+     },
+     "title": {
+      "high": 18846,
+      "low": 12912,
+      "mean": 15996.56,
+      "n": 16,
+      "p50": 15759,
+      "p95": 18846
+     },
+     "write": {
+      "high": 64410,
+      "low": 10505,
+      "mean": 15313.66,
+      "n": 80,
+      "p50": 14362,
+      "p95": 18201
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 103,
+     "low": 96,
+     "mean": 99.5,
+     "n": 160,
+     "p50": 99,
+     "p95": 103
+    },
+    "payload_bytes": {
+     "high": 1851,
+     "low": 1714,
+     "mean": 1780.3,
+     "n": 160,
+     "p50": 1779,
+     "p95": 1839
+    },
+    "queries_per_type": 200,
+    "rows": {
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_facts": 103,
+     "memory_title_facts": 100,
+     "memory_turns": 1000
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_initial": 66,
+      "earliest_initial": 66,
+      "known_keys": 57,
+      "returned_keys": 104,
+      "title_initial": 172
+     },
+     {
+      "current_initial": 66,
+      "earliest_initial": 66,
+      "known_keys": 57,
+      "returned_keys": 104,
+      "title_initial": 172
+     }
+    ],
+    "warm": {
+     "manage_list_us": null,
+     "replay_us": {
+      "high": 6120,
+      "low": 2721,
+      "mean": 4649.85,
+      "n": 20,
+      "p50": 4557,
+      "p95": 6089
+     },
+     "restore_us": null,
+     "verify_us": {
+      "high": 3793,
+      "low": 1666,
+      "mean": 2889.7,
+      "n": 20,
+      "p50": 2866,
+      "p95": 3642
+     }
+    }
+   },
+   "3000": {
+    "cipher": null,
+    "combined_cumulative_turns": 6000,
+    "cumulative_first_matches": {
+     "current": 600,
+     "earliest": 2,
+     "title": 600
+    },
+    "cumulative_mean_cpu_us": 11992.19,
+    "cumulative_mean_wall_us": 15843.18,
+    "cumulative_retrieved_items": 4180,
+    "days": 500,
+    "db_bytes": [
+     1818624,
+     1818624
+    ],
+    "first_open_plus_point_us": [
+     4734,
+     1994
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 80
+    },
+    "hot_us": {
+     "all": {
+      "high": 104372,
+      "low": 10821,
+      "mean": 17169.79,
+      "n": 160,
+      "p50": 15643,
+      "p95": 20354
+     },
+     "chat": {
+      "high": 104372,
+      "low": 10821,
+      "mean": 19638.66,
+      "n": 32,
+      "p50": 14170,
+      "p95": 100754
+     },
+     "current": {
+      "high": 21916,
+      "low": 12973,
+      "mean": 16652.06,
+      "n": 16,
+      "p50": 15954,
+      "p95": 21916
+     },
+     "earliest": {
+      "high": 19580,
+      "low": 14618,
+      "mean": 16562.88,
+      "n": 16,
+      "p50": 16853,
+      "p95": 19580
+     },
+     "guard_delta": {
+      "high": 69,
+      "low": 13,
+      "mean": 24.47,
+      "n": 160,
+      "p50": 23,
+      "p95": 41
+     },
+     "guarded": {
+      "high": 104394,
+      "low": 10834,
+      "mean": 17194.26,
+      "n": 160,
+      "p50": 15659,
+      "p95": 20382
+     },
+     "query": {
+      "high": 22690,
+      "low": 12973,
+      "mean": 17042.5,
+      "n": 48,
+      "p50": 16915,
+      "p95": 20884
+     },
+     "title": {
+      "high": 22690,
+      "low": 15633,
+      "mean": 17912.56,
+      "n": 16,
+      "p50": 17481,
+      "p95": 22690
+     },
+     "write": {
+      "high": 83614,
+      "low": 11889,
+      "mean": 16258.61,
+      "n": 80,
+      "p50": 14992,
+      "p95": 19032
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": true
+     }
+    ],
+    "known_keys": {
+     "high": 303,
+     "low": 296,
+     "mean": 299.5,
+     "n": 160,
+     "p50": 299,
+     "p95": 303
+    },
+    "payload_bytes": {
+     "high": 5051,
+     "low": 4914,
+     "mean": 4980.3,
+     "n": 160,
+     "p50": 4979,
+     "p95": 5039
+    },
+    "queries_per_type": 600,
+    "rows": {
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_facts": 303,
+     "memory_title_facts": 300,
+     "memory_turns": 3000
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.49.1",
+    "vm_ticks_per_100": [
+     {
+      "current_initial": 194,
+      "earliest_initial": 194,
+      "known_keys": 169,
+      "returned_keys": 304,
+      "title_initial": 510
+     },
+     {
+      "current_initial": 194,
+      "earliest_initial": 194,
+      "known_keys": 169,
+      "returned_keys": 304,
+      "title_initial": 510
+     }
+    ],
+    "warm": {
+     "manage_list_us": null,
+     "replay_us": {
+      "high": 7164,
+      "low": 2509,
+      "mean": 4635.4,
+      "n": 20,
+      "p50": 4776,
+      "p95": 6196
+     },
+     "restore_us": null,
+     "verify_us": {
+      "high": 4478,
+      "low": 1700,
+      "mean": 3042.15,
+      "n": 20,
+      "p50": 2899,
+      "p95": 4347
+     }
+    }
+   }
+  },
+  "vault": {
+   "100": {
+    "cipher": "4.20.0 community",
+    "combined_cumulative_turns": 200,
+    "cumulative_first_matches": {
+     "current": 20,
+     "earliest": 20,
+     "title": 20
+    },
+    "cumulative_mean_cpu_us": 18281.25,
+    "cumulative_mean_wall_us": 23021.9,
+    "cumulative_retrieved_items": 60,
+    "days": 17,
+    "db_bytes": [
+     270336,
+     270336
+    ],
+    "deletion": {
+     "clear_db_bytes": 294912,
+     "clear_free_bytes": 163840,
+     "clear_retired_ids": 101,
+     "remaining_us": 32444,
+     "single_us": 36376,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "edit_us": 48227,
+    "first_open_plus_point_us": [
+     22013,
+     17122
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 35194,
+      "low": 13307,
+      "mean": 21821.78,
+      "n": 160,
+      "p50": 21527,
+      "p95": 28181
+     },
+     "chat": {
+      "high": 26160,
+      "low": 13307,
+      "mean": 18590.19,
+      "n": 32,
+      "p50": 18172,
+      "p95": 23733
+     },
+     "current": {
+      "high": 26430,
+      "low": 15126,
+      "mean": 21182.94,
+      "n": 16,
+      "p50": 21924,
+      "p95": 26430
+     },
+     "earliest": {
+      "high": 24289,
+      "low": 15752,
+      "mean": 19817.69,
+      "n": 16,
+      "p50": 19824,
+      "p95": 24289
+     },
+     "guard_delta": {
+      "high": 9490,
+      "low": 3366,
+      "mean": 5747.96,
+      "n": 160,
+      "p50": 5519,
+      "p95": 8625
+     },
+     "guarded": {
+      "high": 42115,
+      "low": 16686,
+      "mean": 27569.74,
+      "n": 160,
+      "p50": 27530,
+      "p95": 35053
+     },
+     "query": {
+      "high": 27956,
+      "low": 15126,
+      "mean": 20515.02,
+      "n": 48,
+      "p50": 20448,
+      "p95": 26256
+     },
+     "title": {
+      "high": 27956,
+      "low": 17536,
+      "mean": 20544.44,
+      "n": 16,
+      "p50": 20267,
+      "p95": 27956
+     },
+     "write": {
+      "high": 35194,
+      "low": 15616,
+      "mean": 23898.46,
+      "n": 80,
+      "p50": 24341,
+      "p95": 29011
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": false
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": false
+     }
+    ],
+    "known_keys": {
+     "high": 13,
+     "low": 6,
+     "mean": 9.5,
+     "n": 160,
+     "p50": 9,
+     "p95": 13
+    },
+    "payload_bytes": {
+     "high": 433,
+     "low": 294,
+     "mean": 362.3,
+     "n": 160,
+     "p50": 360,
+     "p95": 421
+    },
+    "queries_per_type": 20,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 50,
+     "memory_facts": 13,
+     "memory_title_facts": 10,
+     "memory_topics": 450,
+     "memory_turns": 100,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.54.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 7,
+      "current_initial": 8,
+      "earliest_enrich": 11,
+      "earliest_initial": 8,
+      "known_keys": 6,
+      "returned_keys": 14,
+      "title_enrich": 11,
+      "title_initial": 20
+     },
+     {
+      "current_enrich": 7,
+      "current_initial": 8,
+      "earliest_enrich": 11,
+      "earliest_initial": 8,
+      "known_keys": 6,
+      "returned_keys": 14,
+      "title_enrich": 11,
+      "title_initial": 20
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 7098,
+      "low": 2728,
+      "mean": 4724.4,
+      "n": 20,
+      "p50": 4789,
+      "p95": 6681
+     },
+     "replay_us": {
+      "high": 15611,
+      "low": 5195,
+      "mean": 9149.3,
+      "n": 20,
+      "p50": 8730,
+      "p95": 13817
+     },
+     "restore_us": {
+      "high": 18895,
+      "low": 10017,
+      "mean": 15237.0,
+      "n": 20,
+      "p50": 15794,
+      "p95": 18851
+     },
+     "verify_us": {
+      "high": 5701,
+      "low": 2115,
+      "mean": 3698.75,
+      "n": 20,
+      "p50": 3606,
+      "p95": 5399
+     }
+    }
+   },
+   "1000": {
+    "cipher": "4.20.0 community",
+    "combined_cumulative_turns": 2000,
+    "cumulative_first_matches": {
+     "current": 200,
+     "earliest": 200,
+     "title": 200
+    },
+    "cumulative_mean_cpu_us": 21406.25,
+    "cumulative_mean_wall_us": 25999.27,
+    "cumulative_retrieved_items": 600,
+    "days": 167,
+    "db_bytes": [
+     1757184,
+     1753088
+    ],
+    "deletion": {
+     "clear_db_bytes": 1986560,
+     "clear_free_bytes": 1650688,
+     "clear_retired_ids": 1001,
+     "remaining_us": 164508,
+     "single_us": 89563,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "edit_us": 95879,
+    "first_open_plus_point_us": [
+     100905,
+     88045
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 117935,
+      "low": 15582,
+      "mean": 31818.66,
+      "n": 160,
+      "p50": 32599,
+      "p95": 43266
+     },
+     "chat": {
+      "high": 27841,
+      "low": 15582,
+      "mean": 21506.94,
+      "n": 32,
+      "p50": 21300,
+      "p95": 26709
+     },
+     "current": {
+      "high": 32683,
+      "low": 22608,
+      "mean": 27604.06,
+      "n": 16,
+      "p50": 26383,
+      "p95": 32683
+     },
+     "earliest": {
+      "high": 42221,
+      "low": 23359,
+      "mean": 30889.81,
+      "n": 16,
+      "p50": 31872,
+      "p95": 42221
+     },
+     "guard_delta": {
+      "high": 10490,
+      "low": 3672,
+      "mean": 6434.39,
+      "n": 160,
+      "p50": 6449,
+      "p95": 8549
+     },
+     "guarded": {
+      "high": 123091,
+      "low": 20529,
+      "mean": 38253.05,
+      "n": 160,
+      "p50": 38834,
+      "p95": 49702
+     },
+     "query": {
+      "high": 42221,
+      "low": 22608,
+      "mean": 29529.31,
+      "n": 48,
+      "p50": 28929,
+      "p95": 35645
+     },
+     "title": {
+      "high": 35305,
+      "low": 24599,
+      "mean": 30094.06,
+      "n": 16,
+      "p50": 29133,
+      "p95": 35305
+     },
+     "write": {
+      "high": 117935,
+      "low": 24450,
+      "mean": 37316.96,
+      "n": 80,
+      "p50": 36451,
+      "p95": 45779
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": false
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": false
+     }
+    ],
+    "known_keys": {
+     "high": 80,
+     "low": 80,
+     "mean": 80.0,
+     "n": 160,
+     "p50": 80,
+     "p95": 80
+    },
+    "payload_bytes": {
+     "high": 1505,
+     "low": 1478,
+     "mean": 1490.3,
+     "n": 160,
+     "p50": 1492,
+     "p95": 1505
+    },
+    "queries_per_type": 200,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 500,
+     "memory_facts": 103,
+     "memory_title_facts": 100,
+     "memory_topics": 4500,
+     "memory_turns": 1000,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.54.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 62,
+      "current_initial": 66,
+      "earliest_enrich": 104,
+      "earliest_initial": 66,
+      "known_keys": 48,
+      "returned_keys": 80,
+      "title_enrich": 97,
+      "title_initial": 172
+     },
+     {
+      "current_enrich": 62,
+      "current_initial": 66,
+      "earliest_enrich": 104,
+      "earliest_initial": 66,
+      "known_keys": 48,
+      "returned_keys": 80,
+      "title_enrich": 97,
+      "title_initial": 172
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 20871,
+      "low": 10360,
+      "mean": 15654.15,
+      "n": 20,
+      "p50": 15917,
+      "p95": 19733
+     },
+     "replay_us": {
+      "high": 17542,
+      "low": 6555,
+      "mean": 11211.85,
+      "n": 20,
+      "p50": 11093,
+      "p95": 14627
+     },
+     "restore_us": {
+      "high": 96127,
+      "low": 70965,
+      "mean": 85518.3,
+      "n": 20,
+      "p50": 86017,
+      "p95": 95751
+     },
+     "verify_us": {
+      "high": 7048,
+      "low": 2622,
+      "mean": 4936.25,
+      "n": 20,
+      "p50": 5168,
+      "p95": 6939
+     }
+    }
+   },
+   "3000": {
+    "cipher": "4.20.0 community",
+    "combined_cumulative_turns": 6000,
+    "cumulative_first_matches": {
+     "current": 600,
+     "earliest": 600,
+     "title": 600
+    },
+    "cumulative_mean_cpu_us": 28111.98,
+    "cumulative_mean_wall_us": 33274.25,
+    "cumulative_retrieved_items": 1800,
+    "days": 500,
+    "db_bytes": [
+     5070848,
+     5058560
+    ],
+    "deletion": {
+     "clear_db_bytes": 5767168,
+     "clear_free_bytes": 4964352,
+     "clear_retired_ids": 3001,
+     "remaining_us": 479154,
+     "single_us": 211152,
+     "visible_marker_after_change": false,
+     "visible_marker_after_clear": false
+    },
+    "edit_us": 228531,
+    "first_open_plus_point_us": [
+     270182,
+     241002
+    ],
+    "hot_retrieved_by_query": {
+     "current": 16,
+     "earliest": 16,
+     "title": 16
+    },
+    "hot_us": {
+     "all": {
+      "high": 72456,
+      "low": 19977,
+      "mean": 40846.61,
+      "n": 160,
+      "p50": 41015,
+      "p95": 57427
+     },
+     "chat": {
+      "high": 43054,
+      "low": 19977,
+      "mean": 27770.66,
+      "n": 32,
+      "p50": 27543,
+      "p95": 34666
+     },
+     "current": {
+      "high": 62288,
+      "low": 31503,
+      "mean": 41226.5,
+      "n": 16,
+      "p50": 40229,
+      "p95": 62288
+     },
+     "earliest": {
+      "high": 72456,
+      "low": 43652,
+      "mean": 55451.19,
+      "n": 16,
+      "p50": 51198,
+      "p95": 72456
+     },
+     "guard_delta": {
+      "high": 10970,
+      "low": 3401,
+      "mean": 6150.52,
+      "n": 160,
+      "p50": 6083,
+      "p95": 8185
+     },
+     "guarded": {
+      "high": 81251,
+      "low": 25241,
+      "mean": 46997.13,
+      "n": 160,
+      "p50": 46430,
+      "p95": 63460
+     },
+     "query": {
+      "high": 72456,
+      "low": 31503,
+      "mean": 48392.58,
+      "n": 48,
+      "p50": 46942,
+      "p95": 65524
+     },
+     "title": {
+      "high": 65090,
+      "low": 40650,
+      "mean": 48500.06,
+      "n": 16,
+      "p50": 45167,
+      "p95": 65090
+     },
+     "write": {
+      "high": 56025,
+      "low": 26923,
+      "mean": 41549.41,
+      "n": 80,
+      "p50": 41047,
+      "p95": 51487
+     }
+    },
+    "journal_probe": [
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": false
+     },
+     {
+      "bytes": 4616,
+      "rollback": true,
+      "visible_marker": false
+     }
+    ],
+    "known_keys": {
+     "high": 80,
+     "low": 80,
+     "mean": 80.0,
+     "n": 160,
+     "p50": 80,
+     "p95": 80
+    },
+    "payload_bytes": {
+     "high": 1505,
+     "low": 1478,
+     "mean": 1490.3,
+     "n": 160,
+     "p50": 1492,
+     "p95": 1505
+    },
+    "queries_per_type": 600,
+    "rows": {
+     "companion_care_days": 0,
+     "companion_controls": 0,
+     "companion_tasks": 0,
+     "companion_tools": 0,
+     "memory_events": 1500,
+     "memory_facts": 303,
+     "memory_title_facts": 300,
+     "memory_topics": 13500,
+     "memory_turns": 3000,
+     "retired_turns": 0
+    },
+    "sidecar_bytes": [
+     0,
+     0
+    ],
+    "sqlite": "3.54.1",
+    "vm_ticks_per_100": [
+     {
+      "current_enrich": 184,
+      "current_initial": 194,
+      "earliest_enrich": 310,
+      "earliest_initial": 194,
+      "known_keys": 142,
+      "returned_keys": 80,
+      "title_enrich": 287,
+      "title_initial": 510
+     },
+     {
+      "current_enrich": 184,
+      "current_initial": 194,
+      "earliest_enrich": 310,
+      "earliest_initial": 194,
+      "known_keys": 142,
+      "returned_keys": 80,
+      "title_enrich": 287,
+      "title_initial": 510
+     }
+    ],
+    "warm": {
+     "manage_list_us": {
+      "high": 173944,
+      "low": 31159,
+      "mean": 45552.15,
+      "n": 20,
+      "p50": 38450,
+      "p95": 45572
+     },
+     "replay_us": {
+      "high": 18914,
+      "low": 7243,
+      "mean": 11710.75,
+      "n": 20,
+      "p50": 10664,
+      "p95": 16907
+     },
+     "restore_us": {
+      "high": 290584,
+      "low": 226295,
+      "mean": 253337.75,
+      "n": 20,
+      "p50": 249173,
+      "p95": 278827
+     },
+     "verify_us": {
+      "high": 8272,
+      "low": 3585,
+      "mean": 5700.15,
+      "n": 20,
+      "p50": 5539,
+      "p95": 7129
+     }
+    }
+   }
+  }
+ },
+ "manifest_sha256": "0b3534583679924de170aad3b34fccc64e36c27699a091991e55e764db6c3883",
+ "protocol": "R07-v1",
+ "sampled_combined_rss": 115097600,
+ "total_turns": 24000,
+ "wall_us": 786223199,
+ "worker_peak_rss": 96677888,
+ "workers": 19
+}

@@ -1,0 +1,23 @@
+{
+  "id": "R07-v1",
+  "subject": "graph.memory_node under fixed synthetic plans and extraction proposals",
+  "sources": {
+    "session": ["c4607432303856a2151de308ce9e58de23011665", "394f4cc172185f8b025a55947d0a3e97ff7ef8b68eedd64aab270d86558bf1be"],
+    "profile": ["d6cd697e517a22a35d0f4f97a05f3bed4984422f", "0ca0472411b2757d47933c2b78a16460f2b5f6f83fb2a50ee687712d12188312"],
+    "path": ["3f25d85fa1b35dbaf24833455766cfec72dbca31", "26199e59d4b5f2224b7e834a8f6d286574ab3ddb578561b4476577437b01cc6f"],
+    "vault": ["3f25d85fa1b35dbaf24833455766cfec72dbca31", "26199e59d4b5f2224b7e834a8f6d286574ab3ddb578561b4476577437b01cc6f"]
+  },
+  "profiles": ["a", "b"],
+  "scales": [100, 1000, 3000],
+  "turns_per_day": 6,
+  "start": "2024-01-01",
+  "cycle": ["name", "tea", "album", "emotion", "chat", "current", "title", "earliest", "chat", "collage"],
+  "hot_turns_per_profile": 80,
+  "warm_repeats_per_profile": 10,
+  "raw_columns": ["profile", "turn", "type", "node_wall_us", "node_cpu_us", "guarded_wall_us", "known_keys", "extract_input_bytes", "extracted", "retrieved", "first_source_match"],
+  "quantiles": "nearest rank p50 and p95, microseconds, no trimming",
+  "restart": "new serial worker for each condition and checkpoint, two independent files. No OS cache eviction.",
+  "peak_rss_bytes_limit": 500000000,
+  "network": false,
+  "model_calls": 0
+}
