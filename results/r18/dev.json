@@ -1,0 +1,324 @@
+{
+  "cross_judge": {
+    "L_to_J": {
+      "differences": {
+        "blend_minus_pool": {
+          "macro": -0.008275043,
+          "seed_range": [
+            -0.010920193,
+            -0.005488159
+          ],
+          "templates_lower": 7
+        },
+        "own_minus_other": {
+          "macro": -0.043342271,
+          "seed_range": [
+            -0.04919012,
+            -0.03885122
+          ],
+          "templates_lower": 8
+        },
+        "own_minus_pool": {
+          "macro": 0.01272955,
+          "seed_range": [
+            0.008291695,
+            0.018094247
+          ],
+          "templates_lower": 2
+        },
+        "own_minus_same_type": {
+          "macro": -0.000144304,
+          "seed_range": [
+            -0.001648153,
+            0.001024497
+          ],
+          "templates_lower": 6
+        }
+      },
+      "expected_brier_by_template": {
+        "T0": {
+          "blend": 0.22728189,
+          "coin": 0.25,
+          "other": 0.302331419,
+          "other_type": 0.312859583,
+          "own": 0.234522673,
+          "pool": 0.248831715,
+          "same_type": 0.234161556
+        },
+        "T1": {
+          "blend": 0.226301881,
+          "coin": 0.25,
+          "other": 0.292310124,
+          "other_type": 0.298850275,
+          "own": 0.245918158,
+          "pool": 0.234484792,
+          "same_type": 0.245998789
+        },
+        "T2": {
+          "blend": 0.226872901,
+          "coin": 0.25,
+          "other": 0.294374059,
+          "other_type": 0.299970801,
+          "own": 0.242977572,
+          "pool": 0.237450368,
+          "same_type": 0.244189946
+        },
+        "T3": {
+          "blend": 0.26499373,
+          "coin": 0.25,
+          "other": 0.317219762,
+          "other_type": 0.321250609,
+          "own": 0.295964661,
+          "pool": 0.270029791,
+          "same_type": 0.295050102
+        },
+        "T4": {
+          "blend": 0.247029564,
+          "coin": 0.25,
+          "other": 0.29883514,
+          "other_type": 0.301586599,
+          "own": 0.281787306,
+          "pool": 0.243936909,
+          "same_type": 0.281998833
+        },
+        "T5": {
+          "blend": 0.23909261,
+          "coin": 0.25,
+          "other": 0.299155562,
+          "other_type": 0.304307598,
+          "own": 0.264238994,
+          "pool": 0.244204695,
+          "same_type": 0.264808651
+        },
+        "T6": {
+          "blend": 0.208606036,
+          "coin": 0.25,
+          "other": 0.287372749,
+          "other_type": 0.296797649,
+          "own": 0.218434615,
+          "pool": 0.227351129,
+          "same_type": 0.218518616
+        },
+        "T7": {
+          "blend": 0.216433617,
+          "coin": 0.25,
+          "other": 0.279788332,
+          "other_type": 0.282862884,
+          "own": 0.240805001,
+          "pool": 0.216523179,
+          "same_type": 0.241076917
+        }
+      },
+      "expected_brier_macro": {
+        "blend": 0.232076529,
+        "coin": 0.25,
+        "other": 0.296423393,
+        "other_type": 0.30231075,
+        "own": 0.253081123,
+        "pool": 0.240351572,
+        "same_type": 0.253225426
+      },
+      "expected_brier_per_visit": {
+        "blend": 0.234293888,
+        "coin": 0.25,
+        "other": 0.298074515,
+        "other_type": 0.304031046,
+        "own": 0.25569991,
+        "pool": 0.242714613,
+        "same_type": 0.255780249
+      }
+    },
+    "L_to_L": {
+      "differences": {
+        "blend_minus_pool": {
+          "macro": -0.005689915,
+          "seed_range": [
+            -0.007257476,
+            -0.003947913
+          ],
+          "templates_lower": 7
+        },
+        "own_minus_other": {
+          "macro": -0.040098491,
+          "seed_range": [
+            -0.043461114,
+            -0.036913316
+          ],
+          "templates_lower": 8
+        },
+        "own_minus_pool": {
+          "macro": 0.017899806,
+          "seed_range": [
+            0.014024709,
+            0.021648355
+          ],
+          "templates_lower": 0
+        },
+        "own_minus_same_type": {
+          "macro": -0.000367498,
+          "seed_range": [
+            -0.001389545,
+            0.000656059
+          ],
+          "templates_lower": 7
+        }
+      },
+      "expected_brier_by_template": {
+        "T0": {
+          "blend": 0.223054853,
+          "coin": 0.25,
+          "other": 0.288959556,
+          "other_type": 0.295577335,
+          "own": 0.245350802,
+          "pool": 0.229549512,
+          "same_type": 0.246109442
+        },
+        "T1": {
+          "blend": 0.221218186,
+          "coin": 0.25,
+          "other": 0.286411083,
+          "other_type": 0.292351675,
+          "own": 0.244214635,
+          "pool": 0.226020923,
+          "same_type": 0.244345271
+        },
+        "T2": {
+          "blend": 0.221057933,
+          "coin": 0.25,
+          "other": 0.284741427,
+          "other_type": 0.289101173,
+          "own": 0.245186255,
+          "pool": 0.223611748,
+          "same_type": 0.245649041
+        },
+        "T3": {
+          "blend": 0.259452624,
+          "coin": 0.25,
+          "other": 0.315109091,
+          "other_type": 0.32009512,
+          "own": 0.287876714,
+          "pool": 0.267035525,
+          "same_type": 0.28768593
+        },
+        "T4": {
+          "blend": 0.229748453,
+          "coin": 0.25,
+          "other": 0.296141032,
+          "other_type": 0.303436408,
+          "own": 0.251098824,
+          "pool": 0.240063168,
+          "same_type": 0.251500279
+        },
+        "T5": {
+          "blend": 0.237202797,
+          "coin": 0.25,
+          "other": 0.296589104,
+          "other_type": 0.301406047,
+          "own": 0.264028022,
+          "pool": 0.240636041,
+          "same_type": 0.264476146
+        },
+        "T6": {
+          "blend": 0.214953021,
+          "coin": 0.25,
+          "other": 0.28713641,
+          "other_type": 0.294693273,
+          "own": 0.231521049,
+          "pool": 0.226958666,
+          "same_type": 0.231929326
+        },
+        "T7": {
+          "blend": 0.21992167,
+          "coin": 0.25,
+          "other": 0.281027537,
+          "other_type": 0.283764089,
+          "own": 0.246051009,
+          "pool": 0.218253277,
+          "same_type": 0.246571859
+        }
+      },
+      "expected_brier_macro": {
+        "blend": 0.228326192,
+        "coin": 0.25,
+        "other": 0.292014405,
+        "other_type": 0.29755314,
+        "own": 0.251915914,
+        "pool": 0.234016107,
+        "same_type": 0.252283412
+      },
+      "expected_brier_per_visit": {
+        "blend": 0.229924549,
+        "coin": 0.25,
+        "other": 0.293511279,
+        "other_type": 0.29922958,
+        "own": 0.253514469,
+        "pool": 0.236161376,
+        "same_type": 0.253860207
+      }
+    }
+  },
+  "sampled_choices_per_seed": 3600,
+  "scope": "TutorDuel dev only, synthetic visits. No dates, absolute reactions or attribution labels.",
+  "scoring_cells_per_judge": 54000,
+  "seed_first_last": [
+    100,
+    131
+  ],
+  "source_revision": "c2a20c70c52c8df6c5dbe462d5ae3e6e08f9fec4",
+  "unidentified_absolute_responses": {
+    "proof_pair": [
+      {
+        "both_negative": "16/27",
+        "both_positive": "1/27",
+        "left_given_mixed": "4/5",
+        "left_positive": "1/3",
+        "mean_positive": "2/9",
+        "mixed": "10/27",
+        "odds_multiplier": "1/4",
+        "right_positive": "1/9"
+      },
+      {
+        "both_negative": "1/27",
+        "both_positive": "16/27",
+        "left_given_mixed": "4/5",
+        "left_positive": "8/9",
+        "mean_positive": "7/9",
+        "mixed": "10/27",
+        "odds_multiplier": "4",
+        "right_positive": "2/3"
+      }
+    ],
+    "whole_dev": {
+      "J": {
+        "hypothetical_only": true,
+        "max_abs_error": 4.440892098500626e-16,
+        "mean_positive_two_constructions": [
+          0.244933779,
+          0.755066221
+        ],
+        "pairs": 108000
+      },
+      "L": {
+        "hypothetical_only": true,
+        "max_abs_error": 2.7755575615628914e-16,
+        "mean_positive_two_constructions": [
+          0.231132756,
+          0.768867244
+        ],
+        "pairs": 108000
+      }
+    }
+  },
+  "unique_question_ids": 7200,
+  "visits": 300,
+  "visits_by_template": {
+    "T0": 41,
+    "T1": 38,
+    "T2": 31,
+    "T3": 47,
+    "T4": 43,
+    "T5": 40,
+    "T6": 37,
+    "T7": 23
+  }
+}

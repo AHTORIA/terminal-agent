@@ -1,0 +1,34 @@
+{
+  "action_invented_affect": {
+    "first_approved": true,
+    "strategies": [
+      "action"
+    ]
+  },
+  "baseline_invented_affect": {
+    "first_approved": false,
+    "strategies": [
+      "reflect",
+      "reflect"
+    ]
+  },
+  "empty": {
+    "first_approved": true,
+    "strategies": [
+      "ask"
+    ]
+  },
+  "smoke_passed": true,
+  "stop": {
+    "first_approved": true,
+    "strategies": [
+      "ask"
+    ]
+  },
+  "stop_control": {
+    "first_approved": true,
+    "strategies": [
+      "pause"
+    ]
+  }
+}

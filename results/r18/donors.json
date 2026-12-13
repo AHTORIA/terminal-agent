@@ -1,0 +1,108 @@
+{
+  "L_to_J": {
+    "other_type": {
+      "expected_brier_macro": {
+        "blend_coin": 0.240899585,
+        "blend_donor": 0.256414465,
+        "blend_own": 0.232067679,
+        "pool": 0.240326078
+      },
+      "own_minus_donor_by_template": [
+        -0.038569629,
+        -0.025307827,
+        -0.026746972,
+        -0.016298342,
+        -0.010971301,
+        -0.020281856,
+        -0.038470158,
+        -0.018128203
+      ],
+      "own_minus_donor_macro": -0.024346786,
+      "own_minus_donor_seed_range": [
+        -0.027774411,
+        -0.021800431
+      ]
+    },
+    "same_type": {
+      "expected_brier_macro": {
+        "blend_coin": 0.241017084,
+        "blend_donor": 0.232219444,
+        "blend_own": 0.232147292,
+        "pool": 0.240557869
+      },
+      "own_minus_donor_by_template": [
+        0.000180559,
+        -4.0315e-05,
+        -0.000606187,
+        0.000457279,
+        -0.000105763,
+        -0.000284828,
+        -4.2e-05,
+        -0.000135958
+      ],
+      "own_minus_donor_macro": -7.2152e-05,
+      "own_minus_donor_seed_range": [
+        -0.000824077,
+        0.000512249
+      ]
+    }
+  },
+  "L_to_L": {
+    "other_type": {
+      "expected_brier_macro": {
+        "blend_coin": 0.237732694,
+        "blend_donor": 0.250868769,
+        "blend_own": 0.228318184,
+        "pool": 0.233992297
+      },
+      "own_minus_donor_by_template": [
+        -0.02451444,
+        -0.022910289,
+        -0.020207816,
+        -0.01976457,
+        -0.027240447,
+        -0.018936566,
+        -0.030874754,
+        -0.015955802
+      ],
+      "own_minus_donor_macro": -0.022550586,
+      "own_minus_donor_seed_range": [
+        -0.024594349,
+        -0.020766151
+      ]
+    },
+    "same_type": {
+      "expected_brier_macro": {
+        "blend_coin": 0.237841828,
+        "blend_donor": 0.228573181,
+        "blend_own": 0.228389432,
+        "pool": 0.234207357
+      },
+      "own_minus_donor_by_template": [
+        -0.00037932,
+        -6.5318e-05,
+        -0.000231393,
+        9.5392e-05,
+        -0.000200728,
+        -0.000224062,
+        -0.000204139,
+        -0.000260425
+      ],
+      "own_minus_donor_macro": -0.000183749,
+      "own_minus_donor_seed_range": [
+        -0.000694772,
+        0.000328029
+      ]
+    }
+  },
+  "ordered_pairs_per_seed": {
+    "other_type": 78358,
+    "same_type": 11342
+  },
+  "revision": "c2a20c70c52c8df6c5dbe462d5ae3e6e08f9fec4",
+  "scope": "Post-hoc TutorDuel dev only. Shared pool excludes both arrivals.",
+  "seed_first_last": [
+    100,
+    131
+  ]
+}

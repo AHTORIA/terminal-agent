@@ -1,0 +1,132 @@
+import itertools as it
+import random, unittest
+
+from pathlib import Path
+import sys
+
+# Load the project package without LangGraph dependencies.
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'examples/emotional-companion'))
+from core.echo_f import Event as E, Ledger as DB, Decision, infer
+from core.echo_session import Session
+from core.echo_bridge import TurnPolicy
+
+
+def make(seq):
+    db=DB()
+    for e in seq:
+        db.add(e)
+    return db
+
+
+def decide(db,c=0,menu='LRA',day=100):
+    return db.decide(day,c,menu,use=True)
+
+
+class Laws(unittest.TestCase):
+    def test_all_partial_graphs(self):
+        pairs=list(it.combinations('LRA',2))
+        for orientation in it.product((0,1,-1),repeat=3):
+            rows=[E(i,0,0,*pair[::k]) for i,(pair,k) in enumerate(zip(pairs,orientation)) if k]
+            for menu in it.permutations('LRA'):
+                d=decide(make(rows),menu=menu)
+                # Independent oracle: unique possible first across all linear extensions.
+                viable=[p[0] for p in it.permutations(menu)
+                        if all(p.index(e.win)<p.index(e.lose) for e in rows)]
+                self.assertEqual(d.action,viable[0] if len(set(viable))==1 else '?')
+
+    def test_all_scope_tables(self):
+        for values in it.product(['','L','A'],repeat=4):
+            rows=[E(i,i,i,x,'A' if x=='L' else 'L') for i,x in enumerate(values) if x]
+            for c in range(4):
+                if values[c]:
+                    self.assertEqual(infer(rows,c,'F1'),values[c])
+                # Exchange the two bits without changing the result.
+                swap=lambda j:(j%2)*2+j//2
+                mirror=[E(e.id,e.day,swap(e.cell),e.win,e.lose) for e in rows]
+                self.assertEqual(infer(rows,c,'F1'),infer(mirror,swap(c),'F1'))
+
+    def test_exhaustive_deletions(self):
+        alphabet=[(0,'L','R'),(1,'R','L'),(0,'R','A'),(2,'A','L'),(0,'L','A')]
+        for word in it.product(alphabet,repeat=4):
+            seq=[E(i,i,*v) for i,v in enumerate(word)]
+            for mask in range(16):
+                db=make(seq)
+                keep=[e for e in seq if not mask>>e.id&1]
+                for e in reversed(seq):
+                    if e not in keep:
+                        db.erase(e.id)
+                        db.erase(e.id)
+                self.assertEqual(decide(db),decide(make(keep)))
+
+    def test_random(self):
+        rng=random.Random(3479)
+        for _ in range(3000):
+            seq=[E(i,i*4,rng.randrange(4),*rng.sample('LRA',2),private=rng.random()<.2)
+                 for i in range(rng.randrange(40))]
+            c=rng.randrange(4)
+            db=make(seq)
+            d=decide(db,c)
+            public=[e for e in seq if not e.private]
+            self.assertEqual(d,decide(make(reversed(public)),c))
+            self.assertEqual(d,decide(make(e for e in seq if e.id in d.read),c))
+            self.assertEqual(decide(db,c,'LR'),decide(make(e for e in public if 'A' not in (e.win,e.lose)),c,'RL'))
+            keys=set(rng.sample(range(40),10))
+            for key in keys:
+                db.erase(key)
+            self.assertEqual(decide(db,c),decide(make(e for e in public if e.id not in keys),c))
+
+    def test_scope(self):
+        db=make([E(1,0,0,'L','A')])
+        self.assertEqual(decide(db,3,'LA').action,'L')
+        db.add(E(2,1,1,'A','L'))
+        self.assertEqual([decide(db,c,'LA').action for c in range(4)],list('LALA'))
+        db.add(E(3,2,1,'L','A'))
+        self.assertEqual(decide(db,3,'LA').action,'L')
+        db.erase(3)
+        self.assertEqual(decide(db,3,'LA').action,'A')
+        db.add(E(4,3,3,'A','L'))
+        db.erase(2)
+        self.assertEqual(decide(db,1,'LA').action,'?')
+
+    def test_controls(self):
+        db=make([E(1,4,0,'L','R',10),E(2,6,0,'L','',8)])
+        self.assertEqual([decide(db,0,'LR',t).action for t in (3,4,6,8,10)],list('?L?L?'))
+        self.assertEqual(db.history(1,10,permit=True),'LR')
+        self.assertEqual(db.history(2,10,permit=True),'')
+        self.assertEqual(db.history(1,10),'')
+        for veto,temp,use in it.product('LRA','LRA',[False,True]):
+            d=db.decide(5,0,'LRA',veto,temp,use)
+            self.assertNotEqual(d.action,veto)
+            if not use:
+                self.assertEqual(d,Decision('-'))
+            elif temp!=veto:
+                self.assertEqual(d,Decision(temp))
+        with self.assertRaises(ValueError):
+            db.add(E(1,0,0,'R','L'))
+        with self.assertRaises(ValueError):
+            db.add(E(9,0,0,'R','L',private=None))
+
+    def test_replay_counterexample_and_guard(self):
+        e=E(1,0,0,'L','R')
+        db=make([e])
+        db.erase(1)
+        db.add(e)
+        self.assertEqual(db.history(1,1,permit=True),'LR')
+        s=Session()
+        s.ingest(e)
+        s.erase(1)
+        s.ingest(e)
+        self.assertEqual(s.history(1,1,permit=True),'')
+        s.ban('L')
+        self.assertEqual(s.decide(2,0,'LR',temp='L',use=True).action,'R')
+        s.deny()
+        self.assertEqual(s.decide(2,0,'LR',temp='R',use=True),Decision('-'))
+        s.permit()
+        s.unban('L')
+        self.assertEqual(s.decide(2,0,'LR',use=True),Decision('?'))
+        with self.assertRaises(ValueError):
+            TurnPolicy('u','t',s,2,0,True).choose('u','wrong')
+
+
+if __name__=='__main__':
+    unittest.main()

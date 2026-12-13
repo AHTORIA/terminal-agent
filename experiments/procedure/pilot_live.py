@@ -57,13 +57,49 @@ def run_one(model, meter, scenario, history, arm):
     return result
 
 
+APPROVED = {"think","critique","recommend","OptimizedPromptOutput"}
+
+
+def numeric(calls):
+    # Upstream tool names are generated tokens. Never export arbitrary strings.
+    result = aggregate(calls)
+    names = {}
+    for key,count in result["functions"].items():
+        label = key if key in APPROVED else "other"
+        names[label] = names.get(label, 0) + count
+    result["functions"] = names
+    return result
+
+
+def checkpoint(path, model, meter, server, scenario, history, arm):
+    claim = path.with_suffix(".pending")
+    if any(path.with_suffix(s).exists() for s in (".pending", ".interrupted", ".writing")):
+        raise RuntimeError("Unresolved pilot attempt. Audit transport before continuing.")
+    if path.exists():
+        result = json.loads(path.read_bytes())
+    else:
+        if server.poll() is not None:
+            raise RuntimeError("Backend exited before an arm")
+        with claim.open("x",encoding="utf8") as f:
+            f.write(digest([scenario,history,arm]))
+        result = run_one(model,meter,scenario,history,arm)
+        if server.poll() is not None:
+            write_once(path.with_suffix(".interrupted"),result)
+            raise RuntimeError("Backend exited. Attempt recorded separately.")
+        write_once(path,result)
+        claim.unlink()
+    if (scenario, arm) != (result["scenario"], result["arm"]):
+        raise ValueError("Out of order")
+    return result
+
+
 def public(row):
     optimizer = [r for r in row["http"] if r["stage"] == "optimize"]
     probes = [r for r in row["http"] if r["stage"] != "optimize"]
     return dict(scenario=row["scenario"], arm=row["arm"], error=row["error"], ms=row["ms"],
                 changed=row["changes"], policy_size=row.get("chars"), complete_probes=len(row["probes"]),
                 probes=[{k: d[k] for k in ("guide_used", "drafts", "rejected", "delivered")} for d in row["probes"]],
-                optimizer=aggregate(optimizer), chat=aggregate(probes),
+                optimizer=numeric(optimizer), chat=numeric(probes),
                 update_bits=[(c.get("update_bit"), c.get("produced_text")) for c in optimizer
                              if c["schema"] == "GeneralResponse"],
                 unrequested_changes=sum(c.get("update_bit") is False and c.get("produced_text") is True
@@ -83,18 +119,7 @@ def main():
         for scenario, history in trajectories():
             for arm in pilot.ARMS:
                 path = args.out / f"{scenario}-{arm}.json"
-                if path.exists():
-                    result = json.loads(path.read_bytes())
-                else:
-                    if server.poll() is not None:
-                        raise RuntimeError("Backend exited before an arm")
-                    result = run_one(model, meter, scenario, history, arm)
-                    if server.poll() is not None:
-                        write_once(path.with_suffix(".interrupted"), result)
-                        raise RuntimeError("Backend exited; not scored")
-                    write_once(path, result)
-                if (scenario, arm) != (result["scenario"], result["arm"]):
-                    raise ValueError("Out of order")
+                result = checkpoint(path,model,meter,server,scenario,history,arm)
                 row = public(result)
                 results.append(row)
                 print(scenario, arm, row["error"], row["optimizer"]["attempts"], row["complete_probes"],

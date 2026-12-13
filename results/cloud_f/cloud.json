@@ -1,0 +1,170 @@
+{
+  "cf02": {
+    "shift": {
+      "F_ask": 2483,
+      "F_correct": 6779,
+      "F_cost": 3426.25,
+      "F_wrong": 2828,
+      "exact_ask": 3913,
+      "exact_correct": 6128,
+      "exact_cost": 3021.25,
+      "exact_wrong": 2071,
+      "harm": 432,
+      "near_ask": 1036,
+      "near_correct": 7493,
+      "near_cost": 3787.75,
+      "near_wrong": 3548,
+      "repair": 1083,
+      "select_ask": 2453,
+      "select_correct": 6905,
+      "select_cost": 3322.75,
+      "select_wrong": 2732,
+      "wrong_delta": [
+        0.008,
+        0.0010000000000000002,
+        0.015083333333333332
+      ]
+    },
+    "stable": {
+      "F_ask": 2233,
+      "F_correct": 8132,
+      "F_cost": 2463.25,
+      "F_wrong": 1995,
+      "exact_ask": 3853,
+      "exact_correct": 7361,
+      "exact_cost": 2076.25,
+      "exact_wrong": 1222,
+      "harm": 538,
+      "near_ask": 1077,
+      "near_correct": 8712,
+      "near_cost": 2724.0,
+      "near_wrong": 2536,
+      "repair": 1309,
+      "select_ask": 2270,
+      "select_correct": 8198,
+      "select_cost": 2377.75,
+      "select_wrong": 1903,
+      "wrong_delta": [
+        0.007666666666666667,
+        0.0004166666666666671,
+        0.014499999999999999
+      ]
+    },
+    "threshold": 0.23
+  },
+  "disagreement": {
+    "ood": {
+      "risk_both_wrong": 235,
+      "risk_fix": 66,
+      "risk_harm": 170,
+      "scope_both_wrong": 1428,
+      "scope_fix": 1058,
+      "scope_harm": 524,
+      "vs_near_both_wrong": 946,
+      "vs_near_fix": 409,
+      "vs_near_harm": 1108,
+      "vs_pool_both_wrong": 672,
+      "vs_pool_fix": 582,
+      "vs_pool_harm": 638,
+      "window_both_wrong": 516,
+      "window_fix": 377,
+      "window_harm": 470
+    },
+    "seal": {
+      "risk_both_wrong": 196,
+      "risk_fix": 263,
+      "risk_harm": 89,
+      "scope_both_wrong": 993,
+      "scope_fix": 1303,
+      "scope_harm": 573,
+      "vs_near_both_wrong": 600,
+      "vs_near_fix": 444,
+      "vs_near_harm": 1143,
+      "vs_pool_both_wrong": 452,
+      "vs_pool_fix": 622,
+      "vs_pool_harm": 496,
+      "window_both_wrong": 347,
+      "window_fix": 422,
+      "window_harm": 477
+    }
+  },
+  "factorial": {
+    "allowed": 543,
+    "cases": 33280,
+    "retained_but_no_current_claim": 6672
+  },
+  "grid": {
+    "0bits_F1": {
+      "ask": 0,
+      "correct": 56,
+      "n": 56,
+      "wrong": 0
+    },
+    "0bits_neighbor": {
+      "ask": 0,
+      "correct": 56,
+      "n": 56,
+      "wrong": 0
+    },
+    "0bits_vote": {
+      "ask": 0,
+      "correct": 56,
+      "n": 56,
+      "wrong": 0
+    },
+    "1bits_F1": {
+      "ask": 16,
+      "correct": 48,
+      "n": 112,
+      "wrong": 48
+    },
+    "1bits_neighbor": {
+      "ask": 32,
+      "correct": 32,
+      "n": 112,
+      "wrong": 48
+    },
+    "1bits_vote": {
+      "ask": 32,
+      "correct": 16,
+      "n": 112,
+      "wrong": 64
+    },
+    "2bits_F1": {
+      "ask": 32,
+      "correct": 96,
+      "n": 280,
+      "wrong": 152
+    },
+    "2bits_neighbor": {
+      "ask": 32,
+      "correct": 104,
+      "n": 280,
+      "wrong": 144
+    },
+    "2bits_vote": {
+      "ask": 64,
+      "correct": 104,
+      "n": 280,
+      "wrong": 112
+    },
+    "all_F1": {
+      "ask": 48,
+      "correct": 200,
+      "n": 448,
+      "wrong": 200
+    },
+    "all_neighbor": {
+      "ask": 64,
+      "correct": 192,
+      "n": 448,
+      "wrong": 192
+    },
+    "all_vote": {
+      "ask": 96,
+      "correct": 176,
+      "n": 448,
+      "wrong": 176
+    }
+  }
+}

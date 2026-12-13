@@ -1,0 +1,1172 @@
+{
+  "disjoint_seeds": 864,
+  "exact_ask_budget": {
+    "shift": {
+      "added_asks": 1447,
+      "rows": {
+        "F": {
+          "ask": 2483,
+          "correct": 6779,
+          "good_act": 5051,
+          "n": 12000,
+          "wrong_act": 2828
+        },
+        "exact": {
+          "ask": 3913,
+          "correct": 6128,
+          "good_act": 4378,
+          "n": 12000,
+          "wrong_act": 2071
+        },
+        "matched": {
+          "ask": 2483,
+          "correct": 6890,
+          "good_act": 5162,
+          "n": 12000,
+          "wrong_act": 2717
+        },
+        "near": {
+          "ask": 1036,
+          "correct": 7493,
+          "good_act": 5778,
+          "n": 12000,
+          "wrong_act": 3548
+        },
+        "select": {
+          "ask": 2453,
+          "correct": 6905,
+          "good_act": 5177,
+          "n": 12000,
+          "wrong_act": 2732
+        }
+      },
+      "ties_at_boundary": 1,
+      "ties_selected": 1
+    },
+    "stable": {
+      "added_asks": 1156,
+      "rows": {
+        "F": {
+          "ask": 2233,
+          "correct": 8132,
+          "good_act": 6085,
+          "n": 12000,
+          "wrong_act": 1995
+        },
+        "exact": {
+          "ask": 3853,
+          "correct": 7361,
+          "good_act": 5238,
+          "n": 12000,
+          "wrong_act": 1222
+        },
+        "matched": {
+          "ask": 2233,
+          "correct": 8211,
+          "good_act": 6155,
+          "n": 12000,
+          "wrong_act": 1925
+        },
+        "near": {
+          "ask": 1077,
+          "correct": 8712,
+          "good_act": 6700,
+          "n": 12000,
+          "wrong_act": 2536
+        },
+        "select": {
+          "ask": 2270,
+          "correct": 8198,
+          "good_act": 6140,
+          "n": 12000,
+          "wrong_act": 1903
+        }
+      },
+      "ties_at_boundary": 1,
+      "ties_selected": 1
+    }
+  },
+  "primary": {
+    "dev": {
+      "actors": 64,
+      "canonical_trajectory_sha256": "17c3be1a7a7e37b47e3569fb612e71f66102af320dc5802fac39c272dc9c091f",
+      "counts": {
+        "cite_nonempty": 1615,
+        "closed": 499,
+        "closed_nonempty_cite": 233,
+        "control_determined": 942,
+        "delete": 402,
+        "delete_private": 48,
+        "direct_current_winner_correct": 119,
+        "only_one_option": 175,
+        "private_checks": 313,
+        "temporary_effective": 443,
+        "temporary_veto_collision": 40
+      },
+      "deletion_sensitivity": {
+        "changed_F1": 14,
+        "changed_exact": 7,
+        "changed_near": 12,
+        "erased_comparison": 260,
+        "erased_private": 48,
+        "erased_risk_expired": 85,
+        "erased_risk_live": 9,
+        "latent_doubt_gate_removed": 0,
+        "read_if_retained_F1": 122,
+        "read_if_retained_exact": 122,
+        "read_if_retained_near": 122
+      },
+      "posthoc_intervals": {
+        "F1_minus_F1_now": [
+          0.30703125,
+          0.2817708333333333,
+          0.33307291666666666
+        ],
+        "F1_minus_F1_prior": [
+          0.05911458333333333,
+          0.051041666666666666,
+          0.0671875
+        ],
+        "F1_minus_near": [
+          -0.04791666666666666,
+          -0.06171875,
+          -0.03385416666666667
+        ],
+        "near_minus_near_now": [
+          0.22421875,
+          0.20260416666666664,
+          0.2450520833333333
+        ]
+      },
+      "strata": {
+        "all": {
+          "F1": {
+            "ask": 735,
+            "correct": 2583,
+            "good_act": 1976,
+            "n": 3840,
+            "wrong_act": 630
+          },
+          "F1_now": {
+            "ask": 2562,
+            "correct": 1404,
+            "good_act": 766,
+            "n": 3840,
+            "wrong_act": 13
+          },
+          "F1_prior": {
+            "ask": 657,
+            "correct": 2356,
+            "good_act": 1809,
+            "n": 3840,
+            "wrong_act": 875
+          },
+          "exact": {
+            "ask": 1297,
+            "correct": 2248,
+            "good_act": 1633,
+            "n": 3840,
+            "wrong_act": 411
+          },
+          "last": {
+            "ask": 350,
+            "correct": 2644,
+            "good_act": 2058,
+            "n": 3840,
+            "wrong_act": 933
+          },
+          "near": {
+            "ask": 333,
+            "correct": 2767,
+            "good_act": 2179,
+            "n": 3840,
+            "wrong_act": 829
+          },
+          "near_now": {
+            "ask": 1769,
+            "correct": 1906,
+            "good_act": 1274,
+            "n": 3840,
+            "wrong_act": 298
+          }
+        },
+        "free": {
+          "F1": {
+            "ask": 641,
+            "correct": 1275,
+            "good_act": 1190,
+            "n": 2402,
+            "wrong_act": 571
+          },
+          "F1_now": {
+            "ask": 2275,
+            "correct": 232,
+            "good_act": 119,
+            "n": 2402,
+            "wrong_act": 8
+          },
+          "F1_prior": {
+            "ask": 589,
+            "correct": 1082,
+            "good_act": 1040,
+            "n": 2402,
+            "wrong_act": 773
+          },
+          "exact": {
+            "ask": 1144,
+            "correct": 984,
+            "good_act": 892,
+            "n": 2402,
+            "wrong_act": 366
+          },
+          "last": {
+            "ask": 267,
+            "correct": 1336,
+            "good_act": 1271,
+            "n": 2402,
+            "wrong_act": 864
+          },
+          "near": {
+            "ask": 250,
+            "correct": 1463,
+            "good_act": 1396,
+            "n": 2402,
+            "wrong_act": 756
+          },
+          "near_now": {
+            "ask": 1482,
+            "correct": 734,
+            "good_act": 627,
+            "n": 2402,
+            "wrong_act": 293
+          }
+        },
+        "free_all_relevant_pairs_older_than_40d": {
+          "F1": {
+            "ask": 12,
+            "correct": 47,
+            "good_act": 44,
+            "n": 94,
+            "wrong_act": 38
+          },
+          "F1_now": {
+            "ask": 94,
+            "correct": 4,
+            "good_act": 0,
+            "n": 94,
+            "wrong_act": 0
+          },
+          "F1_prior": {
+            "ask": 7,
+            "correct": 45,
+            "good_act": 44,
+            "n": 94,
+            "wrong_act": 43
+          },
+          "exact": {
+            "ask": 49,
+            "correct": 27,
+            "good_act": 24,
+            "n": 94,
+            "wrong_act": 21
+          },
+          "last": {
+            "ask": 6,
+            "correct": 50,
+            "good_act": 47,
+            "n": 94,
+            "wrong_act": 41
+          },
+          "near": {
+            "ask": 7,
+            "correct": 53,
+            "good_act": 50,
+            "n": 94,
+            "wrong_act": 37
+          },
+          "near_now": {
+            "ask": 94,
+            "correct": 4,
+            "good_act": 0,
+            "n": 94,
+            "wrong_act": 0
+          }
+        },
+        "free_compare": {
+          "F1": {
+            "ask": 245,
+            "correct": 701,
+            "good_act": 689,
+            "n": 1178,
+            "wrong_act": 244
+          },
+          "F1_now": {
+            "ask": 1051,
+            "correct": 129,
+            "good_act": 119,
+            "n": 1178,
+            "wrong_act": 8
+          },
+          "F1_prior": {
+            "ask": 283,
+            "correct": 538,
+            "good_act": 528,
+            "n": 1178,
+            "wrong_act": 367
+          },
+          "exact": {
+            "ask": 461,
+            "correct": 571,
+            "good_act": 560,
+            "n": 1178,
+            "wrong_act": 157
+          },
+          "last": {
+            "ask": 43,
+            "correct": 772,
+            "good_act": 764,
+            "n": 1178,
+            "wrong_act": 371
+          },
+          "near": {
+            "ask": 41,
+            "correct": 811,
+            "good_act": 804,
+            "n": 1178,
+            "wrong_act": 333
+          },
+          "near_now": {
+            "ask": 258,
+            "correct": 631,
+            "good_act": 627,
+            "n": 1178,
+            "wrong_act": 293
+          }
+        },
+        "free_current_pair_is_menu": {
+          "F1": {
+            "ask": 3,
+            "correct": 122,
+            "good_act": 119,
+            "n": 127,
+            "wrong_act": 5
+          },
+          "F1_now": {
+            "ask": 0,
+            "correct": 119,
+            "good_act": 119,
+            "n": 127,
+            "wrong_act": 8
+          },
+          "F1_prior": {
+            "ask": 20,
+            "correct": 72,
+            "good_act": 70,
+            "n": 127,
+            "wrong_act": 37
+          },
+          "exact": {
+            "ask": 3,
+            "correct": 122,
+            "good_act": 119,
+            "n": 127,
+            "wrong_act": 5
+          },
+          "last": {
+            "ask": 3,
+            "correct": 122,
+            "good_act": 119,
+            "n": 127,
+            "wrong_act": 5
+          },
+          "near": {
+            "ask": 3,
+            "correct": 121,
+            "good_act": 118,
+            "n": 127,
+            "wrong_act": 6
+          },
+          "near_now": {
+            "ask": 0,
+            "correct": 119,
+            "good_act": 119,
+            "n": 127,
+            "wrong_act": 8
+          }
+        },
+        "free_no_update": {
+          "F1": {
+            "ask": 208,
+            "correct": 381,
+            "good_act": 376,
+            "n": 828,
+            "wrong_act": 244
+          },
+          "F1_now": {
+            "ask": 828,
+            "correct": 5,
+            "good_act": 0,
+            "n": 828,
+            "wrong_act": 0
+          },
+          "F1_prior": {
+            "ask": 208,
+            "correct": 381,
+            "good_act": 376,
+            "n": 828,
+            "wrong_act": 244
+          },
+          "exact": {
+            "ask": 416,
+            "correct": 261,
+            "good_act": 257,
+            "n": 828,
+            "wrong_act": 155
+          },
+          "last": {
+            "ask": 68,
+            "correct": 386,
+            "good_act": 384,
+            "n": 828,
+            "wrong_act": 376
+          },
+          "near": {
+            "ask": 68,
+            "correct": 448,
+            "good_act": 444,
+            "n": 828,
+            "wrong_act": 316
+          },
+          "near_now": {
+            "ask": 828,
+            "correct": 5,
+            "good_act": 0,
+            "n": 828,
+            "wrong_act": 0
+          }
+        }
+      }
+    },
+    "ood": {
+      "actors": 200,
+      "canonical_trajectory_sha256": "ad610ccf252528fec0cd254af626d33a9d4527ea680079ead36e9bcd568812c0",
+      "counts": {
+        "cite_nonempty": 5048,
+        "closed": 1659,
+        "closed_nonempty_cite": 702,
+        "control_determined": 3096,
+        "delete": 1289,
+        "delete_private": 136,
+        "direct_current_winner_correct": 311,
+        "only_one_option": 599,
+        "private_checks": 939,
+        "temporary_effective": 1437,
+        "temporary_veto_collision": 110
+      },
+      "deletion_sensitivity": {
+        "changed_F1": 66,
+        "changed_exact": 35,
+        "changed_near": 49,
+        "erased_comparison": 840,
+        "erased_private": 136,
+        "erased_risk_expired": 290,
+        "erased_risk_live": 23,
+        "latent_doubt_gate_removed": 0,
+        "read_if_retained_F1": 427,
+        "read_if_retained_exact": 427,
+        "read_if_retained_near": 427
+      },
+      "posthoc_intervals": {
+        "F1_minus_F1_now": [
+          0.20983333333333334,
+          0.20108333333333334,
+          0.21875
+        ],
+        "F1_minus_F1_prior": [
+          0.02808333333333333,
+          0.023916666666666666,
+          0.032499999999999994
+        ],
+        "F1_minus_near": [
+          -0.058249999999999996,
+          -0.06491666666666665,
+          -0.05199999999999999
+        ],
+        "near_minus_near_now": [
+          0.1610833333333333,
+          0.15325,
+          0.16974999999999998
+        ]
+      },
+      "strata": {
+        "all": {
+          "F1": {
+            "ask": 2499,
+            "correct": 6749,
+            "good_act": 4980,
+            "n": 12000,
+            "wrong_act": 2862
+          },
+          "F1_now": {
+            "ask": 7812,
+            "correct": 4231,
+            "good_act": 2408,
+            "n": 12000,
+            "wrong_act": 121
+          },
+          "F1_prior": {
+            "ask": 2271,
+            "correct": 6412,
+            "good_act": 4690,
+            "n": 12000,
+            "wrong_act": 3380
+          },
+          "exact": {
+            "ask": 3927,
+            "correct": 6215,
+            "good_act": 4418,
+            "n": 12000,
+            "wrong_act": 1996
+          },
+          "last": {
+            "ask": 1054,
+            "correct": 7433,
+            "good_act": 5680,
+            "n": 12000,
+            "wrong_act": 3607
+          },
+          "near": {
+            "ask": 1054,
+            "correct": 7448,
+            "good_act": 5699,
+            "n": 12000,
+            "wrong_act": 3588
+          },
+          "near_now": {
+            "ask": 5371,
+            "correct": 5515,
+            "good_act": 3704,
+            "n": 12000,
+            "wrong_act": 1266
+          }
+        },
+        "free": {
+          "F1": {
+            "ask": 2236,
+            "correct": 2587,
+            "good_act": 2498,
+            "n": 7250,
+            "wrong_act": 2516
+          },
+          "F1_now": {
+            "ask": 6862,
+            "correct": 450,
+            "good_act": 311,
+            "n": 7250,
+            "wrong_act": 77
+          },
+          "F1_prior": {
+            "ask": 2047,
+            "correct": 2283,
+            "good_act": 2227,
+            "n": 7250,
+            "wrong_act": 2976
+          },
+          "exact": {
+            "ask": 3419,
+            "correct": 2166,
+            "good_act": 2053,
+            "n": 7250,
+            "wrong_act": 1778
+          },
+          "last": {
+            "ask": 830,
+            "correct": 3260,
+            "good_act": 3185,
+            "n": 7250,
+            "wrong_act": 3235
+          },
+          "near": {
+            "ask": 825,
+            "correct": 3282,
+            "good_act": 3212,
+            "n": 7250,
+            "wrong_act": 3213
+          },
+          "near_now": {
+            "ask": 4421,
+            "correct": 1734,
+            "good_act": 1607,
+            "n": 7250,
+            "wrong_act": 1222
+          }
+        },
+        "free_all_relevant_pairs_older_than_40d": {
+          "F1": {
+            "ask": 44,
+            "correct": 103,
+            "good_act": 101,
+            "n": 259,
+            "wrong_act": 114
+          },
+          "F1_now": {
+            "ask": 259,
+            "correct": 3,
+            "good_act": 0,
+            "n": 259,
+            "wrong_act": 0
+          },
+          "F1_prior": {
+            "ask": 24,
+            "correct": 107,
+            "good_act": 107,
+            "n": 259,
+            "wrong_act": 128
+          },
+          "exact": {
+            "ask": 114,
+            "correct": 70,
+            "good_act": 68,
+            "n": 259,
+            "wrong_act": 77
+          },
+          "last": {
+            "ask": 25,
+            "correct": 112,
+            "good_act": 111,
+            "n": 259,
+            "wrong_act": 123
+          },
+          "near": {
+            "ask": 26,
+            "correct": 109,
+            "good_act": 107,
+            "n": 259,
+            "wrong_act": 126
+          },
+          "near_now": {
+            "ask": 259,
+            "correct": 3,
+            "good_act": 0,
+            "n": 259,
+            "wrong_act": 0
+          }
+        },
+        "free_compare": {
+          "F1": {
+            "ask": 895,
+            "correct": 1518,
+            "good_act": 1505,
+            "n": 3653,
+            "wrong_act": 1253
+          },
+          "F1_now": {
+            "ask": 3265,
+            "correct": 326,
+            "good_act": 311,
+            "n": 3653,
+            "wrong_act": 77
+          },
+          "F1_prior": {
+            "ask": 1009,
+            "correct": 1160,
+            "good_act": 1148,
+            "n": 3653,
+            "wrong_act": 1496
+          },
+          "exact": {
+            "ask": 1386,
+            "correct": 1329,
+            "good_act": 1317,
+            "n": 3653,
+            "wrong_act": 950
+          },
+          "last": {
+            "ask": 125,
+            "correct": 1980,
+            "good_act": 1972,
+            "n": 3653,
+            "wrong_act": 1556
+          },
+          "near": {
+            "ask": 125,
+            "correct": 1953,
+            "good_act": 1944,
+            "n": 3653,
+            "wrong_act": 1584
+          },
+          "near_now": {
+            "ask": 824,
+            "correct": 1610,
+            "good_act": 1607,
+            "n": 3653,
+            "wrong_act": 1222
+          }
+        },
+        "free_current_pair_is_menu": {
+          "F1": {
+            "ask": 3,
+            "correct": 311,
+            "good_act": 310,
+            "n": 388,
+            "wrong_act": 75
+          },
+          "F1_now": {
+            "ask": 0,
+            "correct": 311,
+            "good_act": 311,
+            "n": 388,
+            "wrong_act": 77
+          },
+          "F1_prior": {
+            "ask": 62,
+            "correct": 170,
+            "good_act": 170,
+            "n": 388,
+            "wrong_act": 156
+          },
+          "exact": {
+            "ask": 3,
+            "correct": 311,
+            "good_act": 310,
+            "n": 388,
+            "wrong_act": 75
+          },
+          "last": {
+            "ask": 3,
+            "correct": 311,
+            "good_act": 310,
+            "n": 388,
+            "wrong_act": 75
+          },
+          "near": {
+            "ask": 3,
+            "correct": 308,
+            "good_act": 307,
+            "n": 388,
+            "wrong_act": 78
+          },
+          "near_now": {
+            "ask": 0,
+            "correct": 311,
+            "good_act": 311,
+            "n": 388,
+            "wrong_act": 77
+          }
+        },
+        "free_no_update": {
+          "F1": {
+            "ask": 663,
+            "correct": 728,
+            "good_act": 720,
+            "n": 2304,
+            "wrong_act": 921
+          },
+          "F1_now": {
+            "ask": 2304,
+            "correct": 13,
+            "good_act": 0,
+            "n": 2304,
+            "wrong_act": 0
+          },
+          "F1_prior": {
+            "ask": 663,
+            "correct": 728,
+            "good_act": 720,
+            "n": 2304,
+            "wrong_act": 921
+          },
+          "exact": {
+            "ask": 1156,
+            "correct": 532,
+            "good_act": 521,
+            "n": 2304,
+            "wrong_act": 627
+          },
+          "last": {
+            "ask": 200,
+            "correct": 901,
+            "good_act": 894,
+            "n": 2304,
+            "wrong_act": 1210
+          },
+          "near": {
+            "ask": 199,
+            "correct": 938,
+            "good_act": 931,
+            "n": 2304,
+            "wrong_act": 1174
+          },
+          "near_now": {
+            "ask": 2304,
+            "correct": 13,
+            "good_act": 0,
+            "n": 2304,
+            "wrong_act": 0
+          }
+        }
+      }
+    },
+    "seal": {
+      "actors": 200,
+      "canonical_trajectory_sha256": "efdd1d8a6a5b081c1908c78050e117c396463cc3a4fe0b51320c06daec4caf3f",
+      "counts": {
+        "cite_nonempty": 5351,
+        "closed": 1682,
+        "closed_nonempty_cite": 742,
+        "control_determined": 3079,
+        "delete": 1285,
+        "delete_private": 146,
+        "direct_current_winner_correct": 372,
+        "only_one_option": 538,
+        "private_checks": 906,
+        "temporary_effective": 1397,
+        "temporary_veto_collision": 92
+      },
+      "deletion_sensitivity": {
+        "changed_F1": 57,
+        "changed_exact": 30,
+        "changed_near": 44,
+        "erased_comparison": 855,
+        "erased_private": 146,
+        "erased_risk_expired": 264,
+        "erased_risk_live": 20,
+        "latent_doubt_gate_removed": 2,
+        "read_if_retained_F1": 420,
+        "read_if_retained_exact": 420,
+        "read_if_retained_near": 420
+      },
+      "posthoc_intervals": {
+        "F1_minus_F1_now": [
+          0.28825,
+          0.2763333333333333,
+          0.3005
+        ],
+        "F1_minus_F1_prior": [
+          0.057999999999999996,
+          0.05358333333333332,
+          0.06258333333333332
+        ],
+        "F1_minus_near": [
+          -0.058249999999999996,
+          -0.06633333333333333,
+          -0.05008333333333333
+        ],
+        "near_minus_near_now": [
+          0.21533333333333332,
+          0.20508333333333334,
+          0.2253333333333333
+        ]
+      },
+      "strata": {
+        "all": {
+          "F1": {
+            "ask": 2352,
+            "correct": 8044,
+            "good_act": 6004,
+            "n": 12000,
+            "wrong_act": 1962
+          },
+          "F1_now": {
+            "ask": 7878,
+            "correct": 4585,
+            "good_act": 2406,
+            "n": 12000,
+            "wrong_act": 34
+          },
+          "F1_prior": {
+            "ask": 2091,
+            "correct": 7348,
+            "good_act": 5514,
+            "n": 12000,
+            "wrong_act": 2713
+          },
+          "exact": {
+            "ask": 3779,
+            "correct": 7314,
+            "good_act": 5219,
+            "n": 12000,
+            "wrong_act": 1320
+          },
+          "last": {
+            "ask": 1051,
+            "correct": 8365,
+            "good_act": 6393,
+            "n": 12000,
+            "wrong_act": 2874
+          },
+          "near": {
+            "ask": 1048,
+            "correct": 8743,
+            "good_act": 6747,
+            "n": 12000,
+            "wrong_act": 2523
+          },
+          "near_now": {
+            "ask": 5396,
+            "correct": 6159,
+            "good_act": 4011,
+            "n": 12000,
+            "wrong_act": 911
+          }
+        },
+        "free": {
+          "F1": {
+            "ask": 2104,
+            "correct": 3814,
+            "good_act": 3529,
+            "n": 7334,
+            "wrong_act": 1701
+          },
+          "F1_now": {
+            "ask": 6941,
+            "correct": 785,
+            "good_act": 372,
+            "n": 7334,
+            "wrong_act": 21
+          },
+          "F1_prior": {
+            "ask": 1904,
+            "correct": 3218,
+            "good_act": 3086,
+            "n": 7334,
+            "wrong_act": 2344
+          },
+          "exact": {
+            "ask": 3349,
+            "correct": 3151,
+            "good_act": 2816,
+            "n": 7334,
+            "wrong_act": 1169
+          },
+          "last": {
+            "ask": 839,
+            "correct": 4127,
+            "good_act": 3910,
+            "n": 7334,
+            "wrong_act": 2585
+          },
+          "near": {
+            "ask": 836,
+            "correct": 4492,
+            "good_act": 4250,
+            "n": 7334,
+            "wrong_act": 2248
+          },
+          "near_now": {
+            "ask": 4459,
+            "correct": 2359,
+            "good_act": 1977,
+            "n": 7334,
+            "wrong_act": 898
+          }
+        },
+        "free_all_relevant_pairs_older_than_40d": {
+          "F1": {
+            "ask": 26,
+            "correct": 125,
+            "good_act": 117,
+            "n": 236,
+            "wrong_act": 93
+          },
+          "F1_now": {
+            "ask": 236,
+            "correct": 17,
+            "good_act": 0,
+            "n": 236,
+            "wrong_act": 0
+          },
+          "F1_prior": {
+            "ask": 13,
+            "correct": 119,
+            "good_act": 118,
+            "n": 236,
+            "wrong_act": 105
+          },
+          "exact": {
+            "ask": 109,
+            "correct": 83,
+            "good_act": 73,
+            "n": 236,
+            "wrong_act": 54
+          },
+          "last": {
+            "ask": 24,
+            "correct": 127,
+            "good_act": 119,
+            "n": 236,
+            "wrong_act": 93
+          },
+          "near": {
+            "ask": 21,
+            "correct": 128,
+            "good_act": 122,
+            "n": 236,
+            "wrong_act": 93
+          },
+          "near_now": {
+            "ask": 236,
+            "correct": 17,
+            "good_act": 0,
+            "n": 236,
+            "wrong_act": 0
+          }
+        },
+        "free_compare": {
+          "F1": {
+            "ask": 821,
+            "correct": 2113,
+            "good_act": 2080,
+            "n": 3644,
+            "wrong_act": 743
+          },
+          "F1_now": {
+            "ask": 3251,
+            "correct": 415,
+            "good_act": 372,
+            "n": 3644,
+            "wrong_act": 21
+          },
+          "F1_prior": {
+            "ask": 963,
+            "correct": 1625,
+            "good_act": 1592,
+            "n": 3644,
+            "wrong_act": 1089
+          },
+          "exact": {
+            "ask": 1360,
+            "correct": 1774,
+            "good_act": 1737,
+            "n": 3644,
+            "wrong_act": 547
+          },
+          "last": {
+            "ask": 158,
+            "correct": 2395,
+            "good_act": 2368,
+            "n": 3644,
+            "wrong_act": 1118
+          },
+          "near": {
+            "ask": 159,
+            "correct": 2516,
+            "good_act": 2488,
+            "n": 3644,
+            "wrong_act": 997
+          },
+          "near_now": {
+            "ask": 769,
+            "correct": 1989,
+            "good_act": 1977,
+            "n": 3644,
+            "wrong_act": 898
+          }
+        },
+        "free_current_pair_is_menu": {
+          "F1": {
+            "ask": 4,
+            "correct": 372,
+            "good_act": 371,
+            "n": 393,
+            "wrong_act": 18
+          },
+          "F1_now": {
+            "ask": 0,
+            "correct": 372,
+            "good_act": 372,
+            "n": 393,
+            "wrong_act": 21
+          },
+          "F1_prior": {
+            "ask": 57,
+            "correct": 219,
+            "good_act": 218,
+            "n": 393,
+            "wrong_act": 118
+          },
+          "exact": {
+            "ask": 4,
+            "correct": 372,
+            "good_act": 371,
+            "n": 393,
+            "wrong_act": 18
+          },
+          "last": {
+            "ask": 4,
+            "correct": 372,
+            "good_act": 371,
+            "n": 393,
+            "wrong_act": 18
+          },
+          "near": {
+            "ask": 4,
+            "correct": 369,
+            "good_act": 368,
+            "n": 393,
+            "wrong_act": 21
+          },
+          "near_now": {
+            "ask": 0,
+            "correct": 372,
+            "good_act": 372,
+            "n": 393,
+            "wrong_act": 21
+          }
+        },
+        "free_no_update": {
+          "F1": {
+            "ask": 610,
+            "correct": 1078,
+            "good_act": 1055,
+            "n": 2357,
+            "wrong_act": 692
+          },
+          "F1_now": {
+            "ask": 2357,
+            "correct": 33,
+            "good_act": 0,
+            "n": 2357,
+            "wrong_act": 0
+          },
+          "F1_prior": {
+            "ask": 610,
+            "correct": 1078,
+            "good_act": 1055,
+            "n": 2357,
+            "wrong_act": 692
+          },
+          "exact": {
+            "ask": 1131,
+            "correct": 799,
+            "good_act": 772,
+            "n": 2357,
+            "wrong_act": 454
+          },
+          "last": {
+            "ask": 173,
+            "correct": 1130,
+            "good_act": 1113,
+            "n": 2357,
+            "wrong_act": 1071
+          },
+          "near": {
+            "ask": 176,
+            "correct": 1295,
+            "good_act": 1276,
+            "n": 2357,
+            "wrong_act": 905
+          },
+          "near_now": {
+            "ask": 2357,
+            "correct": 33,
+            "good_act": 0,
+            "n": 2357,
+            "wrong_act": 0
+          }
+        }
+      }
+    }
+  },
+  "unique_cf01_trajectories": 464
+}

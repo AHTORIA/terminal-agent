@@ -1,0 +1,68 @@
+"""Real StateGraph, temporary SQLite, scripted model only."""
+import sys,json,tempfile
+from pathlib import Path
+from types import SimpleNamespace
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'examples/emotional-companion'))
+from core.graph import build_graph, PlannerContext
+from core.echo_bridge import TurnPolicy
+from core.echo_f import Ledger,Event
+from core.support import GUIDE
+
+
+class Script:
+    def __init__(self):
+        self.calls=[]
+
+    def with_structured_output(self,schema):
+        def invoke(messages):
+            self.calls.append((schema.__name__,json.loads(messages[-1].content)))
+            return schema(**{
+                'ResponsePlan':dict(intent='倾诉',tone='温和',steps=['回应']),
+                'MemoryProposal':dict(facts=[],lookup_terms=[]),
+                'DraftAssessment':dict(Fact_Accuracy=10,fact_claims=[],max_characters=None,
+                                       base_score=100,comments='符合'),
+            }[schema.__name__])
+        return SimpleNamespace(invoke=invoke)
+
+    def invoke(self,messages):
+        self.calls.append(('write',json.loads(messages[-1].content)))
+        from langchain_core.messages import AIMessage
+        return AIMessage(content='今天这份难过，你想让我怎么陪你？'
+                               if self.calls[-1][1].get('support_action')==GUIDE['ask']
+                               else '今天辛苦了，我在听。')
+
+
+def chat(policy,text='我今天有点难过'):
+    model=Script()
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx=PlannerContext(model=model,memory_db=Path(tmp)/'tmp.db',echo_policy=policy)
+        result=build_graph().invoke(dict(user_id='synthetic',turn_id='t',user_input=text),context=ctx)
+        assert result['final_response'],result
+    return model.calls
+
+
+if __name__=='__main__':
+    db=Ledger()
+    p=TurnPolicy('synthetic','t',db,10,1,True)
+    for i,y in enumerate('RA'):
+        db.add(Event(i,i,1,'L',y))
+    base=chat(None)
+    live=chat(p)
+    def check(calls,mode):
+        selected=[(n,x.get('support_action')) for n,x in calls if n in ('write','DraftAssessment')]
+        assert selected==[('write',GUIDE[mode]),('DraftAssessment',GUIDE[mode])],selected
+    check(base,'reflect')
+    check(live,'listen')
+    db.add(Event(12345678,8,1,'A','L',private=True))
+    assert chat(p)==live
+    assert chat(TurnPolicy('synthetic','t',db,10,1))==base
+    assert chat(p,'我今天很难过，只想倾诉，先听我说')==chat(None,'我今天很难过，只想倾诉，先听我说')
+    db.erase(1)
+    check(chat(p),'ask')
+    try:
+        chat(TurnPolicy('other','t',db,10,1,True))
+    except ValueError as e:
+        assert 'wrong principal' in str(e)
+    else:
+        raise AssertionError('principal crossover')
+    print('graph smoke OK', [n for n,_ in live])

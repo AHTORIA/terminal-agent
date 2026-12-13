@@ -1,0 +1,404 @@
+{
+  "cue_repetition": {
+    "metrics": {
+      "1": {
+        "copied": {
+          "independent": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "joint": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "matched_independent": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "mean_per_source": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          }
+        },
+        "independent": {
+          "independent": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "joint": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "matched_independent": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "mean_per_source": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          }
+        },
+        "joint": {
+          "independent": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "joint": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "matched_independent": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          },
+          "mean_per_source": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          }
+        }
+      },
+      "2": {
+        "copied": {
+          "independent": {
+            "brier": 0.164781048,
+            "error": 0.236769792
+          },
+          "joint": {
+            "brier": 0.148767182,
+            "error": 0.214876323
+          },
+          "matched_independent": {
+            "brier": 0.14846706,
+            "error": 0.214355448
+          },
+          "mean_per_source": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          }
+        },
+        "independent": {
+          "independent": {
+            "brier": 0.130567262,
+            "error": 0.185428218
+          },
+          "joint": {
+            "brier": 0.136303625,
+            "error": 0.194337193
+          },
+          "matched_independent": {
+            "brier": 0.137289807,
+            "error": 0.196135253
+          },
+          "mean_per_source": {
+            "brier": 0.138889539,
+            "error": 0.19830401
+          }
+        },
+        "joint": {
+          "independent": {
+            "brier": 0.161267066,
+            "error": 0.233885193
+          },
+          "joint": {
+            "brier": 0.155683188,
+            "error": 0.2264235
+          },
+          "matched_independent": {
+            "brier": 0.155720535,
+            "error": 0.226502296
+          },
+          "mean_per_source": {
+            "brier": 0.155911896,
+            "error": 0.226762914
+          }
+        }
+      },
+      "4": {
+        "copied": {
+          "independent": {
+            "brier": 0.239985548,
+            "error": 0.3024
+          },
+          "joint": {
+            "brier": 0.149535399,
+            "error": 0.216073476
+          },
+          "matched_independent": {
+            "brier": 0.148777666,
+            "error": 0.214876323
+          },
+          "mean_per_source": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          }
+        },
+        "independent": {
+          "independent": {
+            "brier": 0.10245086,
+            "error": 0.142640929
+          },
+          "joint": {
+            "brier": 0.12865103,
+            "error": 0.181159384
+          },
+          "matched_independent": {
+            "brier": 0.130083677,
+            "error": 0.184159115
+          },
+          "mean_per_source": {
+            "brier": 0.134753625,
+            "error": 0.1911244
+          }
+        },
+        "joint": {
+          "independent": {
+            "brier": 0.188421645,
+            "error": 0.270441648
+          },
+          "joint": {
+            "brier": 0.161596622,
+            "error": 0.236246786
+          },
+          "matched_independent": {
+            "brier": 0.161618935,
+            "error": 0.236286572
+          },
+          "mean_per_source": {
+            "brier": 0.161876086,
+            "error": 0.236659364
+          }
+        }
+      },
+      "6": {
+        "copied": {
+          "independent": {
+            "brier": 0.286165713,
+            "error": 0.3024
+          },
+          "joint": {
+            "brier": 0.149916012,
+            "error": 0.217100844
+          },
+          "matched_independent": {
+            "brier": 0.148943165,
+            "error": 0.215135902
+          },
+          "mean_per_source": {
+            "brier": 0.148301874,
+            "error": 0.214134433
+          }
+        },
+        "independent": {
+          "independent": {
+            "brier": 0.081305371,
+            "error": 0.111722965
+          },
+          "joint": {
+            "brier": 0.125906435,
+            "error": 0.176031087
+          },
+          "matched_independent": {
+            "brier": 0.12727156,
+            "error": 0.179413481
+          },
+          "mean_per_source": {
+            "brier": 0.133499486,
+            "error": 0.188951283
+          }
+        },
+        "joint": {
+          "independent": {
+            "brier": 0.210956113,
+            "error": 0.296376044
+          },
+          "joint": {
+            "brier": 0.163984268,
+            "error": 0.240210459
+          },
+          "matched_independent": {
+            "brier": 0.163994168,
+            "error": 0.240227713
+          },
+          "mean_per_source": {
+            "brier": 0.164217838,
+            "error": 0.240560267
+          }
+        }
+      }
+    },
+    "prior_grid": [
+      10,
+      90,
+      1
+    ]
+  },
+  "diagnostic": {
+    "H_only_day32_crossing_probability_lower_bound": 0.2633409625016541,
+    "H_only_day32_lower_e_at_10": 24.45748312376652,
+    "default_mixture_adaptive": {
+      "20": 13,
+      "32": 117,
+      "64": 458
+    },
+    "default_mixture_fixed": {
+      "20": 2,
+      "32": 6,
+      "64": 10
+    },
+    "n_simulations": 512,
+    "seed": 551
+  },
+  "edits": {
+    "contrasts": 240,
+    "max_probability_error": 3.3306690738754696e-16
+  },
+  "laws": {
+    "max_errors": {
+      "count_mass": 1.1102230246251565e-16,
+      "emission": 5.551115123125783e-17,
+      "given_count": 1.1102230246251565e-16,
+      "joint_Z": 2.220446049250313e-16,
+      "mean_e_under_uniform_arrangement": 2.220446049250313e-16,
+      "normalization": 2.220446049250313e-16
+    },
+    "sign_arrays": 58,
+    "state_rate_laws": 384
+  },
+  "matched_graph": [
+    {
+      "adjusted_outside": [
+        0.5957099022110062,
+        0.5957099022110062,
+        0.3368988557827421
+      ],
+      "max_marginal_error": 1.1102230246251565e-16,
+      "rows": 3
+    },
+    {
+      "adjusted_outside": [
+        0.5061961434572941,
+        0.3954142599265317,
+        0.5522449075188306,
+        0.3116946134411172
+      ],
+      "max_marginal_error": 1.1102230246251565e-16,
+      "rows": 4
+    }
+  ],
+  "metrics": {
+    "conditional_on_all_positive": {
+      "ci": [
+        0.0178571,
+        0.0178571
+      ],
+      "delta": 0.0178571,
+      "missing": 0,
+      "permutation_p": 0.0001
+    },
+    "never_edited": {
+      "changed": 0,
+      "correct": 20,
+      "wait": 0
+    },
+    "prob_all_positive_at_equal_mean": 0.3291805473947476,
+    "simple_shift": {
+      "absence": 8,
+      "cases": 24,
+      "changed": 1,
+      "correct": 22,
+      "diff_ok": 14,
+      "diff_total": 16,
+      "eligible": 19,
+      "eligible_edits": 22,
+      "harmful": 0,
+      "helpful": 1,
+      "retained": 8,
+      "shifts": 1,
+      "stuck": 0,
+      "wait": 2
+    }
+  },
+  "prefix": {
+    "methods": [
+      "G",
+      "H",
+      "centered",
+      "half",
+      "joint",
+      "joint_cue",
+      "joint_day",
+      "joint_delete",
+      "joint_repair",
+      "mix",
+      "point34"
+    ],
+    "prefix_checks": 77
+  },
+  "same_action": {
+    "different_contexts": {
+      "adapter": {
+        "G": 0.5953804004492941,
+        "H": 0.5760537016699363
+      },
+      "all_rows": {
+        "G": 0.5953804004492941,
+        "H": 0.5760537016699363
+      }
+    },
+    "outside_only_second_cue": {
+      "adapter": {
+        "G": 0.675864,
+        "H": 0.5
+      },
+      "all_rows": {
+        "G": 0.675864,
+        "H": 0.675864
+      }
+    },
+    "same_context_++-": {
+      "adapter": {
+        "G": 0.5391424221447747,
+        "H": 0.4181449350088186
+      },
+      "all_rows": {
+        "G": 0.5391424221447747,
+        "H": 0.4181449350088186
+      }
+    },
+    "same_context_-++": {
+      "adapter": {
+        "G": 0.6534416047718735,
+        "H": 0.5378641310686157
+      },
+      "all_rows": {
+        "G": 0.6534416047718735,
+        "H": 0.5378641310686157
+      }
+    }
+  },
+  "scope": "Only hand constructions, no generator or evaluation dataset",
+  "sha256_lf": {
+    "examples/emotional-companion/core/credit.py": "f51b28f96a36b59a53362645698c619bb5a01bf3445e9a6f8c354962fce86d78",
+    "examples/emotional-companion/core/relative.py": "aac35fc7dab170360a34ae5ec5c6cc190dba71eca73ac14c42432c18c5cddf3a",
+    "experiments/feedback/evaluate.py": "1ac223f2cce8e39ae2190bc9a8085533a9cad5f5bdfe97d08911a0e0d6f4b175",
+    "experiments/feedback/players.py": "0032885f8d866e5fe92b185c8fb2e4b06ff165d11613c97db8ac036a70672700",
+    "experiments/relative/predict.py": "1ce32b8f57e2801f9ac782084651a3cf471525ba6f3971d39a4fec4ff64d1750"
+  },
+  "static_underflow": {
+    "days": {
+      "240": {
+        "R16_delete": "Cannot normalize state mass",
+        "R16_p0": 1.0,
+        "R17_G_p0": 1.0,
+        "exact_static_p0": 0.5
+      },
+      "241": {
+        "R16_delete": "Cannot normalize state mass",
+        "R16_p0": 1.0,
+        "R17_G_p0": 1.0,
+        "exact_static_p0": 0.0012452638222125785
+      }
+    },
+    "zero_mass_first_day": 112
+  }
+}

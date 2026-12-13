@@ -1,0 +1,26 @@
+"""No stochastic labels. All binary functions, all non-trivial missing-cell tasks."""
+import itertools as it,json
+from collections import Counter, defaultdict
+from score import Event
+from echo_f import infer
+
+stats=defaultdict(Counter)
+for y in it.product('LA',repeat=4):
+    relevant=sum(any(y[i]!=y[i^bit] for i in range(4)) for bit in (1,2))
+    for n in [1,2,3]:
+        for observed in it.combinations(range(4),n):
+            rows=[Event(i,0,i,y[i],'L' if y[i]=='A' else 'A') for i in observed]
+            for q in sorted(set(range(4))-set(observed)):
+                near=min((i^q).bit_count() for i in observed)
+                neighbors={y[i] for i in observed if (i^q).bit_count()==near}
+                prediction=infer(rows,q,'F1')
+                vote=sum(1 if y[i]=='L' else -1 for i in observed)
+                for m,a in [('F1',prediction),('vote','L' if vote>0 else 'A' if vote<0 else None),
+                            ('neighbor',next(iter(neighbors)) if len(neighbors)==1 else None)]:
+                    for group in [str(relevant)+'bits','all']:
+                        s=stats[group+'_'+m]
+                        s['n']+=1
+                        s['ask']+=a is None
+                        s['correct']+=a==y[q]
+                        s['wrong']+=a is not None and a!=y[q]
+print(json.dumps(stats,sort_keys=True,indent=2))
