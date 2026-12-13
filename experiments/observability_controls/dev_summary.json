@@ -1,0 +1,206 @@
+{
+  "methods_sha256": "d9f2b1add44cc4d9224c0c15fb1113dbea18815ad01d5dcf72b99c153c639340",
+  "numpy": "2.5.5",
+  "python": "3.12.10",
+  "results": {
+    "linkbayes": {
+      "in_model": {
+        "0.0": {
+          "absolute_error": 0.21626952361777182,
+          "clusters": 28,
+          "conditional_error": 0.0,
+          "correct": 0.21428571428571427,
+          "covered": 0.9642857142857143,
+          "declared": 0.21428571428571427,
+          "failed": 0.0,
+          "interval_score": 0.6982567664317105,
+          "n": 36,
+          "squared_error": 0.06248123964217515,
+          "width": 0.6673949523053426,
+          "wrong": 0.0
+        },
+        "0.125": {
+          "absolute_error": 0.17072771375911236,
+          "clusters": 28,
+          "conditional_error": 0.0,
+          "correct": 0.21428571428571427,
+          "covered": 0.9285714285714286,
+          "declared": 0.21428571428571427,
+          "failed": 0.0,
+          "interval_score": 0.6157591558090443,
+          "n": 36,
+          "squared_error": 0.04407067563335559,
+          "width": 0.5775943576414478,
+          "wrong": 0.0
+        },
+        "0.375": {
+          "absolute_error": 0.1391192989286775,
+          "clusters": 28,
+          "conditional_error": 0.0,
+          "correct": 0.375,
+          "covered": 0.9464285714285714,
+          "declared": 0.375,
+          "failed": 0.0,
+          "interval_score": 0.5594680663800679,
+          "n": 36,
+          "squared_error": 0.03375582348704658,
+          "width": 0.49732126420429984,
+          "wrong": 0.0
+        }
+      },
+      "stress": {
+        "0.0": {
+          "absolute_error": 0.476748907576384,
+          "clusters": 4,
+          "conditional_error": 1.0,
+          "correct": 0.0,
+          "covered": 0.0,
+          "declared": 0.5,
+          "failed": 0.0,
+          "interval_score": 5.423376992311018,
+          "n": 4,
+          "squared_error": 0.23989784688750193,
+          "width": 0.4528455450950246,
+          "wrong": 0.5
+        },
+        "0.125": {
+          "absolute_error": 0.4800440666204951,
+          "clusters": 4,
+          "conditional_error": 1.0,
+          "correct": 0.0,
+          "covered": 0.0,
+          "declared": 0.5,
+          "failed": 0.0,
+          "interval_score": 5.808481214391404,
+          "n": 4,
+          "squared_error": 0.2390885301375697,
+          "width": 0.41539623985657986,
+          "wrong": 0.5
+        },
+        "0.375": {
+          "absolute_error": 0.49151070867728597,
+          "clusters": 4,
+          "conditional_error": 1.0,
+          "correct": 0.0,
+          "covered": 0.0,
+          "declared": 0.75,
+          "failed": 0.0,
+          "interval_score": 6.392001165904898,
+          "n": 4,
+          "squared_error": 0.24323281973341698,
+          "width": 0.3781588792223384,
+          "wrong": 0.75
+        }
+      },
+      "timing": {
+        "max_ms": 410.2518,
+        "mean_ms": 150.95124416666667,
+        "median_ms": 98.0505,
+        "p95_ms": 357.651725
+      }
+    },
+    "total_timing": {
+      "max_ms": 460.5789,
+      "mean_ms": 192.94472333333334,
+      "median_ms": 188.14615,
+      "p95_ms": 367.6183899999999
+    },
+    "vexact": {
+      "in_model": {
+        "0.0": {
+          "absolute_error": 0.2518833705357143,
+          "clusters": 28,
+          "conditional_error": null,
+          "correct": 0.0,
+          "covered": 1.0,
+          "declared": 0.0,
+          "failed": 0.0,
+          "interval_score": 2.0,
+          "n": 36,
+          "squared_error": 0.07838726043701172,
+          "width": 2.0,
+          "wrong": 0.0
+        },
+        "0.125": {
+          "absolute_error": 0.22518409132553358,
+          "clusters": 28,
+          "conditional_error": 0.0,
+          "correct": 0.26785714285714285,
+          "covered": 0.9464285714285714,
+          "declared": 0.26785714285714285,
+          "failed": 0.0,
+          "interval_score": 1.079801286969866,
+          "n": 36,
+          "squared_error": 0.07417638222719954,
+          "width": 0.9773058210100446,
+          "wrong": 0.0
+        },
+        "0.375": {
+          "absolute_error": 0.13794666163269131,
+          "clusters": 28,
+          "conditional_error": 0.0,
+          "correct": 0.42857142857142855,
+          "covered": 1.0,
+          "declared": 0.42857142857142855,
+          "failed": 0.0,
+          "interval_score": 0.6729649135044643,
+          "n": 36,
+          "squared_error": 0.03766530366221922,
+          "width": 0.6729649135044643,
+          "wrong": 0.0
+        }
+      },
+      "stress": {
+        "0.0": {
+          "absolute_error": 0.28271484375,
+          "clusters": 4,
+          "conditional_error": null,
+          "correct": 0.0,
+          "covered": 1.0,
+          "declared": 0.0,
+          "failed": 0.0,
+          "interval_score": 2.0,
+          "n": 4,
+          "squared_error": 0.08006954193115234,
+          "width": 2.0,
+          "wrong": 0.0
+        },
+        "0.125": {
+          "absolute_error": 0.6074321800772434,
+          "clusters": 4,
+          "conditional_error": 1.0,
+          "correct": 0.0,
+          "covered": 0.0,
+          "declared": 0.75,
+          "failed": 0.0,
+          "interval_score": 7.2783203125,
+          "n": 4,
+          "squared_error": 0.37895095127321865,
+          "width": 0.53271484375,
+          "wrong": 0.75
+        },
+        "0.375": {
+          "absolute_error": 0.5878578173956222,
+          "clusters": 4,
+          "conditional_error": 1.0,
+          "correct": 0.0,
+          "covered": 0.0,
+          "declared": 1.0,
+          "failed": 0.0,
+          "interval_score": 8.74664306640625,
+          "n": 4,
+          "squared_error": 0.3501143096884546,
+          "width": 0.32928466796875,
+          "wrong": 1.0
+        }
+      },
+      "timing": {
+        "max_ms": 211.5547,
+        "mean_ms": 41.99347916666667,
+        "median_ms": 26.33895,
+        "p95_ms": 145.14820999999998
+      }
+    }
+  },
+  "rows_sha256": "eb65e585d9b077e9871983cfab0bc75a6f171f9545743f82681549b0dac09c98"
+}
