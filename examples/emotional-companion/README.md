@@ -6,6 +6,8 @@ Echo Studio 与本目录 CLI 现在共享带时间的版本记录、主题索引
 
 用 `/memory` 查看来源，`/forget 来源轮次` 忘记该轮，`/clear confirm` 清空，`/care off` 关闭聊天内关怀。显式删除会使旧回放缓存失效。可选 `--deep-audit` 每稿最多增加 12 次结构化调用，底层重试另计。主流程最多三稿，部署时留意成本。
 
+可以直接在 Echo Studio 侧栏管理称呼、回复长短、陪伴方式和主动问候。终端输入 `/prefs` 查看生效顺序，`/pref support today listen` 设置今天先倾听。详见[偏好、有效期与撤回](../../docs/echo-preferences.md)。网页档案采用 SQLCipher，CLI 的普通 SQLite 数据文件仍为明文，二者不会自动互转。
+
 [研究及验证](../../research_outputs/echo-continuity/reproduction_report.md) · [完整复现](../../research_outputs/echo-continuity/environment_report.md) · [档案隐私说明](../../docs/echo-profiles.md)
 
 V4.0 使用五个 LangGraph 节点完成个人事实回忆、情感陪伴、模拟工具执行和后续对话中的关怀。终端可以查看 SQLite 证据来源、工具回执和各稿评分。

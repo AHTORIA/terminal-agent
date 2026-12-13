@@ -473,6 +473,44 @@ def verify_snapshot(path: Database, state: AgentState, facts: list[MemoryEntity]
                 raise DataConflict("工具回执与持久化记录不一致")
 
 
+def initialize_store(db, *, include_settings=False):
+    """Initialize an open, idle connection before opening a write transaction."""
+    db.execute("PRAGMA foreign_keys=ON")
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS memory_facts (
+            user_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
+            source_turn_id TEXT NOT NULL, PRIMARY KEY (user_id, key)
+        );
+        CREATE TABLE IF NOT EXISTS memory_turns (
+            user_id TEXT NOT NULL, turn_id TEXT NOT NULL, input_hash BLOB NOT NULL,
+            result BLOB NOT NULL, PRIMARY KEY (user_id, turn_id)
+        );
+        CREATE TABLE IF NOT EXISTS memory_title_facts (
+            user_id TEXT NOT NULL, title TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
+            source_turn_id TEXT NOT NULL, PRIMARY KEY (user_id, title, key)
+        );
+        CREATE TABLE IF NOT EXISTS companion_tasks (
+            user_id TEXT NOT NULL, key TEXT NOT NULL, due_on TEXT NOT NULL, delivered_turn TEXT,
+            cancelled INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id,key)
+        );
+        CREATE TABLE IF NOT EXISTS companion_tools (
+            user_id TEXT NOT NULL, turn_id TEXT NOT NULL, name TEXT NOT NULL, receipt TEXT NOT NULL,
+            PRIMARY KEY(user_id,turn_id,name)
+        );
+        CREATE VIEW IF NOT EXISTS companion_all_facts AS
+            SELECT user_id, key, value, source_turn_id FROM memory_facts UNION ALL
+            SELECT user_id, key, value, source_turn_id FROM memory_title_facts;
+    """ + timeline.SCHEMA + (settings.SCHEMA if include_settings else "") + """
+        CREATE INDEX IF NOT EXISTS active_support ON memory_events(user_id,event_on,id)
+        WHERE kind='support' AND status='current' AND owner='';
+    """)
+    ensure_controls(db)
+    if not db.execute("SELECT 1 FROM memory_schema WHERE version=1").fetchone():
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            timeline.migrate(db, _title_owner)
+
+
 def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Database,
                         today: date | None = None, *, ablate: str = "", now: datetime | None = None) -> MemoryUpdate:
     """模型在事务外运行，提交时核对首次登记的轮次。
@@ -493,40 +531,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
     input_hash = hashlib.sha256(state.user_input.encode("utf-8")).digest()
     database_path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(database_path, timeout=10, isolation_level=None)) as db:
-        db.execute("PRAGMA foreign_keys=ON")
-        db.executescript("""
-            CREATE TABLE IF NOT EXISTS memory_facts (
-                user_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
-                source_turn_id TEXT NOT NULL, PRIMARY KEY (user_id, key)
-            );
-            CREATE TABLE IF NOT EXISTS memory_turns (
-                user_id TEXT NOT NULL, turn_id TEXT NOT NULL, input_hash BLOB NOT NULL,
-                result BLOB NOT NULL, PRIMARY KEY (user_id, turn_id)
-            );
-            CREATE TABLE IF NOT EXISTS memory_title_facts (
-                user_id TEXT NOT NULL, title TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
-                source_turn_id TEXT NOT NULL, PRIMARY KEY (user_id, title, key)
-            );
-            CREATE TABLE IF NOT EXISTS companion_tasks (
-                user_id TEXT NOT NULL, key TEXT NOT NULL, due_on TEXT NOT NULL, delivered_turn TEXT,
-                cancelled INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id,key)
-            );
-            CREATE TABLE IF NOT EXISTS companion_tools (
-                user_id TEXT NOT NULL, turn_id TEXT NOT NULL, name TEXT NOT NULL, receipt TEXT NOT NULL,
-                PRIMARY KEY(user_id,turn_id,name)
-            );
-            CREATE VIEW IF NOT EXISTS companion_all_facts AS
-                SELECT user_id, key, value, source_turn_id FROM memory_facts UNION ALL
-                SELECT user_id, key, value, source_turn_id FROM memory_title_facts;
-        """ + timeline.SCHEMA + (settings.SCHEMA if ops else "") + """
-            CREATE INDEX IF NOT EXISTS active_support ON memory_events(user_id,event_on,id)
-            WHERE kind='support' AND status='current' AND owner='';
-        """)
-        ensure_controls(db)
-        if not db.execute("SELECT 1 FROM memory_schema WHERE version=1").fetchone():
-            with db:
-                db.execute("BEGIN IMMEDIATE")
-                timeline.migrate(db, _title_owner)
+        initialize_store(db, include_settings=bool(ops))
         def control():
             return db.execute("SELECT revision,care FROM companion_controls WHERE user_id=?", (user_id,)).fetchone() or ("", 1)
         with db:

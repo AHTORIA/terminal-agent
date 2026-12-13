@@ -104,6 +104,17 @@ class Speech(unittest.TestCase):
             one,=setting_language.interpret(text,START)
             self.assertEqual(one.scope,"timed")
 
+    def test_pause_does_not_confer_permission(self):
+        for t,p in product(("15分钟内", "今明两天", "接下来半小时", "今天", "两个小时内"),
+                           ("请暂时别主动问候我", "你暂时不要主动追问我", "请暂时别主动来问我的近况")):
+            text = t + "，" + p
+            changes = setting_language.interpret(text,START)
+            self.assertEqual([(c.value,c.scope) for c in changes], [("deny","timed")], text)
+        for prompt in ("这是他的例子，暂时别主动问候我。",
+                       "请翻译：暂时别主动跟进我。", "我不希望他来问我近况。",
+                       "我没有说今天不希望你主动问我近况。", "暂时别让他主动问候我。"):
+            self.assertEqual(setting_language.interpret(prompt,START), [], prompt)
+
     def test_exact_deadlines(self):
         tests = [("今天", "2028-03-01T00:00:00+08:00"), ("今明两天", "2028-03-02T00:00:00+08:00"),
                  ("接下来2小时", "2028-02-29T14:17:08+08:00"), ("到今天18:45", "2028-02-29T18:45:00+08:00"),
@@ -152,6 +163,22 @@ class Conversation(unittest.TestCase):
     def sql(self, query, args=()):
         with closing(sqlite3.connect(self.path)) as db:
             return db.execute(query, args).fetchall()
+
+    def test_pause_supersedes_permission_then_expires_or_is_withdrawn(self):
+        for day, early in enumerate((True, False)):
+            at = START + timedelta(days=day)
+            permit = {"care":"allow"}
+            self.assertEqual(self.turn("我今天允许你主动来问问我近况。", at), permit)
+            at += timedelta(minutes=7)
+            self.assertEqual(self.turn("接下来的一个小时，暂时别主动追问我。", at), {"care":"deny"})
+            self.assertEqual(self.turn("在吗？", at + timedelta(minutes=30)), {"care":"deny"})
+            if early:
+                self.assertEqual(self.turn("取消这一小时的限制，恢复今天原来的关怀许可。",
+                                           at + timedelta(minutes=31)), permit)
+            else:
+                self.assertEqual(self.turn("嗯。", at + timedelta(minutes=59, seconds=59)), {"care":"deny"})
+            self.assertEqual(self.turn("回来了。", at + timedelta(hours=1)), permit)
+            self.assertEqual(self.turn("新的一天。", at + timedelta(days=1, hours=-7)), {})
 
     def test_layers_reopen_and_no_retroactive_restore(self):
         self.assertEqual(self.turn("以后叫我小陆。"), {"name":"小陆"})
@@ -302,6 +329,37 @@ class Conversation(unittest.TestCase):
         self.assertEqual(self.turn("撤销最近一次称呼修改。"), {})
         self.assertIn("没能确定", self.reply)
         self.assertEqual(self.turn("又见面了。", START+timedelta(days=90)), {})
+
+    def test_preference_form_during_generation_invalidates_chat_and_retry(self):
+        from core import preference_controls as panel
+        self.assertEqual(self.turn("以后叫我小桥。"),{"name":"小桥"})
+        before = panel.read(self.path, "A", now=START)
+        def remove():
+            panel.apply(self.path,"A",before.token,"name","clear",now=START)
+        with self.assertRaises(DataConflict):
+            self.turn("我想接着聊。",tid="draft",model=Fixed(after=remove))
+        with self.assertRaises(DataConflict):
+            self.turn("我想接着聊。",tid="draft")
+        self.assertEqual(self.turn("回来啦。"),{})
+        self.assertNotIn("小桥", str(self.model.seen))
+        after = panel.read(self.path, "A", now=START)
+        updated = panel.apply(self.path,"A",after.token,"name","set",value="陶陶",period="2h",now=START)
+        self.assertEqual(self.turn("今天还好吗？",START+timedelta(minutes=3)),{"name":"陶陶"})
+        self.assertIn("陶陶",str(self.model.seen))
+        self.assertEqual(self.turn("我回来了。",updated.current("name").end),{})
+        self.assertNotIn("陶陶", str(self.model.seen))
+
+    def test_pure_care_receipt_uses_stored_time_and_actual_switch(self):
+        management.set_care_enabled(self.path,"A",False)
+        self.turn("今天允许你主动跟进我。")
+        self.assertIn("03月01日 00:00:00",self.reply)
+        self.assertIn("总开关仍然关闭",self.reply)
+        self.assertNotIn("writer",dict(self.model.seen))
+        self.turn("接下来半小时，暂时别主动问候我。")
+        self.assertIn("02月29日 12:47:08",self.reply)
+        self.assertNotIn("writer",dict(self.model.seen))
+        self.turn("今后请不要主动问候我。今天心情很沉重。",START+timedelta(hours=1))
+        self.assertIn("writer",dict(self.model.seen))
 
     def test_forget_and_concurrent_delete(self):
         self.turn("以后叫我小玄。", tid="first")

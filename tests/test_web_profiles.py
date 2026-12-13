@@ -123,6 +123,82 @@ class ProfileTests(unittest.TestCase):
         next(b for b in page.button if b.label == "恢复档案").click().run()
         self.assertFalse(page.exception)
 
+    def open_prefs(self,page):
+        epoch = page.session_state["scope_epoch"]
+        if not page.toggle(key=f"prefs_{epoch}").value:
+            page.toggle(key=f"prefs_{epoch}").set_value(True).run()
+        self.assertFalse(page.exception)
+
+    @staticmethod
+    def pref_widget(widgets, suffix):
+        return next(w for w in widgets if (w.key or "").startswith("prefs_") and w.key.endswith(suffix))
+
+    def pref_name(self,page,name,period):
+        self.open_prefs(page)
+        self.pref_widget(page.text_input,"_value").input(name)
+        self.pref_widget(page.selectbox,"_period").select(period)
+        next(b for b in page.button if b.label=="保存偏好").click().run()
+        self.assertFalse(page.exception)
+
+    def test_preference_form_no_model_and_expiry_schedule(self):
+        page = self.page()
+        self.pref_name(page,"小墨","default")
+        self.assertTrue(page.success)
+        self.pref_name(page,"竹影","today")
+        body = "\n".join(x.value for x in page.markdown)
+        self.assertIn("竹影",body)
+        self.assertIn("小墨",body)
+        self.assertIn("到期后",body)
+        self.assertFalse(page.session_state["history"])
+        self.pref_widget(page.selectbox,"_op").select("undo_timed").run()
+        next(b for b in page.button if b.label=="确认撤回").click().run()
+        self.assertFalse(page.exception)
+        body = "\n".join(x.value for x in page.markdown)
+        self.assertIn("小墨",body)
+        self.assertNotIn("竹影",body)
+        self.pref_widget(page.selectbox,"_op").select("clear").run()
+        next(b for b in page.button if b.label=="确认清除").click().run()
+        self.assertIn("小墨","\n".join(x.value for x in page.markdown))
+        self.pref_widget(page.checkbox,"_confirm").check()
+        next(b for b in page.button if b.label=="确认清除").click().run()
+        self.assertFalse(page.exception)
+        self.assertNotIn("小墨","\n".join(x.value for x in page.markdown))
+        self.assertFalse(self.model.requests)
+        self.factory.assert_not_called()
+
+    def test_preference_form_vault_reopen_and_stale_callback(self):
+        first = self.page()
+        token = self.create(first)
+        self.pref_name(first,"青衣","default")
+        self.assertTrue(first.success)
+        another = self.page()
+        self.unlock(another,token)
+        self.assertNotIn("青衣","\n".join(x.value for x in another.markdown))
+        self.open_prefs(another)
+        self.assertIn("青衣","\n".join(x.value for x in another.markdown))
+        self.pref_name(first,"山岚","default")
+        self.pref_name(another,"不应写入","today")
+        profile = first.session_state["profile"]
+        snap = app.preferences.read(profile.database,profile.user_id)
+        self.assertEqual(snap.current("name").value,"山岚")
+        self.assertNotIn("山岚".encode(),profile.database.path.read_bytes())
+        first.button(key="profile_lock").click().run()
+        self.assertFalse(first.exception)
+        self.assertNotIn("山岚","\n".join(x.value for x in first.markdown))
+        self.assertNotIn("山岚",str(first.session_state.filtered_state))
+        self.assertFalse(self.model.requests)
+
+    def test_preference_form_expired_session_cannot_commit(self):
+        page = self.page()
+        self.create(page)
+        self.open_prefs(page)
+        profile = page.session_state["profile"]
+        page.session_state["profile_last"] = time.monotonic()-app.PROFILE_IDLE_SECONDS-1
+        self.pref_name(page,"鸢尾","2h")
+        self.assertIsNone(page.session_state["profile"])
+        self.assertIsNone(app.preferences.read(profile.database,profile.user_id).current("name"))
+        self.assertFalse(self.model.requests)
+
     def test_credentials_are_not_paths_or_network_messages(self):
         self.assertIsNone(profile_root({"ECHO_PROFILES": "false"}))
         first, code = create_profile(self.root)

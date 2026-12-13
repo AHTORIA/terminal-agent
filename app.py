@@ -31,6 +31,7 @@ graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
 model_api = import_module(f"{PACKAGE}.model_settings")
 management = import_module(f"{PACKAGE}.management")
+preferences = import_module(f"{PACKAGE}.preference_controls")
 next_private = import_module(f"{PACKAGE}.next_private")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
@@ -154,6 +155,19 @@ STYLE = """
 @media(max-width:700px){[data-testid="stMainBlockContainer"]{padding-top:3.6rem}.hero{padding:24px 18px}
  .hero img{opacity:.55;right:-20%;width:72%}.hero p{max-width:73%;font-size:12px}.roomhead .micro{font-size:9px}
  .st-key-choices [data-testid="stHorizontalBlock"]{flex-wrap:wrap}.topbar{font-size:11px}}
+.pref-overview{display:grid;grid-template-columns:auto 1fr;column-gap:1rem;row-gap:.4rem;margin:.1rem 0;padding:.8rem 0;border-block:1px solid #35415c;font-size:.875rem}
+.pref-overview dt,.pref-plan span,.pref-plan small{color:#adb9d5}
+.pref-overview dd{margin:0;color:#edf1ff;text-align:right;font-weight:600;overflow-wrap:anywhere}
+ol.pref-plan{margin:0 0 0 .45rem!important;padding:0;list-style:none}
+ol.pref-plan li{position:relative;padding:0 0 .78rem .9rem;margin:0;color:#edf1ff;border-left:1px solid #455773;font-size:.875rem}
+ol.pref-plan li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.pref-plan li:before{position:absolute;content:"";width:.52rem;height:.52rem;top:.43rem;left:-.29rem;box-sizing:border-box;border:1px solid #ad92ff;background:#11172b;border-radius:50%}
+ol.pref-plan li:first-child:before{background:#65eaf1;border-color:#65eaf1}
+ol.pref-plan li:first-child b{color:#65eaf1}
+.pref-plan span{padding-right:.4rem}.pref-plan small{display:block;font-variant-numeric:tabular-nums;font-size:.81rem;line-height:1.55}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primaryFormSubmit"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-primaryFormSubmit"] p{color:#0b1b27!important;font-weight:650}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primaryFormSubmit"]:focus-visible{outline:2px solid #e9fdff!important;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>"""
 
@@ -403,7 +417,8 @@ def memory_panel() -> bool:
             for record in groups[selected]:
                 status = {"current":"当前", "cancelled":"已取消", "muted":"不主动跟进",
                           "invalid_date":"日期无法核实，已隔离"}.get(record["status"],"历史")
-                origin = "用户修正" if selected.startswith("edit_") else "原记录"
+                origin = ("偏好面板" if selected.startswith("pref_") else
+                          "用户修正" if selected.startswith("edit_") else "原记录")
                 st.text(f"{status} · {origin} · {record['value']}")
             if any(item["status"] == "invalid_date" for item in groups[selected]):
                 st.caption("此记录不会用于聊天。核对日期后，可忘记所选轮次，再在聊天中重新说明。")
@@ -429,6 +444,108 @@ def memory_panel() -> bool:
         st.button("清空全部记忆", key="clear_memory", disabled=not confirmed,
                   on_click=change_memory if confirmed else None, args=expected)
     return paused
+
+
+def change_preference(epoch, snapshot, slot, op, prefix):
+    """A form is bound to the profile generation and to the schedule that was shown."""
+    state = st.session_state
+    value = state.get(prefix + "_value", "")
+    if slot == "name" and prefix + "_value" in state:
+        state[prefix + "_value"] = ""
+    if state.scope_epoch != epoch or not authorized(profile_root(settings(("ECHO_PROFILES", "ECHO_PROFILE_DIR")))):
+        return
+    if op == "clear" and not state.get(prefix + "_confirm"):
+        state.profile_notice = "尚未清除。请先确认要清除这一项的所有偏好。"
+        return
+    try:
+        with profile_lease():
+            if state.revision != snapshot.revision:
+                raise schema.DataConflict("档案已变化")
+            updated = preferences.apply(
+                memory_path(), state.visitor, snapshot.token, slot, op,
+                value=value, period=state.get(prefix + "_period", ""))
+        state.revision = updated.revision
+    except schema.DataConflict:
+        state.profile_notice = "档案或有效时间已变化，本次未保存。请重新核对。"
+        state.scope_epoch += 1
+        return
+    except ValueError:
+        state.profile_notice = ("未保存。称呼请用 1 至 16 个字，勿填写指令或凭证。"
+                                if slot=="name" else "请从当前可用的选项中重新选择。")
+        return
+    except STORAGE_ERRORS:
+        state.profile_notice = "暂时无法核对偏好。请刷新确认当前设置后再试。"
+        return
+    new_chat()
+    state.scope_epoch += 1
+    state[f"prefs_{state.scope_epoch}"] = True
+    state[f"prefs_slot_{state.scope_epoch}"] = slot
+    state["preference_saved"] = state.scope_epoch
+
+
+def show_schedule(plan):
+    lines = []
+    for index, item in enumerate(plan):
+        if item.end:
+            end = item.end
+            offset = end.strftime("%z")
+            limit = f"{end:%Y-%m-%d %H:%M:%S} 到期<br>UTC{offset[:3]}:{offset[3:]}"
+        else:
+            limit = "默认 · 直到再次更改"
+        lead = "当前" if index == 0 else "到期后"
+        lines.append(f'<li><span>{lead}</span> <b>{escape(preferences.label(item))}</b>'
+                     f'<small>{limit}</small></li>')
+    if lines:
+        markup('<ol class="pref-plan">' + "".join(lines) + "</ol>")
+
+
+def preference_panel() -> None:
+    state = st.session_state
+    epoch = state.scope_epoch
+    if not st.toggle("查看与调整对话偏好", key=f"prefs_{epoch}",
+                     help="只列出已生效的对话设置。其他记忆与旧版档案内容请在「查看与管理记忆」中核对。"):
+        return
+    snap = preferences.read(memory_path(), state.visitor)
+    if snap.revision != state.revision:
+        check_revision()
+        return
+    if state.pop("preference_saved", None) == epoch:
+        st.success("偏好已更新。本页已开始新对话。")
+    if not state.profile:
+        st.caption("临时会话的偏好只在本次连接内保留。")
+    rows = []
+    for key, title in preferences.SLOTS.items():
+        name = preferences.label(snap.current(key))
+        rows.append(f"<dt>{title}</dt><dd>{escape(name)}</dd>")
+    markup('<dl class="pref-overview">' + "".join(rows) + "</dl>")
+    if not snap.care:
+        st.caption("主动关怀总开关已关闭，设置单项许可不会打开它。")
+    slot = st.selectbox("调整哪一项", list(preferences.SLOTS), format_func=preferences.SLOTS.get,
+                        key=f"prefs_slot_{epoch}")
+    show_schedule(snap.schedule(slot))
+    choices = snap.operations(slot)
+    stem = f"prefs_{epoch}_{snap.token[:16]}_{slot}"
+    op = st.selectbox("操作", list(choices), format_func=choices.get, key=stem+"_op") if len(choices)>1 else "set"
+    prefix = stem+"_"+op
+    with st.form(prefix, enter_to_submit=False, border=False):
+        if op=="set":
+            if slot=="name":
+                st.text_input("希望我怎么称呼你", max_chars=16, key=prefix+"_value",
+                              placeholder="例如，小禾", autocomplete="off")
+            else:
+                options = preferences.OPTIONS[slot]
+                st.selectbox("新偏好", list(options), format_func=options.get, key=prefix+"_value")
+            st.selectbox("有效期", list(preferences.DURATIONS), format_func=preferences.DURATIONS.get,
+                         key=prefix+"_period", help="默认偏好会在限时偏好到期后生效。按服务端本地时间计算。")
+        elif op=="clear":
+            st.checkbox("确认清除本项默认、限时和可撤回的旧设置", key=prefix+"_confirm")
+            st.caption("历史资料另在「查看与管理记忆」按来源删除。")
+        else:
+            st.caption("撤回后，仍有效的上一项设置可能重新生效。")
+        st.caption("提交会清空本页对话、导入内容和待重试消息。设置时不调用模型，聊天时会使用生效的偏好。")
+        st.form_submit_button("保存偏好" if op=="set" else "确认清除" if op=="clear" else "确认撤回",
+                              type="primary", width="stretch", on_click=change_preference,
+                              args=(epoch,snap,slot,op,prefix))
 
 
 def reference_panel() -> bool:
@@ -592,6 +709,7 @@ def main() -> None:
             with profile_lease():
                 check_revision()
                 paused = memory_panel()
+                preference_panel()
                 armed = next_private.current(memory_path(), state.visitor)
                 shown = state.get("privacy_offer")
                 state.privacy_offer = armed

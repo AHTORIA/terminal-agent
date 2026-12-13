@@ -18,7 +18,7 @@ from pydantic import ValidationError
 
 from core.graph import PlannerContext, build_graph
 from core.explicit_scope import isolate
-from core import next_private
+from core import next_private, preference_controls as preferences
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
 from core.management import (contains_code, correct_memory, forget, list_memories, memory_action,
@@ -90,6 +90,40 @@ def manage(text: str, path: Path, user: str) -> bool | None:
     if contains_code(text) or "echo1_" in text.lower() or "echo2_" in text.lower():
         print("请勿在聊天里粘贴恢复码。本条未发送。")
         return True
+    if text == "/prefs":
+        for line in preferences.describe(preferences.read(path,user)):
+            print(line)
+        print("用 /pref 调整，/memory 核对历史来源。")
+        return False
+    if text.casefold().startswith("/pref"):
+        parts = text.split()
+        try:
+            slot, op = parts[1:3]
+            if parts[0] == "/pref" and len(parts)==4 and op in preferences.DURATIONS:
+                values = dict(value=parts[3],period=op)
+                op = "set"
+            elif (parts[0] == "/pref" and len(parts)==3 and op in ("undo_timed","undo_default")
+                  or parts[0] == "/pref" and parts[2:]==["clear","confirm"]):
+                values = {}
+            else:
+                raise ValueError
+            snap = preferences.read(path,user)
+            if slot not in preferences.SLOTS or op not in snap.operations(slot):
+                raise ValueError
+            new = preferences.apply(path,user,snap.token,slot,op,**values)
+        except ValueError:
+            print("未保存。/prefs 查看。/pref 项目 有效期 取值。项目与取值为 name 称呼、"
+                  "length short|long、support listen|advice、care deny|allow。"
+                  "有效期可选 today、2h、default。也可用 /pref 项目 undo_timed、"
+                  "undo_default 或 clear confirm。")
+            return False
+        except DataConflict:
+            print("档案或有效时间已变化。请用 /prefs 重新核对。")
+            return True
+        print("已更新偏好并重置对话。")
+        for line in preferences.describe(new):
+            print(line)
+        return True
     if text == "/memory":
         for row in list_memories(path, user):
             print(row["source_turn_id"], row["recorded_on"], row["status"], row["value"])
@@ -140,7 +174,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     interactive = sys.stdin.isatty()
     if interactive:
         print("本终端使用明文 SQLite，用户编号只隔离数据，不负责登录鉴权。加密档案请用 Echo Studio。")
-        print("输入消息开始对话，/memory 查看，/forget 来源轮次，/edit 来源轮次 新内容，"
+        print("输入消息开始对话，/prefs 对话偏好，/memory 查看记忆，/forget 来源轮次，/edit 来源轮次 新内容，"
               "/clear confirm 清空，/care on 或 off，/exit 退出。")
     while True:
         try:

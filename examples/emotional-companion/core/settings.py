@@ -404,6 +404,29 @@ def receipt(db, state, fields):
                    (state.user_id, state.turn_id, json.dumps(fields, ensure_ascii=False)))
 
 
+def _care_notice(db, state, now, rule):
+    """A narrow, database-backed receipt, never a promise of future outreach."""
+    if not rule or rule.source != state.turn_id:
+        return ""
+    ops = changes(state,now)
+    if len(ops) != 1 or ops[0].slot != "care" or ops[0].scope not in ("base","timed"):
+        return ""
+    compact = lambda text: re.sub(r"[,，。!！\s]","",text)
+    if compact(ops[0].phrase) != compact(state.user_input):
+        return ""
+    until = rule.end
+    limit = "默认情况下，" if until is None else f"到 {until:%m月%d日 %H:%M:%S} 为止，"
+    if rule.value=="deny":
+        return limit+"我不会在聊天中主动问候你。"
+    control = db.execute("SELECT care FROM companion_controls WHERE user_id=?",
+                         (state.user_id,)).fetchone()
+    message = ("已记录默认偏好。你允许我在聊天中主动问候。" if until is None else
+               f"已记录。{limit}你允许我在聊天中主动问候。")
+    if control and not control[0]:
+        message += "主动关怀总开关仍然关闭。"
+    return message
+
+
 def _view(db, state, now):
     uid = state.user_id
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='companion_settings'").fetchone():
@@ -413,6 +436,8 @@ def _view(db, state, now):
     record = db.execute("SELECT fields FROM companion_setting_receipts WHERE user_id=? AND turn_id=?",
                         (uid, state.turn_id)).fetchone()
     changed, correction, notice, expired = json.loads(record[0]) if record else ([], False, "", False)
+    if changed == ["care"] and not correction and not notice:
+        notice = _care_notice(db,state,now,selected.get("care"))
     active = {slot: rule.value for slot, rule in selected.items()}
     until = min((r.until for r in timed.values()), default=None)
     temporary = set(timed)
