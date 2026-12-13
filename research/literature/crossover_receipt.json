@@ -1,0 +1,640 @@
+{
+  "source": "https://github.com/zhoushuo119-creator/MemFSM",
+  "commit": "4bf195721890f1a3d4e31a5631838963586cdb08",
+  "scope": "exploratory secondary analysis of public paired labels, not new model runs",
+  "started_utc": "2026-12-13T01:08:19.811203+00:00",
+  "seconds": 8.603,
+  "python": "3.12.10",
+  "model_calls": 0,
+  "input_sha256": {
+    "repro_v1_1_main_table/inputs/validmem_eval_v1_1_per_case.json": {
+      "bytes": 912568,
+      "sha256": "4410bc3aa6812e12904d970a206ad129b5037552485b99f559312e874709ec9d"
+    },
+    "data/validmem/validmem.json": {
+      "bytes": 771395,
+      "sha256": "abb03ef867355f3fc47459b6ce508af05ae4aa2a6b06846c8feae368255558d0"
+    },
+    "results/validmem/validmem_eval_v1_1_per_case.json": {
+      "bytes": 912550,
+      "sha256": "2737dc83f6b9e966e7d010b19d8f3b16cf8c57041b79d185d51f4fc653a82408"
+    },
+    "results/graphiti/graphiti_validmem_partC.json": {
+      "bytes": 121645,
+      "sha256": "c946ab41274af6c4de47fcc2735495beae2edff07cdd6d1c6460ccd5c53e0128"
+    },
+    "results/spot_check/spot_check_validmem_claude_full_v1_1.json": {
+      "bytes": 91581,
+      "sha256": "e6810d73cc18ff5d305874ef84ab3feae1168aa7592cdc6b06ece64d657b673a"
+    },
+    "results/spot_check/spot_check_validmem_deepseek_full_v1_1.json": {
+      "bytes": 91633,
+      "sha256": "7d3f56202c6e0d1277be723be019be8606dded000645eec13edd1e8b504aff80"
+    },
+    "results/spot_check/spot_check_validmem_gemini_full_v1_1.json": {
+      "bytes": 91593,
+      "sha256": "abd517eb538b2791e9683a96e70e497a9c1bf1c2a5fc7d2d3218804c4f1dc4a3"
+    },
+    "results/spot_check/spot_check_validmem_glm5_full_v1_1.json": {
+      "bytes": 91567,
+      "sha256": "d8f2e966e9d33454ccd9c3e15d9c1ccd7e2ea6c8a3eec3328ccf3acacde5403d"
+    },
+    "results/spot_check/spot_check_validmem_gpt4o_full_v1_1.json": {
+      "bytes": 91596,
+      "sha256": "9d4e176f191d05fbafbd0f4d33fdcaa1f67facabaf21fe0caf6759ed70d6c6bd"
+    },
+    "results/spot_check/spot_check_validmem_gpt5_full_v1_1.json": {
+      "bytes": 91581,
+      "sha256": "e0da02849471b30afe8339fda4ba3396584487ac612e62648e7b80cd41991430"
+    },
+    "results/spot_check/spot_check_validmem_qwen25_full_v1_1.json": {
+      "bytes": 91608,
+      "sha256": "42a7aab3f7de31d10a6ce4b0e3dc1c4678eecac4e08ec3f2d947b393830140ee"
+    },
+    "results/spot_check/spot_check_validmem_qwen3_full_v1_1.json": {
+      "bytes": 91594,
+      "sha256": "de0e38943ff5725c691b2c421be7b1be207c247e762c5e6f2f28b656dbff7bff"
+    }
+  },
+  "results": {
+    "agreement_checks": {
+      "claude": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      },
+      "deepseek": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      },
+      "gemini": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      },
+      "glm5": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      },
+      "gpt4o": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      },
+      "gpt5": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      },
+      "qwen25": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      },
+      "qwen3": {
+        "inconsistent_old_pairs": 0,
+        "n": 466,
+        "judge": "gpt-4o-mini (old)"
+      }
+    },
+    "all": {
+      "n_cases": 466,
+      "n_models": 8,
+      "per_model": {
+        "claude": {
+          "A_correct": 299,
+          "D_correct": 360,
+          "wins": 87,
+          "losses": 26,
+          "difference_pp": 13.09013
+        },
+        "deepseek": {
+          "A_correct": 279,
+          "D_correct": 361,
+          "wins": 108,
+          "losses": 26,
+          "difference_pp": 17.59657
+        },
+        "gemini": {
+          "A_correct": 272,
+          "D_correct": 328,
+          "wins": 89,
+          "losses": 33,
+          "difference_pp": 12.01717
+        },
+        "glm5": {
+          "A_correct": 293,
+          "D_correct": 354,
+          "wins": 88,
+          "losses": 27,
+          "difference_pp": 13.09013
+        },
+        "gpt4o": {
+          "A_correct": 309,
+          "D_correct": 361,
+          "wins": 80,
+          "losses": 28,
+          "difference_pp": 11.1588
+        },
+        "gpt5": {
+          "A_correct": 299,
+          "D_correct": 356,
+          "wins": 81,
+          "losses": 24,
+          "difference_pp": 12.23176
+        },
+        "qwen25": {
+          "A_correct": 279,
+          "D_correct": 359,
+          "wins": 111,
+          "losses": 31,
+          "difference_pp": 17.16738
+        },
+        "qwen3": {
+          "A_correct": 276,
+          "D_correct": 363,
+          "wins": 115,
+          "losses": 28,
+          "difference_pp": 18.66953
+        }
+      },
+      "average_change_pp": 14.37768,
+      "contribution_to_all_pp": 14.37768,
+      "n_models_positive": 8,
+      "n_models_negative": 0,
+      "change_in_number_of_models_correct": {
+        "-8": 11,
+        "-7": 4,
+        "-6": 2,
+        "-5": 1,
+        "-4": 3,
+        "-3": 4,
+        "-2": 8,
+        "-1": 29,
+        "0": 238,
+        "1": 40,
+        "2": 15,
+        "3": 15,
+        "4": 14,
+        "5": 14,
+        "6": 15,
+        "7": 17,
+        "8": 36
+      },
+      "resample_questions": {
+        "n_blocks": 466,
+        "percentile95_pp": [
+          10.75577,
+          18.10622
+        ]
+      },
+      "resample_subcategories": {
+        "n_blocks": 15,
+        "percentile95_pp": [
+          7.2124,
+          22.29827
+        ]
+      },
+      "reference_only": {
+        "n_A": 312,
+        "n_D": 363
+      }
+    },
+    "groups": {
+      "1_no_positive": {
+        "n_cases": 69,
+        "n_models": 8,
+        "per_model": {
+          "claude": {
+            "A_correct": 30,
+            "D_correct": 64,
+            "wins": 35,
+            "losses": 1,
+            "difference_pp": 49.27536
+          },
+          "deepseek": {
+            "A_correct": 16,
+            "D_correct": 60,
+            "wins": 46,
+            "losses": 2,
+            "difference_pp": 63.76812
+          },
+          "gemini": {
+            "A_correct": 12,
+            "D_correct": 31,
+            "wins": 26,
+            "losses": 7,
+            "difference_pp": 27.53623
+          },
+          "glm5": {
+            "A_correct": 31,
+            "D_correct": 61,
+            "wins": 32,
+            "losses": 2,
+            "difference_pp": 43.47826
+          },
+          "gpt4o": {
+            "A_correct": 43,
+            "D_correct": 64,
+            "wins": 22,
+            "losses": 1,
+            "difference_pp": 30.43478
+          },
+          "gpt5": {
+            "A_correct": 32,
+            "D_correct": 55,
+            "wins": 25,
+            "losses": 2,
+            "difference_pp": 33.33333
+          },
+          "qwen25": {
+            "A_correct": 24,
+            "D_correct": 62,
+            "wins": 39,
+            "losses": 1,
+            "difference_pp": 55.07246
+          },
+          "qwen3": {
+            "A_correct": 12,
+            "D_correct": 61,
+            "wins": 50,
+            "losses": 1,
+            "difference_pp": 71.01449
+          }
+        },
+        "average_change_pp": 46.73913,
+        "contribution_to_all_pp": 6.9206,
+        "n_models_positive": 8,
+        "n_models_negative": 0,
+        "change_in_number_of_models_correct": {
+          "-4": 1,
+          "-2": 1,
+          "-1": 4,
+          "0": 2,
+          "1": 9,
+          "2": 6,
+          "3": 10,
+          "4": 7,
+          "5": 9,
+          "6": 6,
+          "7": 4,
+          "8": 10
+        },
+        "resample_questions": {
+          "n_blocks": 69,
+          "percentile95_pp": [
+            38.22464,
+            55.07246
+          ]
+        },
+        "resample_subcategories": {
+          "n_blocks": 3,
+          "percentile95_pp": [
+            34.57447,
+            73.125
+          ]
+        },
+        "reference_only": {
+          "n_A": 44,
+          "n_D": 64
+        }
+      },
+      "2_lost_positive": {
+        "n_cases": 52,
+        "n_models": 8,
+        "per_model": {
+          "claude": {
+            "A_correct": 21,
+            "D_correct": 11,
+            "wins": 8,
+            "losses": 18,
+            "difference_pp": -19.23077
+          },
+          "deepseek": {
+            "A_correct": 21,
+            "D_correct": 13,
+            "wins": 9,
+            "losses": 17,
+            "difference_pp": -15.38462
+          },
+          "gemini": {
+            "A_correct": 19,
+            "D_correct": 13,
+            "wins": 12,
+            "losses": 18,
+            "difference_pp": -11.53846
+          },
+          "glm5": {
+            "A_correct": 21,
+            "D_correct": 14,
+            "wins": 9,
+            "losses": 16,
+            "difference_pp": -13.46154
+          },
+          "gpt4o": {
+            "A_correct": 21,
+            "D_correct": 11,
+            "wins": 9,
+            "losses": 19,
+            "difference_pp": -19.23077
+          },
+          "gpt5": {
+            "A_correct": 21,
+            "D_correct": 13,
+            "wins": 8,
+            "losses": 16,
+            "difference_pp": -15.38462
+          },
+          "qwen25": {
+            "A_correct": 20,
+            "D_correct": 11,
+            "wins": 9,
+            "losses": 18,
+            "difference_pp": -17.30769
+          },
+          "qwen3": {
+            "A_correct": 20,
+            "D_correct": 15,
+            "wins": 12,
+            "losses": 17,
+            "difference_pp": -9.61538
+          }
+        },
+        "average_change_pp": -15.14423,
+        "contribution_to_all_pp": -1.68991,
+        "n_models_positive": 0,
+        "n_models_negative": 8,
+        "change_in_number_of_models_correct": {
+          "-8": 10,
+          "-7": 3,
+          "-6": 2,
+          "-5": 1,
+          "-4": 2,
+          "-3": 1,
+          "-2": 3,
+          "-1": 4,
+          "0": 10,
+          "1": 4,
+          "2": 2,
+          "3": 1,
+          "4": 1,
+          "7": 3,
+          "8": 5
+        },
+        "resample_questions": {
+          "n_blocks": 52,
+          "percentile95_pp": [
+            -32.45192,
+            2.64423
+          ]
+        },
+        "resample_subcategories": {
+          "n_blocks": 10,
+          "percentile95_pp": [
+            -56.25,
+            8.75
+          ]
+        },
+        "reference_only": {
+          "n_A": 21,
+          "n_D": 13
+        }
+      },
+      "3_cleaned_with_coverage": {
+        "n_cases": 256,
+        "n_models": 8,
+        "per_model": {
+          "claude": {
+            "A_correct": 179,
+            "D_correct": 216,
+            "wins": 40,
+            "losses": 3,
+            "difference_pp": 14.45312
+          },
+          "deepseek": {
+            "A_correct": 173,
+            "D_correct": 222,
+            "wins": 50,
+            "losses": 1,
+            "difference_pp": 19.14062
+          },
+          "gemini": {
+            "A_correct": 172,
+            "D_correct": 215,
+            "wins": 48,
+            "losses": 5,
+            "difference_pp": 16.79688
+          },
+          "glm5": {
+            "A_correct": 175,
+            "D_correct": 215,
+            "wins": 45,
+            "losses": 5,
+            "difference_pp": 15.625
+          },
+          "gpt4o": {
+            "A_correct": 176,
+            "D_correct": 215,
+            "wins": 45,
+            "losses": 6,
+            "difference_pp": 15.23438
+          },
+          "gpt5": {
+            "A_correct": 180,
+            "D_correct": 221,
+            "wins": 42,
+            "losses": 1,
+            "difference_pp": 16.01562
+          },
+          "qwen25": {
+            "A_correct": 168,
+            "D_correct": 221,
+            "wins": 60,
+            "losses": 7,
+            "difference_pp": 20.70312
+          },
+          "qwen3": {
+            "A_correct": 176,
+            "D_correct": 220,
+            "wins": 50,
+            "losses": 6,
+            "difference_pp": 17.1875
+          }
+        },
+        "average_change_pp": 16.89453,
+        "contribution_to_all_pp": 9.28112,
+        "n_models_positive": 8,
+        "n_models_negative": 0,
+        "change_in_number_of_models_correct": {
+          "-3": 2,
+          "-2": 1,
+          "-1": 15,
+          "0": 158,
+          "1": 22,
+          "2": 7,
+          "3": 3,
+          "4": 5,
+          "5": 5,
+          "6": 8,
+          "7": 9,
+          "8": 21
+        },
+        "resample_questions": {
+          "n_blocks": 256,
+          "percentile95_pp": [
+            12.79297,
+            21.24023
+          ]
+        },
+        "resample_subcategories": {
+          "n_blocks": 14,
+          "percentile95_pp": [
+            10.34197,
+            24.24701
+          ]
+        },
+        "reference_only": {
+          "n_A": 178,
+          "n_D": 215
+        }
+      },
+      "4_other_covered": {
+        "n_cases": 89,
+        "n_models": 8,
+        "per_model": {
+          "claude": {
+            "A_correct": 69,
+            "D_correct": 69,
+            "wins": 4,
+            "losses": 4,
+            "difference_pp": 0.0
+          },
+          "deepseek": {
+            "A_correct": 69,
+            "D_correct": 66,
+            "wins": 3,
+            "losses": 6,
+            "difference_pp": -3.37079
+          },
+          "gemini": {
+            "A_correct": 69,
+            "D_correct": 69,
+            "wins": 3,
+            "losses": 3,
+            "difference_pp": 0.0
+          },
+          "glm5": {
+            "A_correct": 66,
+            "D_correct": 64,
+            "wins": 2,
+            "losses": 4,
+            "difference_pp": -2.24719
+          },
+          "gpt4o": {
+            "A_correct": 69,
+            "D_correct": 71,
+            "wins": 4,
+            "losses": 2,
+            "difference_pp": 2.24719
+          },
+          "gpt5": {
+            "A_correct": 66,
+            "D_correct": 67,
+            "wins": 6,
+            "losses": 5,
+            "difference_pp": 1.1236
+          },
+          "qwen25": {
+            "A_correct": 67,
+            "D_correct": 65,
+            "wins": 3,
+            "losses": 5,
+            "difference_pp": -2.24719
+          },
+          "qwen3": {
+            "A_correct": 68,
+            "D_correct": 67,
+            "wins": 3,
+            "losses": 4,
+            "difference_pp": -1.1236
+          }
+        },
+        "average_change_pp": -0.70225,
+        "contribution_to_all_pp": -0.13412,
+        "n_models_positive": 2,
+        "n_models_negative": 4,
+        "change_in_number_of_models_correct": {
+          "-8": 1,
+          "-7": 1,
+          "-3": 1,
+          "-2": 3,
+          "-1": 6,
+          "0": 68,
+          "1": 5,
+          "3": 1,
+          "4": 1,
+          "6": 1,
+          "7": 1
+        },
+        "resample_questions": {
+          "n_blocks": 89,
+          "percentile95_pp": [
+            -5.19663,
+            3.65169
+          ]
+        },
+        "resample_subcategories": {
+          "n_blocks": 10,
+          "percentile95_pp": [
+            -5.28174,
+            3.21101
+          ]
+        },
+        "reference_only": {
+          "n_A": 69,
+          "n_D": 71
+        }
+      }
+    },
+    "part_C_separate_audit": {
+      "current": {
+        "Graphiti": {
+          "hits": 25,
+          "n": 80,
+          "percent": 31.25
+        },
+        "D": {
+          "hits": 57,
+          "n": 80,
+          "percent": 71.25
+        },
+        "E": {
+          "hits": 61,
+          "n": 80,
+          "percent": 76.25
+        }
+      },
+      "historical": {
+        "Graphiti": {
+          "hits": 19,
+          "n": 20,
+          "percent": 95.0
+        },
+        "D": {
+          "hits": 18,
+          "n": 20,
+          "percent": 90.0
+        },
+        "E": {
+          "hits": 19,
+          "n": 20,
+          "percent": 95.0
+        }
+      }
+    },
+    "seed": 42,
+    "bootstrap_replicates": 10000
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "bge-reranker-base": {
+    "files": {
+      "onnx/model_quantized.onnx": {
+        "bytes": 279301077,
+        "git": "14719861ece3e704fd414f1b0578d7187835c535",
+        "sha256": "dd98f3e67837d23210a6b7550c08cced4f61845b940ac45be3565840a10f3244"
+      },
+      "tokenizer.json": {
+        "bytes": 17098079,
+        "git": "049c11e136035ca76208375905ec98d7667fa8cb",
+        "sha256": "48564c5c7d3fa64d85d95e65414a542385f88b0f128fd8d4163fd7a57f2be05c"
+      }
+    },
+    "project": "Xenova/bge-reranker-base",
+    "revision": "280bcc27a84e0b898c251e06fddb25171bd9b101"
+  },
+  "bge-small-en-v1.5": {
+    "files": {
+      "onnx/model_quantized.onnx": {
+        "bytes": 34014426,
+        "git": "e5f3a4e07c216a5b862d3ce4858052a8521ac3c9",
+        "sha256": "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4"
+      },
+      "tokenizer.json": {
+        "bytes": 711396,
+        "git": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+        "sha256": null
+      }
+    },
+    "project": "Xenova/bge-small-en-v1.5",
+    "revision": "ea104dacec62c0de699686887e3f920caeb4f3e3"
+  },
+  "bge-small-zh-v1.5": {
+    "files": {
+      "onnx/model_quantized.onnx": {
+        "bytes": 24010842,
+        "git": "7f07d781901b2dd36ca97d7e47d17f46b8a15c16",
+        "sha256": "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc"
+      },
+      "tokenizer.json": {
+        "bytes": 439125,
+        "git": "cdb3043fc938fc918c06e66cf704c2ba58f88747",
+        "sha256": null
+      }
+    },
+    "project": "Xenova/bge-small-zh-v1.5",
+    "revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781"
+  },
+  "ms-marco-MiniLM-L-6-v2": {
+    "files": {
+      "onnx/model_quantized.onnx": {
+        "bytes": 23143499,
+        "git": "986a4ccb25b78389d17aed591208c24fea6c9c23",
+        "sha256": "e9d8ebf845c413e981c175bfe49a3bfa9b3dcce2a3ba54875ee5df5a58639fbe"
+      },
+      "tokenizer.json": {
+        "bytes": 711396,
+        "git": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+        "sha256": null
+      }
+    },
+    "project": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec"
+  },
+  "multilingual-e5-small": {
+    "files": {
+      "onnx/model_quantized.onnx": {
+        "bytes": 118308185,
+        "git": "313b94a513ded056e6b6f13f156cbbe1b1205391",
+        "sha256": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+      },
+      "tokenizer.json": {
+        "bytes": 17082730,
+        "git": "c9b2fea3119ca8886380e5f47bffc5ea7a6e0ffa",
+        "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+      }
+    },
+    "project": "Xenova/multilingual-e5-small",
+    "revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
+  }
+}

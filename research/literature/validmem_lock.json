@@ -1,0 +1,22 @@
+{
+  "upstream": "https://github.com/zhoushuo119-creator/MemFSM",
+  "commit": "4bf195721890f1a3d4e31a5631838963586cdb08",
+  "licenses": {
+    "code": "Apache-2.0",
+    "data": "CC-BY-4.0",
+    "attribution": "ValidMem v1.1, © 2026 The MemFSM authors. See upstream data/validmem/LICENSE."
+  },
+  "git_blob_sha1": {
+    "data/validmem/validmem.json": "6d21e1e42d6b348e06c48206f3bcf22f7a01d8b8",
+    "data/validmem/LICENSE": "b0629fd37eeaa19f01c401d4bf0699fa3029676e",
+    "LICENSE": "4376730f7fee4193a5310a60f6c734936a964d7b",
+    "repro_v1_1_main_table/code/v1_1_main_table.py": "44a3b87f4166bb53f3e1b46251396d014bdae454",
+    "repro_v1_1_main_table/expected_outputs/validmem_v1_1_main_table.json": "22e98ee296679f389773011fd862784db6cbc2ee",
+    "repro_v1_1_main_table/expected_outputs/validmem_v1_1_main_table.md": "5af60dd6edbacb8a51aca8b247e9bdbbe43022fe",
+    "repro_v1_1_main_table/inputs/validmem_eval_v1_1_per_case.json": "d22d026b92a84ec0dae1c62c20acda5f1dc08307",
+    "repro_v1_1_main_table/inputs/validmem_v1.1.json": "6d21e1e42d6b348e06c48206f3bcf22f7a01d8b8",
+    "repro_v1_1_main_table/inputs/validmem_v1_1_paired_bootstrap.json": "f06daa3961bafe2f65ac615a7d5731b7061b3e76",
+    "repro_v1_1_main_table/inputs/validmem_fsm.json": "b648f54306056b0a17b035d59170f5f68e7432d9",
+    "repro_v1_1_main_table/README.md": "00637d5ac585ece47da30db52a9e9dfda42692f2"
+  }
+}

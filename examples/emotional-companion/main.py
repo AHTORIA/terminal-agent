@@ -18,7 +18,8 @@ from pydantic import ValidationError
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
-from core.management import forget, list_memories, private_turn, set_care_enabled
+from core.management import (contains_code, correct_memory, forget, list_memories, memory_action,
+                             private_turn, set_care_enabled)
 from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, MemoryEntity, TurnInput, TurnOutput
 
 
@@ -81,6 +82,43 @@ def error_summary(error: Exception) -> str:
     return f"本轮执行失败（{type(error).__name__}）。"
 
 
+def manage(text: str, path: Path, user: str) -> bool | None:
+    """Handle controls before model construction. True resets pending turns, None is ordinary chat."""
+    if contains_code(text) or "echo1_" in text.lower() or "echo2_" in text.lower():
+        print("请勿在聊天里粘贴恢复码。本条未发送。")
+        return True
+    if text == "/memory":
+        for row in list_memories(path, user):
+            print(row["source_turn_id"], row["recorded_on"], row["status"], row["value"])
+        return False
+    if text in ("/care on", "/care off"):
+        set_care_enabled(path, user, text == "/care on")
+    elif text == "/clear confirm":
+        forget(path, user)
+    elif text.startswith("/forget ") and len(text.split()) == 2:
+        if forget(path, user, text.split()[1]) == 0:
+            print("没有找到这个来源，请用 /memory 核对。")
+            return True
+    elif text.startswith("/edit ") and len(parts := text.split(maxsplit=2)) == 3:
+        try:
+            source = correct_memory(path, user, parts[1], parts[2])
+        except ValueError:
+            print("未修改。请核对来源、日期和内容。只能修改能确认归属的单条陈述。")
+            return True
+        print("已更新，新的来源轮次为", source)
+    elif text.startswith(("/forget", "/edit", "/memory", "/care", "/clear")):
+        print("用法为 /memory、/forget 来源轮次、/edit 来源轮次 新内容、/clear confirm、/care on 或 /care off。")
+        return False
+    elif action := memory_action(text):
+        command = "/forget 来源轮次" if action == "forget" else "/edit 来源轮次 新内容"
+        print(f"本条没有发送给模型，也没有更改记录。请用 /memory 核对，再输入 {command}。")
+        return True
+    else:
+        return None
+    print("已处理，当前对话上下文已重置。")
+    return True
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="情感陪伴多轮对话")
     parser.add_argument("--user-id", default=getpass.getuser(), help="记忆所属用户，默认使用本机登录用户名")
@@ -91,18 +129,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.user_id.strip():
         parser.error("--user-id 不能为空")
-    try:
-        context = PlannerContext(configured_model(), args.db, deep_audit=args.deep_audit)
-    except ValueError as error:
-        print(error_summary(error) if isinstance(error, ValidationError) else str(error), file=sys.stderr)
-        return 2
-
-    graph = build_graph()
+    context = graph = None
     history: list[ChatMessage] = []
     pending: TurnInput | None = None
     interactive = sys.stdin.isatty()
     if interactive:
-        print("输入消息开始对话，/memory 查看，/forget 来源轮次，/clear confirm 清空，/care on 或 off，/exit 退出。")
+        print("本终端使用明文 SQLite，用户编号只隔离数据，不负责登录鉴权。加密档案请用 Echo Studio。")
+        print("输入消息开始对话，/memory 查看，/forget 来源轮次，/edit 来源轮次 新内容，"
+              "/clear confirm 清空，/care on 或 off，/exit 退出。")
     while True:
         try:
             text = input("你： " if interactive else "").strip()
@@ -114,23 +148,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             continue
         if text == "/exit":
             return int(pending is not None)
-        if text == "/memory":
-            for row in list_memories(args.db, args.user_id):
-                print(row["source_turn_id"], row["recorded_on"], row["status"], row["value"])
-            continue
-        if text.startswith(("/forget", "/care", "/clear")):
-            if text in ("/care on", "/care off"):
-                set_care_enabled(args.db, args.user_id, text == "/care on")
-            elif text == "/clear confirm":
-                forget(args.db, args.user_id)
-            elif text.startswith("/forget ") and text[8:].strip():
-                forget(args.db, args.user_id, text[8:].strip())
-            else:
-                print("用法为 /forget 来源轮次、/clear confirm、/care on 或 /care off。")
-                continue
-            history.clear()
-            pending = None
-            print("已处理，当前对话上下文已重置。")
+        try:
+            reset = manage(text, args.db, args.user_id)
+        except (OSError, sqlite3.Error, DataConflict) as exc:
+            print("无法核对本地记忆。" + error_summary(exc), file=sys.stderr)
+            if not interactive:
+                return 1
+            reset = True
+        if reset is not None:
+            if reset:
+                history.clear()
+                pending = None
             continue
         if text == "/retry":
             if pending is None:
@@ -140,8 +168,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex,
                              user_input=text, chat_history=[] if private_turn(text) else history.copy())
+        if context is None:
+            try:
+                context = PlannerContext(configured_model(), args.db, deep_audit=args.deep_audit)
+            except ValueError as error:
+                print(error_summary(error) if isinstance(error, ValidationError) else str(error), file=sys.stderr)
+                return 2
+            graph = build_graph()
         try:
-            reply = run_turn(graph, context, turn, args.show_memory, args.trace)
+            private = private_turn(turn.user_input)
+            reply = run_turn(graph, context, turn, args.show_memory and not private, args.trace and not private)
         except KeyboardInterrupt:
             return 130
         except Exception as error:

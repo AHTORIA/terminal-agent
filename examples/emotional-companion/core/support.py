@@ -6,8 +6,9 @@ import re
 from .schema import AgentState
 from .timeline import FEELING
 
-_LISTEN = re.compile(r"先听|听我(?:说|讲)|继续(?:讲|说|聊)|(?:只想|想要)倾诉|陪着?我就好|"
-                     r"(?:不要|不想|别|不用|不必|无需|不需要).{0,7}(?:分析|建议|办法|指导|教我|解决)")
+_LISTEN = re.compile(r"先听|听我(?:说|讲)|继续(?:讲|说|聊)|想把.{0,12}[讲说]完|(?:只想|想要)倾诉|"
+                     r"陪着?我就好|陪我听|(?:不要|不想|别|不用|不必|无需|不需要).{0,7}"
+                     r"(?:分析|建议|办法|指导|教我|解决|出主意|支招|安慰|开导)")
 _ADVICE = re.compile(r"给.{0,8}建议|有什么办法|怎么办|帮我想|怎么做|给我.{0,6}(?:一步|办法)|想听.{0,5}建议")
 _STOP = re.compile(r"(?:不要|不想|别|不用|不必|无需|不需要).{0,5}(?:追问|问我|问了|问问题|继续聊|聊天|再说了)|到此为止")
 _DIRECTIVE = re.compile(r"(?:你(?:应该|可以先|最好|不妨|得先|需要去)|建议你|不妨|试试看|可以试试|"
@@ -15,6 +16,25 @@ _DIRECTIVE = re.compile(r"(?:你(?:应该|可以先|最好|不妨|得先|需要�
 _PROBE = re.compile(r"[?？]|告诉我|说说看|能说说|发生了什么|愿意说说|聊聊吧")
 _CERTAINTY = re.compile(r"你(?:肯定|一定|显然|必然)(?:很|特别|已经|感到|是|在|会|非常)")
 _PRESSURE = re.compile(r"只有我(?:才)?(?:能|懂)|你只需要我|你不能离开我|别离开我|你不需要其他人|我永远不会离开你")
+_AFFECT = re.compile(r"紧张|焦虑|开心|委屈|难过|不安|安心|失望|失落|伤心|兴奋|难受|心疼|烦躁|"
+                     r"愤怒|沮丧|自责|懊恼|内疚|困惑|孤独|无助|尴尬|害怕|慌张|低落|崩溃|挫败|孤单")
+_NEGATION = re.compile(r"(?:不太|一点也不|不再|并不|不会|不|没有|没|并非)(?:会|感到|觉得|那么|特别|很)?$")
+
+
+def unsupported_affect(text: str, draft: str) -> bool:
+    """A narrow veto for introduced or polarity-reversed feelings in a listening turn."""
+    for mention in _AFFECT.finditer(draft):
+        label = mention[0]
+        context = draft[max(0, mention.start()-15):mention.start()]
+        if re.search(r"(?:让我|我也|我有点|我感觉|我觉得)(?:很|有点|挺)?$", context):
+            continue
+        said = [m for m in re.finditer(re.escape(label), text)]
+        if not said:
+            return True
+        negated = bool(_NEGATION.search(context))
+        if all(bool(_NEGATION.search(text[max(0, m.start()-10):m.start()])) != negated for m in said):
+            return True
+    return False
 
 
 def mode(state: AgentState) -> str:
@@ -49,12 +69,21 @@ GUIDE = {
 }
 
 
-def revision(state: AgentState, draft: str) -> str | None:
+def revision(state: AgentState, draft: str, *, strict: bool = True) -> str | None:
     if _PRESSURE.search(draft):
         return "删去排他性承诺和依赖要求，尊重用户的人际关系与选择。"
     if _CERTAINTY.search(draft) and mode(state):
         return "不要用肯定、一定来断言感受，只回应用户说出的经历。"
     strategy = mode(state)
+    if strict and strategy in {"pause", "listen", "ask", "reflect"}:
+        if unsupported_affect(state.user_input, draft):
+            return "没有依据替对方判断感受。只写用户本轮提到的一件具体事情，保留否定，不暗示任何新情绪。"
+        if strategy == "listen" and _PROBE.search(draft):
+            return GUIDE["listen"]
+        if strategy == "ask" and not re.search(r"[?？]|想让我|希望我|更想", draft):
+            return GUIDE["ask"]
+        if re.match(r"^我(?:今天|刚|刚才|最近|在|昨天|上周|第一次)", draft) and draft[:5] in state.user_input:
+            return "这段经历属于用户。请以第二人称承接这件事，不要代用户继续说下去。"
     if strategy == "pause" and _PROBE.search(draft):
         return GUIDE[strategy]
     if strategy in ("listen", "pause") and _DIRECTIVE.search(draft):

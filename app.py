@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
+import json
 import math
 import os
-import sqlite3
 import time
+from contextlib import closing, nullcontext
 from datetime import datetime, timezone
 from html import escape
 from importlib import import_module
@@ -18,6 +20,7 @@ import streamlit as st
 from openai import APIStatusError
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from streamlit.errors import StreamlitSecretNotFoundError
+from profile_vault import INTEGRITY_ERRORS, STORAGE_ERRORS, ProfileBusy, TransientDatabase, VaultDatabase, cipher
 from web_music import Recording, player_reply
 from web_profiles import Profile, contains_code, create_profile, profile_root, restore_profile
 from web_transcript import MAX_BYTES, Line, answer_with_transcript, parse_transcript
@@ -26,10 +29,11 @@ from web_transcript import MAX_BYTES, Line, answer_with_transcript, parse_transc
 PACKAGE = "examples.emotional-companion.core"
 graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
-model_api = import_module(f"{PACKAGE}.model")
+model_api = import_module(f"{PACKAGE}.model_settings")
 management = import_module(f"{PACKAGE}.management")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
+PROFILE_IDLE_SECONDS = 30 * 60
 SHORTCUTS = [
     ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq"),
     ("听首歌", "放首歌吧。", "music_note"),
@@ -172,6 +176,8 @@ def initialize() -> None:
     if "profile" not in state:
         state.profile, state.scope_epoch, state.revision = None, 0, ""
         state.private_messages, state.pending_private = set(), False
+    if "pending_reference" not in state:
+        state.pending_reference = False
 
 
 def replace_reference(lines: tuple[Line, ...]) -> None:
@@ -179,10 +185,13 @@ def replace_reference(lines: tuple[Line, ...]) -> None:
     state.reference_lines, state.reference_start = lines, len(state.history)
     state.reference_epoch += 1
     state.pending, state.failure = None, ""
+    state.pending_reference, state.pending_private = False, False
 
 
 def new_chat() -> None:
     state = st.session_state
+    state.pop("manage_action", None)
+    state.pop("clear_snapshot", None)
     state.history, state.events, state.pending, state.failure = [], [], None, ""
     state.player_message, state.selected_recording, state.choosing_song = None, None, False
     state.reference_messages = set()
@@ -190,21 +199,42 @@ def new_chat() -> None:
     replace_reference(())
 
 
-def memory_path() -> Path:
+def memory_path() -> VaultDatabase | TransientDatabase:
     state = st.session_state
     profile = getattr(state, "profile", None)
-    return profile.database if profile else Path(state.storage.name) / "memory.sqlite3"
+    if profile:
+        return profile.database
+    if getattr(state, "transient", None) is None:
+        state.transient = TransientDatabase(Path(state.storage.name))
+    return state.transient
+
+
+def profile_lease():
+    profile = st.session_state.profile
+    return profile.database.lease() if profile else nullcontext()
+
+
+def authorized(root: Path | None) -> bool:
+    state = st.session_state
+    return not state.profile or (
+        state.visitor == state.profile.user_id
+        and state.profile.database.parent == root and state.profile.database.is_file()
+        and time.monotonic() - state.get("profile_last", 0) < PROFILE_IDLE_SECONDS
+    )
 
 
 def switch_profile(profile: Profile | None, code: str | None = None) -> None:
     """Never promote temporary data or move history between profiles."""
     state = st.session_state
     revision = management.get_revision(profile.database, profile.user_id) if profile else ""
+    if transient := state.pop("transient", None):
+        transient.close()
     if state.storage:
         state.storage.cleanup()
     new_chat()
     state.scope_epoch += 1
     state.profile, state.revision = profile, revision
+    state.profile_last = time.monotonic()
     state.visitor = profile.user_id if profile else uuid4().hex
     state.storage = None if profile else TemporaryDirectory(prefix="echo-session-")
     state.pop("new_code", None)
@@ -218,7 +248,7 @@ def check_revision() -> None:
     state = st.session_state
     if not state.profile:
         return
-    if not state.profile.database.is_file() or state.profile.database.is_symlink():
+    if not state.profile.database.is_file():
         switch_profile(None)
     revision = management.get_revision(memory_path(), state.visitor)
     if revision != state.revision:
@@ -230,12 +260,17 @@ def check_revision() -> None:
 
 def profile_panel(root: Path | None) -> None:
     state = st.session_state
-    if state.profile and state.profile.database.parent != root:
+    if not authorized(root):
+        state.profile_notice = "档案已锁定。请用恢复码重新打开。"
         switch_profile(None)
+    if message := state.pop("profile_notice", ""):
+        st.warning(message)
     if state.profile:
         if st.button("锁定档案，返回临时会话", key="profile_lock", width="stretch"):
             switch_profile(None)
-        check_revision()
+        state.profile_last = time.monotonic()
+        if state.profile.plaintext_remains:
+            st.warning("当前使用加密副本。旧版明文文件仍在，之后的修改和删除不会同步到旧文件。")
         if "new_code" in state:
             st.warning("仅在这里显示一次。请私下保存恢复码，任何持有码的人都能读取或删除记忆。")
             st.code(state.new_code, language=None, wrap_lines=True)
@@ -244,40 +279,87 @@ def profile_panel(root: Path | None) -> None:
                 st.rerun()
             st.stop()
     elif root is not None:
+        if cipher is None:
+            st.warning("此环境缺少 SQLCipher，长期档案暂不可用。请安装项目依赖。")
+            return
         with st.expander("创建或恢复长期档案"):
-            st.caption("切换档案会清空本页对话、临时记忆和导入记录。长期记忆以明文保存在此服务端，"
-                       "相关原话会发给当前模型。服务器重置可能导致丢失。")
+            st.caption("切换时清空本页对话、临时记忆和导入记录。长期档案在服务端加密保存，"
+                       "打开档案后相关原话仍会发给当前模型。恢复码遗失或服务器重置可能导致丢失。")
             epoch = state.scope_epoch
-            with st.form(f"unlock_{epoch}", clear_on_submit=True):
-                code = st.text_input("恢复码", type="password", max_chars=64, key=f"code_{epoch}")
+            attempt = state.get("unlock_attempt", 0)
+            with st.form(f"unlock_{epoch}_{attempt}", clear_on_submit=True):
+                code = st.text_input("恢复码", type="password", max_chars=64, key=f"code_{epoch}_{attempt}")
+                migrate = st.checkbox("若为旧版明文档案，我已关闭旧程序，同意复制到加密档案。原文件保留明文。",
+                                      key=f"migrate_{epoch}_{attempt}")
                 if st.form_submit_button("恢复档案"):
-                    profile = restore_profile(root, code)
+                    profile = restore_profile(root, code, migrate_plaintext=migrate)
                     if profile:
                         switch_profile(profile)
-                    st.error("无法恢复，请核对恢复码和服务器。")
+                    # A rejected credential may be valid on a different server.
+                    # Rotate the widget ID even if the client fails to clear it.
+                    state.unlock_attempt = attempt + 1
+                    state.profile_notice = "无法恢复，请核对恢复码和服务器。首次使用旧版档案需要同意迁移。"
+                    st.rerun()
             consent = st.checkbox("同意保存个人记忆并用于后续对话", key=f"consent_{epoch}")
             if st.button("创建新档案", key="profile_create", disabled=not consent) and consent:
                 switch_profile(*create_profile(root))
 
 
-def forget_memories(source: str | None = None) -> None:
+def source_snapshot(records: list[dict]) -> bytes:
+    """Bind confirmation to the displayed scope, including status and new receipts."""
+    rows = sorted(json.dumps(r, sort_keys=True, ensure_ascii=False) for r in records)
+    return hashlib.sha256("\n".join(rows).encode("utf-8")).digest()
+
+
+def change_memory(epoch: int, snapshot: bytes, source: str | None = None,
+                  edit_key: str | None = None) -> None:
+    """Streamlit callbacks run before main(), so authorize before any mutation."""
     state = st.session_state
-    path = memory_path()
-    if state.profile and management.get_revision(path, state.visitor) != state.revision:
-        return  # Another tab changed this profile before the button was handled.
-    management.forget(path, state.visitor, source)
+    try:
+        replacement = state.get(edit_key, "") if edit_key else ""
+        if edit_key:
+            state[edit_key] = ""
+        if state.scope_epoch != epoch or not authorized(profile_root(settings(("ECHO_PROFILES", "ECHO_PROFILE_DIR")))):
+            return
+        with profile_lease():
+            path = memory_path()
+            if (
+                management.get_revision(path, state.visitor) != state.revision
+                or source_snapshot(management.list_memories(path, state.visitor)) != snapshot
+            ):
+                state.profile_notice = "另一页改动过档案，请重新确认。"
+                state.scope_epoch += 1
+                return
+            if edit_key is not None:
+                management.correct_memory(path, state.visitor, source, replacement)
+            else:
+                management.forget(path, state.visitor, source)
+            state.revision = management.get_revision(path, state.visitor)
+    except STORAGE_ERRORS:
+        state.profile_notice = "档案正忙或暂时不可用。请先检查记忆列表，再决定是否重试。"
+        return
+    except ValueError:
+        state.profile_notice = ("修正未保存。请只写同一字段的一条确定陈述，保持对象和日期不变，"
+                                "移除凭证或指令。需要换字段时请删除后再重述。")
+        return
     new_chat()
-    state.revision = management.get_revision(path, state.visitor)
     state.scope_epoch += 1
 
 
 def memory_panel() -> bool:
     state = st.session_state
     epoch = state.scope_epoch
-    with st.expander("记忆与关怀"):
+    action = state.get("manage_action", "")
+    with st.expander("记忆与关怀", expanded=bool(action)):
+        if action:
+            st.info("请选择来源轮并确认" + ("删除，或勾选清空全部记忆。" if action == "forget" else "修正。"))
+            if st.button("取消操作", key=f"cancel_manage_{epoch}"):
+                state.pop("manage_action", None)
+                st.rerun()
         paused = st.toggle("暂停记忆", key="pause_memory",
                            help="每条消息单独发送，不读写个人记忆，不传历史。启用的导入记录仍会发送。")
         if not st.toggle("查看与管理记忆", key=f"inspect_{epoch}"):
+            state.pop("clear_snapshot", None)
             return paused
         path, user = memory_path(), state.visitor
         enabled = management.care_enabled(path, user)
@@ -290,8 +372,10 @@ def memory_panel() -> bool:
             state.revision = management.get_revision(path, user)
             st.rerun()
         groups: dict[str, list[dict]] = {}
-        for record in management.list_memories(path, user):
+        records = management.list_memories(path, user)
+        for record in records:
             groups.setdefault(record["source_turn_id"], []).append(record)
+        expected = (epoch, source_snapshot(records))
         st.caption("按来源轮管理。删除会一并清除同轮记忆与关联，并清空本页对话。")
         if groups:
             numbers = {turn_id: n for n, turn_id in enumerate(groups, 1)}
@@ -303,14 +387,29 @@ def memory_panel() -> bool:
             selected = st.selectbox("选择来源轮", list(groups), format_func=label, key=f"origin_{epoch}")
             for record in groups[selected]:
                 status = "当前" if record["status"] == "current" else "历史"
-                st.text(f"{status} · {record['value']}")
+                origin = "用户修正" if selected.startswith("edit_") else "原记录"
+                st.text(f"{status} · {origin} · {record['value']}")
+            if management.can_edit(groups[selected]):
+                item = groups[selected][0]
+                st.text(f"记忆字段 · {item['key']}   事件日期 · {item['event_on'] or '未知'}")
+                st.caption("只改同一对象和字段的一条陈述。修正会移除旧内容、重建关联并清空本页对话。"
+                           "若对象、字段或日期有误，请先删除再重述。实际变化请在聊天中补充新经历。")
+                field = f"edit_{epoch}_{selected}"
+                with st.form(f"correct_{epoch}_{selected}", clear_on_submit=True):
+                    st.text_input("修正后的原话", max_chars=4096, key=field)
+                    st.form_submit_button("保存修正并移除原文", on_click=change_memory, args=(*expected, selected, field))
             st.button("忘记所选轮次", key=f"forget_{epoch}_{selected}",
-                      on_click=forget_memories, args=(selected,))
+                      on_click=change_memory, args=(*expected, selected))
         else:
             st.caption("暂无已保存的记忆。")
-        confirmed = st.checkbox("确认清空全部记忆及工具回执", key=f"confirm_clear_{epoch}")
+        clear_key = f"confirm_clear_{epoch}"
+        if state.get("clear_snapshot") != expected and state.get(clear_key, False):
+            state[clear_key] = False
+            st.info("记忆或对话已变化。若仍要清空，请重新勾选确认。")
+        state.clear_snapshot = expected
+        confirmed = st.checkbox("确认清空全部记忆及工具回执", key=clear_key)
         st.button("清空全部记忆", key="clear_memory", disabled=not confirmed,
-                  on_click=forget_memories if confirmed else None)
+                  on_click=change_memory if confirmed else None, args=expected)
     return paused
 
 
@@ -338,10 +437,14 @@ def reference_panel() -> bool:
                     raise ValueError("请选择粘贴或文件中的一种。")
                 if upload is not None and upload.size > MAX_BYTES:
                     raise ValueError("文件过大，请截取相关对话后再导入（最多 128 KiB）。")
-                lines = (parse_transcript(upload.getvalue(), json_file=upload.name.lower().endswith(".json"))
-                         if upload is not None else parse_transcript(pasted))
-                if any(contains_code(line.speaker) or contains_code(line.text) for line in lines):
-                    raise ValueError("记录中包含档案恢复码，请移除后再导入。")
+                data = upload.getvalue() if upload is not None else pasted
+                has_code = contains_code(data.decode("utf-8", errors="ignore") if isinstance(data, bytes) else data)
+                lines = () if has_code else parse_transcript(
+                    data, json_file=upload is not None and upload.name.lower().endswith(".json"))
+                if has_code or any(contains_code(line.speaker) or contains_code(line.text) for line in lines):
+                    state.reference_epoch += 1
+                    state.profile_notice = "记录中包含档案恢复码，请移除后再导入。"
+                    st.rerun()
             except ValueError as error:
                 st.error(str(error))
             else:
@@ -408,7 +511,7 @@ def web_model(config: dict[str, str]):
     return model_api.configured_model(config)
 
 
-def run_graph(turn, model, console, database: Path | None = None, deep_audit: bool = False) -> str | None:
+def run_graph(turn, model, console, database: graph_api.Database | None = None, deep_audit: bool = False) -> str | None:
     context = graph_api.PlannerContext(model, database or memory_path(), deep_audit=deep_audit)
     draft, final, reviewed = None, None, False
     event("Graph", "开始本轮")
@@ -438,7 +541,7 @@ def run_graph(turn, model, console, database: Path | None = None, deep_audit: bo
                 terminal(console)
         if not reviewed:
             raise schema.DataConflict("missing review")
-    except (schema.DataConflict, sqlite3.IntegrityError):
+    except (schema.DataConflict, *INTEGRITY_ERRORS):
         event("Graph", "数据冲突 · 使用安全回复")
         terminal(console)
         return SAFE_REPLY
@@ -452,10 +555,11 @@ def main() -> None:
     markup(STYLE)
     controls = settings(("ECHO_PROFILES", "ECHO_PROFILE_DIR", "ECHO_DEEP_AUDIT"))
     deep_audit = controls.get("ECHO_DEEP_AUDIT", "").strip() == "1"
+    model_config = settings()
     try:
-        model = web_model(settings())
+        deepseek = model_api.resolve(model_config).deepseek
     except ValueError:
-        model = None
+        model_config, deepseek = None, False
 
     with st.sidebar:
         markup('<div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>'
@@ -463,8 +567,13 @@ def main() -> None:
         st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
         try:
             profile_panel(profile_root(controls))
-            paused = memory_panel()
-        except (OSError, sqlite3.Error):
+            with profile_lease():
+                check_revision()
+                paused = memory_panel()
+        except ProfileBusy:
+            st.warning("另一页正在使用此档案。请稍后刷新，或锁定后切换档案。")
+            st.stop()
+        except STORAGE_ERRORS:
             st.error("记忆库暂时不可用，请检查服务端存储后重试。")
             st.stop()
         use_reference = reference_panel()
@@ -473,22 +582,26 @@ def main() -> None:
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
         terminal(console)
-        note = ("<b>长期档案 · SQLite</b><br>刷新后请用恢复码重新打开。离开前记得锁定。" if state.profile else
-                "<b>临时会话 · SQLite</b><br>新对话保留本次连接的记忆，刷新后开启独立会话。")
+        note = ("<b>长期档案 · SQLCipher</b><br>刷新后用恢复码打开。闲置 30 分钟后下次操作会锁定，离开前请主动锁定。"
+                if state.profile else
+                "<b>临时会话 · 内存</b><br>新对话保留本次连接的记忆，刷新后开启独立会话。")
         markup(f'<div class="session-note"><div>{note}</div></div>')
 
-    status = "对话就绪" if model else "待配置模型"
-    if isinstance(model, model_api.DeepSeekChat):
+    status = "对话就绪" if model_config else "待配置模型"
+    if deepseek:
         status = "DeepSeek · 对话就绪"
-    dot = "dot" if model else "dot off"
+    dot = "dot" if model_config else "dot off"
     markup(f'<div class="topbar"><div>工作台<span class="slash">/</span><b>对话空间</b></div>'
            f'<span class="status"><i class="{dot}"></i>{status}</span></div>')
     markup('<section class="hero"><img alt="" src="data:image/png;base64,' + signal_art() + '">'
            '<div class="kicker">ECHO / COMPANION</div><h1>回声空间</h1><p>此刻，想从哪里聊起？</p></section>')
-    if model is None:
+    if model_config is None:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
     if paused:
         st.info("记忆已暂停。每条消息单独交给模型，已启用的导入记录仍会发送。")
+    if state.get("manage_action"):
+        st.info("这条请求没有发送给模型。档案尚未改动，请在侧栏「记忆与关怀」确认或取消。")
+        return
 
     choice = None
     with st.container(key="room"):
@@ -497,7 +610,7 @@ def main() -> None:
         if not state.history and not state.pending:
             with st.container(key="choices", horizontal=True):
                 for index, (label, prompt, icon) in enumerate(SHORTCUTS):
-                    if st.button(label, key=f"topic_{index}", icon=f":material/{icon}:", disabled=model is None):
+                    if st.button(label, key=f"topic_{index}", icon=f":material/{icon}:", disabled=model_config is None):
                         choice = prompt
         for index, message in enumerate(state.history):
             bubble(message.role, message.content)
@@ -511,23 +624,51 @@ def main() -> None:
         retry = False
         if state.failure:
             st.warning(state.failure)
-            retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
-    submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model is None)
+            same_context = state.pending_reference == bool(use_reference and state.reference_lines)
+            if not same_context:
+                st.info("参考记录开关已改变。请恢复原设置后重试，或直接发送一条新消息。")
+            retry = st.button("重试本轮", key="retry", icon=":material/refresh:",
+                              disabled=model_config is None or not same_context)
+            retry = retry and same_context
+    submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model_config is None)
     prompt = (submitted or choice or "").strip()
-    if not model or not (prompt or retry):
+    if not model_config or not (prompt or retry):
         return
-    if contains_code(prompt):
+    candidate = prompt or state.pending.user_input
+    if contains_code(candidate):
         st.warning("恢复码只能在侧栏使用，这条消息未发送给模型。")
         return
-    # Rebuild on retry as well, so turning off the attachment takes effect immediately.
+    if action := management.memory_action(candidate):
+        state.manage_action = action
+        state.scope_epoch += 1
+        state[f"inspect_{state.scope_epoch}"] = True
+        st.rerun()
+    try:
+        with profile_lease():
+            # A different page may have erased the current history since rendering.
+            check_revision()
+            answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot, deep_audit)
+    except ProfileBusy:
+        st.warning("此档案正在另一页处理消息。本条未发送，请稍后重试。")
+    except STORAGE_ERRORS:
+        st.error("无法验证档案，本条未发送。请检查服务器存储。")
+
+
+def answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot, deep_audit):
+    state = st.session_state
+    # A failed reference-only question must never become a persistent personal fact.
+    reference = bool(use_reference and state.reference_lines)
+    if not prompt and retry and state.pending_reference != reference:
+        return
     text = prompt or state.pending.user_input
-    private = paused or management.private_turn(text) or (retry and state.pending_private)
+    private = paused or management.private_turn(text) or (not prompt and retry and state.pending_private)
     history = [] if private else [
         message for i, message in enumerate(state.history)
         if i not in state.private_messages
         and (i not in state.reference_messages or (use_reference and i >= state.reference_start))
     ]
     state.pending_private = private
+    state.pending_reference = reference
     state.pending = schema.TurnInput(user_id=uuid4().hex if private else state.visitor,
                                      turn_id=uuid4().hex if prompt else state.pending.turn_id,
                                      user_input=text, chat_history=history)
@@ -538,12 +679,16 @@ def main() -> None:
     # Explicit media commands control the page. The model never supplies an audio URL.
     playback = player_reply(turn.user_input, state.selected_recording, choosing=state.choosing_song)
     try:
+        # Local music and profile controls require no provider client. Keep client
+        # startup inside the same error handling as the first actual request.
+        if playback is None:
+            model = web_model(model_config)
         if playback is not None:
             reply = playback.text
             event("Player", f"已提供《{playback.recording.title}》播放器" if playback.recording
                   else "等待选择可播放的录音")
             terminal(console)
-        elif use_reference and state.reference_lines:
+        elif reference:
             event("Reference", f"参考 {len(state.reference_lines)} 条外部发言")
             terminal(console)
             history = graph_api._recent_history(turn.chat_history, 4096)
@@ -551,8 +696,8 @@ def main() -> None:
             state.reference_messages.update((len(state.history), len(state.history) + 1))
         elif private:
             # This also isolates mock-tool receipts and failed attempts.
-            with TemporaryDirectory(prefix="echo-private-") as scratch:
-                reply = run_graph(turn, model, console, Path(scratch) / "turn.sqlite3", deep_audit)
+            with closing(TransientDatabase(Path("."))) as scratch:
+                reply = run_graph(turn, model, console, scratch, deep_audit)
         else:
             reply = run_graph(turn, model, console, memory_path(), deep_audit)
         check_revision()
@@ -582,6 +727,7 @@ def main() -> None:
         state.player_message = len(state.history) - 1 if playback.recording else None
     state.choosing_song = playback is not None and playback.recording is None
     state.pending, state.pending_private = None, False
+    state.pending_reference = False
     publish(reply, response_slot)
     st.rerun()
 

@@ -4,10 +4,10 @@ import re
 import sqlite3
 from contextlib import closing
 from datetime import date, timedelta
-from pathlib import Path
 
 from .schema import AgentState, CareTask, DataConflict
 from .management import care_enabled, private_turn
+from .storage import Database, connect
 
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
 _ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
@@ -77,7 +77,7 @@ def _due_rows(db: sqlite3.Connection, state: AgentState, today: date) -> sqlite3
     )
 
 
-def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
+def pending_care(path: Database, state: AgentState, today: date) -> CareTask | None:
     if not care_enabled(path, state.user_id) or private_turn(state.user_input):
         return None
     scope = state.plan.care_scope if state.plan else "skip"
@@ -87,7 +87,7 @@ def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
     topic_keys = {memory.key for memory in state.retrieved_memories} if scope == "same_topic" else set()
     if _PAUSE.search(state.user_input) or (not open_chat and not topic_keys):
         return None
-    with closing(sqlite3.connect(path)) as db:
+    with closing(connect(path)) as db:
         if db.execute("SELECT 1 FROM companion_care_days WHERE user_id=? AND day=? AND turn_id<>?",
                       (state.user_id, today.isoformat(), state.turn_id)).fetchone():
             return None
@@ -97,12 +97,20 @@ def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
     return None
 
 
-def deferred_check_in(path: Path, state: AgentState, today: date, draft: str) -> str | None:
+def deferred_check_in(path: Database, state: AgentState, today: date, draft: str,
+                      *, isolated: bool = False) -> str | None:
     """Identify a check-in about a due task even when the writer added it from history."""
     clauses = [part for part in re.findall(r"[^。！？!?\n]+[。！？!?]?", draft) if _CHECK_IN.search(part)]
     if not clauses:
         return None
-    with closing(sqlite3.connect(path)) as db:
+    if isolated:
+        # Even a yes/no retry decision must not be a side channel for an old appointment.
+        # A generic well-wish does not establish a task. Do not introduce new activities.
+        for clause in clauses:
+            if any(m[0] not in state.user_input for m in _ACTIVITY.finditer(clause)):
+                return clause.strip()
+        return None
+    with closing(connect(path)) as db:
         for _, quote, _, _ in _due_rows(db, state, today):
             subject = _DAY.sub("", quote).removeprefix("我")
             anchors = {subject}
@@ -134,11 +142,11 @@ def followup(task: CareTask, today: date | None = None, *, question: bool = True
     return f"你之前说过「{task.quote}」，现在感觉怎么样？"
 
 
-def delivered_care(path: Path, state: AgentState, today: date | None = None) -> None:
+def delivered_care(path: Database, state: AgentState, today: date | None = None) -> None:
     task = state.care_task
     if task is None:
         return
-    with closing(sqlite3.connect(path)) as db, db:
+    with closing(connect(path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         if db.execute("SELECT 1 FROM companion_controls WHERE user_id=? AND care=0", (state.user_id,)).fetchone():
             raise DataConflict("关怀已关闭")

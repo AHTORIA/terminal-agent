@@ -1,0 +1,28 @@
+{
+  "name": "R02-audit-v1",
+  "declared_utc": "2026-12-13T01:33Z",
+  "status": "post_hoc_external_diagnostic_only",
+  "timing": "After R02 predictions were saved by the main study, after inspecting its code, before this auditor read any ValidMem predictions or score tables.",
+  "question": "Can abstaining on an expired leader alone, one-hop graph lookup, or gap calibration explain the observed family vs filter effect?",
+  "data_sha256": "abb03ef867355f3fc47459b6ce508af05ae4aa2a6b06846c8feae368255558d0",
+  "seeds": [42, 17, 701],
+  "score": "ce",
+  "policies": {
+    "raw": "Top score.",
+    "filter": "Best globally eligible.",
+    "stop": "Top score if eligible, otherwise abstain.",
+    "family": "Best eligible in top score's undirected component.",
+    "expiry_gate": "If top score has expired, abstain. Otherwise apply global filter.",
+    "expiry_only": "If top score has expired, abstain. Otherwise return it without consulting revisions.",
+    "expiry_or_revision": "If top score has expired and has no incident revision edge, abstain. Otherwise apply global filter.",
+    "one_hop": "Top eligible among winner and its direct predecessors and successors only.",
+    "first_replacement": "Keep eligible winner. Otherwise follow only immediate successors for current or predecessors for historical, retaining the highest eligible score.",
+    "top_two": "Filter only within first two raw scores.",
+    "gap": "Filter globally but abstain for raw minus eligible cross-encoder logits above a fixed 1, 2, 4 or the smallest threshold maximizing exact accuracy on other subcategories. Same-data oracle clearly separated.",
+    "current_only": "Repeat all fixed policies assuming all queries concern current truth.",
+    "no_links": "Repeat all fixed policies removing revision edges.",
+    "no_expiry": "Repeat all fixed policies removing expiration dates."
+  },
+  "checks": "Independent strict scoring of one returned ID or null. Verify counts and representative aggregate scores against saved tables. Count pool-size, eligible-count, graph width and path depth, missing endpoints, ties, ambiguity, expiries, historical intent, and overlapping subcategories. Audit artificial structural cues without using them for method ranking.",
+  "comparison": "Use every case for each seed, primary seed 42, paired wins and losses against family, disagreement even when equally accurate, positive and empty decompositions, deltas by subcategory. Never treat seeds as independent people or try to replace R02 primary. No label, case type, pool size, ID, answer, or decoy provenance as an inference feature."
+}

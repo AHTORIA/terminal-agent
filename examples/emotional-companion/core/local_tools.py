@@ -1,9 +1,7 @@
 """Local mock tools. Only their SQLite receipts represent successful execution."""
 import json
 import re
-import sqlite3
 from contextlib import closing
-from pathlib import Path
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -11,6 +9,7 @@ from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
 from .schema import AgentState, DataConflict, ToolReceipt
+from .storage import Database, connect
 
 
 @tool
@@ -56,7 +55,7 @@ def requested_tools(text: str) -> list[str]:
     return selected
 
 
-def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[str, str]) -> ToolReceipt:
+def execute_mock(db_path: Database, state: AgentState, name: str, arguments: dict[str, str]) -> ToolReceipt:
     if name not in requested_tools(state.user_input):
         raise DataConflict("工具不在本轮请求范围内")
     expected = {"mood"} if name == "play_music" else {"time", "task"}
@@ -68,7 +67,7 @@ def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[st
     if name == "set_reminder" and (not arguments["task"] or not _TIME.search(arguments["time"])
                                    or not all(value in state.user_input for value in arguments.values())):
         raise DataConflict("提醒缺少用户提供的时间或事项")
-    with closing(sqlite3.connect(db_path)) as db, db:
+    with closing(connect(db_path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         if not db.execute("SELECT 1 FROM memory_turns WHERE user_id=? AND turn_id=?",
                           (state.user_id, state.turn_id)).fetchone():
@@ -98,7 +97,7 @@ def music_confirmation(receipt: ToolReceipt) -> str:
 
 
 def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentState,
-               db_path: Path, names: list[str]) -> tuple[BaseMessage, list[ToolReceipt]]:
+               db_path: Database, names: list[str]) -> tuple[BaseMessage, list[ToolReceipt]]:
     # One decision per explicitly requested tool; an Executor rewrite reuses its receipt.
     receipts = list(state.tool_receipts)
     for name in names:

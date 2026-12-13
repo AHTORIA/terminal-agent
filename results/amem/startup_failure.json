@@ -1,0 +1,123 @@
+{
+  "accounting": {
+    "at": "2026-12-13T01:42:57.799+00:00",
+    "block": -1,
+    "cached": 0,
+    "calls": 0,
+    "costs": {
+      "analyze": {
+        "input_tokens": 0,
+        "length_stops": 0,
+        "n": 0,
+        "output_tokens": 0,
+        "request_seconds": 0.0
+      },
+      "evolve": {
+        "input_tokens": 0,
+        "length_stops": 0,
+        "n": 0,
+        "output_tokens": 0,
+        "request_seconds": 0.0
+      },
+      "keywords": {
+        "input_tokens": 0,
+        "length_stops": 0,
+        "n": 0,
+        "output_tokens": 0,
+        "request_seconds": 0.0
+      }
+    },
+    "errors": [],
+    "stats": {},
+    "step": -1
+  },
+  "contract": "74b023dfed238c9a2fc06e869bfa36d768ada66ef4b5225440bb9fda47e5e632",
+  "elapsed_seconds": 9.406,
+  "ended": "2026-12-13T01:42:57.795+00:00",
+  "error": {
+    "stack": [
+      [
+        "run.py",
+        174,
+        "main"
+      ],
+      [
+        "run.py",
+        89,
+        "benchmark"
+      ],
+      [
+        "run.py",
+        64,
+        "launch"
+      ],
+      [
+        "contextlib.py",
+        526,
+        "enter_context"
+      ],
+      [
+        "contextlib.py",
+        137,
+        "__enter__"
+      ],
+      [
+        "local_endpoint.py",
+        47,
+        "serve"
+      ],
+      [
+        "tempfile.py",
+        950,
+        "__exit__"
+      ],
+      [
+        "tempfile.py",
+        954,
+        "cleanup"
+      ],
+      [
+        "tempfile.py",
+        934,
+        "_rmtree"
+      ],
+      [
+        "shutil.py",
+        781,
+        "rmtree"
+      ],
+      [
+        "shutil.py",
+        635,
+        "_rmtree_unsafe"
+      ],
+      [
+        "tempfile.py",
+        909,
+        "onexc"
+      ]
+    ],
+    "type": "PermissionError"
+  },
+  "exit_status": 1,
+  "inputs": [
+    {
+      "probes": 199,
+      "sessions": 19,
+      "turns": 419,
+      "unique_probes": 199
+    },
+    {
+      "probes": 105,
+      "sessions": 19,
+      "turns": 369,
+      "unique_probes": 104
+    }
+  ],
+  "mode": "live",
+  "peak_python_mib": 195.5,
+  "resume": false,
+  "signature": "9867d0a822aa533c85f92a93312e4095c5384409604c24f1d179ed968a75f35d",
+  "started": "2026-12-13T01:42:48.407+00:00",
+  "status": "failed"
+}

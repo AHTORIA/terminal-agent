@@ -6,6 +6,7 @@ import sqlite3
 from datetime import date, timedelta
 
 from .schema import AgentState, DataConflict, MemoryEntity
+from . import purpose
 
 
 SCHEMA = """
@@ -169,6 +170,10 @@ def append(db, state, owner, fact, today) -> bool:
                 raise DataConflict("指定时间段内有多条可能的更正对象")
             target = versions[0] if versions else None
         if target:
+            # Cached observations can repeat a retracted phrase in unrelated, later turns.
+            # Retain opaque turn IDs to prevent old retries from writing those phrases back.
+            from .management import _invalidate, _tables
+            _invalidate(db, state.user_id, _tables(db))
             db.execute("DELETE FROM memory_events WHERE id=?", (target[0],))
             if target == previous:
                 previous = None
@@ -190,7 +195,8 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     """Temporal filtering precedes ranking. Historical rows require a solicited recall."""
     text, uid = state.user_input, state.user_id
     # Punctuation alone says nothing about whether the user wants autobiographical recall.
-    query = bool(state.plan and state.plan.personal_fact_query) or bool(QUESTION.search(text) and
+    probe = ablate != "facets" and purpose.personal_probe(text)
+    query = bool(state.plan and state.plan.personal_fact_query) or probe or bool(QUESTION.search(text) and
         (titles or re.search(r"记得|我.{0,10}(?:上次|说过|提到|最喜欢|当时|最早|第一次|现在住|那时)", text)))
     history = query and ablate != "history"
     window = time_window(text, today) if history else ""
@@ -223,6 +229,9 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
         row = db.execute(columns + " AND kind='support' AND status='current' ORDER BY id DESC LIMIT 1", params).fetchone()
         if row:
             style.append(_entity(row))
+    if purpose.isolated(text, ablate):
+        # Prefer an action summary over exposing unrelated remembered details.
+        return _unique(style)
     if not query and not temporal:
         # Preserve exact-key and title ranking for non-recall conversations.
         for old in initial:
@@ -272,6 +281,8 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
     if not branches:
         return style
     sql = columns + "".join(" AND " + s for s in filters) + " AND (" + " OR ".join(branches) + ")"
+    affect = scope and ablate != "facets" and purpose.seeks_affect(text)
+    topic = _topic(text) if affect else set()
     candidates = []
     for row in db.execute(sql, bindings):
         key, value, source, recorded, event, kind, status, owner, serial = row
@@ -283,17 +294,26 @@ def enrich(db, state: AgentState, terms, titles, initial, today: date, ablate: s
         topical = len(set(anchors) & tokens(value))
         direct = key in search_terms
         lexical = sum(t in value.lower() for t in search_terms)
+        witnessed = False
+        if affect:
+            # The question asks for a stated feeling, not another event sharing the subject.
+            if kind in {"support", "task"}:
+                continue
+            overlap = topic & tokens(value)
+            witnessed = kind == "emotion" and bool(overlap) and bool(FEELING.search(value))
+            if (kind != "emotion" and not FEELING.search(value)) and not trend:
+                continue
         if not (named or direct or lexical or topical):
             continue
         # A weak subject-only match cannot substitute for an explicitly sought attribute.
-        if scope and search_terms and not (direct or lexical or named):
+        if scope and search_terms and not (direct or lexical or named or witnessed):
             # Word overlap can find a topic but cannot establish who, when or
             # where. If the extractor explicitly sought a field, require an
             # attribute match before returning a merely thematic neighbour.
             attribute = any(re.fullmatch(r"[a-z][a-z0-9_]*", t) for t in search_terms)
             if attribute or topical < 2:
                 continue
-        candidates.append((row, (int(named), int(direct), lexical, topical), (event, recorded, serial)))
+        candidates.append((row, (int(named), int(direct) + 2 * int(witnessed), lexical, topical), (event, recorded, serial)))
     if not candidates:
         return style
     candidates.sort(key=lambda c: (c[0][0], c[0][1]))

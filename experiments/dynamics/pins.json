@@ -1,0 +1,67 @@
+{
+  "benchpres": {
+    "repo": "sangyon/BenchPreS",
+    "revision": "301031ab04f13bb45559389fddccff79e85ea27a",
+    "license": "cc-by-nc-4.0",
+    "files": {
+      "data/test-00000-of-00001.parquet": [
+        607632,
+        "ed6229ab15974f96b3bf8e1fdfcc7e19dc067f889d18babb6abe9fec0a55c300"
+      ]
+    }
+  },
+  "event": {
+    "repo": "Znreza/event-to-preference-inference",
+    "revision": "5dd68a67485f7973c0bc32c92c1e376aa2255d1d",
+    "license": "apache-2.0",
+    "files": {
+      "items/items.json": [
+        22554062,
+        "be7144283ecbddd2e183e5ea2851ec7482c4429ce4a9c03850d943c4306202a8"
+      ],
+      "items/items_ballot.json": [
+        24097992,
+        "e647a512135d3a42eb0c3b5ef1477dcf15c66e1a46cf5afba035f07a5dc84f32"
+      ],
+      "items/items_single_token.json": [
+        21182492,
+        "2aaf28625cac7c31eb5f879da0111be7a5cbbef608253b87685a6c4538364651"
+      ]
+    }
+  },
+  "horizon": {
+    "repo": "stellalisy/HorizonBench",
+    "revision": "50941f00f90c03a5a60219d76393869b757b835a",
+    "license": "cc-by-4.0",
+    "files": {
+      "benchmark/test-00000-of-00006.parquet": [
+        375406101,
+        "644c54d3bae551be4a4dc1e9ff1d9d15cd345187704188ecfa8974dea5ff12a2"
+      ],
+      "benchmark/test-00001-of-00006.parquet": [
+        325890406,
+        "dec20b351f452557341e44eb4a930c68c4d281e452ed9ed307b7980c87848639"
+      ],
+      "benchmark/test-00002-of-00006.parquet": [
+        231533473,
+        "f5c79c3b0a91102085226ccbd33d154a0c47ec8c5cccc3a7e327e58cc265d314"
+      ],
+      "benchmark/test-00003-of-00006.parquet": [
+        221745352,
+        "aa454abf71cb5eee0071cec4a66b45b23847303bbd8e4a7443e24ddd35fb0b91"
+      ],
+      "benchmark/test-00004-of-00006.parquet": [
+        223939127,
+        "44cc2e4a02c7be37cfcdbeb97e8e73d7ca516bb7d2b5d3f741200660522d7c98"
+      ],
+      "benchmark/test-00005-of-00006.parquet": [
+        223441658,
+        "d5c4b6a418ebcaa904956aba5adc2e200e953211ade258501c3a041309d1154e"
+      ],
+      "sample/test-00000-of-00001.parquet": [
+        3361711,
+        "ce2b2b28300b7488344dbaff49b956a9385608019dfd0b2ffca2e987995ae607"
+      ]
+    }
+  }
+}

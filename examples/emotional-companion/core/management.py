@@ -1,11 +1,74 @@
-"""User-scoped controls. The database is local plaintext; a caller authenticates the user."""
+"""User-scoped controls on a caller-authenticated database."""
 from __future__ import annotations
 
 import re
 import sqlite3
+import unicodedata
 from contextlib import closing
-from pathlib import Path
+from datetime import date
 from uuid import uuid4
+
+from .storage import Database, connect
+
+
+def _normalized(text: str) -> str:
+    return re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", unicodedata.normalize("NFKC", text))
+
+
+def contains_code(text: str) -> bool:
+    """Block even line-wrapped credentials before a model request or an edit."""
+    return bool(re.search(r"echo[12]_[A-Za-z0-9_-]{43}", re.sub(r"\s+", "", _normalized(text)), re.I))
+
+
+def memory_action(text: str) -> str:
+    """Route direct management requests to confirmation, never mutate by NLP."""
+    text = re.sub(r"“[^”]*”|「[^」]*」|(?<!\w)'[^']*'|\"[^\"]*\"", "内容", _normalized(text).strip())
+    for index, fragment in enumerate([text, *re.split(r"[。!?\n;,]", text)[1:]]):
+        fragment = fragment.strip()
+        if index and not re.match(r"(?:请|麻烦|帮我|别再保留|不要再保留|请你|please\b)", fragment, re.I):
+            continue
+        if action := _direct_request(fragment):
+            return action
+    return ""
+
+
+def _direct_request(request: str) -> str:
+    english = re.sub(r"^(?:(?:please|kindly|now)\s*,?\s+)?"
+                     r"(?:(?:(?:would|could|can|will)\s+you|I\s+(?:want|need)\s+you\s+to)\s+)?"
+                     r"(?:please\s+)?", "", request, flags=re.I)
+    if re.match(r"forget\s+(?:me|my|the|all|about|everything|this|that|what|内容)\b|"
+                r"(?:delete|erase|clear|remove|wipe)\s+(?:everything|all|my\s+(?:name|address|number|"
+                r"profile|data|memor(?:y|ies)|information|details|history|chat|personal|phone|preferred|saved|"
+                r"favorite)|that|what\s+I|(?:the|your)\s+(?:saved\s+)?(?:memor(?:y|ies)|record|data))\b",
+                english, re.I):
+        return "forget"
+    if re.match(r"(?:edit|correct|modify|update|change)\s+"
+                r"(?:(?:the|my|your)\s+)?(?:stored\s+|saved\s+)?(?:memor(?:y|ies)|profile|personal\s+data|"
+                r"records?|what\s+you\s+remember)\b", english, re.I):
+        return "edit"
+    request = re.sub(r"\s+", "", request)
+    imperative = re.match(r"^(?:请|麻烦|拜托|希望你|帮我|你能|你可以|能否|能不能|我想请你|我希望你|我想让你)", request)
+    request = re.sub(r"^(?:(?:请你?|麻烦你?|拜托你?|希望你|帮我|你能不能|你能|能否|能不能|可以|"
+                     r"能|我想请你|我希望你|我想让你|你可以|现在|马上|直接|彻底|永久)[，,：:]?)+", "", request)
+    if re.match(r"^(?:请勿|请别|别|不|不要|别再|千万别|记得|不能|我不想)(?:再)?忘", request):
+        return ""
+    subject = (r"记忆|档案|资料|记录|聊天历史|对话历史|存的|保存的|记住的|个人信息|关于我的|"
+               r"我的?(?:住址|地址|名字|生日|手机号|学校)|我.{0,10}(?:说过|刚才|之前|告诉你|提过|提到)")
+    action = r"删[除掉去]?|清[空除掉理]|抹[去掉除]|移除|撤回"
+    if (re.match(r"^(?:从(?:你的?)?(?:记忆|档案|记录)(?:中|里)?)?(?:忘记|忘掉|忘了)"
+                 r"(?:我的?|你|刚才|上次|关于|之前|从前|那|这|所有|全部|一切|内容|有关|曾|过去)", request)
+            or (imperative and re.match(r"^忘(?:掉|记).+", request))
+            or re.match(r"^(?:把|将).{1,100}(?:忘掉|忘记|忘了)", request)
+            or (re.match(rf"^(?:我想|我要|从.{{1,10}}[中里])?(?:{action})", request)
+                and (re.search(subject, request) or request.startswith(("删除我的", "删掉我的"))))
+            or (re.match(rf"^(?:把|将).{{1,100}}(?:{action})", request) and re.search(subject, request))
+            or (re.match(r"^(?:别|不要)(?:再)?(?:保留|留存)", request) and re.search(subject, request))):
+        return "forget"
+    editable = r"记忆|档案|保存的资料|记录|记住的|记得的"
+    if (re.match(rf"^(?:我想|我要|把|将)?(?:修改|编辑|修正|改正|更改|更新).{{0,24}}(?:{editable})", request)
+            or re.match(rf"^(?:把|将).{{0,24}}(?:{editable}).{{0,24}}(?:改|编辑|修正|更新)", request)):
+        return "edit"
+    return ""
 
 
 def private_turn(text: str) -> bool:
@@ -13,7 +76,8 @@ def private_turn(text: str) -> bool:
                           r"[^。！？!?\n]{0,36}?"
                           r"(?:记(?!得吗)|保存|存储|记录|留存|写入)|不留痕|隐私模式|仅这次说|"
                           r"(?:密码|验证码|密钥)(?:是|为|[：:]|\s)|"
-                          r"\b(?:do not|don't|never) (?:save|remember|store)\b", text, re.I))
+                          r"\b(?:do\s+not|don['’]t|never)\s+(?:save|remember|store|record|log|retain)\b",
+                          _normalized(text), re.I))
 
 
 def ensure_controls(db: sqlite3.Connection) -> None:
@@ -21,9 +85,9 @@ def ensure_controls(db: sqlite3.Connection) -> None:
         user_id TEXT PRIMARY KEY, revision TEXT NOT NULL DEFAULT '', care INTEGER NOT NULL DEFAULT 1)""")
 
 
-def _control(path: Path, user_id: str) -> tuple[str, bool]:
+def _control(path: Database, user_id: str) -> tuple[str, bool]:
     if path.is_file():
-        with closing(sqlite3.connect(path)) as db:
+        with closing(connect(path)) as db:
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='companion_controls'").fetchone():
                 row = db.execute("SELECT revision,care FROM companion_controls WHERE user_id=?", (user_id,)).fetchone()
                 if row:
@@ -31,17 +95,17 @@ def _control(path: Path, user_id: str) -> tuple[str, bool]:
     return "", True
 
 
-def care_enabled(path: Path, user_id: str) -> bool:
+def care_enabled(path: Database, user_id: str) -> bool:
     return _control(path, user_id)[1]
 
 
-def get_revision(path: Path, user_id: str) -> str:
+def get_revision(path: Database, user_id: str) -> str:
     return _control(path, user_id)[0]
 
 
-def set_care_enabled(path: Path, user_id: str, enabled: bool) -> None:
+def set_care_enabled(path: Database, user_id: str, enabled: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(path)) as db, db:
+    with closing(connect(path)) as db, db:
         ensure_controls(db)
         db.execute("""INSERT INTO companion_controls(user_id,revision,care) VALUES (?,?,?)
             ON CONFLICT(user_id) DO UPDATE SET revision=excluded.revision, care=excluded.care""",
@@ -52,17 +116,18 @@ def _tables(db: sqlite3.Connection) -> set[str]:
     return {r[0] for r in db.execute("SELECT name FROM sqlite_master")}
 
 
-def list_memories(path: Path, user_id: str) -> list[dict]:
+def list_memories(path: Database, user_id: str) -> list[dict]:
     if not path.is_file():
         return []
-    with closing(sqlite3.connect(path)) as db:
-        db.row_factory = sqlite3.Row
+    with closing(connect(path)) as db:
         db.execute("BEGIN")
         names = _tables(db)
         result = []
         if "memory_events" in names:
-            result.extend(dict(r) for r in db.execute("""SELECT key,value,source_turn_id,recorded_on,status
-                FROM memory_events WHERE user_id=? ORDER BY id DESC""", (user_id,)))
+            fields = ("key", "value", "source_turn_id", "recorded_on", "status", "event_on", "kind")
+            result.extend(dict(zip(fields, row)) for row in db.execute(
+                """SELECT key,value,source_turn_id,recorded_on,status,event_on,kind
+                   FROM memory_events WHERE user_id=? ORDER BY id DESC""", (user_id,)))
         seen = {(r["key"], r["source_turn_id"], r["value"]) for r in result}
         for table in ("memory_facts", "memory_title_facts"):
             if table in names:
@@ -81,11 +146,24 @@ def list_memories(path: Path, user_id: str) -> list[dict]:
         return result
 
 
-def forget(path: Path, user_id: str, source_turn_id: str | None = None) -> int:
+def _invalidate(db: sqlite3.Connection, user_id: str, names: set[str]) -> None:
+    # A later receipt may contain an earlier quote. Invalidate the user's turn
+    # caches and reject stale retries by ID without retaining their contents.
+    if "memory_turns" in names:
+        db.execute("""CREATE TABLE IF NOT EXISTS retired_turns (
+            user_id TEXT,turn_id TEXT,PRIMARY KEY(user_id,turn_id))""")
+        db.execute("""INSERT OR IGNORE INTO retired_turns
+                   SELECT user_id,turn_id FROM memory_turns WHERE user_id=?""", (user_id,))
+        db.execute("DELETE FROM memory_turns WHERE user_id=?", (user_id,))
+    db.execute("""INSERT INTO companion_controls(user_id,revision) VALUES (?,?)
+               ON CONFLICT(user_id) DO UPDATE SET revision=excluded.revision""", (user_id, uuid4().hex))
+
+
+def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> int:
     """Remove a whole source turn and derived data. Never promote a superseded value."""
     if not path.is_file():
         return 0
-    with closing(sqlite3.connect(path, timeout=10)) as db, db:
+    with closing(connect(path, timeout=10)) as db, db:
         db.execute("PRAGMA secure_delete=ON")
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("BEGIN IMMEDIATE")
@@ -97,8 +175,11 @@ def forget(path: Path, user_id: str, source_turn_id: str | None = None) -> int:
             where += " AND source_turn_id=?"
             args += (source_turn_id,)
         if "companion_care_days" in names:
-            db.execute(f"""DELETE FROM companion_care_days WHERE user_id=? AND
-                key IN (SELECT key FROM memory_facts WHERE {where})""", (user_id, *args))
+            if source_turn_id is None:
+                db.execute("DELETE FROM companion_care_days WHERE user_id=?", args)
+            else:
+                db.execute(f"""DELETE FROM companion_care_days WHERE user_id=? AND
+                    key IN (SELECT key FROM memory_facts WHERE {where})""", (user_id, *args))
         if "companion_tasks" in names:
             if source_turn_id is None:
                 db.execute("DELETE FROM companion_tasks WHERE user_id=?", args)
@@ -113,14 +194,102 @@ def forget(path: Path, user_id: str, source_turn_id: str | None = None) -> int:
                 count = db.execute(f"DELETE FROM {table} WHERE {clause}", args).rowcount
                 if table in ("memory_events", "companion_tools") or "memory_events" not in names:
                     changed += count
-        # A later receipt may contain an earlier quote. Invalidate user-wide turn caches
-        # and reject stale retries by ID without retaining their content or input hashes.
-        if "memory_turns" in names:
-            db.execute("""CREATE TABLE IF NOT EXISTS retired_turns (
-                user_id TEXT,turn_id TEXT,PRIMARY KEY(user_id,turn_id))""")
-            db.execute("""INSERT OR IGNORE INTO retired_turns
-                       SELECT user_id,turn_id FROM memory_turns WHERE user_id=?""", (user_id,))
-            db.execute("DELETE FROM memory_turns WHERE user_id=?", (user_id,))
-        db.execute("""INSERT INTO companion_controls(user_id,revision) VALUES (?,?)
-                   ON CONFLICT(user_id) DO UPDATE SET revision=excluded.revision""", (user_id, uuid4().hex))
+        _invalidate(db, user_id, names)
         return changed
+
+
+def can_edit(group: list[dict]) -> bool:
+    """A multi-fact turn or a tool receipt cannot safely be rewritten in isolation."""
+    return len(group) == 1 and group[0].get("kind") in {"fact", "emotion", "support"}
+
+
+def _same_scope(key: str, kind: str, previous: str, replacement: str) -> bool:
+    """Reject detectable changes in field or speaker. Ambiguous edits need a fresh turn."""
+    from . import timeline
+
+    text = _normalized(replacement).strip()
+    if (timeline.classify(key, replacement) != kind
+            or re.search(r"[。;!?\n\r]", text.rstrip("。!"))
+            or re.search(r"(?:我(?:的)?(?:朋友|同事|同学|室友|家人|老师)|他|她)"
+                         r"(?:最近|之前|现在|其实|很|也|更|最)?(?:喜欢|讨厌|住|叫|在|感到|有点|说|的名字)", text)):
+        return False
+    if key == "preferred_name":
+        return not re.search(r"请|不要|别再|叫我|我叫|称呼|昵称|名字|[,:。!?]", text)
+    if key == "reply_length":
+        return bool(re.search(r"字|句|段|长|短|简洁|精简|详细|篇幅|words?|sentences?|short|brief", text, re.I))
+    if kind == "support":
+        return bool(timeline.SUPPORT.search(text)
+                    and (not timeline.MOMENT.search(text) or timeline.DURABLE.search(text)))
+    if re.search(r"喜欢|偏爱|爱好|兴趣", previous) and re.search(
+        r"(?:我的?)?(?:住址|地址|名字|姓名|生日|手机号|邮箱|工作单位|身份证)(?:是|为|改成|:)|我住在|我叫", text
+    ):
+        return False
+    # A free-form extracted key can itself contain part of the old value.
+    # Keeping such a key would leak the removed token in later known_keys.
+    old_words = set(re.findall(r"[a-z0-9]{4,}", previous.casefold()))
+    return not any(token not in text.casefold() for token in old_words.intersection(key.split("_")))
+
+
+def _preserves_date(replacement: str, event_on: str, today: date) -> bool:
+    from . import timeline
+
+    # time_window returns the first match. Reject additional or unresolvable
+    # dates rather than silently retaining a different date from the editor.
+    dates = timeline.DATE.findall(replacement)
+    relative = re.findall(r"昨天|昨日|前天|今天|今日|昨晚|上个?月|这个?月|本月|"
+                          r"[一二三四五六七八九十\d]{1,3}(?:天|周|星期)前", replacement)
+    if len(dates) + len(relative) > 1 or re.search(
+        r"下个?月|明天|后天|(?:上|下|这|本)(?:周|星期)|(?:周|星期)[一二三四五六日天]|个月[前后]", replacement
+    ):
+        return False
+    if not dates and re.search(r"前年|去年|今年|明年|\d{4}年", replacement):
+        return False
+    window = timeline.time_window(replacement, today)
+    return not window or (window != "invalid" and event_on.startswith(window))
+
+
+def correct_memory(path: Database, user_id: str, source: str, replacement: str,
+                   *, today: date | None = None) -> str:
+    """Replace one user-confirmed quote with new provenance, preserving event time and status."""
+    from . import timeline
+    from .local_tools import requested_tools
+    from .memory import _save_fact, _title_owner
+    from .schema import MemoryEntity
+
+    today = today or date.today()
+    replacement = replacement.strip()
+    if (not path.is_file() or not replacement or len(replacement) > 4096
+            or private_turn(replacement) or timeline.NONFACT.search(replacement)
+            or timeline.QUESTION.search(replacement) or requested_tools(replacement)
+            or memory_action(replacement) or contains_code(replacement)):
+        raise ValueError("请填写确定的陈述，移除凭证、指令、假设和问题。")
+    with closing(connect(path, timeout=10)) as db, db:
+        db.execute("PRAGMA secure_delete=ON")
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("BEGIN IMMEDIATE")
+        names = _tables(db)
+        if "memory_events" not in names:
+            raise ValueError("没有可修正的来源。")
+        rows = db.execute("""SELECT id,key,owner,value,event_on,kind,status FROM memory_events
+                           WHERE user_id=? AND source_turn_id=?""", (user_id, source)).fetchall()
+        if (len(rows) != 1 or rows[0][5] not in {"fact", "emotion", "support"}
+                or ("companion_tools" in names and db.execute(
+                    "SELECT 1 FROM companion_tools WHERE user_id=? AND turn_id=?", (user_id, source)).fetchone())):
+            raise ValueError("来源已变化或不适合单条修正。")
+        row_id, key, owner, previous, event_on, kind, status = rows[0]
+        if (replacement == previous or _title_owner(key, replacement) != owner
+                or not _preserves_date(replacement, event_on, today)
+                or not _same_scope(key, kind, previous, replacement)):
+            raise ValueError("请更改内容并保留原对象与事件日期。")
+        edit_id = "edit_" + uuid4().hex
+        edited = MemoryEntity(key=key, value=replacement, source_turn_id=edit_id,
+                              event_on=event_on, recorded_on=today.isoformat(),
+                              historical=status != "current", kind=kind)
+        # Reuse the same index builder and deletion cascade as ordinary writes.
+        db.execute("DELETE FROM memory_events WHERE user_id=? AND id=?", (user_id, row_id))
+        timeline.insert_event(db, user_id, owner, edited, status)
+        if status == "current":
+            _save_fact(db, user_id, edited)
+        ensure_controls(db)
+        _invalidate(db, user_id, names)
+        return edit_id

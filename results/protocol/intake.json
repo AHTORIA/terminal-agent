@@ -1,0 +1,67 @@
+{
+  "longmemeval_s_cleaned.json": {
+    "counts": {
+      "questions": 500,
+      "abstention": 30,
+      "sessions": 23867,
+      "user_turns": 122416,
+      "all_turns": 246750,
+      "retained": 419,
+      "no_user_target_nonabs": 51
+    },
+    "types": {
+      "single-session-user": 70,
+      "multi-session": 133,
+      "single-session-preference": 30,
+      "temporal-reasoning": 133,
+      "knowledge-update": 78,
+      "single-session-assistant": 56
+    },
+    "origins": {
+      "sharegpt_id": 6179,
+      "other": 16740,
+      "evidence": 948
+    },
+    "unique_user_sessions": 18363,
+    "unique_user_turns": 93931,
+    "max_words": 11661,
+    "mean_words": 222.34378011480285
+  },
+  "longmemeval_oracle.json": {
+    "counts": {
+      "questions": 500,
+      "abstention": 30,
+      "sessions": 948,
+      "user_turns": 5479,
+      "all_turns": 10960,
+      "retained": 419,
+      "no_user_target_nonabs": 51
+    },
+    "types": {
+      "temporal-reasoning": 133,
+      "multi-session": 133,
+      "knowledge-update": 78,
+      "single-session-preference": 30,
+      "single-session-assistant": 56,
+      "single-session-user": 70
+    },
+    "origins": {
+      "evidence": 948
+    },
+    "unique_user_sessions": 861,
+    "unique_user_turns": 4879,
+    "max_words": 1275,
+    "mean_words": 262.873417721519
+  },
+  "locomo10.json": {
+    "counts": {
+      "turns": 5882,
+      "sessions": 272,
+      "qa": 1986,
+      "empty_supports": 4,
+      "bad_refs": 9,
+      "affected": 9,
+      "no_ref_answer": 444
+    }
+  }
+}

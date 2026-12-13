@@ -1,0 +1,18 @@
+{
+  "upstream": "https://github.com/zhoushuo119-creator/MemFSM",
+  "commit": "4bf195721890f1a3d4e31a5631838963586cdb08",
+  "git_blob_sha1": {
+    "repro_v1_1_main_table/inputs/validmem_eval_v1_1_per_case.json": "d22d026b92a84ec0dae1c62c20acda5f1dc08307",
+    "data/validmem/validmem.json": "6d21e1e42d6b348e06c48206f3bcf22f7a01d8b8",
+    "results/validmem/validmem_eval_v1_1_per_case.json": "ba2f310c5b70290d6be568f34675ccc73797054f",
+    "results/graphiti/graphiti_validmem_partC.json": "c6788afba9971b44265a20a1ff704eddc0bae54d",
+    "results/spot_check/spot_check_validmem_claude_full_v1_1.json": "8f5b686ec22b1cf79b1ca151d573637113fbc231",
+    "results/spot_check/spot_check_validmem_deepseek_full_v1_1.json": "2bc128d671447d73941d22bf7ef74b9ad8fe2124",
+    "results/spot_check/spot_check_validmem_gemini_full_v1_1.json": "67709d838ad361dfe413367fcf0529a9fc553209",
+    "results/spot_check/spot_check_validmem_glm5_full_v1_1.json": "2052fc1ecbf3586de8c143ba28b05ca88730ed43",
+    "results/spot_check/spot_check_validmem_gpt4o_full_v1_1.json": "8b08de1ff849591725b6e3600b8c00e84a46e2ee",
+    "results/spot_check/spot_check_validmem_gpt5_full_v1_1.json": "b449ace5e9050222e4d22032ce15a122dc5ab624",
+    "results/spot_check/spot_check_validmem_qwen25_full_v1_1.json": "d1dcdf3ae82837b3e86f7cca498f02d93ab6d95a",
+    "results/spot_check/spot_check_validmem_qwen3_full_v1_1.json": "56e21ee0dac393f4d4a1bc88093e4fa60097408c"
+  }
+}

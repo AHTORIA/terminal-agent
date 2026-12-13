@@ -1,0 +1,151 @@
+{
+  "check": {
+    "contract": "74b023dfed238c9a2fc06e869bfa36d768ada66ef4b5225440bb9fda47e5e632",
+    "elapsed_seconds": 6.531,
+    "ended": "2026-12-13T01:31:49.964+00:00",
+    "exit_status": 0,
+    "inputs": [
+      {
+        "probes": 199,
+        "sessions": 19,
+        "turns": 419,
+        "unique_probes": 199
+      },
+      {
+        "probes": 105,
+        "sessions": 19,
+        "turns": 369,
+        "unique_probes": 104
+      }
+    ],
+    "mode": "check",
+    "peak_python_mib": 123.41,
+    "resume": false,
+    "signature": "9867d0a822aa533c85f92a93312e4095c5384409604c24f1d179ed968a75f35d",
+    "started": "2026-12-13T01:31:43.436+00:00",
+    "status": "checked"
+  },
+  "config": {
+    "contract": "74b023dfed238c9a2fc06e869bfa36d768ada66ef4b5225440bb9fda47e5e632",
+    "packages": {
+      "httpx": "0.29.0",
+      "numpy": "2.5.5",
+      "onnxruntime": "1.32.0",
+      "psutil": "7.2.2",
+      "scikit-learn": "1.10.0",
+      "tokenizers": "0.23.3"
+    },
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "sources": {
+      "amem/bench.py": "8976d4bb83af82c4c41276949098bb44887ed5b9e77fc96df362cb60e159db2f",
+      "amem/common.py": "8271c35bf91c62903723e0341909d91b4266e73b612b5b351aaca792d56dcd89",
+      "amem/official_adapter.py": "894831b88808aaba6eb057ef0692f4fc314fb5192abee23515378e1119faff0e",
+      "amem/requests_local.py": "e803577a0176403e01b1bad9703999cfcfc738f0cfc3d3f0bc759e567c64c262",
+      "amem/run.py": "f150a29f849d11ba6813c6cbdae7f56eca2e1b0f41980b6ee3768fd17eefbae5",
+      "amem/score.py": "e2bb6167e078b59f63ba5f3143b3728ea6a4ccf95dc64ffa77de42584a5a4a66",
+      "amem/selfcheck.py": "6caf0835ca442678fbc4d1bbc9ab2a6acae2987ad7bf8189fcc2e2e76398564e",
+      "encoders.json": "bea09a8051ea20bc07fb5ae52ec9ea33120c142ab14d4c1a32ca042127cd19a8",
+      "encoders.py": "c15de4b7e4424a4a98464851cc79e22c75769f9ae9e96d3792b5833a37dd54b6",
+      "fetch_encoders.py": "3f3d2891214c923f874c9fa5d03180044bda5c39c9acc96a8bcd2cc6214cb866",
+      "fetch_public.py": "09d6ae42a84ab636dd7a05a62a727ef9895d64947328a05d1f6ef1441f4a187e",
+      "local_endpoint.py": "5b2aa59169e4f118533853f6c0b99eece9f6844994c0a6c7123186fd3d174dd7",
+      "protocol_metrics.py": "c02a45d399a50a97cdac9db67a20691b7a0638b7106286ddea0c6c0fb07cf398",
+      "public_data.py": "0ef73ae0a2d089155645ee4f76de4504fe183f63ccc8174e10da96a90e105420",
+      "ranking.py": "8aa333a5a2a8a880d8e734b1eaf8f6ad94e5f93da8052b09173049b46bf7459c"
+    }
+  },
+  "scope": "Only input verification and CPU controls with mocked generation. No genuine inference claims.",
+  "synthetic_stress": {
+    "cache_hits_on_resume": 207,
+    "created": "2026-12-13T01:34:46.843+00:00",
+    "exact_replay": true,
+    "fake_queries": 304,
+    "fake_turns": 788,
+    "interrupted": 207,
+    "new_mock_calls": 1673,
+    "no_live_model": true,
+    "peak_mib": 302.26,
+    "replayed": 1880,
+    "seconds": 121.64,
+    "signature": "9867d0a822aa533c85f92a93312e4095c5384409604c24f1d179ed968a75f35d",
+    "synthetic": true,
+    "test_sha256": "f2ea2ad8bc44ecdf9a84fd0f2763ffffaef341b0f6ba7e0a38ee79633abd70ac"
+  },
+  "synthetic_unit": {
+    "contract": "74b023dfed238c9a2fc06e869bfa36d768ada66ef4b5225440bb9fda47e5e632",
+    "ended": "2026-12-13T01:27:58.161+00:00",
+    "library": {
+      "auto_analyze_calls": 0,
+      "evolution_calls": 7,
+      "explicit_analyze_calls": 1,
+      "k2_returned": [
+        "n7",
+        "n6"
+      ],
+      "manually_valid_link": "n0",
+      "modified_id": "n0",
+      "offered_ids": [
+        "n6",
+        "n5",
+        "n4",
+        "n3",
+        "n2"
+      ],
+      "synthetic": true,
+      "unresolved_neighbor_position": true
+    },
+    "paper": {
+      "embedding_counters": {
+        "lookups": {
+          "memory": 1007,
+          "question": 24
+        },
+        "onnx_calls": {
+          "memory": 807,
+          "question": 6
+        },
+        "truncated": {
+          "memory": 0,
+          "question": 0
+        }
+      },
+      "embedding_shape": [
+        384
+      ],
+      "expected_abort": [
+        "changed input",
+        "missing cache",
+        "HTTP 503",
+        "budget elapsed"
+      ],
+      "mock_http_calls": 204,
+      "mock_ranking_digest": "34c7049ff57a5bae52ec774d316e672170f166b2c19f7314bdd0749e97ed73b2",
+      "note_checks": {
+        "consolidations": 1,
+        "distinct_edges": 100,
+        "edges": 100,
+        "evolutions": 101,
+        "failures": {
+          "invalid_link": 1
+        },
+        "linked_anchors": 100,
+        "neighbor_changes": 58,
+        "new_note_tag_changes": 101,
+        "notes": 101,
+        "notes_with_changed_neighbors": 58,
+        "stale_at_read": 5
+      },
+      "replayed": 204,
+      "small_scorer_check": true,
+      "synthetic": true,
+      "upstream_parse_failures": {
+        "analyze": 1,
+        "evolve": 1
+      }
+    },
+    "python_peak_mib": 193.32,
+    "server_started": false,
+    "started": "2026-12-13T01:27:41.423+00:00",
+    "synthetic": true
+  }
+}

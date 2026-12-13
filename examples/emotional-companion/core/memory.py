@@ -5,7 +5,6 @@ import json
 import re
 import sqlite3
 from contextlib import closing
-from pathlib import Path
 from datetime import date
 from typing import Any
 
@@ -14,8 +13,9 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .care import retire_task, upcoming_tasks
-from . import timeline
-from .management import ensure_controls, private_turn
+from . import purpose, timeline
+from .management import contains_code, ensure_controls, memory_action, private_turn
+from .storage import Database, connect
 from .grounding import question_clause
 from .local_tools import requested_tools
 from .schema import AgentState, DataConflict, MemoryEntity, MemoryUpdate, Text
@@ -119,7 +119,7 @@ def _extract(
 ) -> tuple[list[MemoryEntity], list[str], list[str]]:
     if state.plan is None:
         raise ValueError("memory_node 需要 planner 提供本轮 plan")
-    known_keys = [row[0] for row in db.execute(
+    known_keys = [] if purpose.isolated(state.user_input, ablate) else [row[0] for row in db.execute(
         """SELECT key FROM memory_events WHERE user_id=? AND status='current' AND kind<>'task'
            GROUP BY key ORDER BY max(id) DESC LIMIT 80""", (state.user_id,),
     )]
@@ -236,10 +236,12 @@ def _extract(
         )
     # Feedback that explicitly generalizes to future conversations can outlive
     # a blank proposal. Do not infer a standing preference from a single vent.
+    # A quoted question inside a recurring preference is not itself a question to be stored.
+    check_form = re.sub(r"(?:问问我|问我)(?:想|希望|要|需要)?(?:什么|怎么|是否)", "询问", state.user_input)
     if (not any(timeline.classify(m.key, m.value) == "support" for m in by_key.values())
             and len(state.user_input) <= 120 and timeline.SUPPORT.search(state.user_input)
             and re.search(r"以后|今后|每次|通常|平时|平常|下次也", state.user_input)
-            and not (timeline.NONFACT.search(state.user_input) or timeline.QUESTION.search(state.user_input)
+            and not (timeline.NONFACT.search(state.user_input) or timeline.QUESTION.search(check_form)
                      or requested_tools(state.user_input) or re.search(r"他|她|室友|同学|朋友|[“「]", state.user_input))):
         key = "support_preference"
         by_key[key, ""] = MemoryEntity(key=key, value=state.user_input, source_turn_id=state.turn_id)
@@ -302,9 +304,9 @@ def _save_fact(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None
                    (user_id, fact.key, fact.value, fact.source_turn_id))
 
 
-def verify_snapshot(path: Path, state: AgentState, facts: list[MemoryEntity]) -> None:
+def verify_snapshot(path: Database, state: AgentState, facts: list[MemoryEntity]) -> None:
     """Revalidate provenance before review; concurrent corrections invalidate the draft."""
-    with closing(sqlite3.connect(path)) as db:
+    with closing(connect(path)) as db:
         db.execute("BEGIN")
         seen: dict[tuple[str, str], str] = {}
         for fact in facts:
@@ -333,7 +335,7 @@ def verify_snapshot(path: Path, state: AgentState, facts: list[MemoryEntity]) ->
                 raise DataConflict("工具回执与持久化记录不一致")
 
 
-def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Path,
+def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Database,
                         today: date | None = None, *, ablate: str = "") -> MemoryUpdate:
     """模型在事务外运行。并发请求在写事务内再次检查同一轮的回执。"""
     if not state.user_input.strip():
@@ -342,11 +344,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         raise ValueError("重试回执需跨连接保留，请为 memory_db 指定 SQLite 文件路径")
     user_id, turn_id = state.user_id, state.turn_id
     today = today or date.today()
-    if private_turn(state.user_input):
+    if contains_code(state.user_input) or memory_action(state.user_input) or private_turn(state.user_input):
         return {"extracted_memories": [], "retrieved_memories": []}
     input_hash = hashlib.sha256(state.user_input.encode("utf-8")).digest()
     database_path.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(database_path, timeout=10, isolation_level=None)) as db:
+    with closing(connect(database_path, timeout=10, isolation_level=None)) as db:
         db.execute("PRAGMA foreign_keys=ON")
         db.executescript("""
             CREATE TABLE IF NOT EXISTS memory_facts (
@@ -402,6 +404,8 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             for task in tasks:
                 db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
                            (user_id, task.key, task.due_on))
+            if any(timeline.CORRECTION.search(f.value) for f in extracted) or timeline.CORRECTION.search(state.user_input):
+                db.execute("PRAGMA secure_delete=ON")
             for fact in extracted:
                 if timeline.append(db, state, _title_owner(fact.key, fact.value), fact, today):
                     _save_fact(db, user_id, fact)

@@ -1,0 +1,59 @@
+{
+  "mini": {
+    "repo": "cross-encoder/nli-MiniLM2-L6-H768",
+    "revision": "b95119ce93d3e065de6214e38cd4a97b0f2f2c6d",
+    "license": "apache-2.0",
+    "files": {
+      "config.json": [
+        875,
+        "8b0e41caff7567c0f53e6983f35591c3dec59507c9173ab125c5823394fb57f3"
+      ],
+      "onnx/model_quint8_avx2.onnx": [
+        82823063,
+        "44391a5241a62e0083c1a8899a71e69a092b95aea5ba89e14062925468eceac7"
+      ],
+      "tokenizer.json": [
+        1356048,
+        "82139106e603ee4e1d5bc99d056ccbed5a92bc24848b1b5a7137c26e00d0dbf6"
+      ]
+    }
+  },
+  "deberta": {
+    "repo": "cross-encoder/nli-deberta-v3-small",
+    "revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "license": "apache-2.0",
+    "files": {
+      "config.json": [
+        1052,
+        "885d0dceae8fa5c136da9209121ec9eb11160488e840de3bc1f29353674e5712"
+      ],
+      "onnx/model_quint8_avx2.onnx": [
+        172503005,
+        "03c2221313dc0c3eac9cec1f746d1319d33f2c2901fcce1c0f08f4daac9b6dae"
+      ],
+      "tokenizer.json": [
+        8656624,
+        "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+      ]
+    }
+  },
+  "multi": {
+    "repo": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+    "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+    "license": "mit",
+    "files": {
+      "config.json": [
+        1066,
+        "4e4430c95100d613df80fa01276f231931e1b535557cf62fbb3cc50323e50cca"
+      ],
+      "onnx/model_quantized.onnx": [
+        338679133,
+        "27c39e884c14b03cf46cfc5485971b6db70ff330220d93dfe729c63fde43af0e"
+      ],
+      "tokenizer.json": [
+        16331396,
+        "3aca3ce69a0a35aeb144a52c4f1d41c4246b8785f8f398315cc8fb6b24057810"
+      ]
+    }
+  }
+}

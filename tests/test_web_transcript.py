@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 import unittest
 from contextlib import closing
@@ -49,8 +50,15 @@ class TranscriptTests(unittest.TestCase):
 
     def test_web_reference_session_and_personal_memory_isolation(self):
         model = self.model([{"line":1,"quote":"我周五面试。"}])
-        with patch.object(app.model_api, "configured_model", return_value=model):
+        # Explicit fictitious local endpoint. The actual client factory is replaced.
+        app.web_model.clear()
+        self.addCleanup(app.web_model.clear)
+        with (patch.dict(os.environ, OPENAI_MODEL="offline-reference-test", OPENAI_API_KEY="",
+                         OPENAI_BASE_URL="http://127.0.0.1:1/v1"),
+              patch.object(app.st, "secrets", {}),
+              patch.object(app.model_api, "configured_model", return_value=model) as factory):
             view = AppTest.from_file(str(Path(app.__file__)), default_timeout=20).run()
+            factory.assert_not_called()
             self.assertFalse(view.exception)
             db_file = Path(view.session_state["storage"].name) / "memory.sqlite3"
             with closing(sqlite3.connect(db_file)) as db:
@@ -59,6 +67,7 @@ class TranscriptTests(unittest.TestCase):
             next(b for b in view.button if b.label=="导入到当前对话").click().run()
             view.chat_input[0].set_value("谁要面试？").run()
             self.assertFalse(view.exception)
+            factory.assert_called_once()
             self.assertIn("〔1〕小林：「我周五面试。」", view.session_state["history"][-1].content)
             with closing(sqlite3.connect(db_file)) as db:
                 self.assertEqual(db.execute("SELECT * FROM memory_facts").fetchall(), [])

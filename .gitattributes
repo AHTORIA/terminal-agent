@@ -1,0 +1,9 @@
+experiments/** text=auto eol=lf
+benchmarks/** text=auto eol=lf
+research/** text=auto eol=lf
+paper/** text=auto eol=lf
+results/** text=auto eol=lf
+*.jsonl text eol=lf
+*.png binary
+*.gz binary
+*.npz binary

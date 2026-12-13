@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from .schema import AgentState, MemoryEntity
 from .timeline import TREND
+from .purpose import personal_probe
 
 NO_RECORD = "抱歉，我目前没有相关记录"
 SAFE_REPLY = "我现在无法可靠地确认这件事，我们稍后再核对一下。"
@@ -15,8 +16,10 @@ _RECALL = re.compile(r"(?:上次|那次|之前|当时|昨天|原先|记得|我�
 _QUERY = re.compile(r"哪[家个位天里儿间]|几点|谁|什么时候|叫什么|多少|何时|何处")
 
 
-def recall_question(state: AgentState) -> bool:
-    return bool((state.plan and state.plan.personal_fact_query) or _RECALL.search(state.user_input)
+def recall_question(state: AgentState, *, ablate: str = "") -> bool:
+    return bool((state.plan and state.plan.personal_fact_query)
+                or (ablate != "facets" and personal_probe(state.user_input))
+                or _RECALL.search(state.user_input)
                 or re.search(r"我.{0,10}(?:最喜欢|第一次|当时|最初|最早|现在住|提过|说过).{0,22}(?:什么|哪|谁|多少|怎样|如何|变化)", state.user_input))
 
 

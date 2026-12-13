@@ -1,0 +1,110 @@
+{
+  "id": "AMEM-LOC-2-v1",
+  "scope": "Retrieval-only, local backend transfer. No generated final answers and no reproduction claim for published QA scores.",
+  "policy": "Original JSON-schema benchmark memory_system, first two complete official LoCoMo conversations in file order. No selection by results, no filtering by predicted quality.",
+  "upstream": {
+    "paper": {
+      "url": "https://github.com/WujiangXu/A-mem",
+      "ref": "f9a173dec325d84fcc97e7828775c7b241c33466",
+      "files": {
+        "memory_layer.py": "dd8f871da00a57a2218de63ba9792336dd5bf040ec4502beaea22739bd865d3c",
+        "load_dataset.py": "576c4118d0a1cde68ee948e3102f3583eb13788b380ffa8b2d1c5241a88b32f0",
+        "test_advanced.py": "e6c7bc249f5f57aba4c62fe3b96dfa95fb77e1540008726f937fc1c136aedcee",
+        "LICENSE": "025a4a7762131be135bc34c8916d82996844f4dce35c53a464149a672dab5001"
+      }
+    },
+    "official": {
+      "url": "https://github.com/agiresearch/A-mem",
+      "ref": "ceffb860f0712bbae97b184d440df62bc910ca8d",
+      "files": {
+        "agentic_memory/memory_system.py": "fa58c3ed405e37d298a3d11e5cd69459bc9709004461c0e01fc0c497c77c949b",
+        "agentic_memory/retrievers.py": "a4cd9645b9df0774f7f67bdfff3cf4d1a41911b4bac3843208db2019b57e311d",
+        "LICENSE": "c8a51c83455b8afc3a11b085ce57c7b9b34c6725d6b2329ce3dd9a273f0add6d"
+      }
+    }
+  },
+  "dataset": {
+    "url": "https://github.com/snap-research/locomo/blob/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376/data/locomo10.json",
+    "license": "CC BY-NC 4.0",
+    "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+    "git_blob": "d95b872480b413d935821fdc3c84f8a8f5f29e73",
+    "blocks": [
+      {
+        "id": "conv-26",
+        "n": 0,
+        "sessions": 19,
+        "turns": 419,
+        "questions": 199,
+        "eligible": 150,
+        "adversarial": 47,
+        "empty_nonadversarial": 2,
+        "malformed_eligible": 1
+      },
+      {
+        "id": "conv-30",
+        "n": 1,
+        "sessions": 19,
+        "turns": 369,
+        "questions": 105,
+        "eligible": 81,
+        "adversarial": 24,
+        "empty_nonadversarial": 0,
+        "malformed_eligible": 0
+      }
+    ]
+  },
+  "backend": {
+    "model": "Qwen2.5-1.5B-Instruct Q4_K_M (local GGUF)",
+    "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "server_sha256": "7398415776427543d9c123a8473f20890f310d72cf6cc7500cf54266c6558ff6",
+    "seed": 1729,
+    "temperature": 0,
+    "max_tokens": 1000,
+    "ctx": 12288,
+    "slots": 1,
+    "threads": 2,
+    "encoder": "bge-small-en-v1.5",
+    "encoder_revision": "ea104dacec62c0de699686887e3f920caeb4f3e3",
+    "encoder_sha256": "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4",
+    "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "encoder_batch": 1,
+    "max_tokens_encoder": 512,
+    "query_prefix_only_for_external_questions": true
+  },
+  "evaluation": {
+    "ingestion": "Original parse_conversation + test_advanced speaker formatting, both speakers, no remote media or summaries.",
+    "refresh_index": false,
+    "evo_threshold": 100,
+    "write_neighbors": 5,
+    "anchor_k": 10,
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "eligibility": "Non-adversarial categories 1-4 with nonempty evidence, including malformed IDs counted as impossible hits. Retain all 304 predictions.",
+    "methods": [
+      "amem",
+      "anchors",
+      "analysis",
+      "dense",
+      "bm25",
+      "rrf"
+    ],
+    "questions": [
+      "raw",
+      "keywords"
+    ],
+    "primary": "Mean all10 over eligible queries, amem.keywords minus dense.keywords using identical question transformation and first ten unique source IDs.",
+    "secondary": [
+      "Paired all10 differences and wins/losses per conversation versus raw dense, BM25 and RRF.",
+      "Same raw-query comparison across all methods.",
+      "Top anchors vs official interleaved links. Analysis-only embeddings from identical first-pass extractions vs evolved anchors.",
+      "Recall, reciprocal rank, any hit, nDCG, all references at 1/5/10. Full untruncated official links vs same-count dense on keywords.",
+      "Malformed-excluded sensitivity. Per-kind and per-conversation results. No significance claim with two independent dialogue groups."
+    ],
+    "bm25": "ranking.bm25, k1=1.2 b=0.75; RRF combines dense and BM25, offset=60.",
+    "budget": "Exactly 788 analyze, 788 evolve, 304 official keyword calls. No call retry by client. Pause at 7200 seconds per launch with digest-locked resume. Do not score incomplete outputs.",
+    "failure": "No cloud fallback or schema repair. HTTP, model process or invariant error stops run and is logged. Count official parsing fallbacks and length stops. Incomplete or failed runs are not evidence of superiority."
+  }
+}

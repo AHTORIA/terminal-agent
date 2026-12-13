@@ -1,0 +1,24 @@
+{
+  "timing": "Additional structural controls after seeing aggregate panel skew. All are descriptive. Do not treat as prospectively selected.",
+  "reason": "For seed 42, fewer than ten pools had more than one non-singleton revision component, so a family policy may coincide with a policy that cannot distinguish different histories.",
+  "panel_sha256": "04ec5f79145693a445fbb8e6a736d89e3671c39225665945855799fd86917c6d",
+  "summary_sha256": "4d296820c994fb54cfbc62d877c5299e1f3d85496befae7d9eb02cc07da35782",
+  "declared_plan_sha256": "696e13ffd22e845123f22596b12a1f82491618abec072dd79e972b567238fcb5",
+  "safe_diagnostics": {
+    "linked_bucket": "Treat every incident node as part of one topic regardless of true component. Otherwise keep only the leader if allowed.",
+    "linked_only": "Choose highest scoring eligible incident node or abstain.",
+    "link_first": "If a link exists, use linked_only. Otherwise stop.",
+    "prefer_link": "Choose highest scoring eligible incident node or stop.",
+    "prefer_link_if_live": "An expired unlinked winner causes abstention. Otherwise prefer_link.",
+    "prefer_top2": "Prefer eligible incident nodes if either of the top two raw candidates has a revision edge. Otherwise stop.",
+    "prefer_top3": "Same using top three raw candidates.",
+    "link_or_gate": "Choose eligible incident winner, otherwise expiry_gate.",
+    "metadata_only": "Use only an eligible incident node, with recency then hashed pool position as tie breaker. Never use CE score.",
+    "temporal_intent_miss": "Count ground truth outside the policy-eligible set, with and without accepting an old version."
+  },
+  "unsafe_diagnostics": {
+    "unsafe_link_or_raw": "If there is no eligible linked candidate, use the unfiltered top-1. Intentionally permits invalid evidence.",
+    "unsafe_link_or_incident": "If top-1 is expired and unlinked abstain, else return eligible linked or the unfiltered top-1. Intentionally permits invalid evidence."
+  },
+  "followup": "Measure paired differences by subcategory. Test constructed two-component and old-version controls. Structural controls are diagnostic only, not production policies. Never select a new headline method."
+}

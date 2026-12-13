@@ -1,0 +1,29 @@
+{
+  "additive_logits": {
+    "cases": 832,
+    "max_formula_error_under_1e-12": true,
+    "positive_sigmoid_bonus": 240,
+    "zero_sigmoid_second_difference": 32
+  },
+  "example_logits_p_u_v_w": [
+    -1,
+    -2,
+    -2,
+    -3
+  ],
+  "example_sigmoid_bonuses": {
+    "0.5": 0.0857031253,
+    "1.0": 0.0779614505,
+    "2.0": 0.0220833499,
+    "4.0": 0.0035634623
+  },
+  "inputs": "finite grids only; no observed probabilities or subject data",
+  "score_grid_tenths": {
+    "cases": 14641,
+    "different_from_positive_second_difference": 6160,
+    "positive_bonus": 3740,
+    "positive_bonus_despite_both_substitutes_at_least_as_good": 1210,
+    "positive_bonus_despite_both_substitutes_strictly_better": 825,
+    "positive_second_difference": 6875
+  }
+}

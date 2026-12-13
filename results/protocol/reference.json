@@ -1,0 +1,23 @@
+{
+  "locomo": {
+    "questions": 1986,
+    "with_evidence": 1982,
+    "f1_check_pairs": 9930,
+    "recall_check_pairs": 9930,
+    "purpose": "Synthetic scorer test cases only. No model QA scores."
+  },
+  "session": {
+    "total": 500,
+    "official_scope": 419,
+    "exact_top50_matches": 500,
+    "metric_matches": 5028,
+    "reference_all5": 0.7422434367541766
+  },
+  "turn": {
+    "total": 500,
+    "official_scope": 419,
+    "exact_top50_matches": 500,
+    "metric_matches": 5028,
+    "reference_all5": 0.4892601431980907
+  }
+}

@@ -10,16 +10,18 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
+from openai import LengthFinishReasonError
 from pydantic import BaseModel, Field
 
 from .care import deferred_check_in, delivered_care, followup, pending_care
 from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_question, recall_records,
                         records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
-from .management import private_turn
-from . import support
+from .management import contains_code, memory_action, private_turn
+from . import purpose, support
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
+from .storage import Database
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
 from .schema import (
     MAX_DRAFTS, PASS_SCORE, AgentState, ChatMessage, CriticFeedback, CriticUpdate, ExecutorUpdate, MemoryUpdate,
@@ -32,7 +34,7 @@ class PlannerContext:
     """各节点共用的模型和记忆库路径。数据库路径应在不同轮次间保持一致。"""
 
     model: BaseChatModel
-    memory_db: Path = Path("companion_memory.sqlite3")
+    memory_db: Database = Path("companion_memory.sqlite3")
     history_budget_bytes: int = 4096  # 仅限历史的 JSON 字节，给本轮资料、模型模板和输出留出空间。
     today: date | None = None
     deep_audit: bool = False
@@ -81,6 +83,12 @@ steps：按回复时的实际顺序列出行动，每项说明要回应哪个具
 """
 
 
+def _visible_history(state: AgentState, ctx: PlannerContext, *, writing=False):
+    if private_turn(state.user_input) or purpose.redact_history(state.user_input, ctx.ablate, writing=writing):
+        return []
+    return _recent_history(state.chat_history, ctx.history_budget_bytes)
+
+
 def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> PlannerUpdate:
     """结合本轮输入和有序历史生成回复计划，只写入 plan。"""
     if not state.user_input.strip():
@@ -88,8 +96,10 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
     if runtime.context is None:
         raise ValueError("请在图的运行上下文中传入 PlannerContext(model=...)")
 
+    if contains_code(state.user_input) or memory_action(state.user_input):
+        raise ValueError("请用本地记忆管理功能核对，不能将此消息作为普通对话处理。")
     conversation = {
-        "chat_history": _recent_history(state.chat_history, runtime.context.history_budget_bytes),
+        "chat_history": _visible_history(state, runtime.context),
         **_model_input(state.user_input),
     }
     messages = [
@@ -100,6 +110,8 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
     plan = ResponsePlan.model_validate(structured_model.invoke(messages))
     if not all(item.strip() for item in (plan.intent, plan.tone, *plan.steps)):
         raise ValueError("规划结果中的意图、基调和每个步骤都需要有文字")
+    if purpose.isolated(state.user_input, runtime.context.ablate):
+        plan = plan.model_copy(update={"personal_fact_query": False, "care_scope": "skip"})
     return {"plan": plan}
 
 
@@ -107,7 +119,10 @@ def memory_node(state: AgentState, runtime: Runtime[PlannerContext]) -> MemoryUp
     """提取本轮事实并检索当前用户的历史记忆，重复调用返回首次提交的结果。"""
     if runtime.context is None:
         raise ValueError("请在图的运行上下文中传入 PlannerContext(model=...)")
-    return process_memory_turn(state, runtime.context.model, Path(runtime.context.memory_db), runtime.context.today,
+    database = runtime.context.memory_db
+    if isinstance(database, str):
+        database = Path(database)
+    return process_memory_turn(state, runtime.context.model, database, runtime.context.today,
                                ablate=runtime.context.ablate)
 
 
@@ -116,7 +131,9 @@ def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict
         raise ValueError("主动关怀需要运行上下文")
     if private_turn(state.user_input):
         return {"care_task": None, "stored_turn": False}
-    if (recall_question(state) or venue_question(state.user_input) or requested_tools(state.user_input)
+    if (purpose.isolated(state.user_input, runtime.context.ablate)
+            or recall_question(state, ablate=runtime.context.ablate)
+            or venue_question(state.user_input) or requested_tools(state.user_input)
             or support.mode(state) in {"listen", "pause", "action"}):
         return {"care_task": None, "stored_turn": True}
     task = pending_care(runtime.context.memory_db, state, runtime.context.today or date.today())
@@ -177,7 +194,7 @@ def _model_input(user_input: str) -> dict[str, str]:
     return fields
 
 
-def _reply_context(state: AgentState, history: list[dict[str, str]]) -> dict[str, object]:
+def _reply_context(state: AgentState, history: list[dict[str, str]], *, reduced=False) -> dict[str, object]:
     """让撰写和审查使用同一份用户输入、对话历史、计划和记忆。"""
     memory_fields = {"__all__": {"key", "value", "recorded_on", "event_on", "historical", "kind"}}
     payload = state.model_dump(include={
@@ -186,11 +203,26 @@ def _reply_context(state: AgentState, history: list[dict[str, str]]) -> dict[str
     })
     payload["chat_history"] = history
     payload.update(_model_input(state.user_input))
+    if reduced:
+        # A style may be useful even when its autobiographical explanation must stay private.
+        payload["retrieved_memories"] = []
+        if cap := purpose.style_capsule(state.retrieved_memories):
+            payload["reply_length_limit"] = cap
+        if strategy := support.mode(state):
+            payload["support_action"] = support.GUIDE[strategy]
     if state.tool_receipts:
         payload["tool_receipts"] = [r.model_dump() for r in state.tool_receipts]
     if state.care_task:
         payload["care_task"] = state.care_task.model_dump()
     return payload
+
+
+_CURRENT_PROMPT = """直接给用户写一段短而自然的中文回复。此刻只回应 user_input。
+先留意用户想怎么聊。用第二人称回应一个具体细节，不能把对方的经历说成自己的经历。
+没有听到的感受、动机和后果留给对方自己说。即使是用问句，也不要替对方猜测。
+不照抄原话，不解释支持方式，不评价用户性格，不炫耀记忆，不作排他性承诺。
+support_action 只决定回应方式，reply_length_limit 是适用的长度上限。
+全部内容都要有依据。只输出正文，不写标题、字段名或说明。"""
 
 
 def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> ExecutorUpdate:
@@ -202,13 +234,20 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.draft_count >= MAX_DRAFTS:
         raise ValueError("已达到本轮稿次上限")
 
-    history = _recent_history(state.chat_history, runtime.context.history_budget_bytes)
-    payload = _reply_context(state, history)
+    history = _visible_history(state, runtime.context, writing=True)
+    reduced = purpose.redact_history(state.user_input, runtime.context.ablate, writing=True)
+    payload = _reply_context(state, history, reduced=reduced)
     prompt = _EXECUTOR_PROMPT
     prompt += ("\n用对方的视角说‘你’，不要把用户的经历当自己的经历。记忆的日期是当时的陈述，"
                "不要把过去的心情认定为现在的状态。只有明确相关才自然带出一个细节，"
                "不要刻意强调自己记得或宣称独占关系。")
     if strategy := support.mode(state):
+        if (runtime.context.ablate != "support_prompt" and reduced
+                and not state.care_task and not requested_tools(state.user_input)
+                and not any(k in payload for k in ("required_reply", "reported_reply"))):
+            prompt = _CURRENT_PROMPT
+            # Do not pass an unsupported psychological interpretation from the internal plan to the writer.
+            payload.pop("plan", None)
         prompt += "\n" + support.GUIDE[strategy]
     title = venue_question(state.user_input) if "required_reply" not in payload else None
     if state.care_task:
@@ -231,7 +270,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         raise ValueError("初稿状态与已有草稿或审查意见不一致")
 
     names = requested_tools(state.user_input) if "required_reply" not in payload and not private_turn(state.user_input) else []
-    if (title or recall_question(state)) and not names and "required_reply" not in payload:
+    if (not reduced and (title or recall_question(state, ablate=runtime.context.ablate))
+            and not names and "required_reply" not in payload):
         items = recall_records(state)
         if title:
             # A different title, a style preference or assistant history cannot answer this query.
@@ -309,30 +349,39 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     if state.draft_count < 1 or draft is None or not draft.strip():
         raise ValueError("审查需要执行节点生成的当前草稿和稿次")
 
-    history = _recent_history(state.chat_history, runtime.context.history_budget_bytes)
-    payload = _reply_context(state, history)
+    history = _visible_history(state, runtime.context)
+    reduced = purpose.isolated(state.user_input, runtime.context.ablate)
+    payload = _reply_context(state, history, reduced=reduced)
     payload["draft_response"] = state.draft_response
     title = venue_question(state.user_input) if "required_reply" not in payload else None
     evidence_rows = records(state)
     if state.stored_turn:
         verify_snapshot(runtime.context.memory_db, state, evidence_rows)
+    if reduced:
+        # Verify the real records, but pass only the current sources to the model and claim checker.
+        evidence_rows = [r for r in evidence_rows if r.source_turn_id == state.turn_id]
     for receipt in state.tool_receipts:
         statement = receipt_message(receipt)
         value = receipt.result if statement == receipt.result else f"{receipt.result}\n{statement}"
         evidence_rows.append(MemoryEntity(key=receipt.name, value=value, source_turn_id=state.turn_id))
     payload["evidence"] = [r.model_dump() for r in evidence_rows]
-    personal = bool(title or recall_question(state)) and "required_reply" not in payload and not requested_tools(state.user_input)
+    personal = (not reduced and bool(title or recall_question(state, ablate=runtime.context.ablate))
+                and "required_reply" not in payload and not requested_tools(state.user_input))
     if (state.stored_turn and len(state.tool_receipts) == 1 and state.tool_receipts[0].name == "set_reminder"
             and draft == state.tool_receipts[0].result and not state.care_task):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对 SQLite 模拟提醒回执。"),
                 "final_response": draft}
+    prompt = _CRITIC_PROMPT
+    if reduced:
+        prompt += ("\n按 support_action 审查本次回应，不能要求用户倾诉时必须给出建议。"
+                   "若有 reply_length_limit，把它视为以往用户明确的长度偏好。"
+                   "comments 只写一条简短理由，不写推理过程，不重复字段。")
     dated = personal and state.stored_turn and draft == timeline_answer(state, recall_records(state))
     if dated:
         prompt += "\n回复逐行引用带有记录日期的原话，日期取自 recorded_on，已由程序核对。请检查意图和长度。"
     if personal and draft == NO_RECORD and not recall_records(state):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对无记录答复。"), "final_response": draft}
     schema = DraftAssessment
-    prompt = _CRITIC_PROMPT
     # verify_snapshot above matched this receipt to the current user and turn.
     # Only the exact, entity-free acknowledgement has mechanically proven facts.
     verified_music = (state.stored_turn and len(state.tool_receipts) == 1
@@ -352,10 +401,19 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
             "缺少依据时，坦诚说明并请求确认符合事实要求。字数、语气等仍正常审查。"
         )
     reviewer = runtime.context.model.with_structured_output(schema)
-    result = reviewer.invoke([
-        SystemMessage(content=prompt),
-        HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
-    ])
+    try:
+        result = reviewer.invoke([
+            SystemMessage(content=prompt),
+            HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
+        ])
+    except LengthFinishReasonError:
+        # Incomplete structured reviews can never approve a draft. Count them against
+        # the same per-turn rewrite cap, without repeating a tool side effect.
+        if state.tool_receipts or runtime.context.ablate == "review_retry":
+            raise
+        return {"critic_feedback": CriticFeedback(score=0, Fact_Accuracy=0,
+                comments="审查输出超限，未能核实本稿。请缩短答复，保留一个有依据的要点。"),
+                "final_response": None}
     assessment = schema.model_validate(result)
     comments = assessment.comments.strip()
     if not comments:
@@ -401,10 +459,11 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         instruction = f"无依据时只回复「{NO_RECORD}」。" if personal else "删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
     if not exact and runtime.context.ablate != "boundaries":
-        if issue := support.revision(state, draft):
+        if issue := support.revision(state, draft, strict=runtime.context.ablate != "support_check"):
             score, comments = min(score, PASS_SCORE - 1), issue
     if required is None and state.stored_turn and not state.care_task:
-        aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft)
+        aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft,
+                                  isolated=reduced)
         if aside:
             instruction = f"本轮跳过主动关怀。删除「{aside}」中对旧待办的回应，保留对当前请求的答复。"
             comments = instruction if score >= PASS_SCORE else f"{comments} {instruction}"

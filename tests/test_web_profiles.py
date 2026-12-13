@@ -1,7 +1,10 @@
 """Exercise Echo Studio across fresh Streamlit sessions, replacing only the model."""
+import hashlib
 import json
 import os
+import secrets
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -48,18 +51,37 @@ class OfflineDialog:
         return SimpleNamespace(invoke=answer)
 
 
+class ModelConfigurationTests(unittest.TestCase):
+    def test_configuration_without_network_keeps_local_hosts_alias_and_remote_auth(self):
+        resolve = app.model_api.resolve
+        for endpoint in ("http://localhost:1", "http://127.0.0.1:1/v1", "http://[::1]:1/v1"):
+            config = resolve({"OPENAI_MODEL": " test-only ", "OPENAI_API_BASE": endpoint})
+            self.assertEqual((config.name, config.base_url, config.api_key), ("test-only", endpoint, "local-no-auth"))
+        for bad in ({}, {"OPENAI_MODEL": "dummy"}, {"OPENAI_MODEL": "dummy", "OPENAI_BASE_URL": "https://localhost.example.invalid"}):
+            with self.assertRaises(ValueError):
+                resolve(bad)
+        config = resolve({"OPENAI_MODEL": "test-only", "OPENAI_API_KEY": "synthetic-placeholder",
+                          "OPENAI_BASE_URL": "https://api.deepseek.com/v1", "OPENAI_API_BASE": "http://localhost:1"})
+        self.assertTrue(config.deepseek)
+        self.assertNotIn("synthetic-placeholder", repr(config))
+
+
 class ProfileTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name) / "echo-profiles"
         env = patch.dict(os.environ, ECHO_PROFILES="1", ECHO_PROFILE_DIR=directory.name, ECHO_DEEP_AUDIT="0",
-                         OPENAI_MODEL="offline-profile-test", OPENAI_BASE_URL="http://127.0.0.1:1/v1")
+                         OPENAI_MODEL="offline-profile-test", OPENAI_API_KEY="", OPENAI_API_BASE="",
+                         OPENAI_BASE_URL="http://127.0.0.1:1/v1")
         env.start()
         self.addCleanup(env.stop)
+        blank_secrets = patch.object(app.st, "secrets", {})
+        blank_secrets.start()
+        self.addCleanup(blank_secrets.stop)
         self.model = OfflineDialog()
         fake = patch.object(app.model_api, "configured_model", return_value=self.model)
-        fake.start()
+        self.factory = fake.start()
         self.addCleanup(fake.stop)
         # AppTest loads a second copy of app.py under its own module name.
         app.st.cache_resource.clear()
@@ -73,6 +95,8 @@ class ProfileTests(unittest.TestCase):
 
     @staticmethod
     def close_page(page):
+        if "transient" in page.session_state:
+            page.session_state["transient"].close()
         if storage := page.session_state["storage"]:
             storage.cleanup()
 
@@ -84,7 +108,8 @@ class ProfileTests(unittest.TestCase):
 
     def create(self, page):
         self.assertTrue(page.button(key="profile_create").disabled)
-        page.checkbox(key="consent_0").check().run()
+        epoch = page.session_state["scope_epoch"]
+        page.checkbox(key=f"consent_{epoch}").check().run()
         page.button(key="profile_create").click().run()
         self.assertFalse(page.exception)
         code = page.code[0].value
@@ -115,6 +140,62 @@ class ProfileTests(unittest.TestCase):
             page.chat_input[0].set_value(code).run()
             self.assertFalse(self.model.requests)
 
+    def test_missing_configuration_keeps_profile_controls_without_building_a_client(self):
+        for model, endpoint in (("", "http://127.0.0.1:1/v1"), ("fake", "https://example.invalid/v1")):
+            with self.subTest(model=model), patch.dict(os.environ, OPENAI_MODEL=model, OPENAI_BASE_URL=endpoint):
+                page = self.page()
+                self.assertTrue(page.chat_input[0].disabled)
+                self.assertIn("模型尚未配置", str([notice.value for notice in page.info]))
+                code = self.create(page)
+                page.button(key="profile_lock").click().run()
+                self.unlock(page, code)
+                self.assertTrue(page.session_state["profile"])
+        self.factory.assert_not_called()
+
+    def test_client_is_deferred_for_music_and_profiles_then_cached_for_conversations(self):
+        page = self.page()
+        code = self.create(page)
+        self.send(page, "播放帕萨卡利亚")
+        page.button(key="new_chat").click().run()
+        page.button(key="profile_lock").click().run()
+        self.unlock(page, code)
+        self.factory.assert_not_called()
+        self.send(page, FACT)
+        self.send(page, "你好")
+        self.factory.assert_called_once()
+        epoch = page.session_state["scope_epoch"]
+        page.toggle(key=f"inspect_{epoch}").set_value(True).run()
+        page.checkbox(key=f"confirm_clear_{epoch}").check().run()
+        page.button(key="clear_memory").click().run()
+        page.button(key="profile_lock").click().run()
+        self.assertNotEqual(code, self.create(page))
+        self.send(page, "你好")
+        self.factory.assert_called_once()
+        with patch.dict(os.environ, OPENAI_MODEL="different-offline-model"):
+            self.send(page, "你好")
+        self.assertEqual(self.factory.call_count, 2)
+        self.assertEqual(self.factory.call_args.args[0]["OPENAI_MODEL"], "different-offline-model")
+
+    def test_first_turn_auth_error_remains_actionable_and_retryable(self):
+        import httpx
+
+        request = httpx.Request("POST", "https://example.invalid/v1")
+        error = app.APIStatusError("synthetic-hidden-detail",
+                                   response=httpx.Response(401, request=request), body=None)
+        self.factory.side_effect = [error, self.model]
+        page = self.page()
+        self.factory.assert_not_called()
+        page.chat_input[0].set_value("你好").run()
+        self.assertFalse(page.exception)
+        self.assertIn("未接受 API 密钥", page.session_state["failure"])
+        self.assertNotIn("synthetic-hidden-detail", str(page.session_state.filtered_state))
+        self.assertFalse(page.session_state["history"])
+        page.button(key="retry").click().run()
+        self.assertFalse(page.exception)
+        self.assertFalse(page.session_state["failure"])
+        self.assertEqual(len(page.session_state["history"]), 2)
+        self.assertEqual(self.factory.call_count, 2)
+
     def test_deep_audit_is_opt_in_and_disabled_profiles_lock(self):
         page = self.page()
         self.create(page)
@@ -141,6 +222,110 @@ class ProfileTests(unittest.TestCase):
         self.assertFalse(page.session_state["failure"])
         self.assertEqual(page.session_state["private_messages"], {0, 1})
         self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+
+    def test_failed_reference_question_cannot_be_promoted_on_retry(self):
+        page = self.page()
+        self.create(page)
+        profile = page.session_state["profile"]
+        page.text_area[0].input("同学甲：这是个虚构的爱好。")
+        next(b for b in page.button if b.label == "导入到当前对话").click().run()
+        with patch("web_transcript.answer_with_transcript", side_effect=TimeoutError("synthetic")):
+            page.chat_input[0].set_value(FACT).run()
+        self.assertTrue(page.session_state["failure"])
+        reference_key = next(t.key for t in page.toggle if t.label.startswith("参考已导入"))
+        page.toggle(key=reference_key).set_value(False).run()
+        self.assertTrue(page.button(key="retry").disabled)
+        # AppTest can set a disabled button. Validate in the handler as well.
+        page.button(key="retry").click().run()
+        self.assertFalse(page.exception)
+        self.assertFalse(self.model.requests)
+        self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+        page.toggle(key=reference_key).set_value(True).run()
+        with patch("web_transcript.answer_with_transcript", return_value="虚构的回答") as reply:
+            page.button(key="retry").click().run()
+            reply.assert_called_once()
+        self.assertFalse(page.session_state["failure"])
+        page.toggle(key=reference_key).set_value(False).run()
+        self.send(page, "你好")
+        self.assertNotIn("拼图", str(self.model.requests))
+        self.assertNotIn("虚构的回答", str(self.model.requests))
+        self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+
+    def test_line_wrapped_code_and_management_never_sent_or_stored(self):
+        page = self.page()
+        code = self.create(page)
+        profile = page.session_state["profile"]
+        wrapped = code[:22] + "\n\u200b" + code[22:]
+        page.chat_input[0].set_value("我喜欢收藏" + wrapped).run()
+        self.assertFalse(page.exception)
+        self.assertFalse(page.session_state["history"])
+        self.assertFalse(page.session_state["pending"])
+        page.text_area[0].input("甲：" + wrapped)
+        next(b for b in page.button if b.label == "导入到当前对话").click().run()
+        self.assertFalse(page.session_state["reference_lines"])
+        self.assertEqual(page.text_area[0].value, "")
+        self.assertIn("恢复码", str([w.value for w in page.warning]))
+        page.chat_input[0].set_value("我喜欢登山，请删除我提到的拼图").run()
+        self.assertEqual(page.session_state["manage_action"], "forget")
+        self.assertFalse(self.model.requests)
+        self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+        page.button(key="profile_lock").click().run()
+        self.assertNotIn(wrapped, str(page.session_state.filtered_state))
+        self.assertNotIn("登山", str(page.session_state.filtered_state))
+
+    def test_clear_consent_expires_with_displayed_snapshot_or_new_chat(self):
+        page = self.page()
+        self.create(page)
+        profile = page.session_state["profile"]
+        self.send(page, FACT)
+        page.toggle(key="inspect_1").set_value(True).run()
+        page.checkbox(key="confirm_clear_1").check().run()
+        self.assertFalse(page.button(key="clear_memory").disabled)
+        self.send(page, "我喜欢折纸")
+        self.assertTrue(page.button(key="clear_memory").disabled)
+        self.assertFalse(page.checkbox(key="confirm_clear_1").value)
+        page.checkbox(key="confirm_clear_1").check().run()
+        page.button(key="new_chat").click().run()
+        self.assertTrue(page.button(key="clear_memory").disabled)
+        self.assertEqual(len(app.management.list_memories(profile.database, profile.user_id)), 2)
+
+    def test_same_source_new_receipt_is_not_the_confirmed_snapshot(self):
+        from contextlib import closing
+
+        page = self.page()
+        self.create(page)
+        profile = page.session_state["profile"]
+        self.send(page, FACT)
+        page.toggle(key="inspect_1").set_value(True).run()
+        source = app.management.list_memories(profile.database, profile.user_id)[0]["source_turn_id"]
+        with closing(profile.database.connect()) as db, db:
+            db.execute("INSERT INTO companion_tools VALUES(?,?,?,?)",
+                       (profile.user_id, source, "play_music", "{}"))
+        next(b for b in page.button if b.label == "忘记所选轮次").click().run()
+        self.assertFalse(page.exception)
+        self.assertIn("重新确认", str([e.value for e in page.warning]))
+        self.assertEqual(len(app.management.list_memories(profile.database, profile.user_id)), 2)
+
+    def test_identity_drift_or_disabled_server_cancels_old_callbacks(self):
+        page = self.page()
+        code = self.create(page)
+        profile = page.session_state["profile"]
+        self.send(page, FACT)
+        page.toggle(key="inspect_1").set_value(True).run()
+        page.session_state["visitor"] = "stale-test-identity"
+        next(b for b in page.button if b.label == "忘记所选轮次").click().run()
+        self.assertIsNone(page.session_state["profile"])
+        self.assertFalse(page.session_state["history"])
+        self.unlock(page, code)
+        epoch = page.session_state["scope_epoch"]
+        page.toggle(key=f"inspect_{epoch}").set_value(True).run()
+        page.text_input[0].input("我喜欢风筝")
+        with patch.dict(os.environ, ECHO_PROFILES="0"):
+            next(b for b in page.button if b.label == "保存修正并移除原文").click().run()
+        self.assertFalse(page.exception)
+        self.assertIsNone(page.session_state["profile"])
+        self.assertEqual(app.management.list_memories(profile.database, profile.user_id)[0]["value"], FACT)
+        self.assertNotIn("风筝", str(page.session_state.filtered_state))
 
     def test_two_connections_recall_and_erase_without_copying_chat(self):
         first = self.page()
@@ -208,3 +393,122 @@ class ProfileTests(unittest.TestCase):
         self.assertFalse(page.exception)
         self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
         self.assertNotIn("拼图", self.send(page, QUESTION))
+
+    def test_edit_and_forget_are_confirmed_before_any_model_call(self):
+        page = self.page()
+        code = self.create(page)
+        first = page.session_state["profile"]
+        self.send(page, FACT)
+        self.model.requests.clear()
+        page.chat_input[0].set_value("请修改一条记忆").run()
+        self.assertFalse(self.model.requests)
+        self.assertEqual(page.session_state["manage_action"], "edit")
+        self.assertEqual(app.management.list_memories(first.database, first.user_id)[0]["value"], FACT)
+        for quote in (code, "我喜欢象棋"):
+            page.text_input[0].input(quote)
+            next(b for b in page.button if b.label == "保存修正并移除原文").click().run()
+            self.assertFalse(page.exception)
+            self.assertNotIn(code, str(page.session_state.filtered_state))
+            self.assertFalse(self.model.requests)
+        self.assertFalse(page.session_state["history"])
+        self.assertIn("象棋", self.send(page, QUESTION))
+        self.assertNotIn("拼图", str(self.model.requests))
+        self.model.requests.clear()
+        page.chat_input[0].set_value("请忘记我的爱好").run()
+        self.assertEqual(page.session_state["manage_action"], "forget")
+        next(b for b in page.button if b.label == "取消操作").click().run()
+        self.assertTrue(app.management.list_memories(first.database, first.user_id))
+        page.chat_input[0].set_value("清空我的记忆").run()
+        next(b for b in page.button if b.label == "忘记所选轮次").click().run()
+        self.assertFalse(self.model.requests)
+        self.assertFalse(app.management.list_memories(first.database, first.user_id))
+        self.assertFalse(page.session_state["history"])
+        self.assertNotIn("象棋", self.send(page, QUESTION))
+
+    def test_stale_clear_and_idle_callback_cannot_mutate_current_profile(self):
+        page = self.page()
+        code = self.create(page)
+        profile = page.session_state["profile"]
+        self.send(page, FACT)
+        other = self.page()
+        self.unlock(other, code)
+        page.toggle(key="inspect_1").set_value(True).run()
+        page.checkbox(key="confirm_clear_1").check().run()
+        self.send(other, "我喜欢集邮")
+        page.button(key="clear_memory").click().run()
+        self.assertFalse(page.exception)
+        self.assertIn("重新确认", str([e.value for e in page.warning]))
+        self.assertEqual(len(app.management.list_memories(profile.database, profile.user_id)), 2)
+        epoch = page.session_state["scope_epoch"]
+        page.toggle(key=f"inspect_{epoch}").set_value(True).run()
+        page.checkbox(key=f"confirm_clear_{epoch}").check().run()
+        page.session_state["profile_last"] = time.monotonic() - app.PROFILE_IDLE_SECONDS - 1
+        page.button(key="clear_memory").click().run()
+        self.assertFalse(page.exception)
+        self.assertIsNone(page.session_state["profile"])
+        self.assertFalse(page.session_state["history"])
+        self.assertEqual(len(app.management.list_memories(profile.database, profile.user_id)), 2)
+
+    def test_two_users_new_chat_and_reload_are_distinct(self):
+        first = self.page()
+        self.send(first, "我喜欢绘画")
+        self.assertFalse(list(Path(first.session_state["storage"].name).iterdir()))
+        first.button(key="new_chat").click().run()
+        self.assertIn("绘画", self.send(first, QUESTION))
+        code = self.create(first)
+        self.send(first, FACT)
+        first.button(key="new_chat").click().run()
+        self.assertIn("拼图", self.send(first, QUESTION))
+        second = self.page()
+        self.assertIsNone(second.session_state["profile"])
+        self.assertNotIn("拼图", self.send(second, QUESTION))
+        another_code = self.create(second)
+        self.send(second, "我喜欢合唱")
+        second.button(key="profile_lock").click().run()
+        bad = "echo2_" + secrets.token_urlsafe(32)
+        self.unlock(second, bad)
+        self.assertNotIn(bad, str(second.session_state.filtered_state))
+        self.unlock(second, code)
+        self.model.requests.clear()
+        self.assertIn("拼图", self.send(second, QUESTION))
+        self.assertNotIn("合唱", str(self.model.requests))
+        self.assertNotIn("绘画", str(self.model.requests))
+        self.assertNotIn(code, str(self.model.requests))
+        second.button(key="profile_lock").click().run()
+        self.unlock(second, another_code)
+        self.assertIn("合唱", self.send(second, QUESTION))
+
+    def test_legacy_requires_consent_and_recovers_encrypted_copy(self):
+        code = "echo1_" + secrets.token_urlsafe(32)
+        db_hash = hashlib.sha256(f"db/{code}".encode("ascii")).hexdigest()
+        uid = hashlib.sha256(f"user/{code}".encode("ascii")).hexdigest()
+        legacy = self.root / (db_hash + ".sqlite3")
+        app.management.set_care_enabled(legacy, uid, False)
+        old = legacy.read_bytes()
+        page = self.page()
+        self.unlock(page, code)
+        self.assertIsNone(page.session_state["profile"])
+        next(c for c in page.checkbox if c.label.startswith("若为旧版")).check()
+        self.unlock(page, code)
+        profile = page.session_state["profile"]
+        self.assertTrue(profile.plaintext_remains)
+        self.assertFalse(app.management.care_enabled(profile.database, uid))
+        self.send(page, FACT)
+        self.assertEqual(legacy.read_bytes(), old)
+        self.assertNotIn(FACT.encode(), profile.database.read_bytes())
+        page.button(key="profile_lock").click().run()
+        self.unlock(page, code)
+        self.assertIn("拼图", self.send(page, QUESTION))
+        self.assertIn("明文", str([w.value for w in page.warning]))
+
+    def test_storage_error_during_callback_hides_sensitive_details(self):
+        page = self.page()
+        code = self.create(page)
+        self.send(page, FACT)
+        page.toggle(key="inspect_1").set_value(True).run()
+        with patch.object(app.management, "forget", side_effect=OSError("synthetic " + code)):
+            next(b for b in page.button if b.label == "忘记所选轮次").click().run()
+        self.assertFalse(page.exception)
+        self.assertNotIn(code, str([w.value for w in page.warning]))
+        self.assertIn("档案正忙", str([w.value for w in page.warning]))
+        self.assertTrue(page.session_state["history"])

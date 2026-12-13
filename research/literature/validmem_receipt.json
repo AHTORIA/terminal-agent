@@ -1,0 +1,536 @@
+{
+  "upstream": "https://github.com/zhoushuo119-creator/MemFSM",
+  "commit": "4bf195721890f1a3d4e31a5631838963586cdb08",
+  "python": "3.12.10",
+  "started_utc": "2026-12-13T01:05:20.153841+00:00",
+  "seconds": 7.542,
+  "local_inputs": false,
+  "author_files_match_normalized_newlines": {
+    "validmem_v1_1_main_table.json": true,
+    "validmem_v1_1_main_table.md": true
+  },
+  "model_calls": 0,
+  "input_fingerprints": {
+    "data/validmem/validmem.json": {
+      "bytes": 771395,
+      "sha256": "abb03ef867355f3fc47459b6ce508af05ae4aa2a6b06846c8feae368255558d0"
+    },
+    "data/validmem/LICENSE": {
+      "bytes": 1012,
+      "sha256": "6ab96224a300db59ea9f18b03a1aef753ddefddb781bc66505568ac0b284ff5a"
+    },
+    "LICENSE": {
+      "bytes": 11348,
+      "sha256": "e8bcfa50e55b40a6fc719bcb849ea03e66ff3c84955580397d010367636c2812"
+    },
+    "repro_v1_1_main_table/code/v1_1_main_table.py": {
+      "bytes": 8678,
+      "sha256": "2944098d53255fd9fe5ef26fa3a2fb29e47709e402fb642b585bcd973547d18c"
+    },
+    "repro_v1_1_main_table/expected_outputs/validmem_v1_1_main_table.json": {
+      "bytes": 3162,
+      "sha256": "da12c1e94bfedade87381875a390d7c1c5175bfee5fd54b2b81be4c63f99270b"
+    },
+    "repro_v1_1_main_table/expected_outputs/validmem_v1_1_main_table.md": {
+      "bytes": 1927,
+      "sha256": "0377e7e99c124c2cbd3fe01418d34feb3043908743687a192de22f3ba8ae3f46"
+    },
+    "repro_v1_1_main_table/inputs/validmem_eval_v1_1_per_case.json": {
+      "bytes": 912568,
+      "sha256": "4410bc3aa6812e12904d970a206ad129b5037552485b99f559312e874709ec9d"
+    },
+    "repro_v1_1_main_table/inputs/validmem_v1.1.json": {
+      "bytes": 771395,
+      "sha256": "abb03ef867355f3fc47459b6ce508af05ae4aa2a6b06846c8feae368255558d0"
+    },
+    "repro_v1_1_main_table/inputs/validmem_v1_1_paired_bootstrap.json": {
+      "bytes": 9924,
+      "sha256": "c8fc8494db0f89d4f90bc1f235573f72ef55897028db8c6161a02f2f7a9f34d7"
+    },
+    "repro_v1_1_main_table/inputs/validmem_fsm.json": {
+      "bytes": 233247,
+      "sha256": "3855cf78c20cb32ec0a83db293a777995091098c2b4b1b73cdfcc33c972689ac"
+    },
+    "repro_v1_1_main_table/README.md": {
+      "bytes": 5835,
+      "sha256": "ac34f671b782f59cc674272ea0527d59a6420adb655a3fed6460dd54968a5d8d"
+    }
+  },
+  "evaluation": {
+    "status": "reproduced",
+    "scope": "archived v1.1 correctness aggregation only",
+    "comparison": "verified 30 percentages and 60 count fields against archived table",
+    "official_aggregation": {
+      "A": {
+        "Part_A": {
+          "hits": 125,
+          "n": 170,
+          "percent": 73.53
+        },
+        "Part_B": {
+          "hits": 124,
+          "n": 196,
+          "percent": 63.27
+        },
+        "Part_C": {
+          "hits": 63,
+          "n": 100,
+          "percent": 63.0
+        },
+        "Overall": {
+          "hits": 312,
+          "n": 466,
+          "percent": 66.95
+        },
+        "CRR_partA": {
+          "hits": 1,
+          "n": 170,
+          "percent": 0.59
+        },
+        "EAR_partB": {
+          "hits": 3,
+          "n": 196,
+          "percent": 1.53
+        }
+      },
+      "B": {
+        "Part_A": {
+          "hits": 146,
+          "n": 170,
+          "percent": 85.88
+        },
+        "Part_B": {
+          "hits": 127,
+          "n": 196,
+          "percent": 64.8
+        },
+        "Part_C": {
+          "hits": 61,
+          "n": 100,
+          "percent": 61.0
+        },
+        "Overall": {
+          "hits": 334,
+          "n": 466,
+          "percent": 71.67
+        },
+        "CRR_partA": {
+          "hits": 97,
+          "n": 170,
+          "percent": 57.06
+        },
+        "EAR_partB": {
+          "hits": 10,
+          "n": 196,
+          "percent": 5.1
+        }
+      },
+      "C": {
+        "Part_A": {
+          "hits": 113,
+          "n": 170,
+          "percent": 66.47
+        },
+        "Part_B": {
+          "hits": 145,
+          "n": 196,
+          "percent": 73.98
+        },
+        "Part_C": {
+          "hits": 83,
+          "n": 100,
+          "percent": 83.0
+        },
+        "Overall": {
+          "hits": 341,
+          "n": 466,
+          "percent": 73.18
+        },
+        "CRR_partA": {
+          "hits": 1,
+          "n": 170,
+          "percent": 0.59
+        },
+        "EAR_partB": {
+          "hits": 145,
+          "n": 196,
+          "percent": 73.98
+        }
+      },
+      "D": {
+        "Part_A": {
+          "hits": 143,
+          "n": 170,
+          "percent": 84.12
+        },
+        "Part_B": {
+          "hits": 145,
+          "n": 196,
+          "percent": 73.98
+        },
+        "Part_C": {
+          "hits": 75,
+          "n": 100,
+          "percent": 75.0
+        },
+        "Overall": {
+          "hits": 363,
+          "n": 466,
+          "percent": 77.9
+        },
+        "CRR_partA": {
+          "hits": 97,
+          "n": 170,
+          "percent": 57.06
+        },
+        "EAR_partB": {
+          "hits": 145,
+          "n": 196,
+          "percent": 73.98
+        }
+      },
+      "E": {
+        "Part_A": {
+          "hits": 138,
+          "n": 170,
+          "percent": 81.18
+        },
+        "Part_B": {
+          "hits": 140,
+          "n": 196,
+          "percent": 71.43
+        },
+        "Part_C": {
+          "hits": 80,
+          "n": 100,
+          "percent": 80.0
+        },
+        "Overall": {
+          "hits": 358,
+          "n": 466,
+          "percent": 76.82
+        },
+        "CRR_partA": {
+          "hits": 91,
+          "n": 170,
+          "percent": 53.53
+        },
+        "EAR_partB": {
+          "hits": 140,
+          "n": 196,
+          "percent": 71.43
+        }
+      }
+    },
+    "paired": {
+      "contrast": "D minus A archived correctness, not retrieval accuracy",
+      "n": 466,
+      "wins": 79,
+      "losses": 28,
+      "ties": 359,
+      "delta_pp": 10.94421,
+      "mcnemar_exact_two_sided_unadjusted": 8.420013817717514e-07,
+      "seed": 42,
+      "bootstrap_replicates": 10000,
+      "iid_cases": {
+        "n_blocks": 466,
+        "percentile95_pp": [
+          6.65236,
+          15.23605
+        ]
+      },
+      "shared_sources": {
+        "n_blocks": 466,
+        "percentile95_pp": [
+          6.65236,
+          15.23605
+        ]
+      },
+      "block_sizes": {
+        "1": 466
+      }
+    },
+    "E_retrieval_sensitivity": {
+      "A": {
+        "unchanged": 170,
+        "rewritten": 0,
+        "stored_intents_unchanged": {
+          "CURRENT_STATE": 140,
+          "TEMPORAL_REASONING": 30
+        },
+        "different_D_E_retrieved_set_unchanged": {
+          "hits": 64,
+          "n": 170,
+          "percent": 37.65
+        },
+        "metric": "CRR",
+        "with_D_proxy": {
+          "hits": 91,
+          "n": 170,
+          "percent": 53.53
+        },
+        "with_E_cache": {
+          "hits": 65,
+          "n": 170,
+          "percent": 38.24
+        },
+        "gained": 12,
+        "lost": 38
+      },
+      "B": {
+        "unchanged": 195,
+        "rewritten": 1,
+        "stored_intents_unchanged": {
+          "CURRENT_STATE": 174,
+          "TEMPORAL_REASONING": 21
+        },
+        "different_D_E_retrieved_set_unchanged": {
+          "hits": 31,
+          "n": 195,
+          "percent": 15.9
+        },
+        "metric": "EAR",
+        "with_D_proxy": {
+          "hits": 140,
+          "n": 196,
+          "percent": 71.43
+        },
+        "with_E_cache": {
+          "hits": 124,
+          "n": 196,
+          "percent": 63.27
+        },
+        "gained": 0,
+        "lost": 16
+      },
+      "C": {
+        "unchanged": 89,
+        "rewritten": 11,
+        "stored_intents_unchanged": {
+          "CURRENT_STATE": 76,
+          "HISTORICAL": 11,
+          "TEMPORAL_REASONING": 2
+        },
+        "different_D_E_retrieved_set_unchanged": {
+          "hits": 22,
+          "n": 89,
+          "percent": 24.72
+        }
+      }
+    },
+    "source_audit": {
+      "A": {
+        "all_gold_present": {
+          "hits": 397,
+          "n": 397,
+          "percent": 100.0
+        },
+        "correct_answer_without_complete_gold": {
+          "hits": 0,
+          "n": 0,
+          "percent": null
+        },
+        "wrong_answer_given_complete_gold": {
+          "hits": 129,
+          "n": 397,
+          "percent": 32.49
+        },
+        "superseded_or_expired_decoy": {
+          "hits": 461,
+          "n": 466,
+          "percent": 98.93
+        },
+        "correct_answer_with_decoy": {
+          "hits": 308,
+          "n": 461,
+          "percent": 66.81
+        },
+        "empty_gold_correct_answer": {
+          "hits": 44,
+          "n": 69,
+          "percent": 63.77
+        },
+        "empty_gold_empty_retrieval": {
+          "hits": 0,
+          "n": 69,
+          "percent": 0.0
+        },
+        "retrieval_count_histogram": {
+          "10": 466
+        }
+      },
+      "B": {
+        "all_gold_present": {
+          "hits": 374,
+          "n": 397,
+          "percent": 94.21
+        },
+        "correct_answer_without_complete_gold": {
+          "hits": 2,
+          "n": 23,
+          "percent": 8.7
+        },
+        "wrong_answer_given_complete_gold": {
+          "hits": 86,
+          "n": 374,
+          "percent": 22.99
+        },
+        "superseded_or_expired_decoy": {
+          "hits": 338,
+          "n": 466,
+          "percent": 72.53
+        },
+        "correct_answer_with_decoy": {
+          "hits": 220,
+          "n": 338,
+          "percent": 65.09
+        },
+        "empty_gold_correct_answer": {
+          "hits": 44,
+          "n": 69,
+          "percent": 63.77
+        },
+        "empty_gold_empty_retrieval": {
+          "hits": 0,
+          "n": 69,
+          "percent": 0.0
+        },
+        "retrieval_count_histogram": {
+          "10": 466
+        }
+      },
+      "C": {
+        "all_gold_present": {
+          "hits": 360,
+          "n": 397,
+          "percent": 90.68
+        },
+        "correct_answer_without_complete_gold": {
+          "hits": 11,
+          "n": 37,
+          "percent": 29.73
+        },
+        "wrong_answer_given_complete_gold": {
+          "hits": 94,
+          "n": 360,
+          "percent": 26.11
+        },
+        "superseded_or_expired_decoy": {
+          "hits": 206,
+          "n": 466,
+          "percent": 44.21
+        },
+        "correct_answer_with_decoy": {
+          "hits": 146,
+          "n": 206,
+          "percent": 70.87
+        },
+        "empty_gold_correct_answer": {
+          "hits": 64,
+          "n": 69,
+          "percent": 92.75
+        },
+        "empty_gold_empty_retrieval": {
+          "hits": 0,
+          "n": 69,
+          "percent": 0.0
+        },
+        "retrieval_count_histogram": {
+          "6": 1,
+          "7": 6,
+          "8": 9,
+          "9": 28,
+          "10": 422
+        }
+      },
+      "D": {
+        "all_gold_present": {
+          "hits": 345,
+          "n": 397,
+          "percent": 86.9
+        },
+        "correct_answer_without_complete_gold": {
+          "hits": 13,
+          "n": 52,
+          "percent": 25.0
+        },
+        "wrong_answer_given_complete_gold": {
+          "hits": 59,
+          "n": 345,
+          "percent": 17.1
+        },
+        "superseded_or_expired_decoy": {
+          "hits": 98,
+          "n": 466,
+          "percent": 21.03
+        },
+        "correct_answer_with_decoy": {
+          "hits": 72,
+          "n": 98,
+          "percent": 73.47
+        },
+        "empty_gold_correct_answer": {
+          "hits": 64,
+          "n": 69,
+          "percent": 92.75
+        },
+        "empty_gold_empty_retrieval": {
+          "hits": 0,
+          "n": 69,
+          "percent": 0.0
+        },
+        "retrieval_count_histogram": {
+          "6": 2,
+          "7": 9,
+          "8": 14,
+          "9": 36,
+          "10": 405
+        }
+      },
+      "E": {
+        "all_gold_present": {
+          "hits": 347,
+          "n": 397,
+          "percent": 87.41
+        },
+        "correct_answer_without_complete_gold": {
+          "hits": 13,
+          "n": 50,
+          "percent": 26.0
+        },
+        "wrong_answer_given_complete_gold": {
+          "hits": 66,
+          "n": 347,
+          "percent": 19.02
+        },
+        "superseded_or_expired_decoy": {
+          "hits": 157,
+          "n": 466,
+          "percent": 33.69
+        },
+        "correct_answer_with_decoy": {
+          "hits": 122,
+          "n": 157,
+          "percent": 77.71
+        },
+        "empty_gold_correct_answer": {
+          "hits": 64,
+          "n": 69,
+          "percent": 92.75
+        },
+        "empty_gold_empty_retrieval": {
+          "hits": 0,
+          "n": 69,
+          "percent": 0.0
+        },
+        "retrieval_count_histogram": {
+          "6": 2,
+          "7": 9,
+          "8": 14,
+          "9": 34,
+          "10": 407
+        }
+      }
+    }
+  }
+}

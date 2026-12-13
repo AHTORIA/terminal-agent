@@ -1,0 +1,79 @@
+{
+  "epoch": "2025-01-01",
+  "max_distinct_actor_trigram_jaccard": {
+    "events": 0.105263,
+    "queries": 0.137931
+  },
+  "release": "arc-v1",
+  "splits": {
+    "holdout": {
+      "actors": 32,
+      "answerable": 153,
+      "answerable_oldest_required_ge90d": 64,
+      "answerable_with_forbidden": 136,
+      "before_last_event": 98,
+      "events": 262,
+      "events_with_ascii_letter_or_digit": 0,
+      "gold_cardinality": {
+        "0": 33,
+        "1": 109,
+        "2": 39,
+        "3": 4,
+        "4": 1
+      },
+      "kinds": {
+        "correction": 18,
+        "emotion": 21,
+        "goal": 19,
+        "multihop": 27,
+        "recall": 20,
+        "temporal": 25,
+        "unknown": 33,
+        "update": 23
+      },
+      "multi_source": 44,
+      "oldest_required_max_days": 291,
+      "queries": 186,
+      "queries_with_ascii_letter_or_digit": 0,
+      "sha256": "3618d87715798255db4919be6d5242745cf9bfd0649b65d6b6645ef69887a921",
+      "simulated_span_days_min_max": [
+        198,
+        321
+      ]
+    },
+    "ood": {
+      "actors": 32,
+      "answerable": 148,
+      "answerable_oldest_required_ge90d": 59,
+      "answerable_with_forbidden": 135,
+      "before_last_event": 98,
+      "events": 258,
+      "events_with_ascii_letter_or_digit": 71,
+      "gold_cardinality": {
+        "0": 32,
+        "1": 88,
+        "2": 52,
+        "3": 8
+      },
+      "kinds": {
+        "correction": 19,
+        "emotion": 23,
+        "goal": 16,
+        "multihop": 30,
+        "recall": 18,
+        "temporal": 23,
+        "unknown": 32,
+        "update": 19
+      },
+      "multi_source": 60,
+      "oldest_required_max_days": 353,
+      "queries": 180,
+      "queries_with_ascii_letter_or_digit": 9,
+      "sha256": "a90022344146c8859e804eda92622f4fed325d995375b793fc57b6154b04b255",
+      "simulated_span_days_min_max": [
+        228,
+        376
+      ]
+    }
+  }
+}

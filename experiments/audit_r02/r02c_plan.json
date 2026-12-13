@@ -1,0 +1,18 @@
+{
+  "name": "R02C-prefer-top3-v1",
+  "registered_utc": "2026-12-13T01:39:59Z",
+  "status": "Post-hoc relative to R02. Frozen after seeing R02 results, while the R02C encoder was running, before R02C panels were present or inspected by this auditor. Same 466 questions. No independent generalization claim.",
+  "origin": "Prefer_top3 was an exploratory structural counterexample on the original R02 pools. It does not distinguish different connected components. We expect it to lose its apparent edge when eligible alternatives often belong to other components.",
+  "r02c_generator_sha256": "5feebe485f7844e17192d0dfe6614b402fcbc6a6ec0466005f2c9b11dd763ab5",
+  "validmem_sha256": "abb03ef867355f3fc47459b6ce508af05ae4aa2a6b06846c8feae368255558d0",
+  "rules_sha256": "2b3e7a943a58de907fa2eed02f9b429f64163416eb79161a81a9d1209d7952e2",
+  "r02_audit_sha256": "b1d1315815b7a51cd4dd5acea4dd98886e542ffd65ea6c7a6fbb64ce1e0087c2",
+  "seeds": [42, 17, 701],
+  "n_questions": 466,
+  "input": "Use unmodified R02C panels. Single CE scorer only, no new model or parameter search. Preserve original candidate dates, links, history flag, and hash-order tie rule. Do not use item type or gold label in decisions.",
+  "challenger": "Use the existing frozen rules.py decide() default setting, key prefer_top3. If any of the top three raw CE candidates has a revision edge, choose the best CE candidate among all eligible incident nodes in the pool, even if it lies beyond rank three. If this gives no candidate, keep raw CE top-1 only when eligible. Otherwise abstain.",
+  "anchor": "Unmodified CE family. Verify against raw, filter, stop, family, one-hop, bucket and prefer-linked aggregate totals.",
+  "primary": "Strict source correctness of prefer_top3 minus family for seed 42, paired on all 466 questions. Test whether the positive R02 delta persists. Report other seeds separately and never count them as additional independent observations.",
+  "secondary": "Report exact counts, positive hits, empty disclosures, superseded or expired decoy hits, output disagreements, paired wins/ties/losses, per-subcategory deltas. Same Micro ratio-of-sums paired percentile interval as R02 using 10,000 draws of subcategories with replacement and RNG seed 20261213. Require at least half the pools to have two eligible linked components for an interpretation about competing chains. No stable direction claim if the primary interval touches zero.",
+  "failure": "Never modify the frozen main run. Stop on generator, data, rules, count, alignment, or baseline mismatch. Preserve incomplete status if panels have not finished."
+}
