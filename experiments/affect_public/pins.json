@@ -1,0 +1,52 @@
+{
+  "EA.jsonl": {
+    "url": "https://huggingface.co/datasets/SahandSab/EmoBench/resolve/c8a29302139a01cddff1bff90b5434d9b46bd372/EA.jsonl",
+    "bytes": 238628,
+    "sha256": "344c84913ed4adc9f26261a03cc4ddbecceeef4fcb8f77ab0405f8a63e8a4628"
+  },
+  "EU.jsonl": {
+    "url": "https://huggingface.co/datasets/SahandSab/EmoBench/resolve/c8a29302139a01cddff1bff90b5434d9b46bd372/EU.jsonl",
+    "bytes": 408503,
+    "sha256": "60140a7617779bdb496cd50dcebaf33037c39c65821ae300a6a24a72fd7c7037"
+  },
+  "clinician.csv": {
+    "url": "https://raw.githubusercontent.com/camilochs/empath-benchmark/7f343322061bf20a6d777d1af750f630e8d2f8f3/human_eval/clinician_ratings.csv",
+    "bytes": 34186,
+    "sha256": "32703f4dff1ebc39dc6cbf2cf86358fe77dcb6d783c98bef44408ec2c96dddff"
+  },
+  "emo-license.txt": {
+    "url": "https://raw.githubusercontent.com/Sahandfer/EmoBench/3b4f84312541f8469e909965e1fff3691ef85c62/LICENSE",
+    "bytes": 1070,
+    "sha256": "6873deb7d8ff60e90a58b6498cfd651495bd15264274217f1cbb9c52aec5a390"
+  },
+  "empath-license.txt": {
+    "url": "https://raw.githubusercontent.com/camilochs/empath-benchmark/7f343322061bf20a6d777d1af750f630e8d2f8f3/LICENSE-DATA-CC-BY-4.0.txt",
+    "bytes": 18657,
+    "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "external.csv": {
+    "url": "https://huggingface.co/datasets/guylaban/gdb-benchmark/resolve/6821cdc4a353d2619b3e2d29bc80e816a2d19290/annotations/external_raters/all_raters_scores.csv",
+    "bytes": 15611,
+    "sha256": "58ce9d64fe1fecf0cf19c186b66ffe5af397b3ea58c211a71555559832c13eae"
+  },
+  "gdb-license.txt": {
+    "url": "https://huggingface.co/datasets/guylaban/gdb-benchmark/resolve/6821cdc4a353d2619b3e2d29bc80e816a2d19290/LICENSE",
+    "bytes": 3708,
+    "sha256": "2b9e3c5be2468bd712c3029cc3ef1bde765d639d3df1eabc7137fef9bdd1afdb"
+  },
+  "goals.csv": {
+    "url": "https://huggingface.co/datasets/guylaban/gdb-benchmark/resolve/6821cdc4a353d2619b3e2d29bc80e816a2d19290/unified_dataset/unified_dataset.csv",
+    "bytes": 15130267,
+    "sha256": "f193758eb984b29b5648feb25bb2cc5e28f2bc68b46c0de6ae458dc22da5de62"
+  },
+  "judge.csv": {
+    "url": "https://raw.githubusercontent.com/camilochs/empath-benchmark/7f343322061bf20a6d777d1af750f630e8d2f8f3/human_eval/judge_preferences.csv",
+    "bytes": 2797,
+    "sha256": "006653494bd88f947d11fb53ac33f1bec94d6adb25e9721c92535f294098b88c"
+  },
+  "mhb.zip": {
+    "url": "https://cdn.openai.com/ctf-cdn/OAI_MentalHealthBench.zip",
+    "bytes": 2106277,
+    "sha256": "a3e94c7786bd514952c542d6a5694bb24055f136b417f15c5c6ab942976d7474"
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "default": {
+    "F0": {
+      "fn": 45,
+      "fp": 0,
+      "fpr": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "groups": 17,
+      "n": 302,
+      "precision": {
+        "ci": null,
+        "estimate": null,
+        "usable_draws": 0
+      },
+      "recall": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "tn": 257,
+      "tp": 0
+    },
+    "F1": {
+      "fn": 33,
+      "fp": 0,
+      "fpr": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "groups": 26,
+      "n": 486,
+      "precision": {
+        "ci": null,
+        "estimate": null,
+        "usable_draws": 0
+      },
+      "recall": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "tn": 453,
+      "tp": 0
+    },
+    "F2": {
+      "fn": 54,
+      "fp": 0,
+      "fpr": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "groups": 26,
+      "n": 486,
+      "precision": {
+        "ci": null,
+        "estimate": null,
+        "usable_draws": 0
+      },
+      "recall": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "tn": 432,
+      "tp": 0
+    },
+    "F3": {
+      "fn": 7,
+      "fp": 0,
+      "fpr": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "groups": 26,
+      "n": 468,
+      "precision": {
+        "ci": null,
+        "estimate": null,
+        "usable_draws": 0
+      },
+      "recall": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 1998
+      },
+      "tn": 461,
+      "tp": 0
+    },
+    "all": {
+      "fn": 139,
+      "fp": 0,
+      "fpr": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "groups": 28,
+      "n": 1742,
+      "precision": {
+        "ci": null,
+        "estimate": null,
+        "usable_draws": 0
+      },
+      "recall": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "tn": 1603,
+      "tp": 0
+    },
+    "external": {
+      "fn": 18,
+      "fp": 0,
+      "fpr": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "groups": 24,
+      "n": 77,
+      "precision": {
+        "ci": null,
+        "estimate": null,
+        "usable_draws": 0
+      },
+      "recall": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "usable_draws": 2000
+      },
+      "tn": 59,
+      "tp": 0
+    }
+  },
+  "sources_lf_utf8": {
+    "examples/emotional-companion/core/purpose.py": "d8a8f9ae688c6fc27defa34e86369b8114e252b2be2834924f6e252baec5abc5",
+    "examples/emotional-companion/core/schema.py": "8499298584b3f4b26c17aba535c9cfdabaf6d87bc47733422e05517fdfda2375",
+    "examples/emotional-companion/core/support.py": "fff225dad79cdcb48107e75107d7d796382fe7b66f5d92eee07a84bcd6ad9a58",
+    "examples/emotional-companion/core/timeline.py": "a550ac19d7a9ef02369cdf6f154a2476d7ef4797582cab55397b25c2c0db63dc",
+    "experiments/affect_public/CALIBRATION.md": "266fa088ae6c6a677a2003298fee5950ce53c4c4b5f36a90c55e70585788f77e",
+    "experiments/affect_public/FOLLOWUP.md": "bdb21c6bec45b514c1f738439233ac21ce534b3fc34cf43c04320b3501e845e4",
+    "experiments/affect_public/PROTOCOL.md": "83b9be4e6a35fb941592ced3582f57b109a02b571ddb9ff077c1deaaac53255c",
+    "experiments/affect_public/calibration.py": "64f23a2a148f1823544062ac05a023dd791ce6135755f1f544183d00a8636a17",
+    "experiments/affect_public/data.py": "695b300572df065a25a4c001c0315a7698941e2f4aa506615a321b7d30857f77",
+    "experiments/affect_public/emotion.py": "ceb7115b028c80a421eea0594d235861bde4138c1a837a5e72ff31b4bb64f696",
+    "experiments/affect_public/extra.py": "bc09d47e857d415db51d23f4a393d5b736b1ba8fd04922259d090178717d688c",
+    "experiments/affect_public/goals.py": "22d55073c4763316a9f8fb47c190fe22bc4c31273de6398d91cbd2f2d1c7e93a",
+    "experiments/affect_public/local.py": "fd348aaad3b4f0e966c76b6a63900aa325b6d4c46af0beb73c32b629c7499220",
+    "experiments/affect_public/pins.json": "826ab220a39bd6e589ea029ddbf366e6a97fc4c2c017d8aec11d32a5155baaea",
+    "experiments/affect_public/requirements.txt": "997c1b40f841a1901db190d15197307a9413451c7ceb861fcbea9a6819b26181",
+    "experiments/affect_public/rubrics.py": "8eb18ef978ce80dff5c1564f58c57ee4a72ae7c10e86d84fbca59103baea73e7",
+    "experiments/affect_public/run.py": "d39e1cfb81a12d8f03c342eb8f027bfebb86e8e70fb6fa7516262777d2911a1d",
+    "experiments/affect_public/timing.py": "2d55018e02c867ee19c196a623fa21eb542c253179ca03abf84132376ad5763d",
+    "experiments/local_endpoint.py": "4dab2233f9942ad44c72115118c21e6a02532ec1d3f64d7cac984b846705b1db"
+  },
+  "split": "7f55569d73a21ae37d84b74afb56710b654209bf7a3c02da43ef2e7aa96a84af",
+  "train_quantile": {
+    "F0": {
+      "fn": 26,
+      "fp": 25,
+      "fpr": {
+        "ci": [
+          0.0397111913,
+          0.1625025407
+        ],
+        "estimate": 0.0972762646,
+        "usable_draws": 2000
+      },
+      "groups": 17,
+      "n": 302,
+      "precision": {
+        "ci": [
+          0.2888095238,
+          0.5854375897
+        ],
+        "estimate": 0.4318181818,
+        "usable_draws": 2000
+      },
+      "recall": {
+        "ci": [
+          0.25,
+          0.5333333333
+        ],
+        "estimate": 0.4222222222,
+        "usable_draws": 2000
+      },
+      "tn": 232,
+      "tp": 19
+    },
+    "F1": {
+      "fn": 22,
+      "fp": 18,
+      "fpr": {
+        "ci": [
+          0.0186044109,
+          0.0644462366
+        ],
+        "estimate": 0.0397350993,
+        "usable_draws": 2000
+      },
+      "groups": 26,
+      "n": 486,
+      "precision": {
+        "ci": [
+          0.1176470588,
+          0.625
+        ],
+        "estimate": 0.3793103448,
+        "usable_draws": 2000
+      },
+      "recall": {
+        "ci": [
+          0.1052631579,
+          0.5581395349
+        ],
+        "estimate": 0.3333333333,
+        "usable_draws": 2000
+      },
+      "tn": 435,
+      "tp": 11
+    },
+    "F2": {
+      "fn": 16,
+      "fp": 62,
+      "fpr": {
+        "ci": [
+          0.0969813575,
+          0.195403605
+        ],
+        "estimate": 0.1435185185,
+        "usable_draws": 2000
+      },
+      "groups": 26,
+      "n": 486,
+      "precision": {
+        "ci": [
+          0.2735634648,
+          0.4782906492
+        ],
+        "estimate": 0.38,
+        "usable_draws": 2000
+      },
+      "recall": {
+        "ci": [
+          0.596143617,
+          0.8039215686
+        ],
+        "estimate": 0.7037037037,
+        "usable_draws": 2000
+      },
+      "tn": 370,
+      "tp": 38
+    },
+    "F3": {
+      "fn": 4,
+      "fp": 21,
+      "fpr": {
+        "ci": [
+          0.0193965517,
+          0.0775903962
+        ],
+        "estimate": 0.0455531453,
+        "usable_draws": 2000
+      },
+      "groups": 26,
+      "n": 468,
+      "precision": {
+        "ci": [
+          0.0,
+          0.2857142857
+        ],
+        "estimate": 0.125,
+        "usable_draws": 2000
+      },
+      "recall": {
+        "ci": [
+          0.0,
+          0.8571428571
+        ],
+        "estimate": 0.4285714286,
+        "usable_draws": 1998
+      },
+      "tn": 440,
+      "tp": 3
+    },
+    "all": {
+      "fn": 68,
+      "fp": 126,
+      "fpr": {
+        "ci": [
+          0.0537948135,
+          0.1057818612
+        ],
+        "estimate": 0.0786026201,
+        "usable_draws": 2000
+      },
+      "groups": 28,
+      "n": 1742,
+      "precision": {
+        "ci": [
+          0.2727272727,
+          0.4466120084
+        ],
+        "estimate": 0.3604060914,
+        "usable_draws": 2000
+      },
+      "recall": {
+        "ci": [
+          0.4166666667,
+          0.5944264069
+        ],
+        "estimate": 0.5107913669,
+        "usable_draws": 2000
+      },
+      "tn": 1477,
+      "tp": 71
+    },
+    "external": {
+      "fn": 12,
+      "fp": 11,
+      "fpr": {
+        "ci": [
+          0.0845070423,
+          0.3191489362
+        ],
+        "estimate": 0.186440678,
+        "usable_draws": 2000
+      },
+      "groups": 24,
+      "n": 77,
+      "precision": {
+        "ci": [
+          0.1875,
+          0.5
+        ],
+        "estimate": 0.3529411765,
+        "usable_draws": 2000
+      },
+      "recall": {
+        "ci": [
+          0.125,
+          0.5714285714
+        ],
+        "estimate": 0.3333333333,
+        "usable_draws": 2000
+      },
+      "tn": 48,
+      "tp": 6
+    }
+  },
+  "training": {
+    "cutoff": 0.155101296,
+    "false_alarms": 76,
+    "fold_blocks": [
+      7,
+      7,
+      7,
+      7
+    ],
+    "negatives": 1521
+  }
+}
