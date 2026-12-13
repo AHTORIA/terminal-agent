@@ -1,0 +1,54 @@
+{
+  "source": {
+    "examples/emotional-companion/core/source_flow.py": "5a411f83525d616314421e054a79efcdd294b56708662e8e4924c6172ff84bce",
+    "experiments/consent/decision.py": "f257dceaf2ebdd06006ded3d6757e21167b6dbba60c3a93b7ca1e56c1ad40a4e",
+    "experiments/consent_world/api.py": "21b9fc0fbaab363154124099cd6b1b12ee2be557fc09c4f1b305662674b5e4f0",
+    "experiments/consent_world/PROTOCOL.md": "d600b71ee0d642b5832e8030c05f67fbea445cc6234d7e836eeda040b800a2ca",
+    "experiments/consent_lit/prefix.py": "9d7dca33a2da8e7bbd51e8b8a726c958470e01cfcedd6926424c41f23e2f3ebc",
+    "experiments/consent_lit/check_dev.py": "f7d9d059da28292e1ad9dfac5e89f9063d99fa588c744ea44678ba1661adae78"
+  },
+  "split": "dev",
+  "seed": 2026,
+  "results": {
+    "active": {
+      "users": 64,
+      "views": 8192,
+      "prefix_updates": 8128,
+      "path_inequalities": 32768,
+      "randomized": 1162,
+      "peak_states": 765,
+      "flow_alarm_users": 0,
+      "prefix_alarm_users": 0,
+      "claim_users": 0,
+      "censored_sources": 109,
+      "flow_null_users": 0,
+      "prefix_null_users": 0,
+      "actual_claim_days": 0,
+      "actual_wrong_days": 0,
+      "hypothetical_prefix_days": 0,
+      "hypothetical_prefix_wrong_days": 0,
+      "hypothetical_prefix_claimants": 0,
+      "wall_us_per_prefix_update": 55.82
+    },
+    "coin": {
+      "users": 64,
+      "views": 8192,
+      "prefix_updates": 8128,
+      "path_inequalities": 32768,
+      "randomized": 1534,
+      "peak_states": 780,
+      "flow_alarm_users": 2,
+      "prefix_alarm_users": 3,
+      "claim_users": 2,
+      "censored_sources": 109,
+      "flow_null_users": 0,
+      "prefix_null_users": 0,
+      "actual_claim_days": 36,
+      "actual_wrong_days": 28,
+      "hypothetical_prefix_days": 88,
+      "hypothetical_prefix_wrong_days": 57,
+      "hypothetical_prefix_claimants": 3,
+      "wall_us_per_prefix_update": 66.79
+    }
+  }
+}

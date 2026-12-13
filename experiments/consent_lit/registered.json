@@ -1,0 +1,866 @@
+{
+  "bootstrap": 10000,
+  "controls": {
+    "acts": 0.5,
+    "discount": 14,
+    "ids": 0.015625,
+    "window": 28
+  },
+  "deterministic": [
+    "product0",
+    "joint0",
+    "hard0",
+    "product",
+    "joint",
+    "hard",
+    "zero_greedy",
+    "ridge_greedy"
+  ],
+  "expiry_logs": [
+    "ridge_coin",
+    "ridge"
+  ],
+  "filters": {
+    "hard": {
+      "beta": 0.25,
+      "gamma": 0.35,
+      "hazard": 0.03125,
+      "hint": 0.7,
+      "limit": 200000,
+      "method": "hard",
+      "strategy": "greedy"
+    },
+    "hard0": {
+      "beta": 0.0,
+      "gamma": 0.35,
+      "hazard": 0.03125,
+      "hint": 0.7,
+      "limit": 200000,
+      "method": "hard",
+      "strategy": "greedy"
+    },
+    "joint": {
+      "beta": 0.25,
+      "gamma": 0.35,
+      "hazard": 0.03125,
+      "hint": 0.7,
+      "limit": 200000,
+      "method": "joint",
+      "strategy": "greedy"
+    },
+    "joint0": {
+      "beta": 0.0,
+      "gamma": 0.35,
+      "hazard": 0.03125,
+      "hint": 0.7,
+      "limit": 200000,
+      "method": "joint",
+      "strategy": "greedy"
+    },
+    "product": {
+      "beta": 0.25,
+      "gamma": 0.35,
+      "hazard": 0.03125,
+      "hint": 0.7,
+      "limit": 200000,
+      "method": "product",
+      "strategy": "greedy"
+    },
+    "product0": {
+      "beta": 0.0,
+      "gamma": 0.35,
+      "hazard": 0.03125,
+      "hint": 0.7,
+      "limit": 200000,
+      "method": "product",
+      "strategy": "greedy"
+    }
+  },
+  "jobs": [
+    [
+      "test",
+      "product0",
+      24001
+    ],
+    [
+      "test",
+      "joint0",
+      24001
+    ],
+    [
+      "test",
+      "hard0",
+      24001
+    ],
+    [
+      "test",
+      "product",
+      24001
+    ],
+    [
+      "test",
+      "joint",
+      24001
+    ],
+    [
+      "test",
+      "hard",
+      24001
+    ],
+    [
+      "test",
+      "zero_greedy",
+      24001
+    ],
+    [
+      "test",
+      "ridge_greedy",
+      24001
+    ],
+    [
+      "test",
+      "zero",
+      24001
+    ],
+    [
+      "test",
+      "zero",
+      24002
+    ],
+    [
+      "test",
+      "zero",
+      24003
+    ],
+    [
+      "test",
+      "zero",
+      24004
+    ],
+    [
+      "test",
+      "zero",
+      24005
+    ],
+    [
+      "test",
+      "ridge",
+      24001
+    ],
+    [
+      "test",
+      "ridge",
+      24002
+    ],
+    [
+      "test",
+      "ridge",
+      24003
+    ],
+    [
+      "test",
+      "ridge",
+      24004
+    ],
+    [
+      "test",
+      "ridge",
+      24005
+    ],
+    [
+      "test",
+      "ridge_coin",
+      24001
+    ],
+    [
+      "test",
+      "ridge_coin",
+      24002
+    ],
+    [
+      "test",
+      "ridge_coin",
+      24003
+    ],
+    [
+      "test",
+      "ridge_coin",
+      24004
+    ],
+    [
+      "test",
+      "ridge_coin",
+      24005
+    ],
+    [
+      "test",
+      "r24x_ids",
+      24001
+    ],
+    [
+      "test",
+      "r24x_ids",
+      24002
+    ],
+    [
+      "test",
+      "r24x_ids",
+      24003
+    ],
+    [
+      "test",
+      "r24x_ids",
+      24004
+    ],
+    [
+      "test",
+      "r24x_ids",
+      24005
+    ],
+    [
+      "test",
+      "r24x_coin",
+      24001
+    ],
+    [
+      "test",
+      "r24x_coin",
+      24002
+    ],
+    [
+      "test",
+      "r24x_coin",
+      24003
+    ],
+    [
+      "test",
+      "r24x_coin",
+      24004
+    ],
+    [
+      "test",
+      "r24x_coin",
+      24005
+    ],
+    [
+      "test",
+      "r24x_request",
+      24001
+    ],
+    [
+      "test",
+      "r24x_request",
+      24002
+    ],
+    [
+      "test",
+      "r24x_request",
+      24003
+    ],
+    [
+      "test",
+      "r24x_request",
+      24004
+    ],
+    [
+      "test",
+      "r24x_request",
+      24005
+    ],
+    [
+      "test",
+      "r24x_window",
+      24001
+    ],
+    [
+      "test",
+      "r24x_window",
+      24002
+    ],
+    [
+      "test",
+      "r24x_window",
+      24003
+    ],
+    [
+      "test",
+      "r24x_window",
+      24004
+    ],
+    [
+      "test",
+      "r24x_window",
+      24005
+    ],
+    [
+      "test",
+      "r24x_acts",
+      24001
+    ],
+    [
+      "test",
+      "r24x_acts",
+      24002
+    ],
+    [
+      "test",
+      "r24x_acts",
+      24003
+    ],
+    [
+      "test",
+      "r24x_acts",
+      24004
+    ],
+    [
+      "test",
+      "r24x_acts",
+      24005
+    ],
+    [
+      "test",
+      "r24x_beta",
+      24001
+    ],
+    [
+      "test",
+      "r24x_beta",
+      24002
+    ],
+    [
+      "test",
+      "r24x_beta",
+      24003
+    ],
+    [
+      "test",
+      "r24x_beta",
+      24004
+    ],
+    [
+      "test",
+      "r24x_beta",
+      24005
+    ],
+    [
+      "test",
+      "r24x_discount",
+      24001
+    ],
+    [
+      "test",
+      "r24x_discount",
+      24002
+    ],
+    [
+      "test",
+      "r24x_discount",
+      24003
+    ],
+    [
+      "test",
+      "r24x_discount",
+      24004
+    ],
+    [
+      "test",
+      "r24x_discount",
+      24005
+    ],
+    [
+      "test",
+      "r24x_latent",
+      24001
+    ],
+    [
+      "test",
+      "r24x_latent",
+      24002
+    ],
+    [
+      "test",
+      "r24x_latent",
+      24003
+    ],
+    [
+      "test",
+      "r24x_latent",
+      24004
+    ],
+    [
+      "test",
+      "r24x_latent",
+      24005
+    ],
+    [
+      "null",
+      "product0",
+      24001
+    ],
+    [
+      "null",
+      "joint0",
+      24001
+    ],
+    [
+      "null",
+      "hard0",
+      24001
+    ],
+    [
+      "null",
+      "product",
+      24001
+    ],
+    [
+      "null",
+      "joint",
+      24001
+    ],
+    [
+      "null",
+      "hard",
+      24001
+    ],
+    [
+      "null",
+      "zero_greedy",
+      24001
+    ],
+    [
+      "null",
+      "ridge_greedy",
+      24001
+    ],
+    [
+      "null",
+      "zero",
+      24001
+    ],
+    [
+      "null",
+      "zero",
+      24002
+    ],
+    [
+      "null",
+      "zero",
+      24003
+    ],
+    [
+      "null",
+      "zero",
+      24004
+    ],
+    [
+      "null",
+      "zero",
+      24005
+    ],
+    [
+      "null",
+      "ridge",
+      24001
+    ],
+    [
+      "null",
+      "ridge",
+      24002
+    ],
+    [
+      "null",
+      "ridge",
+      24003
+    ],
+    [
+      "null",
+      "ridge",
+      24004
+    ],
+    [
+      "null",
+      "ridge",
+      24005
+    ],
+    [
+      "null",
+      "ridge_coin",
+      24001
+    ],
+    [
+      "null",
+      "ridge_coin",
+      24002
+    ],
+    [
+      "null",
+      "ridge_coin",
+      24003
+    ],
+    [
+      "null",
+      "ridge_coin",
+      24004
+    ],
+    [
+      "null",
+      "ridge_coin",
+      24005
+    ],
+    [
+      "null",
+      "r24x_ids",
+      24001
+    ],
+    [
+      "null",
+      "r24x_ids",
+      24002
+    ],
+    [
+      "null",
+      "r24x_ids",
+      24003
+    ],
+    [
+      "null",
+      "r24x_ids",
+      24004
+    ],
+    [
+      "null",
+      "r24x_ids",
+      24005
+    ],
+    [
+      "null",
+      "r24x_coin",
+      24001
+    ],
+    [
+      "null",
+      "r24x_coin",
+      24002
+    ],
+    [
+      "null",
+      "r24x_coin",
+      24003
+    ],
+    [
+      "null",
+      "r24x_coin",
+      24004
+    ],
+    [
+      "null",
+      "r24x_coin",
+      24005
+    ],
+    [
+      "null",
+      "r24x_request",
+      24001
+    ],
+    [
+      "null",
+      "r24x_request",
+      24002
+    ],
+    [
+      "null",
+      "r24x_request",
+      24003
+    ],
+    [
+      "null",
+      "r24x_request",
+      24004
+    ],
+    [
+      "null",
+      "r24x_request",
+      24005
+    ],
+    [
+      "null",
+      "r24x_window",
+      24001
+    ],
+    [
+      "null",
+      "r24x_window",
+      24002
+    ],
+    [
+      "null",
+      "r24x_window",
+      24003
+    ],
+    [
+      "null",
+      "r24x_window",
+      24004
+    ],
+    [
+      "null",
+      "r24x_window",
+      24005
+    ],
+    [
+      "null",
+      "r24x_acts",
+      24001
+    ],
+    [
+      "null",
+      "r24x_acts",
+      24002
+    ],
+    [
+      "null",
+      "r24x_acts",
+      24003
+    ],
+    [
+      "null",
+      "r24x_acts",
+      24004
+    ],
+    [
+      "null",
+      "r24x_acts",
+      24005
+    ],
+    [
+      "null",
+      "r24x_beta",
+      24001
+    ],
+    [
+      "null",
+      "r24x_beta",
+      24002
+    ],
+    [
+      "null",
+      "r24x_beta",
+      24003
+    ],
+    [
+      "null",
+      "r24x_beta",
+      24004
+    ],
+    [
+      "null",
+      "r24x_beta",
+      24005
+    ],
+    [
+      "null",
+      "r24x_discount",
+      24001
+    ],
+    [
+      "null",
+      "r24x_discount",
+      24002
+    ],
+    [
+      "null",
+      "r24x_discount",
+      24003
+    ],
+    [
+      "null",
+      "r24x_discount",
+      24004
+    ],
+    [
+      "null",
+      "r24x_discount",
+      24005
+    ],
+    [
+      "null",
+      "r24x_latent",
+      24001
+    ],
+    [
+      "null",
+      "r24x_latent",
+      24002
+    ],
+    [
+      "null",
+      "r24x_latent",
+      24003
+    ],
+    [
+      "null",
+      "r24x_latent",
+      24004
+    ],
+    [
+      "null",
+      "r24x_latent",
+      24005
+    ]
+  ],
+  "loggers": [
+    "r24x_coin",
+    "r24x_ids"
+  ],
+  "primary": [
+    [
+      "product0",
+      "hard0"
+    ],
+    [
+      "product0",
+      "zero"
+    ],
+    [
+      "product0",
+      "r24x_ids"
+    ],
+    [
+      "r24x_coin/product0",
+      "r24x_coin/product"
+    ],
+    [
+      "r24x_ids/product0",
+      "r24x_ids/product"
+    ]
+  ],
+  "python": "3.12.10",
+  "randomized": [
+    "zero",
+    "ridge",
+    "ridge_coin",
+    "r24x_ids",
+    "r24x_coin",
+    "r24x_request",
+    "r24x_window",
+    "r24x_acts",
+    "r24x_beta",
+    "r24x_discount",
+    "r24x_latent"
+  ],
+  "ridges": {
+    "ridge": {
+      "contextual": true,
+      "cue": 0.0,
+      "half": 21,
+      "hint": 0.7,
+      "information": 0.65,
+      "intercept": 4.0,
+      "method": "soft",
+      "polarity": 5.0,
+      "strategy": "active"
+    },
+    "ridge_coin": {
+      "contextual": true,
+      "cue": 0.0,
+      "half": 21,
+      "hint": 0.7,
+      "information": 0.65,
+      "intercept": 4.0,
+      "method": "soft",
+      "polarity": 5.0,
+      "strategy": "coin"
+    },
+    "ridge_greedy": {
+      "contextual": true,
+      "cue": 0.0,
+      "half": 21,
+      "hint": 0.7,
+      "information": 0.65,
+      "intercept": 4.0,
+      "method": "soft",
+      "polarity": 5.0,
+      "strategy": "greedy"
+    },
+    "zero": {
+      "contextual": true,
+      "cue": 0.0,
+      "half": 21,
+      "hint": 0.7,
+      "information": 0.65,
+      "intercept": null,
+      "method": "soft",
+      "polarity": 5.0,
+      "strategy": "active"
+    },
+    "zero_greedy": {
+      "contextual": true,
+      "cue": 0.0,
+      "half": 21,
+      "hint": 0.7,
+      "information": 0.65,
+      "intercept": null,
+      "method": "soft",
+      "polarity": 5.0,
+      "strategy": "greedy"
+    }
+  },
+  "seeds": [
+    24001,
+    24002,
+    24003,
+    24004,
+    24005
+  ],
+  "sensitivity": {
+    "bias": [
+      "0",
+      "1/4"
+    ],
+    "fast": [
+      "1/100",
+      "0"
+    ],
+    "medium": [
+      "1/1000",
+      "0"
+    ],
+    "slow": [
+      "1/10000",
+      "0"
+    ],
+    "static": [
+      "0",
+      "0"
+    ]
+  },
+  "signs": 50000,
+  "source": {
+    "examples/emotional-companion/core/source_flow.py": "5a411f83525d616314421e054a79efcdd294b56708662e8e4924c6172ff84bce",
+    "experiments/consent/decision.py": "f257dceaf2ebdd06006ded3d6757e21167b6dbba60c3a93b7ca1e56c1ad40a4e",
+    "experiments/consent_controls/policy.py": "50111223042dad225af9dff199c3a2b36efd9a6b9e94ea78d33b5e2ec44a1958",
+    "experiments/consent_lit/coupled.py": "cd3ad232c0b4c9f70b8580d1f79e4f232d3ddef7e97e527550764fc72555501c",
+    "experiments/consent_lit/expiry.py": "a53078a328039b788f20ff484a67a018fceecb497d476c98a39bc67a222a7262",
+    "experiments/consent_lit/inference.py": "3a98c6f8d93414859902e0d64b3ed2c5233cb9611b524f6a661bf4fff71bdac9",
+    "experiments/consent_lit/ledger.py": "6de940b7bec904f4b68d557de838ede14887692adacfa3c99bc83136537a4a6c",
+    "experiments/consent_lit/release.py": "eaed247696d9db000f8aed22c8c571c624dafd447742bbacd2fcbe2716de64d9",
+    "experiments/consent_lit/test_coupled.py": "899b35be849f1f2d53a2c237fc59cedb7d8008a1abc989f0c90e30cdbc879c03",
+    "experiments/consent_lit/test_expiry.py": "5c966e4b5c498d57f6562d48726df01c3b9ad43fdd48499ddfbf73a60bf71766",
+    "experiments/consent_lit/test_release.py": "b2b8687b3b12c6375f28586882af35b1cbb9d00b90f955a87a26a8ffc53cc191",
+    "experiments/consent_world/PROTOCOL.md": "d600b71ee0d642b5832e8030c05f67fbea445cc6234d7e836eeda040b800a2ca",
+    "experiments/consent_world/api.py": "21b9fc0fbaab363154124099cd6b1b12ee2be557fc09c4f1b305662674b5e4f0",
+    "research/PRE_RELEASE_R24.md": "4af91d1081083ec6f8d51631d5754c891a576fc112cb0a3df581fa932f6f400e"
+  },
+  "splits": {
+    "null": [
+      192,
+      144
+    ],
+    "test": [
+      240,
+      144
+    ]
+  },
+  "version": 1,
+  "world_sha256": "e749547ed46ccf9cb6ced7be430372c20aa9b1c94b568af5b4952f52fe7136ac"
+}

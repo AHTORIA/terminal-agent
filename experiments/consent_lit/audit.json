@@ -1,0 +1,318 @@
+{
+  "analytic": {
+    "rates": [
+      {
+        "flow": 0.000244140625,
+        "gain": 0.000732421875,
+        "n": 12,
+        "prefix": 0.0009765625,
+        "q": 0.5
+      },
+      {
+        "flow": 0.005688009063105713,
+        "gain": 0.007774734281523193,
+        "n": 12,
+        "prefix": 0.013462743344628906,
+        "q": 0.65
+      },
+      {
+        "flow": 0.068719476736,
+        "gain": 0.038654705664,
+        "n": 12,
+        "prefix": 0.1073741824,
+        "q": 0.8
+      },
+      {
+        "flow": 0.282429536481,
+        "gain": 0.066248903619,
+        "n": 12,
+        "prefix": 0.3486784401,
+        "q": 0.9
+      },
+      {
+        "flow": 0.0007770657539367676,
+        "gain": 0.004330098628997803,
+        "n": 24,
+        "prefix": 0.00510716438293457,
+        "q": 0.5
+      },
+      {
+        "flow": 0.0422784158894473,
+        "gain": 0.056777860445785915,
+        "n": 24,
+        "prefix": 0.09905627633523321,
+        "q": 0.65
+      },
+      {
+        "flow": 0.4602177298318143,
+        "gain": 0.1272151919416975,
+        "n": 24,
+        "prefix": 0.5874329217735118,
+        "q": 0.8
+      },
+      {
+        "flow": 0.9150219418382775,
+        "gain": 0.032072474022626155,
+        "n": 24,
+        "prefix": 0.9470944158609036,
+        "q": 0.9
+      }
+    ],
+    "scope": "mathematical examples only, positive historical alarm in one context",
+    "strict": {
+      "closed_prefix_day": 16,
+      "feasible_assignments": 4,
+      "flow_max": 43.980465111040026,
+      "max_complete_lower": 68.719476736,
+      "min_complete_peak": 82.4633720832,
+      "peak_states": 3,
+      "prefix_day": 15
+    },
+    "threshold": "80000000001/1000000000"
+  },
+  "reconstructed": {
+    "active": {
+      "audit_and_claims_sha256": "8f9796a3054b19d8ce25755530a151fb36a3621eade2d27e0458a3057b777dd4",
+      "extra_versus_flow": {},
+      "flow": {
+        "users_claimed": 0,
+        "users_wrong": 0
+      },
+      "max_nonclean_path_peak": 5.514205501156926,
+      "prefix_if_reused": {
+        "users_claimed": 0,
+        "users_wrong": 0
+      },
+      "totals": {
+        "claim_matches": 8192,
+        "direct_singleton_views": 3072,
+        "feasible_path_ever_above": 0,
+        "free_days": 5626,
+        "null_on_free_days": 16,
+        "participants": 64,
+        "randomized_days": 1162,
+        "truthful_participants": 24
+      }
+    },
+    "coin": {
+      "audit_and_claims_sha256": "e2cceee85662f2f852eeb2bab3f21a5ef20a878438359b04a132a80bf159fb4d",
+      "extra_versus_flow": {
+        "extra_days": 52,
+        "extra_days_wrong": 29
+      },
+      "flow": {
+        "after_budget_exhausted": 28,
+        "after_correct_first": 28,
+        "all_old_trials_agree": 28,
+        "correct_first": 2,
+        "days": 36,
+        "first_channels": 2,
+        "gap_sum_days": 966,
+        "opposite": 28,
+        "users_claimed": 2,
+        "users_wrong": 1,
+        "wrong": 28,
+        "wrong_8_to_30_days": 10,
+        "wrong_over_30_days": 17,
+        "wrong_within_week": 1
+      },
+      "max_nonclean_path_peak": 27.4877906944,
+      "prefix_if_reused": {
+        "after_budget_exhausted": 57,
+        "after_correct_first": 57,
+        "all_old_trials_agree": 57,
+        "correct_first": 3,
+        "days": 88,
+        "first_channels": 3,
+        "gap_sum_days": 1815,
+        "opposite": 57,
+        "users_claimed": 3,
+        "users_wrong": 3,
+        "wrong": 57,
+        "wrong_8_to_30_days": 22,
+        "wrong_over_30_days": 31,
+        "wrong_within_week": 4
+      },
+      "totals": {
+        "claim_matches": 8192,
+        "direct_singleton_views": 3072,
+        "feasible_path_ever_above": 3,
+        "free_days": 5626,
+        "null_on_free_days": 16,
+        "participants": 64,
+        "randomized_days": 1534,
+        "truthful_participants": 24
+      }
+    }
+  },
+  "scope": "R24 synthetic dev only and separate mathematical examples",
+  "seed": 2026,
+  "sources": {
+    "examples/emotional-companion/core/source_flow.py": "5a411f83525d616314421e054a79efcdd294b56708662e8e4924c6172ff84bce",
+    "experiments/consent/decision.py": "f257dceaf2ebdd06006ded3d6757e21167b6dbba60c3a93b7ca1e56c1ad40a4e",
+    "experiments/consent_lit/audit_prefix.py": "e3ce58b9e09c785444e4afbc8399e3d3b690564ce4993c7e996bc425b27876f8",
+    "experiments/consent_lit/check_dev.py": "f7d9d059da28292e1ad9dfac5e89f9063d99fa588c744ea44678ba1661adae78",
+    "experiments/consent_lit/dev_check.json": "a9cdac7b3842d983090ce499714f05ce78bb49ecfe2003ec190ebd49eb13fdb5",
+    "experiments/consent_lit/oracle.py": "2f3ee19126b3d093498a9d56d524ab4e280f90fadddb1fed0347d38a18222873",
+    "experiments/consent_lit/prefix.py": "9d7dca33a2da8e7bbd51e8b8a726c958470e01cfcedd6926424c41f23e2f3ebc",
+    "experiments/consent_lit/review.py": "7d050e9be1315454bdaa1e873d748e696d6955c9ca7707a210f5bf493e361358",
+    "experiments/consent_lit/tariff_check.py": "88892bdca881b4507973be9e151cafcad977341baa5d1846065974f027134083",
+    "experiments/consent_lit/test_guards.py": "f75fcd53b1e8b63598f371e1b272df91b73587581333f9fe6cc095a06ccee612",
+    "experiments/consent_lit/test_prefix.py": "3e15fdfe636505105d0ed5ad723e7a8dbb84b1fa90e6276f95e4459d376bf576",
+    "experiments/consent_lit/trace_claims.py": "88ad767e7f935436f6b16b368ddc3a6057e635593b8a7141bd801dcd146452f5",
+    "experiments/consent_world/PROTOCOL.md": "d600b71ee0d642b5832e8030c05f67fbea445cc6234d7e836eeda040b800a2ca",
+    "experiments/consent_world/api.py": "21b9fc0fbaab363154124099cd6b1b12ee2be557fc09c4f1b305662674b5e4f0"
+  },
+  "tariffs": {
+    "boundary": "80000000001/1000000000",
+    "conditional": {
+      "cases": 4860,
+      "positive_tight": 710
+    },
+    "failures": {
+      "binary_bias_as_signed": [
+        145.9617724190416,
+        1.0
+      ],
+      "hidden_common_sign_one_direction": "1/2",
+      "optimistic_attribution_false_paths": [
+        1024,
+        1024
+      ],
+      "per_arm_as_gap": [
+        86.521700030102,
+        1.0
+      ],
+      "trial_clock_as_calendar": [
+        168.7435383451956,
+        1.0
+      ],
+      "vacuous_overlap_score": 109.9511627776
+    },
+    "finite": {
+      "alpha_upper": 0.01249999999984375,
+      "charged_crossing": 0.001205883066580795,
+      "hidden_crossing": 0.001205883066580795,
+      "hidden_final_mean": 0.997711181640625,
+      "paths": 4096,
+      "target_tariff_pairs": 32
+    },
+    "prefix_price": {
+      "first_ten": 89.68946410904118,
+      "full": 77.49382831886466
+    },
+    "scope": "arithmetic examples only, no participant data",
+    "upper": [
+      {
+        "at_zero": 68.719476736,
+        "cutoff": null,
+        "delta": 0.0,
+        "n": 9
+      },
+      {
+        "at_zero": 35.842943333487995,
+        "cutoff": null,
+        "delta": 0.25,
+        "n": 9
+      },
+      {
+        "at_zero": 109.9511627776,
+        "cutoff": [
+          0.00983367607732788,
+          0.009833676077331432
+        ],
+        "delta": 0.0,
+        "n": 10
+      },
+      {
+        "at_zero": 53.34763658937747,
+        "cutoff": null,
+        "delta": 0.25,
+        "n": 10
+      },
+      {
+        "at_zero": 281.474976710656,
+        "cutoff": [
+          0.028749799886153227,
+          0.02874979988615678
+        ],
+        "delta": 0.0,
+        "n": 12
+      },
+      {
+        "at_zero": 118.17843129804767,
+        "cutoff": [
+          0.009150980891231342,
+          0.009150980891234894
+        ],
+        "delta": 0.25,
+        "n": 12
+      },
+      {
+        "at_zero": 1844.6744073709551,
+        "cutoff": [
+          0.043663457593552835,
+          0.04366345759355639
+        ],
+        "delta": 0.0,
+        "n": 16
+      },
+      {
+        "at_zero": 579.9416428240503,
+        "cutoff": [
+          0.028273734717082277,
+          0.02827373471708583
+        ],
+        "delta": 0.25,
+        "n": 16
+      },
+      {
+        "at_zero": 79228.16251426433,
+        "cutoff": [
+          0.046954059560359696,
+          0.04695405956036325
+        ],
+        "delta": 0.0,
+        "n": 24
+      },
+      {
+        "at_zero": 13966.141624067373,
+        "cutoff": [
+          0.03548609143922121,
+          0.035486091439224765
+        ],
+        "delta": 0.25,
+        "n": 24
+      }
+    ]
+  },
+  "tests": 10,
+  "trace": {
+    "actual_flow": {
+      "days": 36,
+      "first_all_previous_trials_agreed": 2,
+      "first_by_person_context_direction": 2,
+      "first_clean": 2,
+      "first_correct": 2,
+      "wrong": 28,
+      "wrong_after_correct_first": 28,
+      "wrong_all_previous_trials_agreed": 28,
+      "wrong_and_opposite": 28,
+      "wrong_last_trial_preceded_first": 0,
+      "wrong_no_budget_left": 28
+    },
+    "hypothetical_prefix": {
+      "days": 88,
+      "first_all_previous_trials_agreed": 3,
+      "first_by_person_context_direction": 3,
+      "first_clean": 3,
+      "first_correct": 3,
+      "wrong": 57,
+      "wrong_after_correct_first": 57,
+      "wrong_all_previous_trials_agreed": 57,
+      "wrong_and_opposite": 57,
+      "wrong_last_trial_preceded_first": 4,
+      "wrong_no_budget_left": 57
+    }
+  }
+}
