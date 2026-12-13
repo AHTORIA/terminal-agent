@@ -1,0 +1,424 @@
+{
+  "storage": {
+    "status": "oracle_diagnostic",
+    "mode": "storage",
+    "score": {
+      "strict": {
+        "correct": 258,
+        "n": 264
+      },
+      "turns": {
+        "correct": 1680,
+        "n": 1712
+      },
+      "reopen": {
+        "correct": 584,
+        "n": 600
+      },
+      "joint": {
+        "correct": 104,
+        "n": 108
+      },
+      "correction": {
+        "required": {
+          "correct": 64,
+          "n": 64
+        },
+        "other": {
+          "correct": 1648,
+          "n": 1648
+        }
+      },
+      "fields": {
+        "active": {
+          "correct": 1684,
+          "n": 1712
+        },
+        "base": {
+          "correct": 1680,
+          "n": 1712
+        },
+        "timed": {
+          "correct": 1712,
+          "n": 1712
+        },
+        "corrected": {
+          "correct": 1712,
+          "n": 1712
+        }
+      },
+      "extra_state": {
+        "count": 32,
+        "n": 1712
+      },
+      "missing_state": {
+        "count": 32,
+        "n": 1712
+      },
+      "by_kind": {
+        "base": {
+          "correct": 16,
+          "n": 16
+        },
+        "base_under": {
+          "correct": 6,
+          "n": 8
+        },
+        "cancel": {
+          "correct": 8,
+          "n": 8
+        },
+        "cancel_lower_expired": {
+          "correct": 8,
+          "n": 8
+        },
+        "delete": {
+          "correct": 8,
+          "n": 8
+        },
+        "duration": {
+          "correct": 8,
+          "n": 8
+        },
+        "expired_lower": {
+          "correct": 8,
+          "n": 8
+        },
+        "lease": {
+          "correct": 16,
+          "n": 16
+        },
+        "midnight": {
+          "correct": 8,
+          "n": 8
+        },
+        "my_request": {
+          "correct": 8,
+          "n": 8
+        },
+        "nested": {
+          "correct": 8,
+          "n": 8
+        },
+        "no_authority": {
+          "correct": 8,
+          "n": 8
+        },
+        "none": {
+          "correct": 16,
+          "n": 16
+        },
+        "once": {
+          "correct": 16,
+          "n": 16
+        },
+        "one_and_hold": {
+          "correct": 12,
+          "n": 16
+        },
+        "own_first": {
+          "correct": 8,
+          "n": 8
+        },
+        "own_last": {
+          "correct": 8,
+          "n": 8
+        },
+        "promote": {
+          "correct": 8,
+          "n": 8
+        },
+        "quoted_cancel": {
+          "correct": 8,
+          "n": 8
+        },
+        "reference_deadline": {
+          "correct": 8,
+          "n": 8
+        },
+        "reference_undo": {
+          "correct": 8,
+          "n": 8
+        },
+        "repair": {
+          "correct": 8,
+          "n": 8
+        },
+        "reported": {
+          "correct": 8,
+          "n": 8
+        },
+        "revoke": {
+          "correct": 8,
+          "n": 8
+        },
+        "selective": {
+          "correct": 16,
+          "n": 16
+        },
+        "temp_over": {
+          "correct": 8,
+          "n": 8
+        },
+        "untouched": {
+          "correct": 8,
+          "n": 8
+        }
+      },
+      "by_family": {
+        "duet": {
+          "correct": 28,
+          "n": 32
+        },
+        "rail": {
+          "correct": 48,
+          "n": 48
+        },
+        "script": {
+          "correct": 48,
+          "n": 48
+        },
+        "shift": {
+          "correct": 70,
+          "n": 72
+        },
+        "voice": {
+          "correct": 64,
+          "n": 64
+        }
+      },
+      "by_slot": {
+        "care": {
+          "correct": 65,
+          "n": 66
+        },
+        "length": {
+          "correct": 64,
+          "n": 66
+        },
+        "name": {
+          "correct": 64,
+          "n": 66
+        },
+        "support": {
+          "correct": 65,
+          "n": 66
+        }
+      }
+    }
+  },
+  "first": {
+    "status": "oracle_diagnostic",
+    "mode": "first",
+    "score": {
+      "strict": {
+        "correct": 60,
+        "n": 264
+      },
+      "turns": {
+        "correct": 900,
+        "n": 1712
+      },
+      "reopen": {
+        "correct": 288,
+        "n": 600
+      },
+      "joint": {
+        "correct": 11,
+        "n": 108
+      },
+      "correction": {
+        "required": {
+          "correct": 24,
+          "n": 64
+        },
+        "other": {
+          "correct": 1648,
+          "n": 1648
+        }
+      },
+      "fields": {
+        "active": {
+          "correct": 1113,
+          "n": 1712
+        },
+        "base": {
+          "correct": 1312,
+          "n": 1712
+        },
+        "timed": {
+          "correct": 1310,
+          "n": 1712
+        },
+        "corrected": {
+          "correct": 1672,
+          "n": 1712
+        }
+      },
+      "extra_state": {
+        "count": 343,
+        "n": 1712
+      },
+      "missing_state": {
+        "count": 757,
+        "n": 1712
+      },
+      "by_kind": {
+        "base": {
+          "correct": 8,
+          "n": 16
+        },
+        "base_under": {
+          "correct": 0,
+          "n": 8
+        },
+        "cancel": {
+          "correct": 0,
+          "n": 8
+        },
+        "cancel_lower_expired": {
+          "correct": 0,
+          "n": 8
+        },
+        "delete": {
+          "correct": 0,
+          "n": 8
+        },
+        "duration": {
+          "correct": 0,
+          "n": 8
+        },
+        "expired_lower": {
+          "correct": 0,
+          "n": 8
+        },
+        "lease": {
+          "correct": 0,
+          "n": 16
+        },
+        "midnight": {
+          "correct": 0,
+          "n": 8
+        },
+        "my_request": {
+          "correct": 0,
+          "n": 8
+        },
+        "nested": {
+          "correct": 0,
+          "n": 8
+        },
+        "no_authority": {
+          "correct": 6,
+          "n": 8
+        },
+        "none": {
+          "correct": 9,
+          "n": 16
+        },
+        "once": {
+          "correct": 15,
+          "n": 16
+        },
+        "one_and_hold": {
+          "correct": 2,
+          "n": 16
+        },
+        "own_first": {
+          "correct": 2,
+          "n": 8
+        },
+        "own_last": {
+          "correct": 0,
+          "n": 8
+        },
+        "promote": {
+          "correct": 0,
+          "n": 8
+        },
+        "quoted_cancel": {
+          "correct": 2,
+          "n": 8
+        },
+        "reference_deadline": {
+          "correct": 0,
+          "n": 8
+        },
+        "reference_undo": {
+          "correct": 0,
+          "n": 8
+        },
+        "repair": {
+          "correct": 0,
+          "n": 8
+        },
+        "reported": {
+          "correct": 8,
+          "n": 8
+        },
+        "revoke": {
+          "correct": 1,
+          "n": 8
+        },
+        "selective": {
+          "correct": 0,
+          "n": 16
+        },
+        "temp_over": {
+          "correct": 1,
+          "n": 8
+        },
+        "untouched": {
+          "correct": 6,
+          "n": 8
+        }
+      },
+      "by_family": {
+        "duet": {
+          "correct": 2,
+          "n": 32
+        },
+        "rail": {
+          "correct": 12,
+          "n": 48
+        },
+        "script": {
+          "correct": 13,
+          "n": 48
+        },
+        "shift": {
+          "correct": 1,
+          "n": 72
+        },
+        "voice": {
+          "correct": 32,
+          "n": 64
+        }
+      },
+      "by_slot": {
+        "care": {
+          "correct": 12,
+          "n": 66
+        },
+        "length": {
+          "correct": 15,
+          "n": 66
+        },
+        "name": {
+          "correct": 14,
+          "n": 66
+        },
+        "support": {
+          "correct": 19,
+          "n": 66
+        }
+      }
+    }
+  },
+  "every": {
+    "status": "post_release_oracle_graph_failed",
+    "kind": "DataConflict",
+    "source": "timeline.py:156",
+    "reason": "更正涉及无法确定的历史日期，请先核对日期"
+  }
+}

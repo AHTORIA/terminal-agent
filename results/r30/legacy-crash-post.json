@@ -1,0 +1,37 @@
+{
+  "status": "post_release_diagnostic_only",
+  "cases": 264,
+  "errors": [
+    {
+      "order": 263,
+      "story": "script/repair/length/1",
+      "step": 2,
+      "kind": "DataConflict",
+      "location": [
+        [
+          "_runnable.py",
+          "invoke",
+          479
+        ],
+        [
+          "graph.py",
+          "memory_node",
+          128
+        ],
+        [
+          "memory.py",
+          "process_memory_turn",
+          568
+        ],
+        [
+          "timeline.py",
+          "append",
+          156
+        ]
+      ]
+    }
+  ],
+  "types": {
+    "DataConflict": 1
+  }
+}

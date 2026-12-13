@@ -1,0 +1,116 @@
+{
+  "checks": {
+    "candidate": {
+      "correction": 17,
+      "extra": 33,
+      "false_correction": 0,
+      "fields": {
+        "active": 419,
+        "base": 124,
+        "corrected": 1665,
+        "timed": 1310
+      },
+      "joint": 2,
+      "missing": 1588,
+      "reopen": 40,
+      "strict": 6,
+      "turns": 119
+    },
+    "no_deadlines": {
+      "correction": 17,
+      "extra": 25,
+      "false_correction": 0,
+      "fields": {
+        "active": 392,
+        "base": 124,
+        "corrected": 1665,
+        "timed": 1264
+      },
+      "joint": 2,
+      "missing": 1588,
+      "reopen": 40,
+      "strict": 6,
+      "turns": 120
+    },
+    "one_timer": {
+      "correction": 17,
+      "extra": 33,
+      "false_correction": 0,
+      "fields": {
+        "active": 419,
+        "base": 124,
+        "corrected": 1665,
+        "timed": 1310
+      },
+      "joint": 2,
+      "missing": 1588,
+      "reopen": 40,
+      "strict": 6,
+      "turns": 119
+    },
+    "replay": {
+      "correction": 40,
+      "extra": 124,
+      "false_correction": 0,
+      "fields": {
+        "active": 1121,
+        "base": 945,
+        "corrected": 1688,
+        "timed": 1467
+      },
+      "joint": 27,
+      "missing": 818,
+      "reopen": 315,
+      "strict": 90,
+      "turns": 874
+    }
+  },
+  "elapsed_s": {
+    "archive_graph": 71.328,
+    "candidate": 76.079,
+    "no_deadlines": 78.844,
+    "one_timer": 77.937,
+    "replay": 5.14
+  },
+  "failed_arms": [
+    "archive_graph"
+  ],
+  "raw_sha256": {
+    "archive_graph.failure.json": "7bf57532789c3eb187162ebc178a35e0a06a9b81a5e441caaa49639609e498af",
+    "candidate/predictions.json": "11094a864d48aa8687fd4e0c20187942046653321324a8edc89f736f723fb492",
+    "candidate/summary.json": "bf19076f9bb73304c8c90dc57cf08a4abf39d9e4ca0b700ebc17211da68c5ed2",
+    "joint/pairs.json": "de71f133f821b9a8cd0c1267ea7fef5bdcf8c4a007facbefc12f235cfe51451d",
+    "logs/archive_graph.stderr": "81e9db018dcf0949b0230e56c9eca46aba8f17e18bc98403f726fe5ad01c120e",
+    "logs/archive_graph.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/candidate.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/candidate.stdout": "fe0d081f4c2f59a122da4bb5d3eee62e930186fc346dd843e3886031a9d67da7",
+    "logs/joint.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/joint.stdout": "da6cad3ed5e91ae2eea2bad7bc2bb59e3586e670eabadabb39aa4635e3025355",
+    "logs/no_deadlines.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/no_deadlines.stdout": "230f5f23ca0bcb00ab6c76fb7cc79e3c06e2f6671afc938c2a0972b44c21edae",
+    "logs/one_timer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/one_timer.stdout": "a59dda694013db23a0cc26f2bd1173cb216feee0acfc0523b07ff1c97d2ee9d2",
+    "logs/replay.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/replay.stdout": "c0fff7843ab1df045003550ccee6b71b86253f969988a0df56b8d20fe571099f",
+    "no_deadlines/predictions.json": "1943daf496baa034939c516a97b649bacae4e5b691fb4c37bfe3b84229cd3cbb",
+    "no_deadlines/summary.json": "e6958e12b4ad58b31bdd0729825f649854cbbc9355e8164ade49eb5c794c57e8",
+    "one_timer/predictions.json": "11094a864d48aa8687fd4e0c20187942046653321324a8edc89f736f723fb492",
+    "one_timer/summary.json": "1eed8a37560d3fc3ac7c2fd9d70efe77971d3debb7d6c290f6bdf117ef441639",
+    "replay/predictions.json": "47ba493053588818457e363cc3b21b3f70274e6fd0d593ec0bf0b2106d8a147e",
+    "replay/summary.json": "b08508c1f754ac757a48adce941d252c35983bc93b1bcc1cdb7fdf592352a1f3",
+    "timing.jsonl": "72d9e5439aa51fc91f5aad20e04e052aa1260615aed03b1b80b6325340b6db45"
+  },
+  "registered": {
+    "H1": false,
+    "H2": false,
+    "H3": false,
+    "H4": false
+  },
+  "unique_processes": 5,
+  "verified_arms": [
+    "replay",
+    "no_deadlines",
+    "one_timer",
+    "candidate"
+  ]
+}

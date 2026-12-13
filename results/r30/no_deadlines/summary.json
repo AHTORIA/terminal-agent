@@ -1,0 +1,211 @@
+{
+  "adapter": "experiments/standing_eval/no_deadlines.py",
+  "files_sha256": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+  "prediction_digest": "ca0c6cfc3d9426afad598f4f80f3428e62bf537b47d22c358296a98f2e28c8c4",
+  "scores": {
+    "by_family": {
+      "duet": {
+        "correct": 0,
+        "n": 32
+      },
+      "rail": {
+        "correct": 6,
+        "n": 48
+      },
+      "script": {
+        "correct": 0,
+        "n": 48
+      },
+      "shift": {
+        "correct": 0,
+        "n": 72
+      },
+      "voice": {
+        "correct": 0,
+        "n": 64
+      }
+    },
+    "by_kind": {
+      "base": {
+        "correct": 0,
+        "n": 16
+      },
+      "base_under": {
+        "correct": 0,
+        "n": 8
+      },
+      "cancel": {
+        "correct": 0,
+        "n": 8
+      },
+      "cancel_lower_expired": {
+        "correct": 0,
+        "n": 8
+      },
+      "delete": {
+        "correct": 0,
+        "n": 8
+      },
+      "duration": {
+        "correct": 0,
+        "n": 8
+      },
+      "expired_lower": {
+        "correct": 0,
+        "n": 8
+      },
+      "lease": {
+        "correct": 0,
+        "n": 16
+      },
+      "midnight": {
+        "correct": 0,
+        "n": 8
+      },
+      "my_request": {
+        "correct": 0,
+        "n": 8
+      },
+      "nested": {
+        "correct": 0,
+        "n": 8
+      },
+      "no_authority": {
+        "correct": 6,
+        "n": 8
+      },
+      "none": {
+        "correct": 0,
+        "n": 16
+      },
+      "once": {
+        "correct": 0,
+        "n": 16
+      },
+      "one_and_hold": {
+        "correct": 0,
+        "n": 16
+      },
+      "own_first": {
+        "correct": 0,
+        "n": 8
+      },
+      "own_last": {
+        "correct": 0,
+        "n": 8
+      },
+      "promote": {
+        "correct": 0,
+        "n": 8
+      },
+      "quoted_cancel": {
+        "correct": 0,
+        "n": 8
+      },
+      "reference_deadline": {
+        "correct": 0,
+        "n": 8
+      },
+      "reference_undo": {
+        "correct": 0,
+        "n": 8
+      },
+      "repair": {
+        "correct": 0,
+        "n": 8
+      },
+      "reported": {
+        "correct": 0,
+        "n": 8
+      },
+      "revoke": {
+        "correct": 0,
+        "n": 8
+      },
+      "selective": {
+        "correct": 0,
+        "n": 16
+      },
+      "temp_over": {
+        "correct": 0,
+        "n": 8
+      },
+      "untouched": {
+        "correct": 0,
+        "n": 8
+      }
+    },
+    "by_slot": {
+      "care": {
+        "correct": 1,
+        "n": 66
+      },
+      "length": {
+        "correct": 1,
+        "n": 66
+      },
+      "name": {
+        "correct": 2,
+        "n": 66
+      },
+      "support": {
+        "correct": 2,
+        "n": 66
+      }
+    },
+    "correction": {
+      "other": {
+        "correct": 1648,
+        "n": 1648
+      },
+      "required": {
+        "correct": 17,
+        "n": 64
+      }
+    },
+    "extra_state": {
+      "count": 25,
+      "n": 1712
+    },
+    "fields": {
+      "active": {
+        "correct": 392,
+        "n": 1712
+      },
+      "base": {
+        "correct": 124,
+        "n": 1712
+      },
+      "corrected": {
+        "correct": 1665,
+        "n": 1712
+      },
+      "timed": {
+        "correct": 1264,
+        "n": 1712
+      }
+    },
+    "joint": {
+      "correct": 2,
+      "n": 108
+    },
+    "missing_state": {
+      "count": 1588,
+      "n": 1712
+    },
+    "reopen": {
+      "correct": 40,
+      "n": 600
+    },
+    "strict": {
+      "correct": 6,
+      "n": 264
+    },
+    "turns": {
+      "correct": 120,
+      "n": 1712
+    }
+  },
+  "split": "test",
+  "world": "2a3d948b09f2592571c9c545bf7a0742b9d0e730247666d5d6e81b1837369b81"
+}

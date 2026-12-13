@@ -1,0 +1,97 @@
+{
+  "cross_split_hanzi_ngram_types": {
+    "5": 8,
+    "6": 2,
+    "7": 0
+  },
+  "dev": {
+    "clock_initial_lookup_upper": 96,
+    "clock_lookup_upper": 12,
+    "correction": 32,
+    "data_sha256": "548bbf3981722ddf6f4e6c1b1b94e7595c9c574a5f3aacb6f0551da6a090cccc",
+    "families": {
+      "calendar": 48,
+      "desk": 56,
+      "empty": 8,
+      "letters": 56
+    },
+    "other": 856,
+    "reopen": 344,
+    "trajectories": 168,
+    "turns": 888,
+    "unique_prefixes": 712
+  },
+  "exact_normalized_overlap": 0,
+  "files": {
+    "PROTOCOL.md": "31a108874f452a67a49cbf77c66f0063423404bfc499e259c09a11cf2b01627d",
+    "_checks.py": "40df7415e766680a724092e7e5a2e3ad3a9f12a80d5f84f4a182ac36636c4e49",
+    "_dev.py": "c7549cacc5ac24d3de4143cd4b5e385fff816a82db109342642f06f126b9055a",
+    "_empty.py": "009f76d53ab0954bab9661ecb685427cbee22a9aa655ec45a9e9f82829636b59",
+    "_judge.py": "3559a6086a4e80330a6166f8d2308a7f9965b26ac61beb340374c5369580bb44",
+    "_qa.py": "d4f4cdb396f4e19416c0790e7751b5923852324001c9ea606162d3f21f1df11c",
+    "_sealed.py": "feea2225127d23fe3e4861273492c1bb205fb97f2eb850f126976070216d5fb5",
+    "_story.py": "e88dbaa484db37b5cffb147d42ca8e472fa3ab204f87b113bc35bdb584212f79",
+    "api.py": "023dc98e961d8097d5e82c1b0cbce0377e930ccd2f30822c072ec70d2fc06178"
+  },
+  "format": "r30-v1",
+  "test": {
+    "clock_initial_lookup_upper": 120,
+    "clock_lookup_upper": 14,
+    "correction": 64,
+    "data_sha256": "f3f74d3ebda18e0f0e523db2bcb6b7eb6e99d14311792f563619ae0186ba6e27",
+    "families": {
+      "duet": 32,
+      "rail": 48,
+      "script": 48,
+      "shift": 72,
+      "voice": 64
+    },
+    "other": 1648,
+    "reopen": 600,
+    "trajectories": 264,
+    "turns": 1712,
+    "unique_prefixes": 1384
+  },
+  "witnesses": {
+    "empty": {
+      "active": 96,
+      "extra": 0,
+      "joint": 0,
+      "missing": 1608,
+      "reopen": 32,
+      "strict": 0
+    },
+    "loss_of_session": {
+      "active": 1144,
+      "extra": 0,
+      "joint": 4,
+      "missing": 568,
+      "reopen": 32,
+      "strict": 8
+    },
+    "never_ack": {
+      "active": 1712,
+      "extra": 0,
+      "joint": 80,
+      "missing": 0,
+      "reopen": 600,
+      "strict": 200
+    },
+    "permanent": {
+      "active": 1712,
+      "extra": 360,
+      "joint": 36,
+      "missing": 504,
+      "reopen": 440,
+      "strict": 96
+    },
+    "temporary": {
+      "active": 1712,
+      "extra": 0,
+      "joint": 4,
+      "missing": 1608,
+      "reopen": 32,
+      "strict": 8
+    }
+  }
+}

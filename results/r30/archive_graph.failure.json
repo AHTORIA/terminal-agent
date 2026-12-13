@@ -1,0 +1,10 @@
+{
+  "arm": "archive_graph",
+  "status": "failed",
+  "receipt_count": null,
+  "grades_available": false,
+  "reason": "The frozen scorer reported EOF during a step request. Adapter stderr was intentionally discarded by the frozen collector. No turn-level progress can be recovered or inferred.",
+  "application_pin_recheck": "passed",
+  "retry": "none",
+  "raw_sha256": "7bf57532789c3eb187162ebc178a35e0a06a9b81a5e441caaa49639609e498af"
+}

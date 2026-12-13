@@ -1,0 +1,83 @@
+{
+  "pairs": [
+    {
+      "both": 2,
+      "left": 0,
+      "left_only": 25,
+      "n": 108,
+      "neither": 81,
+      "right": 1,
+      "right_only": 0
+    },
+    {
+      "both": 2,
+      "left": 0,
+      "left_only": 25,
+      "n": 108,
+      "neither": 81,
+      "right": 2,
+      "right_only": 0
+    },
+    {
+      "both": 2,
+      "left": 0,
+      "left_only": 25,
+      "n": 108,
+      "neither": 81,
+      "right": 3,
+      "right_only": 0
+    },
+    {
+      "both": 2,
+      "left": 1,
+      "left_only": 0,
+      "n": 108,
+      "neither": 106,
+      "right": 2,
+      "right_only": 0
+    },
+    {
+      "both": 2,
+      "left": 1,
+      "left_only": 0,
+      "n": 108,
+      "neither": 106,
+      "right": 3,
+      "right_only": 0
+    },
+    {
+      "both": 2,
+      "left": 2,
+      "left_only": 0,
+      "n": 108,
+      "neither": 106,
+      "right": 3,
+      "right_only": 0
+    }
+  ],
+  "runs": [
+    {
+      "adapter": "experiments/standing_legacy/replay.py",
+      "files_sha256": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+      "prediction_digest": "2de2261776b17fd39412fe9317f180341feee4e54fb80ccd99f8e2be93e9cab7"
+    },
+    {
+      "adapter": "experiments/standing_eval/no_deadlines.py",
+      "files_sha256": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+      "prediction_digest": "ca0c6cfc3d9426afad598f4f80f3428e62bf537b47d22c358296a98f2e28c8c4"
+    },
+    {
+      "adapter": "experiments/standing_eval/one_timer.py",
+      "files_sha256": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+      "prediction_digest": "99d681e332b4058ce6699f69e41c3ec5ee39487ac59d023b216afa5121036fab"
+    },
+    {
+      "adapter": "experiments/standing_eval/candidate.py",
+      "files_sha256": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+      "prediction_digest": "99d681e332b4058ce6699f69e41c3ec5ee39487ac59d023b216afa5121036fab"
+    }
+  ],
+  "split": "test",
+  "unit": "family/slot/kind",
+  "world": "2a3d948b09f2592571c9c545bf7a0742b9d0e730247666d5d6e81b1837369b81"
+}

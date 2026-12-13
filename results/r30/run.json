@@ -1,0 +1,113 @@
+[
+  {
+    "application": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+    "event": "preflight",
+    "order": [
+      "standing_legacy/archive_graph",
+      "standing_legacy/replay",
+      "standing_eval/no_deadlines",
+      "standing_eval/one_timer",
+      "standing_eval/candidate"
+    ],
+    "revision": "8689d27d1a9ee501e5f59391681ecaa2178cbbe5",
+    "utc": "2026-12-13T21:47:20.348+00:00",
+    "world": "2a3d948b09f2592571c9c545bf7a0742b9d0e730247666d5d6e81b1837369b81"
+  },
+  {
+    "arm": "archive_graph",
+    "event": "start",
+    "utc": "2026-12-13T21:47:20.357+00:00"
+  },
+  {
+    "arm": "archive_graph",
+    "event": "finish",
+    "seconds": 71.328,
+    "status": 1,
+    "utc": "2026-12-13T21:48:31.673+00:00"
+  },
+  {
+    "application": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+    "event": "resume_after_worker_termination",
+    "order": [
+      "standing_legacy/archive_graph",
+      "standing_legacy/replay",
+      "standing_eval/no_deadlines",
+      "standing_eval/one_timer",
+      "standing_eval/candidate"
+    ],
+    "revision": "8689d27d1a9ee501e5f59391681ecaa2178cbbe5",
+    "utc": "2026-12-13T21:49:13.785+00:00",
+    "world": "2a3d948b09f2592571c9c545bf7a0742b9d0e730247666d5d6e81b1837369b81"
+  },
+  {
+    "arm": "replay",
+    "event": "start",
+    "utc": "2026-12-13T21:49:13.799+00:00"
+  },
+  {
+    "arm": "replay",
+    "event": "finish",
+    "seconds": 5.14,
+    "status": 0,
+    "utc": "2026-12-13T21:49:18.926+00:00"
+  },
+  {
+    "arm": "no_deadlines",
+    "event": "start",
+    "utc": "2026-12-13T21:49:18.936+00:00"
+  },
+  {
+    "arm": "no_deadlines",
+    "event": "finish",
+    "seconds": 78.844,
+    "status": 0,
+    "utc": "2026-12-13T21:50:37.762+00:00"
+  },
+  {
+    "arm": "one_timer",
+    "event": "start",
+    "utc": "2026-12-13T21:50:37.772+00:00"
+  },
+  {
+    "arm": "one_timer",
+    "event": "finish",
+    "seconds": 77.937,
+    "status": 0,
+    "utc": "2026-12-13T21:51:55.703+00:00"
+  },
+  {
+    "arm": "candidate",
+    "event": "start",
+    "utc": "2026-12-13T21:51:55.714+00:00"
+  },
+  {
+    "arm": "candidate",
+    "event": "finish",
+    "seconds": 76.079,
+    "status": 0,
+    "utc": "2026-12-13T21:53:11.777+00:00"
+  },
+  {
+    "event": "all_attempts_complete",
+    "scorable": 4,
+    "utc": "2026-12-13T21:53:11.777+00:00"
+  },
+  {
+    "arm": "joint",
+    "event": "start",
+    "utc": "2026-12-13T21:53:11.790+00:00"
+  },
+  {
+    "arm": "joint",
+    "event": "finish",
+    "seconds": 0.375,
+    "status": 0,
+    "utc": "2026-12-13T21:53:12.149+00:00"
+  },
+  {
+    "application": "66a9737ce1647c4a97e0c12c3deca3b13bebee2fb5a86902b79110500ab8d71d",
+    "event": "complete",
+    "utc": "2026-12-13T21:53:12.151+00:00",
+    "world": "2a3d948b09f2592571c9c545bf7a0742b9d0e730247666d5d6e81b1837369b81"
+  }
+]
