@@ -1,0 +1,356 @@
+{
+  "counter_sha256_lf": "c5060eb373741df341d64f64cce01c7b155191310c75a3a77affd69b547e8881",
+  "methods": {
+    "gradient7": {
+      "changes": 6,
+      "failures": {
+        "IndexError": 5,
+        "OpenAIAPIError": 3,
+        "OpenAIInvalidRequestError": 1
+      },
+      "forced_final": {
+        "IndexError/length/named": 5,
+        "ok/tool_calls/named": 6
+      },
+      "identity_to_no_guide_trials": {
+        "forward": false,
+        "reverse": false
+      },
+      "immediately_before_transport_error": {
+        "400/two_length_without_name": 1,
+        "500/length_with_2_names": 3
+      },
+      "max_observed_input": 5268,
+      "max_observed_sum": 5540,
+      "statuses": {
+        "200": 41,
+        "400": 1,
+        "500": 3
+      },
+      "terminal": {
+        "IndexError/step3/200/length": 4,
+        "IndexError/step4/200/length": 1,
+        "OpenAIAPIError/step2/500/missing": 3,
+        "OpenAIInvalidRequestError/step4/400/missing": 1,
+        "ok/step3/200/tool_calls": 5,
+        "ok/step4/200/tool_calls": 1
+      },
+      "transport_failure_hints": 0,
+      "usage": {
+        "attempts": 45,
+        "complete_usage": 41,
+        "finish": {
+          "None": 4,
+          "length": 10,
+          "tool_calls": 31
+        },
+        "http_200": 41,
+        "output": 15577,
+        "prompt": 136394,
+        "seconds": 269.952
+      },
+      "windows": 15
+    },
+    "metaprompt7": {
+      "changes": 0,
+      "failures": {
+        "IndexError": 8,
+        "OpenAIInvalidRequestError": 7
+      },
+      "forced_final": {
+        "IndexError/length/named": 1,
+        "IndexError/length/unnamed": 7
+      },
+      "identity_to_no_guide_trials": {
+        "forward": true,
+        "reverse": true
+      },
+      "immediately_before_transport_error": {
+        "400/length_with_1_names": 5,
+        "400/two_length_without_name": 2
+      },
+      "max_observed_input": 5350,
+      "max_observed_sum": 5862,
+      "prior_400_input_range": [
+        2419,
+        4721
+      ],
+      "remaining_after_edits": 31,
+      "stages": [
+        {
+          "clean_tool_stop_prefix": 15,
+          "http_ok": 15,
+          "length": 0,
+          "length_with_name": 0,
+          "n": 15,
+          "named_output": 0,
+          "step": 1,
+          "tool_end": 15
+        },
+        {
+          "clean_tool_stop_prefix": 13,
+          "http_ok": 15,
+          "length": 2,
+          "length_with_name": 0,
+          "n": 15,
+          "named_output": 0,
+          "step": 2,
+          "tool_end": 13
+        },
+        {
+          "clean_tool_stop_prefix": 8,
+          "http_ok": 15,
+          "length": 7,
+          "length_with_name": 5,
+          "n": 15,
+          "named_output": 13,
+          "step": 3,
+          "tool_end": 8
+        },
+        {
+          "clean_tool_stop_prefix": 0,
+          "http_ok": 8,
+          "length": 8,
+          "length_with_name": 0,
+          "n": 15,
+          "named_output": 0,
+          "step": 4,
+          "tool_end": 0
+        },
+        {
+          "clean_tool_stop_prefix": 0,
+          "http_ok": 8,
+          "length": 8,
+          "length_with_name": 1,
+          "n": 8,
+          "named_output": 1,
+          "step": 5,
+          "tool_end": 0
+        }
+      ],
+      "statuses": {
+        "200": 61,
+        "400": 7
+      },
+      "terminal": {
+        "IndexError/step5/200/length": 8,
+        "OpenAIInvalidRequestError/step4/400/missing": 7
+      },
+      "third_output_stop_followed_by_two_length": 8,
+      "transport_failure_hints": 0,
+      "usage": {
+        "attempts": 68,
+        "complete_usage": 61,
+        "finish": {
+          "None": 7,
+          "length": 25,
+          "tool_calls": 36
+        },
+        "http_200": 61,
+        "output": 21970,
+        "prompt": 252394,
+        "seconds": 408.562
+      },
+      "windows": 15
+    },
+    "plain7": {
+      "changes": 12,
+      "failures": {},
+      "forced_final": {},
+      "identity_to_no_guide_trials": {
+        "forward": false,
+        "reverse": false
+      },
+      "immediately_before_transport_error": {},
+      "max_observed_input": 3662,
+      "max_observed_sum": 4063,
+      "statuses": {
+        "200": 15
+      },
+      "terminal": {
+        "ok/step1/200/stop": 15
+      },
+      "transport_failure_hints": 0,
+      "usage": {
+        "attempts": 15,
+        "complete_usage": 15,
+        "finish": {
+          "stop": 15
+        },
+        "http_200": 15,
+        "output": 5319,
+        "prompt": 47869,
+        "seconds": 92.069
+      },
+      "windows": 15
+    },
+    "prompt_memory7": {
+      "changes": 4,
+      "failures": {
+        "LengthFinishReasonError": 10
+      },
+      "forced_final": {},
+      "identity_to_no_guide_trials": {
+        "forward": false,
+        "reverse": false
+      },
+      "immediately_before_transport_error": {},
+      "max_observed_input": 3822,
+      "max_observed_sum": 4334,
+      "statuses": {
+        "200": 15
+      },
+      "terminal": {
+        "LengthFinishReasonError/step1/200/length": 10,
+        "ok/step1/200/stop": 5
+      },
+      "transport_failure_hints": 0,
+      "usage": {
+        "attempts": 15,
+        "complete_usage": 15,
+        "finish": {
+          "length": 10,
+          "stop": 5
+        },
+        "http_200": 15,
+        "output": 7389,
+        "prompt": 49537,
+        "seconds": 122.215
+      },
+      "windows": 15
+    },
+    "signal_gradient7": {
+      "changes": 2,
+      "failures": {
+        "OpenAIInvalidRequestError": 2
+      },
+      "forced_final": {
+        "ok/tool_calls/named": 2
+      },
+      "identity_to_no_guide_trials": {
+        "forward": false,
+        "reverse": false
+      },
+      "immediately_before_transport_error": {
+        "400/two_length_without_name": 2
+      },
+      "max_observed_input": 2145,
+      "max_observed_sum": 2657,
+      "statuses": {
+        "200": 12,
+        "400": 2
+      },
+      "terminal": {
+        "OpenAIInvalidRequestError/step4/400/missing": 2,
+        "ok/step3/200/tool_calls": 2
+      },
+      "transport_failure_hints": 0,
+      "usage": {
+        "attempts": 14,
+        "complete_usage": 12,
+        "finish": {
+          "None": 2,
+          "length": 4,
+          "tool_calls": 8
+        },
+        "http_200": 12,
+        "output": 3959,
+        "prompt": 15673,
+        "seconds": 57.144
+      },
+      "windows": 4
+    },
+    "signal_metaprompt7": {
+      "changes": 0,
+      "failures": {
+        "IndexError": 4
+      },
+      "forced_final": {
+        "IndexError/length/unnamed": 4
+      },
+      "identity_to_no_guide_trials": {
+        "forward": true,
+        "reverse": true
+      },
+      "immediately_before_transport_error": {},
+      "max_observed_input": 2005,
+      "max_observed_sum": 2517,
+      "remaining_after_edits": 79,
+      "stages": [
+        {
+          "clean_tool_stop_prefix": 4,
+          "http_ok": 4,
+          "length": 0,
+          "length_with_name": 0,
+          "n": 4,
+          "named_output": 0,
+          "step": 1,
+          "tool_end": 4
+        },
+        {
+          "clean_tool_stop_prefix": 4,
+          "http_ok": 4,
+          "length": 0,
+          "length_with_name": 0,
+          "n": 4,
+          "named_output": 0,
+          "step": 2,
+          "tool_end": 4
+        },
+        {
+          "clean_tool_stop_prefix": 4,
+          "http_ok": 4,
+          "length": 0,
+          "length_with_name": 0,
+          "n": 4,
+          "named_output": 4,
+          "step": 3,
+          "tool_end": 4
+        },
+        {
+          "clean_tool_stop_prefix": 0,
+          "http_ok": 4,
+          "length": 4,
+          "length_with_name": 0,
+          "n": 4,
+          "named_output": 0,
+          "step": 4,
+          "tool_end": 0
+        },
+        {
+          "clean_tool_stop_prefix": 0,
+          "http_ok": 4,
+          "length": 4,
+          "length_with_name": 0,
+          "n": 4,
+          "named_output": 0,
+          "step": 5,
+          "tool_end": 0
+        }
+      ],
+      "statuses": {
+        "200": 20
+      },
+      "terminal": {
+        "IndexError/step5/200/length": 4
+      },
+      "third_output_stop_followed_by_two_length": 4,
+      "transport_failure_hints": 0,
+      "usage": {
+        "attempts": 20,
+        "complete_usage": 20,
+        "finish": {
+          "length": 8,
+          "tool_calls": 12
+        },
+        "http_200": 20,
+        "output": 6367,
+        "prompt": 27082,
+        "seconds": 92.211
+      },
+      "windows": 4
+    }
+  },
+  "phase": "V1 public synthetic development, editor receipts only",
+  "stage_sha256_lf": "9507ecaaa905c8ffce325ae39d532ee3ba3f19583590f82ffb7a48b456b16dcd"
+}

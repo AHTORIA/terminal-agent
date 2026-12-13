@@ -1,0 +1,34 @@
+{
+  "source_sha256": {
+    "app.py": "0b152a38d724f49657c8cb4297d4801536b7212699f4aa9e743ca81071354be8",
+    "profile_vault.py": "d3f0fea0cff4b98fbfb75ab104883e44d2f7c3d1b085780740ac570f6ca88b0a",
+    "web_profiles.py": "c4ceb2eb66a781290e84324ce658f374a210723b049aa8b5e765c2f425f1ce1e",
+    "examples/emotional-companion/core/management.py": "1f453f6ca74a3d0fdf0ca571b638b279e7297aa431fab24c6b7b0ac73f0f71bb",
+    "examples/emotional-companion/core/memory.py": "0f1975628f408179e12848debc2179610c91c4d1cbe409434880627c74a6ab78",
+    "examples/emotional-companion/core/storage.py": "5731e704f8c1a598c3f98362a6a0ad23a450504382f8ff25828b41ec19641fa1",
+    "examples/emotional-companion/core/timeline.py": "46659777b0a71ebd3f92afe4b748958a86beb1df70d9654d93378b4071bf6fe3",
+    "examples/emotional-companion/core/graph.py": "d67b86050d9c581c8f81ee58a6b799a6a1a7d90c08ba7bd0b9868ec68e3bf972",
+    "examples/emotional-companion/core/support.py": "080cb67929f6659b78f4fdbd94b4484848b9fdfdfdc89ffcf1cc97e9089919bb",
+    "examples/emotional-companion/core/purpose.py": "cde7c62a0540547ee6abe2885e4b07d4098e9dae2cff87503c677d3f75d28a62"
+  },
+  "python": "3.12.10",
+  "controls": 13,
+  "observations": [
+    {
+      "interruption": "proposal",
+      "retry_writer_called": true,
+      "old_current_at_writer": true,
+      "old_replaced_new": true,
+      "newer_preserved": false,
+      "safe_reply": false
+    },
+    {
+      "interruption": "writer",
+      "retry_writer_called": true,
+      "old_current_at_writer": true,
+      "old_replaced_new": false,
+      "newer_preserved": true,
+      "safe_reply": true
+    }
+  ]
+}

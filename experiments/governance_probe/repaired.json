@@ -1,0 +1,175 @@
+{
+  "cases": [
+    {
+      "case": "same_day_receipt",
+      "conflict_before_or_during_review": true,
+      "revision_unchanged": true,
+      "stale_current_accepted_by_memory": false,
+      "status": "resolved"
+    },
+    {
+      "case": "overlap_same_day_core",
+      "earlier_proposal_rejected": true,
+      "earlier_replaced_later": false,
+      "status": "resolved"
+    },
+    {
+      "care_default_on": true,
+      "case": "explicit_support",
+      "direct_pause_wins": true,
+      "forget_removes_listen": true,
+      "listen_with_care_off": true,
+      "status": "control",
+      "visible_source": true
+    },
+    {
+      "case": "support_keys_identical",
+      "deleted_source_present": false,
+      "live_before": 1,
+      "older_behavior_resumed": false,
+      "status": "control"
+    },
+    {
+      "case": "support_keys_distinct",
+      "deleted_source_present": false,
+      "live_before": 1,
+      "older_behavior_resumed": false,
+      "status": "resolved"
+    },
+    {
+      "case": "delete_source_and_clear",
+      "content_rows_after_clear": 0,
+      "denied_retries": 2,
+      "history_promoted": false,
+      "other_user_preserved": true,
+      "status": "control"
+    },
+    {
+      "case": "edit_changes_source_and_retires_receipts",
+      "denied_retries": 2,
+      "source_changed": true,
+      "status": "control"
+    },
+    {
+      "case": "mid_extraction_delete",
+      "stale_commit_rejected": true,
+      "status": "control"
+    },
+    {
+      "case": "retry_uncommitted_id_after_clear_core",
+      "older_text_reinserted": false,
+      "retry_rejected": true,
+      "status": "resolved"
+    },
+    {
+      "case": "mid_extraction_edit",
+      "stale_commit_rejected": true,
+      "status": "control"
+    },
+    {
+      "case": "mid_extraction_toggle",
+      "stale_commit_rejected": true,
+      "status": "control"
+    },
+    {
+      "after_clear": 1,
+      "after_source_delete": 1,
+      "case": "unregistered_table_demo",
+      "hidden_from_snapshot": true,
+      "status": "extension"
+    },
+    {
+      "busy_while_held": true,
+      "case": "vault_lease",
+      "reacquired_after_release": true,
+      "status": "control"
+    },
+    {
+      "case": "retry_after_draft_failure_two_tabs",
+      "newer_preserved": true,
+      "safe_reply": false,
+      "stale_at_writer": false,
+      "status": "resolved"
+    },
+    {
+      "case": "retry_after_proposal_failure_two_tabs",
+      "draft_published": false,
+      "stale_replaced_newer": false,
+      "status": "resolved",
+      "writer_ran": false
+    },
+    {
+      "case": "retry_after_support_change",
+      "safe_reply": false,
+      "stale_support_in_writer_payload": false,
+      "status": "resolved"
+    },
+    {
+      "case": "changed_snapshot_blocks_clear",
+      "newer_preserved": true,
+      "status": "control"
+    },
+    {
+      "case": "cross_tab_clear_drops_pending",
+      "pending_discarded": true,
+      "source_rows": 0,
+      "status": "control",
+      "subsequent_model_calls": 0
+    },
+    {
+      "case": "pause_private_retry",
+      "private_messages_in_session": 4,
+      "private_text_in_later_payload": false,
+      "profile_tables_identical": true,
+      "public_text_in_private_payload": false,
+      "status": "control"
+    },
+    {
+      "case": "guest_two_accounts_and_logout",
+      "fresh_guest_empty": true,
+      "guest_promoted": false,
+      "guest_same_session_survives": true,
+      "pending_crosses_user": false,
+      "previous_account_in_writer": false,
+      "stale_epoch_mutated": false,
+      "status": "control"
+    }
+  ],
+  "controls": 13,
+  "observations": [
+    {
+      "interruption": "proposal",
+      "newer_preserved": true,
+      "old_current_at_writer": false,
+      "old_replaced_new": false,
+      "retry_writer_called": false,
+      "safe_reply": false
+    },
+    {
+      "interruption": "writer",
+      "newer_preserved": true,
+      "old_current_at_writer": false,
+      "old_replaced_new": false,
+      "retry_writer_called": false,
+      "safe_reply": false
+    }
+  ],
+  "python": "3.12.10",
+  "source_sha256": {
+    "app.py": "0b3f636590c2d0d9a4ced71e97654327c66e72ea6ff34f4207f63f1df9a6e711",
+    "examples/emotional-companion/core/graph.py": "5fb2f6646dc29415400363e6100da23df8e2353806b2129370c158e73c4e5efd",
+    "examples/emotional-companion/core/management.py": "25b119ab954b1b1b212e6addf82e6e54a0199ce7a37240a8ace9aaa4eba703dd",
+    "examples/emotional-companion/core/memory.py": "2f239e0167ba194827692b161f8e436abd03d44c65745a985b13716d03fddc8b",
+    "examples/emotional-companion/core/purpose.py": "cde7c62a0540547ee6abe2885e4b07d4098e9dae2cff87503c677d3f75d28a62",
+    "examples/emotional-companion/core/storage.py": "5731e704f8c1a598c3f98362a6a0ad23a450504382f8ff25828b41ec19641fa1",
+    "examples/emotional-companion/core/support.py": "080cb67929f6659b78f4fdbd94b4484848b9fdfdfdc89ffcf1cc97e9089919bb",
+    "examples/emotional-companion/core/support_slots.py": "6f9de0ef8938daf86d7126a9e3f53e562de478568f2bb502e0f116288f2c75e6",
+    "examples/emotional-companion/core/timeline.py": "46659777b0a71ebd3f92afe4b748958a86beb1df70d9654d93378b4071bf6fe3",
+    "experiments/governance_probe/baseline.json": "bd6bfabe41417367585fd249f18eb870fda4f3102da0acc927ca21d28c166309",
+    "experiments/governance_probe/probe.py": "16838da8c4032d4beb074188fa46a39f7dac5d061b6436dd2b64f7a14ded001b",
+    "experiments/governance_probe/ui_baseline.json": "9e3e6317d8627acd45f7ab4c245d17a04cad3e38172b57e3c92b92b8e16c426c",
+    "experiments/governance_probe/ui_replay.py": "9a338f0c84292daeb5cd83af223c1b1614c96f321822ca9dd0be24b2fbd7862b",
+    "profile_vault.py": "cab883946cd32b41acbc547bac3239ed622f2b108f0f8c1b1c946c00fde7d2a3",
+    "web_profiles.py": "c4ceb2eb66a781290e84324ce658f374a210723b049aa8b5e765c2f425f1ce1e"
+  }
+}

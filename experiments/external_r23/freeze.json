@@ -1,0 +1,16 @@
+{
+  "frozen": "2026-12-13T17:11:48+08:00",
+  "protocol_sha256_lf": "a2a1c82b69fc968bd983ff21a968dabc8cf21d53e103e420d6c5acf7867b866a",
+  "A": {
+    "release": "c857bbf6265bdd573938eb7eac79a7a3131fa7ca",
+    "path": "svg_drawing/train-00000-of-00001.parquet",
+    "bytes": 17782380,
+    "rows": 3264,
+    "sha256": "aef93ede39dbbf570bd15bda2b217d4a96dec188af77eeb5d88bcaed869a081d"
+  },
+  "B": {
+    "release": "c2a20c70c52c8df6c5dbe462d5ae3e6e08f9fec4",
+    "loader_sha256_lf": "4ab1f3d895224a525d85a6133d380f01bcd81ccbb08ca258122df8760204c060",
+    "allow": "v3.1{L,J}/types/dev/{P.npy,qids.npy,index.json}"
+  }
+}

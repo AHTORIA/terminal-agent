@@ -1,0 +1,162 @@
+{
+  "audit_sha256_lf": "c5060eb373741df341d64f64cce01c7b155191310c75a3a77affd69b547e8881",
+  "pure_type_checks": {
+    "required_nullable_field_validation": "TypeError",
+    "states": {
+      "empty": {
+        "access": "IndexError",
+        "invalid_calls": 0,
+        "messages": 1,
+        "responses": 0,
+        "serialized_calls": 0,
+        "valid_calls": 0
+      },
+      "invalid_argument": {
+        "access": "IndexError",
+        "invalid_calls": 1,
+        "messages": 1,
+        "responses": 0,
+        "serialized_calls": 1,
+        "valid_calls": 0
+      }
+    }
+  },
+  "recipes": {
+    "default_1024": {
+      "first_tool_choice": "required",
+      "output_cap": 1024,
+      "receipts": {
+        "metaprompt7": {
+          "first_body_equal": 0,
+          "first_messages_equal": 15,
+          "windows": 15
+        },
+        "signal_metaprompt7": {
+          "first_body_equal": 0,
+          "first_messages_equal": 4,
+          "windows": 4
+        }
+      },
+      "schedule": [
+        "any",
+        "any",
+        "any",
+        "any",
+        "final"
+      ]
+    },
+    "default_512": {
+      "first_tool_choice": "required",
+      "output_cap": 512,
+      "receipts": {
+        "metaprompt7": {
+          "first_body_equal": 15,
+          "first_messages_equal": 15,
+          "windows": 15
+        },
+        "signal_metaprompt7": {
+          "first_body_equal": 4,
+          "first_messages_equal": 4,
+          "windows": 4
+        }
+      },
+      "schedule": [
+        "any",
+        "any",
+        "any",
+        "any",
+        "final"
+      ]
+    },
+    "direct_512": {
+      "first_tool_choice": "forced",
+      "output_cap": 512,
+      "receipts": {
+        "metaprompt7": {
+          "first_body_equal": 0,
+          "first_messages_equal": 15,
+          "windows": 15
+        },
+        "signal_metaprompt7": {
+          "first_body_equal": 0,
+          "first_messages_equal": 4,
+          "windows": 4
+        }
+      },
+      "schedule": [
+        "final"
+      ]
+    },
+    "reflect_512": {
+      "first_tool_choice": "required",
+      "output_cap": 512,
+      "receipts": {
+        "metaprompt7": {
+          "first_body_equal": 0,
+          "first_messages_equal": 15,
+          "windows": 15
+        },
+        "signal_metaprompt7": {
+          "first_body_equal": 0,
+          "first_messages_equal": 4,
+          "windows": 4
+        }
+      },
+      "schedule": [
+        "reflect",
+        "reflect",
+        "final"
+      ]
+    },
+    "short_512": {
+      "first_tool_choice": "required",
+      "output_cap": 512,
+      "receipts": {
+        "metaprompt7": {
+          "first_body_equal": 15,
+          "first_messages_equal": 15,
+          "windows": 15
+        },
+        "signal_metaprompt7": {
+          "first_body_equal": 4,
+          "first_messages_equal": 4,
+          "windows": 4
+        }
+      },
+      "schedule": [
+        "any",
+        "final"
+      ]
+    },
+    "three_512": {
+      "first_tool_choice": "required",
+      "output_cap": 512,
+      "receipts": {
+        "metaprompt7": {
+          "first_body_equal": 15,
+          "first_messages_equal": 15,
+          "windows": 15
+        },
+        "signal_metaprompt7": {
+          "first_body_equal": 4,
+          "first_messages_equal": 4,
+          "windows": 4
+        }
+      },
+      "schedule": [
+        "any",
+        "any",
+        "final"
+      ]
+    }
+  },
+  "scope": "structural audit, no optimizer or model execution",
+  "script_sha256_lf": "cecea608e44761bc5841d102144fb8adcc6addac70b31476fed7b9d3e03baa5e",
+  "sources": {
+    "langchain_openai/chat_models/base.py": "1be7c48ae74b2552001301ce471fae8e39b79d15e79d544d86cd613fd0a9d71d",
+    "langmem/prompts/metaprompt.py": "7bd6964f981d8614e9e51ca0358dbe3530e36c5c31866efc051dadd23430d505",
+    "trustcall/_base.py": "a2102f4a66dd724e028412f7730a205de5f6e731a43076f3fce77e5f6b2e907e",
+    "trustcall/_validation_node.py": "1b9148fb22f166de3b552e41046122c061350aa0d93775801842ce5a7839d388"
+  },
+  "stage_sha256_lf": "9507ecaaa905c8ffce325ae39d532ee3ba3f19583590f82ffb7a48b456b16dcd"
+}

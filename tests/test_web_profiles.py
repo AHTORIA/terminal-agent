@@ -176,6 +176,40 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(self.factory.call_count, 2)
         self.assertEqual(self.factory.call_args.args[0]["OPENAI_MODEL"], "different-offline-model")
 
+    def test_stale_retry_does_not_reach_a_model_or_future_history(self):
+        left, right = self.page(), self.page()
+        self.unlock(right, self.create(left))
+        profile = left.session_state["profile"]
+        for i, stage in enumerate(("client", "plan", "write")):
+            old = f"我喜欢合成旧条目{i}"
+            current = f"我喜欢合成新条目{i}"
+            if stage == "client":
+                context = patch.object(app.model_api, "configured_model", side_effect=TimeoutError("client"))
+            elif stage == "plan":
+                context = patch.object(self.model, "with_structured_output", side_effect=TimeoutError("plan"))
+            else:
+                context = patch.object(self.model, "invoke", side_effect=TimeoutError("writer"))
+            with context:
+                left.chat_input[0].set_value(old).run()
+            self.assertFalse(left.exception)
+            self.assertTrue(left.session_state["failure"])
+            self.send(right, current)
+            n = self.factory.call_count
+            self.model.requests.clear()
+            left.button(key="retry").click().run()
+            self.assertFalse(left.exception)
+            self.assertFalse(left.session_state["pending"])
+            self.assertFalse(left.session_state["failure"])
+            self.assertEqual(self.factory.call_count, n)
+            self.assertFalse(self.model.requests)
+            self.assertTrue(any("旧请求已取消" in notice.value for notice in left.info))
+            self.assertNotIn(old, repr(left.session_state["history"]))
+            active = [r["value"] for r in app.management.list_memories(profile.database, profile.user_id)
+                      if r["status"] == "current"]
+            self.assertEqual(active, [current])
+            self.send(left, "你好。")
+            self.assertNotIn(old, repr(self.model.requests))
+
     def test_first_turn_auth_error_remains_actionable_and_retryable(self):
         import httpx
 

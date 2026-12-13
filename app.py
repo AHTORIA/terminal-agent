@@ -193,6 +193,7 @@ def new_chat() -> None:
     state.pop("manage_action", None)
     state.pop("clear_snapshot", None)
     state.history, state.events, state.pending, state.failure = [], [], None, ""
+    state.pop("retry_notice", None)
     state.player_message, state.selected_recording, state.choosing_song = None, None, False
     state.reference_messages = set()
     state.private_messages, state.pending_private = set(), False
@@ -599,6 +600,8 @@ def main() -> None:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
     if paused:
         st.info("记忆已暂停。每条消息单独交给模型，已启用的导入记录仍会发送。")
+    if notice := state.pop("retry_notice", None):
+        st.info(notice)
     if state.get("manage_action"):
         st.info("这条请求没有发送给模型。档案尚未改动，请在侧栏「记忆与关怀」确认或取消。")
         return
@@ -682,7 +685,28 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         # Local music and profile controls require no provider client. Keep client
         # startup inside the same error handling as the first actual request.
         if playback is None:
-            model = web_model(model_config)
+            ordinary = not private and not reference
+            if ordinary and not prompt and retry:
+                # A different tab may have written or withdrawn the evidence
+                # while this page displayed the retry button. Do not add the
+                # discarded input to future chat history, even as a safe reply.
+                try:
+                    graph_api.reserve_turn(memory_path(), turn)
+                except schema.DataConflict:
+                    state.pending, state.failure = None, ""
+                    state.pending_private = state.pending_reference = False
+                    state.retry_notice = "记忆已变化，旧请求已取消。需要继续时，请重新发送你现在想说的话。"
+                    event("Graph", "旧请求已失效 · 未重试")
+                    st.rerun()
+                    return
+            try:
+                model = web_model(model_config)
+            except Exception:
+                # The planner normally reserves the ID before its first call.
+                # A client-construction failure precedes the planner.
+                if ordinary and prompt:
+                    graph_api.reserve_turn(memory_path(), turn)
+                raise
         if playback is not None:
             reply = playback.text
             event("Player", f"已提供《{playback.recording.title}》播放器" if playback.recording

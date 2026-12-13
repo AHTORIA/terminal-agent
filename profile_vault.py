@@ -116,6 +116,7 @@ _LEGACY_TABLES = {
     "companion_tools": "user_id turn_id name receipt",
     "companion_care_days": "user_id day key turn_id",
     "retired_turns": "user_id turn_id",
+    "companion_pending": "user_id turn_id input_hash",
     "memory_schema": "version",
 }
 
@@ -130,6 +131,9 @@ def _legacy_layout(db, tables: list[str], user_id: str) -> None:
             f"SELECT 1 FROM legacy.{table} WHERE user_id IS NOT ? LIMIT 1", (user_id,)
         ).fetchone():
             raise VaultError("Legacy profile contains a different user")
+    if "companion_pending" in tables:
+        if "retired_turns" not in tables or db.execute("SELECT 1 FROM legacy.companion_pending LIMIT 1").fetchone():
+            raise VaultError("Cannot migrate unfinished attempts")
     if "companion_controls" in tables and db.execute(
         "SELECT 1 FROM legacy.companion_controls WHERE care NOT IN (0,1) OR care IS NULL LIMIT 1"
     ).fetchone():

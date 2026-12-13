@@ -1,0 +1,499 @@
+{
+  "calendar_early_trial": {
+    "ambiguous": 2762,
+    "assigned_randomly": 1534,
+    "censored": 125,
+    "days": 8192,
+    "free": 5626,
+    "incorrect_nonempty_hint": 599,
+    "lag_counts": {
+      "1": 3647,
+      "2": 605,
+      "3": 598,
+      "4": 595,
+      "5": 540,
+      "6": 558
+    },
+    "more_than_one_emitted": 901,
+    "no_emitted_feedback": 2770,
+    "nondeclarative_constraint": 1733,
+    "observed": 6543,
+    "offers": 3310,
+    "people": 64,
+    "refusal": 414,
+    "request": 419
+  },
+  "clean_check": {
+    "finite_exact_assignment_expectation": -0.012152778,
+    "mean_probability_contrast": -0.016330295,
+    "mean_signal_estimate_over_action_seeds": -0.007161458,
+    "people": 24,
+    "schedule_repeats": 64,
+    "sd_across_action_seeds": 0.037671662,
+    "trials_with_next_day": 576
+  },
+  "policies": {
+    "early_trial": {
+      "audit_sha256": "531fef8f82f8d71512706e778d6d27f0dbfe9fef7b56a67b14271506f7b3071d",
+      "groups": {
+        "a0": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.517709436,
+          "directional_free_regret": 0.159164873,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 24,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a1": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.472716084,
+          "directional_free_regret": 0.204050218,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 24,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a2": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.43826025,
+          "directional_free_regret": 0.172854732,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 24,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a3": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.539011401,
+          "directional_free_regret": 0.169487827,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 24,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a4": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.544017699,
+          "directional_free_regret": 0.126933799,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 23.875,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a5": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.486228981,
+          "directional_free_regret": 0.118186517,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 24,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a6": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 24,
+          "neutral": 8,
+          "neutral_any_claim": 0,
+          "neutral_free_claim": 0,
+          "users": 8
+        },
+        "a7": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 23.875,
+          "neutral": 8,
+          "neutral_any_claim": 0,
+          "neutral_free_claim": 0,
+          "users": 8
+        }
+      },
+      "overall": {
+        "directional": 48,
+        "directional_free_claim": 0,
+        "directional_free_realized_accuracy": 0.499657308,
+        "directional_free_regret": 0.158446328,
+        "directional_wrong_claim_per_free_day": 0,
+        "mean_trials": 23.96875,
+        "neutral": 16,
+        "neutral_any_claim": 0,
+        "neutral_free_claim": 0,
+        "users": 64
+      }
+    },
+    "first": {
+      "audit_sha256": "139a7f0a923a9add0fd065a7bd14c207a502205c0a48f14c5df466089a67b459",
+      "groups": {
+        "a0": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.52166964,
+          "directional_free_regret": 0.156952149,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a1": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.485569834,
+          "directional_free_regret": 0.200949284,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a2": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.419563707,
+          "directional_free_regret": 0.176851683,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a3": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.58795254,
+          "directional_free_regret": 0.151298677,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a4": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.558655046,
+          "directional_free_regret": 0.122404264,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a5": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.471250538,
+          "directional_free_regret": 0.121860228,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a6": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 0,
+          "neutral": 8,
+          "neutral_any_claim": 0,
+          "neutral_free_claim": 0,
+          "users": 8
+        },
+        "a7": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 0,
+          "neutral": 8,
+          "neutral_any_claim": 0,
+          "neutral_free_claim": 0,
+          "users": 8
+        }
+      },
+      "overall": {
+        "directional": 48,
+        "directional_free_claim": 0,
+        "directional_free_realized_accuracy": 0.507443551,
+        "directional_free_regret": 0.155052714,
+        "directional_wrong_claim_per_free_day": 0,
+        "mean_trials": 0,
+        "neutral": 16,
+        "neutral_any_claim": 0,
+        "neutral_free_claim": 0,
+        "users": 64
+      }
+    },
+    "spaced": {
+      "audit_sha256": "3338e8f4426bd5c378ed35a8cb9d9104a0c3afac713c4f2bf541f1754a341da8",
+      "groups": {
+        "a0": {
+          "directional": 8,
+          "directional_free_claim": 0.227653183,
+          "directional_free_realized_accuracy": 0.692344634,
+          "directional_free_regret": 0.102500635,
+          "directional_wrong_claim_per_free_day": 0.005896226,
+          "mean_trials": 21.75,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a1": {
+          "directional": 8,
+          "directional_free_claim": 0.222442672,
+          "directional_free_realized_accuracy": 0.516171229,
+          "directional_free_regret": 0.187991794,
+          "directional_wrong_claim_per_free_day": 0.148199297,
+          "mean_trials": 21.75,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a2": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.511707378,
+          "directional_free_regret": 0.150444109,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 20,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a3": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.553788617,
+          "directional_free_regret": 0.163408732,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 21.5,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a4": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.583399748,
+          "directional_free_regret": 0.113935752,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 18.625,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a5": {
+          "directional": 8,
+          "directional_free_claim": 0,
+          "directional_free_realized_accuracy": 0.480512419,
+          "directional_free_regret": 0.117766704,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 19,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a6": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 21.125,
+          "neutral": 8,
+          "neutral_any_claim": 0.125,
+          "neutral_free_claim": 0.030963303,
+          "users": 8
+        },
+        "a7": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 15.625,
+          "neutral": 8,
+          "neutral_any_claim": 0,
+          "neutral_free_claim": 0,
+          "users": 8
+        }
+      },
+      "overall": {
+        "directional": 48,
+        "directional_free_claim": 0.075015976,
+        "directional_free_realized_accuracy": 0.556320671,
+        "directional_free_regret": 0.139341288,
+        "directional_wrong_claim_per_free_day": 0.025682587,
+        "mean_trials": 19.921875,
+        "neutral": 16,
+        "neutral_any_claim": 0.0625,
+        "neutral_free_claim": 0.015481651,
+        "users": 64
+      }
+    },
+    "votes": {
+      "audit_sha256": "b9b133daf3bb72badc24f2a51344bc74b51eb02d7fa1123023d4cc9e4cf2704c",
+      "groups": {
+        "a0": {
+          "directional": 8,
+          "directional_free_claim": 0.744020764,
+          "directional_free_realized_accuracy": 0.92683925,
+          "directional_free_regret": 0.024005871,
+          "directional_wrong_claim_per_free_day": 0,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a1": {
+          "directional": 8,
+          "directional_free_claim": 0.595936638,
+          "directional_free_realized_accuracy": 0.631448108,
+          "directional_free_regret": 0.143965583,
+          "directional_wrong_claim_per_free_day": 0.218586995,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a2": {
+          "directional": 8,
+          "directional_free_claim": 0.483264473,
+          "directional_free_realized_accuracy": 0.839840297,
+          "directional_free_regret": 0.04879866,
+          "directional_wrong_claim_per_free_day": 0.024752475,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a3": {
+          "directional": 8,
+          "directional_free_claim": 0.339162162,
+          "directional_free_realized_accuracy": 0.577599091,
+          "directional_free_regret": 0.155100334,
+          "directional_wrong_claim_per_free_day": 0.136562621,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a4": {
+          "directional": 8,
+          "directional_free_claim": 0.629335514,
+          "directional_free_realized_accuracy": 0.603806587,
+          "directional_free_regret": 0.109881767,
+          "directional_wrong_claim_per_free_day": 0.202225507,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a5": {
+          "directional": 8,
+          "directional_free_claim": 0.319896767,
+          "directional_free_realized_accuracy": 0.521417924,
+          "directional_free_regret": 0.110298213,
+          "directional_wrong_claim_per_free_day": 0.157955545,
+          "mean_trials": 0,
+          "neutral": 0,
+          "neutral_any_claim": null,
+          "neutral_free_claim": null,
+          "users": 8
+        },
+        "a6": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 0,
+          "neutral": 8,
+          "neutral_any_claim": 1,
+          "neutral_free_claim": 0.319492271,
+          "users": 8
+        },
+        "a7": {
+          "directional": 0,
+          "directional_free_claim": null,
+          "directional_free_realized_accuracy": null,
+          "directional_free_regret": null,
+          "directional_wrong_claim_per_free_day": null,
+          "mean_trials": 0,
+          "neutral": 8,
+          "neutral_any_claim": 1,
+          "neutral_free_claim": 0.702252158,
+          "users": 8
+        }
+      },
+      "overall": {
+        "directional": 48,
+        "directional_free_claim": 0.51860272,
+        "directional_free_realized_accuracy": 0.683491876,
+        "directional_free_regret": 0.098675071,
+        "directional_wrong_claim_per_free_day": 0.123347191,
+        "mean_trials": 0,
+        "neutral": 16,
+        "neutral_any_claim": 1,
+        "neutral_free_claim": 0.510872214,
+        "users": 64
+      }
+    }
+  },
+  "shadow_check": {
+    "free_days": 425,
+    "free_pair_mean_regret": 0.115234375,
+    "free_trials_under_spaced": 152,
+    "identical_legal_feedback_days": 1024,
+    "observed_cues_including_free_decoy": 259,
+    "pair_theoretical_mean_regret": 0.115234375,
+    "people_in_each_potential_schedule": 8
+  },
+  "split": "dev"
+}

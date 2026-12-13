@@ -20,7 +20,7 @@ from .statement_audit import check_claims
 from .management import contains_code, memory_action, private_turn
 from . import purpose, support
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
-from .memory import process_memory_turn, verify_snapshot
+from .memory import process_memory_turn, reserve_turn, verify_snapshot
 from .storage import Database
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
 from .schema import (
@@ -98,6 +98,7 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
 
     if contains_code(state.user_input) or memory_action(state.user_input):
         raise ValueError("请用本地记忆管理功能核对，不能将此消息作为普通对话处理。")
+    reserve_turn(runtime.context.memory_db, state)
     conversation = {
         "chat_history": _visible_history(state, runtime.context),
         **_model_input(state.user_input),
@@ -241,6 +242,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.draft_count >= MAX_DRAFTS:
         raise ValueError("已达到本轮稿次上限")
 
+    if state.stored_turn and (state.extracted_memories or state.retrieved_memories):
+        verify_snapshot(runtime.context.memory_db, state, [*state.extracted_memories, *state.retrieved_memories])
     history = _visible_history(state, runtime.context, writing=True)
     reduced = purpose.redact_history(state.user_input, runtime.context.ablate, writing=True)
     payload = _reply_context(state, history, reduced=reduced)

@@ -1,0 +1,151 @@
+{
+  "source_sha256": {
+    "app.py": "0b152a38d724f49657c8cb4297d4801536b7212699f4aa9e743ca81071354be8",
+    "profile_vault.py": "d3f0fea0cff4b98fbfb75ab104883e44d2f7c3d1b085780740ac570f6ca88b0a",
+    "web_profiles.py": "c4ceb2eb66a781290e84324ce658f374a210723b049aa8b5e765c2f425f1ce1e",
+    "examples/emotional-companion/core/management.py": "1f453f6ca74a3d0fdf0ca571b638b279e7297aa431fab24c6b7b0ac73f0f71bb",
+    "examples/emotional-companion/core/memory.py": "0f1975628f408179e12848debc2179610c91c4d1cbe409434880627c74a6ab78",
+    "examples/emotional-companion/core/storage.py": "5731e704f8c1a598c3f98362a6a0ad23a450504382f8ff25828b41ec19641fa1",
+    "examples/emotional-companion/core/timeline.py": "46659777b0a71ebd3f92afe4b748958a86beb1df70d9654d93378b4071bf6fe3",
+    "examples/emotional-companion/core/graph.py": "d67b86050d9c581c8f81ee58a6b799a6a1a7d90c08ba7bd0b9868ec68e3bf972",
+    "examples/emotional-companion/core/support.py": "080cb67929f6659b78f4fdbd94b4484848b9fdfdfdc89ffcf1cc97e9089919bb",
+    "examples/emotional-companion/core/purpose.py": "cde7c62a0540547ee6abe2885e4b07d4098e9dae2cff87503c677d3f75d28a62"
+  },
+  "python": "3.12.10",
+  "cases": [
+    {
+      "case": "same_day_receipt",
+      "status": "gap",
+      "revision_unchanged": true,
+      "stale_current_accepted_by_memory": true,
+      "conflict_before_or_during_review": true
+    },
+    {
+      "case": "overlap_same_day_core",
+      "status": "gap",
+      "earlier_proposal_rejected": false,
+      "earlier_replaced_later": true
+    },
+    {
+      "case": "explicit_support",
+      "status": "control",
+      "care_default_on": true,
+      "visible_source": true,
+      "listen_with_care_off": true,
+      "direct_pause_wins": true,
+      "forget_removes_listen": true
+    },
+    {
+      "case": "support_keys_identical",
+      "status": "control",
+      "live_before": 1,
+      "older_behavior_resumed": false,
+      "deleted_source_present": false
+    },
+    {
+      "case": "support_keys_distinct",
+      "status": "gap",
+      "live_before": 2,
+      "older_behavior_resumed": true,
+      "deleted_source_present": false
+    },
+    {
+      "case": "delete_source_and_clear",
+      "status": "control",
+      "history_promoted": false,
+      "denied_retries": 2,
+      "content_rows_after_clear": 0,
+      "other_user_preserved": true
+    },
+    {
+      "case": "edit_changes_source_and_retires_receipts",
+      "status": "control",
+      "source_changed": true,
+      "denied_retries": 2
+    },
+    {
+      "case": "mid_extraction_delete",
+      "status": "control",
+      "stale_commit_rejected": true
+    },
+    {
+      "case": "retry_uncommitted_id_after_clear_core",
+      "status": "gap",
+      "retry_rejected": false,
+      "older_text_reinserted": true
+    },
+    {
+      "case": "mid_extraction_edit",
+      "status": "control",
+      "stale_commit_rejected": true
+    },
+    {
+      "case": "mid_extraction_toggle",
+      "status": "control",
+      "stale_commit_rejected": true
+    },
+    {
+      "case": "unregistered_table_demo",
+      "status": "extension",
+      "hidden_from_snapshot": true,
+      "after_source_delete": 1,
+      "after_clear": 1
+    },
+    {
+      "case": "vault_lease",
+      "status": "control",
+      "busy_while_held": true,
+      "reacquired_after_release": true
+    },
+    {
+      "case": "retry_after_draft_failure_two_tabs",
+      "status": "gap",
+      "stale_at_writer": true,
+      "safe_reply": true,
+      "newer_preserved": true
+    },
+    {
+      "case": "retry_after_proposal_failure_two_tabs",
+      "status": "gap",
+      "stale_replaced_newer": true,
+      "draft_published": true,
+      "writer_ran": true
+    },
+    {
+      "case": "retry_after_support_change",
+      "status": "gap",
+      "stale_support_in_writer_payload": true,
+      "safe_reply": true
+    },
+    {
+      "case": "changed_snapshot_blocks_clear",
+      "status": "control",
+      "newer_preserved": true
+    },
+    {
+      "case": "cross_tab_clear_drops_pending",
+      "status": "control",
+      "pending_discarded": true,
+      "subsequent_model_calls": 0,
+      "source_rows": 0
+    },
+    {
+      "case": "pause_private_retry",
+      "status": "control",
+      "profile_tables_identical": true,
+      "private_messages_in_session": 4,
+      "private_text_in_later_payload": false,
+      "public_text_in_private_payload": false
+    },
+    {
+      "case": "guest_two_accounts_and_logout",
+      "status": "control",
+      "guest_same_session_survives": true,
+      "guest_promoted": false,
+      "pending_crosses_user": false,
+      "previous_account_in_writer": false,
+      "stale_epoch_mutated": false,
+      "fresh_guest_empty": true
+    }
+  ]
+}

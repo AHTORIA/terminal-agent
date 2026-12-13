@@ -1,0 +1,20 @@
+{
+  "archive": "46267ef083392f5e0256efd80cd91a07af8a50e357ad51388ddf1041e6fbccc8",
+  "code_digest": "4d9bfeb6e6331872eeb32920779cee2db287c2d79d9ecefe189c98358df66543",
+  "confirmed_reader_keys": 858,
+  "controls_digest": "cd6b0079a21b04031502b3960ccbcb6b9ab14422b50a214e2ce40a57fa8d8bfe",
+  "details_sha256_lf": "da134eafceefd3cdb7320f63657292c43f1c029b90c6932c79537d160e385ab0",
+  "earlier": 5,
+  "observer": "anchored",
+  "payload_digest": "d83eed1e682a053491f5ab617737fa5daa7b99581dc60237e21a2e3161dc46ee",
+  "phase": "development A",
+  "predictor_sha256_lf": "195ace24b1eef4e25b3fc06ecdba061e88f79bb87e9844aee4dbbc05066a8cf5",
+  "primary_cases": 28,
+  "protocol_sha256_lf": "cfa54e92d70b7d87f7b1ca7c44d64fc289e2f2f245bd9a3443578ad60783ee9a",
+  "rating_sha256_lf": [
+    "e8453463081fa52b8bbcb95b5d238bf6d139ec6ab035c26f2bb73e1c3f3ded53",
+    "a2cafb70b106df1564049535eff0019e8cd2ca53583e01a98e936723d83f20ee"
+  ],
+  "reader": "menu",
+  "stage_sha256_lf": "fd5a759a1f750b1df3ded09c46328fcf7abff8c9a7251732fd9636c3ce1afe37"
+}

@@ -103,6 +103,20 @@ def get_revision(path: Database, user_id: str) -> str:
     return _control(path, user_id)[0]
 
 
+def retire_pending(db: sqlite3.Connection, user_id: str) -> None:
+    """Revoke unfinished requests without retaining their quotes or digests.
+
+    Call in the same transaction as the change. The committing request, if
+    any, must first remove its reservation. A reader never revokes another
+    request merely by inspecting the account.
+    """
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='companion_pending'").fetchone():
+        return
+    db.execute("""INSERT OR IGNORE INTO retired_turns
+                SELECT user_id,turn_id FROM companion_pending WHERE user_id=?""", (user_id,))
+    db.execute("DELETE FROM companion_pending WHERE user_id=?", (user_id,))
+
+
 def set_care_enabled(path: Database, user_id: str, enabled: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(path)) as db, db:
@@ -110,6 +124,7 @@ def set_care_enabled(path: Database, user_id: str, enabled: bool) -> None:
         db.execute("""INSERT INTO companion_controls(user_id,revision,care) VALUES (?,?,?)
             ON CONFLICT(user_id) DO UPDATE SET revision=excluded.revision, care=excluded.care""",
                    (user_id, uuid4().hex, int(enabled)))
+        retire_pending(db, user_id)
 
 
 def _tables(db: sqlite3.Connection) -> set[str]:
@@ -147,6 +162,7 @@ def list_memories(path: Database, user_id: str) -> list[dict]:
 
 
 def _invalidate(db: sqlite3.Connection, user_id: str, names: set[str]) -> None:
+    retire_pending(db, user_id)
     # A later receipt may contain an earlier quote. Invalidate the user's turn
     # caches and reject stale retries by ID without retaining their contents.
     if "memory_turns" in names:
@@ -169,6 +185,9 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
         db.execute("BEGIN IMMEDIATE")
         ensure_controls(db)
         names = _tables(db)
+        if source_turn_id is not None and {"memory_events", "memory_facts"} <= names:
+            from .support_slots import reconcile
+            reconcile(db, user_id)
         where = "user_id=?"
         args = (user_id,)
         if source_turn_id is not None:
@@ -218,6 +237,10 @@ def _same_scope(key: str, kind: str, previous: str, replacement: str) -> bool:
     if key == "reply_length":
         return bool(re.search(r"字|句|段|长|短|简洁|精简|详细|篇幅|words?|sentences?|short|brief", text, re.I))
     if kind == "support":
+        from .support_slots import scope
+        old, new = scope(previous), scope(replacement)
+        if (old or new) and old != new:
+            return False
         return bool(timeline.SUPPORT.search(text)
                     and (not timeline.MOMENT.search(text) or timeline.DURABLE.search(text)))
     if re.search(r"喜欢|偏爱|爱好|兴趣", previous) and re.search(
@@ -270,6 +293,8 @@ def correct_memory(path: Database, user_id: str, source: str, replacement: str,
         names = _tables(db)
         if "memory_events" not in names:
             raise ValueError("没有可修正的来源。")
+        from .support_slots import reconcile
+        reconcile(db, user_id)
         rows = db.execute("""SELECT id,key,owner,value,event_on,kind,status FROM memory_events
                            WHERE user_id=? AND source_turn_id=?""", (user_id, source)).fetchall()
         if (len(rows) != 1 or rows[0][5] not in {"fact", "emotion", "support"}
