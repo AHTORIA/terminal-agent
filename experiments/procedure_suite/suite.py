@@ -84,7 +84,7 @@ def binaries(pairs, server):
 
 
 def protocol(actors, models, server, seeds, orders, output, profiles,
-             observer="classic", reader="legacy"):
+             observer="classic", reader="legacy", guide_limit=obs.MAX_GUIDE):
     """No archive access. Generate the original --freeze schema plus the exact study matrix."""
     for seq, name in ((actors, "actor"), (seeds, "seed"), (orders, "order"),
                       (list(models.values()), "model fingerprint")):
@@ -92,6 +92,7 @@ def protocol(actors, models, server, seeds, orders, output, profiles,
     require(set(actors) <= set(mp.HASHES) and set(orders) <= set(obs.ORDERS), "Unknown actor/order")
     require(all(type(s) is int and 0 <= s < 2**31 for s in seeds), "Invalid seed")
     require(type(output) is int and 0 < output < 12288, "Invalid output limit")
+    require(type(guide_limit) is int and guide_limit in obs.CAPACITIES, "Unregistered guide limit")
     require(hash_ok(server) and all(hash_ok(k) and re.fullmatch("[a-z][a-z0-9_]{0,31}", m)
                                     for m, k in models.items()), "Invalid model/server registration")
     distinct([(p["model"], p["budget"]) for p in profiles], "model/budget profile")
@@ -100,7 +101,7 @@ def protocol(actors, models, server, seeds, orders, output, profiles,
     # binary fingerprints, which are independently measured at freeze and command generation.
     common = rp.identity(SimpleNamespace(actor=actors[0], model=Path(__file__), server=Path(__file__),
                                          orders=orders, output=output, seed=seeds[0], budget="cap",
-                                         observer=observer,reader=reader))
+                                         observer=observer,reader=reader,guide_limit=guide_limit))
     common.pop("archive")
     allowed, union = [], []
     for p in profiles:
@@ -113,7 +114,7 @@ def protocol(actors, models, server, seeds, orders, output, profiles,
             allowed.append(dict(common, server=server, model=models[p["model"]], cap=p["budget"], seed=seed))
     files = [Path(__file__), Path(audit.__file__), EXP/"procedure_replay/first_message.py",
              EXP/"procedure/verify_source.py", EXP/"procedure_b5/__init__.py"]
-    return dict(format="R14P-2", observer=observer, reader=reader, actors=actors, archives={a: mp.HASHES[a] for a in actors},
+    return dict(format="R14P-3", guide_limit=guide_limit, observer=observer, reader=reader, actors=actors, archives={a: mp.HASHES[a] for a in actors},
                 models=models, server=server, seeds=seeds, orders=orders, output=output,
                 profiles=profiles, allowed=allowed, arms=union,
                 controls={p.relative_to(EXP).as_posix(): file_sha(p) for p in files})
@@ -122,7 +123,7 @@ def protocol(actors, models, server, seeds, orders, output, profiles,
 def verified_plan(path, sha):
     plan = read(path, sha)
     expected = protocol(*(plan[k] for k in ("actors", "models", "server", "seeds", "orders",
-                                            "output", "profiles", "observer", "reader")))
+                                            "output", "profiles", "observer", "reader", "guide_limit")))
     require(digest(plan) == digest(expected), "Registered source, environment or plan mismatch")
     return plan
 
@@ -163,7 +164,8 @@ def commands(plan, args):
                "--root", args.root.resolve(), "--out", args.runs.resolve()/job.key, "--actor", job.actor,
                "--server", args.server.resolve(), "--model", paths[job.model], "--seed", job.ident["seed"],
                "--output", plan["output"], "--budget", job.ident["cap"], "--orders", *plan["orders"],
-               "--observer", plan["observer"], "--reader", plan["reader"], "--arms", *arms]
+               "--observer", plan["observer"], "--reader", plan["reader"],
+               "--guide-limit", str(plan["guide_limit"]), "--arms", *arms]
         if job.actor != "user_a":
             cmd.append("--release")
         if args.resume:
@@ -407,6 +409,7 @@ def arguments():
             p.add_argument("--seeds", type=int, nargs="+", default=[1729])
             p.add_argument("--orders", nargs="+", choices=obs.ORDERS, default=list(obs.ORDERS))
             p.add_argument("--output", type=int, default=512)
+            p.add_argument("--guide-limit", type=int, choices=obs.CAPACITIES,default=obs.MAX_GUIDE)
             p.add_argument("--observer", choices=rp.focused.OBSERVERS, default="classic")
             p.add_argument("--reader", choices=tuple(rp.focused.READERS), default="legacy")
             continue
@@ -437,7 +440,7 @@ def main():
             label, budget, pattern = token.split(":", 2)
             profiles.append(dict(model=label, budget=budget, arms=methods(pattern)))
         plan = protocol(args.actors, models, server, args.seeds, args.orders, args.output, profiles,
-                        args.observer, args.reader)
+                        args.observer, args.reader, args.guide_limit)
         write_once(args.plan, plan)
         print("plan", file_sha(args.plan), "jobs", sum(1 for _ in jobs(plan)))
         return

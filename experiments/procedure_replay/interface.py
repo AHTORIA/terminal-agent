@@ -26,6 +26,7 @@ SCOPE = ("standing", "unspecified", "temporary")
 STANCE = ("request", "accept", "reject", "unclear")
 MISSING = "unknown"
 MAX_GUIDE = 2400
+CAPACITIES = (MAX_GUIDE,6144)
 BATCH = 7
 INSTRUCTIONS = (
     "Improve only this user's future interaction style. Retain other preferences. Separate professional and "
@@ -232,7 +233,7 @@ def example(s,attribute,budget):
     return clip(render(s),budget)
 
 
-def retrieval(history, probe, *, facts=None):
+def retrieval(history, probe, *, facts=None, capacity=MAX_GUIDE):
     """Common character budget, chronological examples. Attribute is a visible IX tool."""
     texts = list(facts) if facts is not None else [render(s) for s in history]
     if len(texts) != len(history):
@@ -241,7 +242,7 @@ def retrieval(history, probe, *, facts=None):
     order = sorted(range(len(texts)),key=lambda i: (facts is None and
                    any(a==probe.attribute for a,_ in actions(history[i])),scores[i],i),reverse=True)
     parts = {}
-    remaining = MAX_GUIDE - len(BASE) - 1
+    remaining = capacity - len(BASE) - 1
     for i in order:
         if not texts[i]:
             continue
@@ -344,17 +345,28 @@ def typed(readings, mode):
 
 FORMATS = (1,7)
 KINDS = ("plain","prompt_memory","metaprompt","gradient")
-LEARN = tuple(f"{kind}{n}" for kind in KINDS for n in FORMATS)
+REFLECTIONS = {"metaprompt_one":1,"metaprompt_two":2,"metaprompt_three":3}
+LEARN = (tuple(f"{kind}{n}" for kind in KINDS for n in FORMATS)
+         + tuple(f"{kind}7" for kind in REFLECTIONS))
 CONTROLLED = ("signal_plain7","signal_prompt_memory7","signal_metaprompt7","signal_gradient7","pid_prompt")
 TYPED = ("last","last_global","point","delete","vote","batch","integral","derivative","cusum",*styles.ARMS)
 ARMS = ("none","fewshot","facts",*TYPED,*LEARN,*CONTROLLED,*logging_policy.ARMS)
 ORDERS = ("forward","reverse")
 
 
-def accepted(candidate):
+def optimizer_spec(kind):
+    if kind in REFLECTIONS:
+        return dict(kind="metaprompt",
+                    config=dict(min_reflection_steps=1,max_reflection_steps=REFLECTIONS[kind]))
+    if kind not in KINDS or kind=="plain":
+        raise ValueError("Unknown official optimizer")
+    return dict(kind=kind)
+
+
+def accepted(candidate,capacity=MAX_GUIDE):
     if not isinstance(candidate,str) or not candidate.strip():
         return False
-    return len(candidate)<=MAX_GUIDE
+    return len(candidate)<=capacity
 
 
 def schedule(arm, sessions, probes, readings):

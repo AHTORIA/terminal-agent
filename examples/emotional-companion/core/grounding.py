@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from .schema import AgentState, MemoryEntity
+from . import key_privacy
 from .timeline import TREND
 from .purpose import personal_probe
 
@@ -74,7 +75,7 @@ def answer_from_records(model: BaseChatModel, state: AgentState, items: list[Mem
         return NO_RECORD
     if not state.critic_feedback and (answer := timeline_answer(state, items)):
         return answer
-    payload = {"question": state.user_input, "records": [row.model_dump() for row in items]}
+    payload = {"question": state.user_input, "records": [key_privacy.for_model(row.model_dump()) for row in items]}
     if state.critic_feedback:
         payload.update(previous_draft=state.draft_response, revision=state.critic_feedback.comments)
     selected = model.with_structured_output(RecallSelection).invoke([

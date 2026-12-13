@@ -7,6 +7,7 @@ import getpass
 import json
 import sqlite3
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Sequence
 from uuid import uuid4
@@ -16,10 +17,11 @@ from openai import APIConnectionError, APIStatusError
 from pydantic import ValidationError
 
 from core.graph import PlannerContext, build_graph
+from core.explicit_scope import isolate
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
 from core.management import (contains_code, correct_memory, forget, list_memories, memory_action,
-                             private_turn, set_care_enabled)
+                             private_turn, set_care_enabled, get_revision, revision_for)
 from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, MemoryEntity, TurnInput, TurnOutput
 
 
@@ -130,6 +132,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.user_id.strip():
         parser.error("--user-id 不能为空")
     context = graph = None
+    revision = None
     history: list[ChatMessage] = []
     pending: TurnInput | None = None
     interactive = sys.stdin.isatty()
@@ -149,7 +152,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         if text == "/exit":
             return int(pending is not None)
         try:
+            observed = get_revision(args.db,args.user_id)
+            if revision is not None and observed != revision:
+                history.clear()
+                pending = None
+                print("记忆已在其他窗口更改，对话上下文已重置。")
+            revision = observed
             reset = manage(text, args.db, args.user_id)
+            if reset:
+                revision = get_revision(args.db,args.user_id)
         except (OSError, sqlite3.Error, DataConflict) as exc:
             print("无法核对本地记忆。" + error_summary(exc), file=sys.stderr)
             if not interactive:
@@ -177,13 +188,30 @@ def main(argv: Sequence[str] | None = None) -> int:
             graph = build_graph()
         try:
             private = private_turn(turn.user_input)
-            reply = run_turn(graph, context, turn, args.show_memory and not private, args.trace and not private)
+            try:
+                reply = run_turn(graph, replace(context,session_revision=revision), turn,
+                                 args.show_memory and not private, args.trace and not private)
+            finally:
+                observed, own = revision_for(args.db,args.user_id,turn.turn_id)
+                if observed != revision:
+                    history.clear()
+                    revision = observed
+                    if not own:
+                        # Another process revoked the in-flight input. It must
+                        # not enter the next request or a new pending retry.
+                        raise DataConflict("会话版本已变化") from None
+                    turn = turn.model_copy(update={"chat_history":[]})
         except KeyboardInterrupt:
             return 130
         except Exception as error:
             print(error_summary(error), file=sys.stderr)
             if not interactive:
                 return 1
+            if isinstance(error,DataConflict):
+                history.clear()
+                pending = None
+                print("记忆已变化，请重新发送当前请求。")
+                continue
             pending = turn
             print("输入 /retry 可用原轮次重试，也可以直接输入新消息。")
             continue
@@ -192,7 +220,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("最终回复：无（稿次已耗尽）。", flush=True)
         else:
             print(f"最终回复：{reply}", flush=True)
-            if not private_turn(turn.user_input):
+            if not private_turn(turn.user_input) and not isolate(turn.user_input):
                 history.extend([ChatMessage(role="user", content=turn.user_input),
                                 ChatMessage(role="assistant", content=reply)])
 

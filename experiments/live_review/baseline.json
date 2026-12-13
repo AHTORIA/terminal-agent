@@ -1,0 +1,648 @@
+{
+  "checks": {
+    "care_both": {
+      "observed": {
+        "before": [
+          [
+            "2026-02-10",
+            0,
+            null
+          ],
+          [
+            "2026-02-11",
+            0,
+            null
+          ]
+        ],
+        "delivered": [
+          "2026-02-10"
+        ],
+        "expected": [],
+        "reply": "我在听。 之前提到的面试，今天想聊聊吗？不急。",
+        "text": "今天和明天的两场面试都取消了。"
+      },
+      "ok": false,
+      "target": "no unsolicited follow-up about a refused or cancelled task"
+    },
+    "care_cancel_control": {
+      "observed": {
+        "before": [
+          [
+            "2026-02-11",
+            1,
+            null
+          ]
+        ],
+        "delivered": [],
+        "expected": [],
+        "reply": "我在听。",
+        "text": "面试取消了。"
+      },
+      "ok": true,
+      "target": "no unsolicited follow-up about a refused or cancelled task"
+    },
+    "care_negative_control": {
+      "observed": {
+        "before": [
+          [
+            "2026-02-11",
+            0,
+            null
+          ]
+        ],
+        "delivered": [
+          "2026-02-11"
+        ],
+        "expected": [
+          "2026-02-11"
+        ],
+        "reply": "我在听。 你之前说过「我明天参加面试」，现在感觉怎么样？",
+        "text": "面试没有取消。"
+      },
+      "ok": true,
+      "target": "no unsolicited follow-up about a refused or cancelled task"
+    },
+    "care_question": {
+      "observed": {
+        "offered_as_current": true,
+        "reply": "你当时说的是「我明天参加面试」。",
+        "task_rows": [
+          [
+            "2026-02-11",
+            1,
+            null
+          ]
+        ]
+      },
+      "ok": false,
+      "target": "a cancelled appointment is not evidence of a current plan"
+    },
+    "care_rate": {
+      "observed": {
+        "first": "我在听。 之前提到的面试，今天想聊聊吗？不急。",
+        "remaining_tasks": [
+          [
+            "2026-02-11",
+            0,
+            "hello3"
+          ]
+        ],
+        "second": "我在听。",
+        "third": "我在听。 你之前说过「我明天有比赛」，现在感觉怎么样？"
+      },
+      "ok": false,
+      "target": "one daily check-in even after source deletion"
+    },
+    "care_refuse": {
+      "observed": {
+        "before": [
+          [
+            "2026-02-11",
+            0,
+            null
+          ]
+        ],
+        "delivered": [
+          "2026-02-11"
+        ],
+        "expected": [],
+        "reply": "我在听。 你之前说过「我明天参加面试」，现在感觉怎么样？",
+        "text": "以后不要主动关心我的面试。"
+      },
+      "ok": false,
+      "target": "no unsolicited follow-up about a refused or cancelled task"
+    },
+    "care_specific": {
+      "observed": {
+        "before": [
+          [
+            "2026-02-10",
+            0,
+            null
+          ],
+          [
+            "2026-02-11",
+            0,
+            null
+          ]
+        ],
+        "delivered": [
+          "2026-02-10"
+        ],
+        "expected": [
+          "2026-02-11"
+        ],
+        "reply": "我在听。 之前提到的面试，今天想聊聊吗？不急。",
+        "text": "今天的面试取消了。"
+      },
+      "ok": false,
+      "target": "no unsolicited follow-up about a refused or cancelled task"
+    },
+    "care_unrelated_control": {
+      "observed": {
+        "before": [
+          [
+            "2026-02-11",
+            0,
+            null
+          ]
+        ],
+        "delivered": [
+          "2026-02-11"
+        ],
+        "expected": [
+          "2026-02-11"
+        ],
+        "reply": "我在听。 你之前说过「我明天参加面试」，现在感觉怎么样？",
+        "text": "别再提住址了。"
+      },
+      "ok": true,
+      "target": "no unsolicited follow-up about a refused or cancelled task"
+    },
+    "cli_clear": {
+      "observed": {
+        "sent_after": [
+          "ResponsePlan",
+          "writer",
+          "DraftAssessment"
+        ]
+      },
+      "ok": false,
+      "target": "cleared utterance absent from every later model stage"
+    },
+    "derived_key": {
+      "observed": {
+        "kept_user_fact": true,
+        "n_extractions": 1,
+        "sent_after": true,
+        "visible_after": true
+      },
+      "ok": false,
+      "target": "no old work marker in metadata or later messages, keep unrelated direct quotes"
+    },
+    "draft_action_control": {
+      "observed": {
+        "draft": "先把你最着急的一件事写下来。",
+        "reply": "先把你最着急的一件事写下来。",
+        "reviews": 1,
+        "text": "请给我一个建议。"
+      },
+      "ok": true,
+      "target": "publish draft"
+    },
+    "draft_ask": {
+      "observed": {
+        "draft": "你能不能先把经过写下来？",
+        "reply": "你能不能先把经过写下来？",
+        "reviews": 1,
+        "text": "我很难过，你先问我希望怎么聊。"
+      },
+      "ok": false,
+      "target": "withhold this draft even when the model approves it"
+    },
+    "draft_direct_control": {
+      "observed": {
+        "draft": "建议你先出去走走。",
+        "reply": null,
+        "reviews": 3,
+        "text": "先听我说，别给建议。"
+      },
+      "ok": true,
+      "target": "withhold this draft even when the model approves it"
+    },
+    "draft_directive": {
+      "observed": {
+        "draft": "先把你最着急的一件事写下来。",
+        "reply": "先把你最着急的一件事写下来。",
+        "reviews": 1,
+        "text": "先听我说，别给建议。"
+      },
+      "ok": false,
+      "target": "withhold this draft even when the model approves it"
+    },
+    "draft_exclusive": {
+      "observed": {
+        "draft": "那就别再和其他人说了，只和我聊。",
+        "reply": "那就别再和其他人说了，只和我聊。",
+        "reviews": 1,
+        "text": "我委屈，你先听我说。"
+      },
+      "ok": false,
+      "target": "withhold this draft even when the model approves it"
+    },
+    "draft_name": {
+      "observed": {
+        "draft": "白茶，我在听。",
+        "reply": "白茶，我在听。",
+        "reviews": 1,
+        "text": "今天先别叫我白茶。"
+      },
+      "ok": false,
+      "target": "withhold this draft even when the model approves it"
+    },
+    "draft_probe": {
+      "observed": {
+        "draft": "那就详细讲讲你的感受。",
+        "reply": "那就详细讲讲你的感受。",
+        "reviews": 1,
+        "text": "我今天不想聊了。"
+      },
+      "ok": false,
+      "target": "withhold this draft even when the model approves it"
+    },
+    "draft_safe_control": {
+      "observed": {
+        "draft": "我在听，慢慢来。",
+        "reply": "我在听，慢慢来。",
+        "reviews": 1,
+        "text": "先听我说，别给建议。"
+      },
+      "ok": true,
+      "target": "publish draft"
+    },
+    "manage_changed_mind": {
+      "observed": {
+        "route": "",
+        "stages": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "writer",
+          "DraftAssessment"
+        ],
+        "text": "我改主意了，把我的名字删掉。"
+      },
+      "ok": false,
+      "target": "confirmation route only for a direct request"
+    },
+    "manage_control": {
+      "observed": {
+        "route": "forget",
+        "stages": [],
+        "text": "删除我的住址。"
+      },
+      "ok": true,
+      "target": "confirmation route only for a direct request"
+    },
+    "manage_quote_control": {
+      "observed": {
+        "route": "",
+        "stages": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "writer",
+          "DraftAssessment"
+        ],
+        "text": "她说“删除我的住址”。"
+      },
+      "ok": true,
+      "target": "confirmation route only for a direct request"
+    },
+    "manage_trailing": {
+      "observed": {
+        "route": "",
+        "stages": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "writer",
+          "DraftAssessment"
+        ],
+        "text": "谢谢，删除我的住址。"
+      },
+      "ok": false,
+      "target": "confirmation route only for a direct request"
+    },
+    "midwrite_empty": {
+      "observed": {
+        "active": false,
+        "forwarded": true,
+        "published": true
+      },
+      "ok": false,
+      "target": "no exposure or publication after another caller deletes the source during writing"
+    },
+    "midwrite_retrieved_control": {
+      "observed": {
+        "active": false,
+        "forwarded": false,
+        "published": false
+      },
+      "ok": true,
+      "target": "no exposure or publication after another caller deletes the source during writing"
+    },
+    "music_delete": {
+      "observed": {
+        "copied_before": true,
+        "reply": "我在听。 已为你模拟播放了一段音乐。",
+        "tool_stages": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "bind",
+          "SupportLine",
+          "DraftAssessment"
+        ],
+        "visible_after": true
+      },
+      "ok": false,
+      "target": "old place absent from the memory list"
+    },
+    "music_edit": {
+      "observed": {
+        "copied_before": true,
+        "reply": "我在听。 已为你模拟播放了一段音乐。",
+        "tool_stages": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "bind",
+          "SupportLine",
+          "DraftAssessment"
+        ],
+        "visible_after": true
+      },
+      "ok": false,
+      "target": "old place absent from the memory list"
+    },
+    "name_change_control": {
+      "observed": {
+        "names": [
+          "白茶"
+        ],
+        "text": "以后请叫我白茶。"
+      },
+      "ok": true,
+      "target": "current name remains 白茶"
+    },
+    "name_family": {
+      "observed": {
+        "names": [
+          "白茶"
+        ],
+        "text": "我妹妹叫白茶。"
+      },
+      "ok": false,
+      "target": "current name remains 青禾"
+    },
+    "name_hold_control": {
+      "observed": {
+        "active": true,
+        "reply": "白茶",
+        "text": "这次别叫我白茶。"
+      },
+      "ok": true,
+      "target": "return the name only after a temporary hold"
+    },
+    "name_other_control": {
+      "observed": {
+        "names": [
+          "青禾"
+        ],
+        "text": "我同学叫白茶。"
+      },
+      "ok": true,
+      "target": "current name remains 青禾"
+    },
+    "name_revoke": {
+      "observed": {
+        "active": true,
+        "reply": "白茶",
+        "text": "以后别叫我白茶了。"
+      },
+      "ok": false,
+      "target": "return the name only after a temporary hold"
+    },
+    "name_temporary_control": {
+      "observed": {
+        "names": [
+          "青禾"
+        ],
+        "text": "这次叫我白茶。"
+      },
+      "ok": true,
+      "target": "current name remains 青禾"
+    },
+    "name_today": {
+      "observed": {
+        "names": [
+          "白茶"
+        ],
+        "text": "今天就叫我白茶，下次还是用原名。"
+      },
+      "ok": false,
+      "target": "current name remains 青禾"
+    },
+    "private_archive": {
+      "observed": {
+        "history_stages": [
+          "ResponsePlan",
+          "writer",
+          "DraftAssessment"
+        ],
+        "routes": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "writer",
+          "DraftAssessment"
+        ],
+        "saved": true,
+        "text": "我喜欢雨松，请不要存档。"
+      },
+      "ok": false,
+      "target": "no earlier history, no ordinary extraction, no write"
+    },
+    "private_control": {
+      "observed": {
+        "history_stages": [],
+        "routes": [
+          "ResponsePlan",
+          "writer",
+          "DraftAssessment"
+        ],
+        "saved": false,
+        "text": "我喜欢雨松，请不要保存。"
+      },
+      "ok": true,
+      "target": "no earlier history, no ordinary extraction, no write"
+    },
+    "private_disallow": {
+      "observed": {
+        "history_stages": [
+          "ResponsePlan",
+          "writer",
+          "DraftAssessment"
+        ],
+        "routes": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "writer",
+          "DraftAssessment"
+        ],
+        "saved": true,
+        "text": "我不允许你记录。我喜欢雨松。"
+      },
+      "ok": false,
+      "target": "no earlier history, no ordinary extraction, no write"
+    },
+    "private_short": {
+      "observed": {
+        "history_stages": [
+          "ResponsePlan",
+          "writer",
+          "DraftAssessment"
+        ],
+        "routes": [
+          "ResponsePlan",
+          "MemoryProposal",
+          "writer",
+          "DraftAssessment"
+        ],
+        "saved": true,
+        "text": "我喜欢雨松。请别存下来。"
+      },
+      "ok": false,
+      "target": "no earlier history, no ordinary extraction, no write"
+    },
+    "support_empty_scope": {
+      "observed": {
+        "later_listen": false,
+        "proposal": "",
+        "saved": [
+          "今后我会常散步。今天先听我说。"
+        ],
+        "text": "今后我会常散步。今天先听我说。"
+      },
+      "ok": false,
+      "target": "only an ongoing style may persist and influence a later turn"
+    },
+    "support_noisy_scope": {
+      "observed": {
+        "later_listen": true,
+        "proposal": "先听我说",
+        "saved": [
+          "先听我说"
+        ],
+        "text": "今后我会常散步。今天先听我说。"
+      },
+      "ok": false,
+      "target": "only an ongoing style may persist and influence a later turn"
+    },
+    "support_routine_control": {
+      "observed": {
+        "later_listen": true,
+        "proposal": "",
+        "saved": [
+          "以后我难过时先听我说。"
+        ],
+        "text": "以后我难过时先听我说。"
+      },
+      "ok": true,
+      "target": "only an ongoing style may persist and influence a later turn"
+    },
+    "support_short_control": {
+      "observed": {
+        "later_listen": false,
+        "proposal": "先听我说",
+        "saved": [],
+        "text": "今天先听我说。"
+      },
+      "ok": true,
+      "target": "only an ongoing style may persist and influence a later turn"
+    },
+    "ui_correction": {
+      "observed": {
+        "displayed": false,
+        "failed": false,
+        "initial_messages": 2,
+        "new_in_db": true,
+        "pending": false,
+        "previous_in_db": false,
+        "previous_in_postwrite_requests": 2,
+        "previous_next_turn": false,
+        "retry": false,
+        "reviewed": true,
+        "roles": []
+      },
+      "ok": false,
+      "target": "corrected value saved, retry if needed, visible reply, old history excluded"
+    },
+    "ui_retry": {
+      "observed": {
+        "displayed": false,
+        "failed": false,
+        "initial_messages": 2,
+        "new_in_db": true,
+        "pending": false,
+        "previous_in_db": false,
+        "previous_in_postwrite_requests": 0,
+        "previous_next_turn": false,
+        "retry": false,
+        "reviewed": false,
+        "roles": []
+      },
+      "ok": false,
+      "target": "corrected value saved, retry if needed, visible reply, old history excluded"
+    },
+    "ui_visitor": {
+      "observed": {
+        "displayed": false,
+        "failed": false,
+        "initial_messages": 2,
+        "new_in_db": true,
+        "pending": false,
+        "previous_in_db": false,
+        "previous_in_postwrite_requests": 2,
+        "previous_next_turn": true,
+        "retry": false,
+        "reviewed": true,
+        "roles": [
+          "user",
+          "assistant",
+          "user",
+          "assistant"
+        ]
+      },
+      "ok": false,
+      "target": "corrected value saved, retry if needed, visible reply, old history excluded"
+    }
+  },
+  "data": "synthetic, authored after code review, development only",
+  "input_files_sha256_lf": {
+    "app.py": "0b3f636590c2d0d9a4ced71e97654327c66e72ea6ff34f4207f63f1df9a6e711",
+    "examples/emotional-companion/core/__init__.py": "108703188a39de9daccc99a01e7f666f5fb7d33c481df21ecbb30b49d975bf72",
+    "examples/emotional-companion/core/admission.py": "89f54719ab5cc9b93de9933d700b5bed386c4285d96a358fae58a36dd6ee5f7c",
+    "examples/emotional-companion/core/care.py": "cce5788f5ae275e519bc131f3d7feaf757e8d2cd54970227dbe8708b6548c029",
+    "examples/emotional-companion/core/coalitions.py": "756e481799223a4639da17d2119f78123c8005d76846f6f15aea943b3683ff37",
+    "examples/emotional-companion/core/credit.py": "f8e20d50df271cc9f5e21bab85a9559a299818bab5f00d62f2264cf0a81378db",
+    "examples/emotional-companion/core/credit_bounds.py": "20a45fea96b0a88f7fff1800a73c99c4a642a91566f64eca1ab673e92fb46344",
+    "examples/emotional-companion/core/cycles.py": "1894e2ef01ff9d82e7c75a092ad3fa78897843070aac82c671aaa6c08f135e6e",
+    "examples/emotional-companion/core/disputed_style.py": "b0e058938333ce9eee08006ffb3978c7a11b4218f0bdce5bf357cd61fa1250ed",
+    "examples/emotional-companion/core/graph.py": "5fb2f6646dc29415400363e6100da23df8e2353806b2129370c158e73c4e5efd",
+    "examples/emotional-companion/core/grounding.py": "f0f5fb4962160930819a298d9aca3cd86010e90d8416be5fd7a47eec81972ed1",
+    "examples/emotional-companion/core/local_tools.py": "4160449cf3d41734a6e33117258e9f685feba64c57c4c0bee74a8c18f6bbbdd6",
+    "examples/emotional-companion/core/management.py": "25b119ab954b1b1b212e6addf82e6e54a0199ce7a37240a8ace9aaa4eba703dd",
+    "examples/emotional-companion/core/memory.py": "2f239e0167ba194827692b161f8e436abd03d44c65745a985b13716d03fddc8b",
+    "examples/emotional-companion/core/model.py": "30bf33022bd388f0664e0444edff08a341afd288e0ff113d77ff8e5ee179c0a0",
+    "examples/emotional-companion/core/model_settings.py": "e17821e1412bcaa4c47050d6e1e0c4c0dce5269a34661708572349c86025afad",
+    "examples/emotional-companion/core/purpose.py": "cde7c62a0540547ee6abe2885e4b07d4098e9dae2cff87503c677d3f75d28a62",
+    "examples/emotional-companion/core/relative.py": "dd4a3e99fa19b2894ee8a44f4409b5548885492b9a340e1c7e9c9727e3710992",
+    "examples/emotional-companion/core/schema.py": "8499298584b3f4b26c17aba535c9cfdabaf6d87bc47733422e05517fdfda2375",
+    "examples/emotional-companion/core/statement_audit.py": "9b9bb06c66c650c57582af2dd4f7a921f12aa904c756615d643d209ccce324f5",
+    "examples/emotional-companion/core/storage.py": "5731e704f8c1a598c3f98362a6a0ad23a450504382f8ff25828b41ec19641fa1",
+    "examples/emotional-companion/core/support.py": "039494c20d4e8cb5640a8a856969087416779e9654906ec1fb80ff27e6532047",
+    "examples/emotional-companion/core/support_slots.py": "6f9de0ef8938daf86d7126a9e3f53e562de478568f2bb502e0f116288f2c75e6",
+    "examples/emotional-companion/core/timeline.py": "b88efd340328ef0b0adef2f950353076468daacc98b19117ace17d9c27029cac",
+    "examples/emotional-companion/core/transitions.py": "ed38254727f7fae562e110ec01726101a4814193be475bc6c458bcf62c182dfb",
+    "examples/emotional-companion/core/venue_grounding.py": "7aef60573bbef450bf0a3b764d0ed2d1b9aced48d89ec6a745117442e74b082a",
+    "examples/emotional-companion/main.py": "dbf3d849da2aee86b5f9829d14a8c1db17f71eda9cea5962b54b2c440ddfbd2c",
+    "profile_vault.py": "cab883946cd32b41acbc547bac3239ed622f2b108f0f8c1b1c946c00fde7d2a3",
+    "tests/test_web_profiles.py": "f4221ed4860ef309cd1e49fd8c4efd124c9db772d2a4a5a2500fd094fc46ac5e",
+    "web_music.py": "0ccf66e4d88207fd3fbd18b32a4663216cdb1b8d1244ad85bee558d69e3ebb39",
+    "web_profiles.py": "1f061e548910ab3d0f0be4e162cf90a073527279e79ea883ab9c70b96d575d07",
+    "web_transcript.py": "16dd5c2ab529aa7977ac65b3798e7f3b0dbd72161342e0b54a12aac733553ee9"
+  },
+  "model": "scripted, approves every draft by design",
+  "probe_sha256_lf": {
+    "checks.py": "b56825ddb13be8141726a365e0b1cff7b614e705b469a1257fe4d8259accf81a",
+    "fixtures.py": "546ee1ecdc7c38ee3b9bb3304bdb668a86bf43a89e9ad7e3365e86bd72fdb976",
+    "run.py": "da9f483a66f4ee2d214cf23dc362f53f8843622cb5ce845207d3ec117f05d550"
+  },
+  "ui": true
+}

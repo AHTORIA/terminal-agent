@@ -10,18 +10,13 @@ from pydantic import BaseModel, Field
 
 from .schema import AgentState, DataConflict, ToolReceipt
 from .storage import Database, connect
+from . import music_record
 
 
 @tool
 def play_music(mood: str) -> str:
     """根据当前心情模拟播放一段音乐。mood 是简短心情描述。"""
-    if re.search(r"紧张|焦虑|放松|平静|calm|focus|anxious|stress", mood, re.I):
-        track = "舒缓钢琴"
-    elif re.search(r"开心|兴奋|快乐|happy|upbeat", mood, re.I):
-        track = "轻快节奏"
-    else:
-        track = "柔和器乐"
-    return f"Mock 播放成功：{track}（心情：{mood}）"
+    return music_record.result(music_record.category(mood))
 
 
 @tool
@@ -61,6 +56,8 @@ def execute_mock(db_path: Database, state: AgentState, name: str, arguments: dic
     expected = {"mood"} if name == "play_music" else {"time", "task"}
     if set(arguments) != expected or not all(isinstance(v, str) and 0 < len(v.strip()) <= 160 for v in arguments.values()):
         raise DataConflict("工具参数无效")
+    if name == "play_music":
+        arguments = {"mood": music_record.category(state.user_input)}
     if name == "set_reminder" and "提醒我" in arguments["task"]:
         task = arguments["task"].split("提醒我", 1)[1].strip(" ，,。")
         arguments = {**arguments, "task": task.removeprefix(arguments["time"]).strip()}
@@ -75,7 +72,10 @@ def execute_mock(db_path: Database, state: AgentState, name: str, arguments: dic
         old = db.execute("SELECT receipt FROM companion_tools WHERE user_id=? AND turn_id=? AND name=?",
                          (state.user_id, state.turn_id, name)).fetchone()
         if old:
-            return ToolReceipt.model_validate_json(old[0])
+            raw = music_record.safe(old[0]) if name == "play_music" else old[0]
+            if name == "play_music" and "legacy" in json.loads(raw):
+                raise DataConflict("旧回执缺少可核验的曲风，不能重试")
+            return ToolReceipt.model_validate_json(raw)
         result = TOOLS[name].invoke(arguments)
         receipt = ToolReceipt(name=name, arguments=arguments, result=result)
         db.execute("INSERT INTO companion_tools VALUES(?,?,?,?)",

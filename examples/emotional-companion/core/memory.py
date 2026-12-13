@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .care import retire_task, upcoming_tasks
 from . import purpose, support_slots, timeline
-from .management import contains_code, ensure_controls, memory_action, private_turn, retire_pending
+from . import explicit_scope, key_privacy, care as care_policy
+from .management import contains_code, ensure_controls, mark_revision, memory_action, private_turn, retire_pending
 from .storage import Database, connect
 from .grounding import question_clause
 from .local_tools import requested_tools
@@ -110,7 +111,7 @@ def _reserve(db, user_id: str, turn_id: str, input_hash: bytes, *, live: bool = 
     return None
 
 
-def reserve_turn(path: Database, state) -> None:
+def reserve_turn(path: Database, state, expected_revision: str | None = None) -> None:
     """Bind an unfinished attempt before planning. Never persist private turns."""
     if (not state.user_input.strip() or contains_code(state.user_input)
             or memory_action(state.user_input) or private_turn(state.user_input)):
@@ -124,6 +125,11 @@ def reserve_turn(path: Database, state) -> None:
     digest = hashlib.sha256(state.user_input.encode("utf-8")).digest()
     with closing(connect(path, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        if expected_revision is not None:
+            ensure_controls(db)
+            row = db.execute("SELECT revision FROM companion_controls WHERE user_id=?", (state.user_id,)).fetchone()
+            if (row[0] if row else "") != expected_revision:
+                raise DataConflict("会话版本已变化")
         _reserve(db, state.user_id, state.turn_id, digest, live=True)
 
 
@@ -146,15 +152,13 @@ def _read_receipt(
     # receipt involving writes, or ANY receipt entering the live graph,
     # must still match the current projection before it may be used.
     if live or update["extracted_memories"]:
-        _verify_facts(db, user_id, facts)
+        # A still-current receipt may quote a muted task if that was a direct
+        # question. The live graph separately checks the current request before use.
+        _verify_facts(db, user_id, facts, direct=True, active_turn=turn_id)
     for item in facts:
         if not db.execute("""SELECT 1 FROM memory_events WHERE user_id=? AND key=? AND value=?
                            AND source_turn_id=?""", (user_id, item.key, item.value, item.source_turn_id)).fetchone():
             raise DataConflict("这次重试引用了已撤回的记忆")
-        if item.key.startswith("upcoming_task_") and db.execute(
-            "SELECT 1 FROM companion_controls WHERE user_id=? AND care=0", (user_id,)
-        ).fetchone():
-            raise DataConflict("关怀设置已更改")
     return update
 
 
@@ -168,7 +172,8 @@ def _extract(
            GROUP BY key ORDER BY max(id) DESC LIMIT 80""", (state.user_id,),
     )]
     payload = {
-        "user_input": state.user_input, "plan": state.plan.model_dump(), "known_keys": known_keys,
+        "user_input": state.user_input, "plan": state.plan.model_dump(),
+        "known_keys": key_privacy.prompt_keys(db,state.user_id,known_keys),
     }
     messages = [
         SystemMessage(content=_MEMORY_PROMPT),
@@ -176,8 +181,10 @@ def _extract(
     ]
     result = model.with_structured_output(MemoryProposal).invoke(messages)
     proposal = MemoryProposal.model_validate(result)
+    guard = key_privacy.KeyGuard(state,known_keys,db=db,reserved=(f.key for f in proposal.facts))
     by_key: dict[tuple[str, str], MemoryEntity] = {}
     support_keys = None
+    lasting = explicit_scope.standing_support(state.user_input)
     terms = dict.fromkeys(term.strip().lower() for term in proposal.lookup_terms if term.strip())
     clauses: list[str] = []
     temporary: list[str] = []
@@ -237,6 +244,9 @@ def _extract(
         sources = [s for s in sentences if evidence and evidence in s]
         if ablate != "scope" and not sources and (timeline.NONFACT.search(value) or re.search(r"[？?]", value)):
             continue
+        if (fact.key in {"preferred_name","nickname","user_name","preferred_nickname"}
+                and not explicit_scope.allows_name(state.user_input,value)):
+            continue
         if fact.key == "preferred_name" and any(
             re.search(r"(?:不(?:要|是|再)?|别|禁止|不用|别再|不许).{0,5}(?:叫|称呼|喊)(?:我)?" + re.escape(evidence), s)
             for s in sources
@@ -258,17 +268,12 @@ def _extract(
                         and (timeline.FEELING.search(value) or re.search("最喜欢|更喜欢", sentence)
                              or re.search(r"(?:不|没|并非).{0,4}" + re.escape(evidence), sentence))):
                     value = sentence
-        general = re.search(r"平时|每次|以后|今后|通常|长期|一直|(?:当)?我.{1,8}时(?:希望|更|习惯|请|想|喜欢)", state.user_input)
-        if (timeline.SUPPORT.search(value) and timeline.MOMENT.search(state.user_input)
-                and not general):
-            continue
-        if timeline.SUPPORT.search(value) and (timeline.DURABLE.search(value) or general):
-            if (len(sources) == 1 and len(value) < len(sources[0]) <= 160
-                    and timeline.DURABLE.search(sources[0])
-                    and not timeline.NONFACT.search(sources[0])
-                    and support_slots.scope(sources[0]) is not None
-                    and not any(t in sources[0] for t in temporary)):
-                value = sources[0]
+        # A duration in another sentence may describe an unrelated activity.
+        # Bind even shorter model spans to their own complete support instruction.
+        options = [q for q in lasting if evidence in q or value.strip("。！？ ") == q]
+        if timeline.SUPPORT.search(value) and len(options) == 1 and not requested_tools(options[0]):
+            if value.strip('。！？ ') != options[0]:
+                value = options[0]
             if not re.search("support|comfort", fact.key):
                 fact.key = "support_preference"
             if support_keys is None:
@@ -285,23 +290,34 @@ def _extract(
             sources = [c for c in clauses if value in c]
             if len(sources) == 1 and (owner := _title_owner(fact.key, sources[0])):
                 value = sources[0]
+        safe_key = guard.protect(fact.key,value)
+        if safe_key is None:
+            continue
+        if safe_key != fact.key and fact.key in known_keys and timeline.CORRECTION.search(state.user_input):
+            raise DataConflict("更正涉及来源不明的字段，请核对后通过记忆管理处理")
+        fact.key = safe_key
         identity = (fact.key, owner)
         if identity in by_key and by_key[identity].value != value:
             raise DataConflict("同一轮为同一个记忆键给出了冲突的值")
         by_key[identity] = MemoryEntity(
             key=fact.key, value=value, source_turn_id=state.turn_id,
         )
-    # Feedback that explicitly generalizes to future conversations can outlive
-    # a blank proposal. Do not infer a standing preference from a single vent.
-    # A quoted question inside a recurring preference is not itself a question to be stored.
-    check_form = re.sub(r"(?:问问我|问我)(?:想|希望|要|需要)?(?:什么|怎么|是否)", "询问", state.user_input)
-    if (not any(timeline.classify(m.key, m.value) == "support" for m in by_key.values())
-            and len(state.user_input) <= 120 and timeline.SUPPORT.search(state.user_input)
-            and re.search(r"以后|今后|每次|通常|平时|平常|下次也", state.user_input)
-            and not (timeline.NONFACT.search(state.user_input) or timeline.QUESTION.search(check_form)
-                     or requested_tools(state.user_input) or re.search(r"他|她|室友|同学|朋友|[“「]", state.user_input))):
-        key = support_slots.Keys(db, state.user_id).assign(state.user_input, "support_preference")
-        by_key[key, ""] = MemoryEntity(key=key, value=state.user_input, source_turn_id=state.turn_id)
+    # A model may miss explicit instructions or fail to distinguish their conditions.
+    # Do not concatenate unrelated sentences, unknown authors or one-off requests.
+    for quote in lasting:
+        if (len(quote)>120 or requested_tools(quote) or not re.search(
+                r"以后|今后|每次|通常|平时|平常|下次也|默认|长期",quote)
+                or any(m.value.strip("。！？ ")==quote and timeline.classify(m.key,m.value)=="support"
+                       for m in by_key.values())):
+            continue
+        if support_keys is None:
+            support_keys = support_slots.Keys(db, state.user_id)
+        key = guard.protect(support_keys.assign(quote,"support_preference"),quote)
+        if key is None:
+            continue
+        if (key,"") in by_key:
+            raise DataConflict("同一条件下有多条不同的支持偏好")
+        by_key[key, ""] = MemoryEntity(key=key,value=quote,source_turn_id=state.turn_id)
     return list(by_key.values()), list(terms), proposal.important_tasks
 
 
@@ -361,10 +377,13 @@ def _save_fact(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None
                    (user_id, fact.key, fact.value, fact.source_turn_id))
 
 
-def _verify_facts(db: sqlite3.Connection, user_id: str, facts: list[MemoryEntity]) -> None:
+def _verify_facts(db: sqlite3.Connection, user_id: str, facts: list[MemoryEntity], *, active_turn=None,direct=False) -> None:
     seen: dict[tuple[str, str], str] = {}
     for fact in facts:
         identity = (fact.key, _title_owner(fact.key, fact.value))
+        if fact.source_turn_id!=active_turn and (fact.kind=="task" or fact.key.startswith("upcoming_task_")) and care_policy.is_cancelled(
+                db,user_id,fact.key,include_withdrawn=not direct,for_recall=direct):
+            raise DataConflict("待办已撤销或不再跟进")
         if fact.historical:
             if not db.execute("""SELECT 1 FROM memory_events WHERE user_id=? AND key=? AND value=?
                     AND source_turn_id=? AND status='history' AND event_on=? AND recorded_on=? AND kind=?""",
@@ -384,11 +403,39 @@ def _verify_facts(db: sqlite3.Connection, user_id: str, facts: list[MemoryEntity
             raise DataConflict("当前记录的时间或类型已改变")
 
 
+def _solicited_task(state: AgentState) -> bool:
+    # Opting out of follow-ups is distinct from asking about one's own plan.
+    text=state.user_input
+    return bool(not purpose.isolated(text) and (
+        purpose.personal_probe(text) or (state.plan and state.plan.personal_fact_query and
+        (timeline.QUESTION.search(text) or re.search("原话|告诉我|回忆|查查|帮我看|提过",text)))))
+
+
+def _visible_after_mute(db, state, item, care, direct):
+    if item.kind != "task":
+        return True
+    if care_policy.is_cancelled(db,state.user_id,item.key,include_withdrawn=False,for_recall=True):
+        return False
+    if care and not care_policy.is_cancelled(db,state.user_id,item.key,for_recall=True):
+        return True
+    if not direct:
+        return False
+    # Only unlock a muted topic explicitly named in the current question.
+    # A model-produced lookup term or an unrelated autobiographical question
+    # cannot by itself make the old task visible.
+    return bool(care_policy.topics(state.user_input) & care_policy.topics(item.value))
+
+
 def verify_snapshot(path: Database, state: AgentState, facts: list[MemoryEntity]) -> None:
     """Revalidate provenance before review; concurrent corrections invalidate the draft."""
     with closing(connect(path)) as db:
         db.execute("BEGIN")
-        _verify_facts(db, state.user_id, facts)
+        if state.stored_turn and not db.execute(
+                "SELECT 1 FROM memory_turns WHERE user_id=? AND turn_id=? AND input_hash=?",
+                (state.user_id,state.turn_id,hashlib.sha256(state.user_input.encode("utf-8")).digest())).fetchone():
+            raise DataConflict("本轮回执已失效")
+        _verify_facts(db, state.user_id, facts, active_turn=state.turn_id,
+                      direct=_solicited_task(state))
         for receipt in state.tool_receipts:
             row = db.execute("SELECT receipt FROM companion_tools WHERE user_id=? AND turn_id=? AND name=?",
                              (state.user_id, state.turn_id, receipt.name)).fetchone()
@@ -459,8 +506,9 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
 
         extracted, terms, proposed_tasks = _extract(state, model, db, ablate)
         tasks = upcoming_tasks(state.user_input, turn_id, today, proposed_tasks) if care else []
+        tasks = list({task.key: task for task in tasks}.values())
         for task in tasks:
-            extracted = [m for m in extracted if m.value not in task.quote]
+            extracted = [m for m in extracted if m.key.startswith("upcoming_task_") or m.value not in task.quote]
             extracted.append(MemoryEntity(key=task.key, value=task.quote, source_turn_id=turn_id))
 
         with db:
@@ -478,25 +526,33 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 raise DataConflict("待处理的轮次已失效")
             before_write = db.total_changes
             support_slots.reconcile(db, user_id)
-            retire_task(db, state)
+            explicit_scope.withdraw_name(db, state)
+            retire_task(db, state, today)
             for task in tasks:
                 db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
                            (user_id, task.key, task.due_on))
             if any(timeline.CORRECTION.search(f.value) for f in extracted) or timeline.CORRECTION.search(state.user_input):
                 db.execute("PRAGMA secure_delete=ON")
             for fact in extracted:
-                if timeline.append(db, state, _title_owner(fact.key, fact.value), fact, today):
+                if timeline.append(db, state, _title_owner(fact.key, fact.value), fact, today, batch=extracted):
                     _save_fact(db, user_id, fact)
+            if tasks:
+                care_policy.sync_withdrawn(db,user_id)
+            if (current_revision := control()[0]) != revision:
+                mark_revision(db, user_id, turn_id, current_revision)
             if db.total_changes != before_write:
                 retire_pending(db, user_id)
             initial = _recall(db, user_id, turn_id, terms, state.user_input)
             recalled = timeline.enrich(db, state, terms, mentioned_titles(state.user_input)[:5],
                                        initial, today, ablate)
+            direct = _solicited_task(state)
+            recalled = [r for r in recalled if explicit_scope.permit_recall(state.user_input,r)
+                        and _visible_after_mute(db,state,r,care,direct)]
             recalled = support_slots.for_current_turn(db, state, recalled)
             # 本轮写入已包含在 extracted 中。
             update: MemoryUpdate = {
                 "extracted_memories": extracted,
-                "retrieved_memories": [f for f in recalled if care or f.kind != "task"],
+                "retrieved_memories": recalled,
             }
             db.execute(
                 "INSERT INTO memory_turns (user_id, turn_id, input_hash, result) VALUES (?, ?, ?, ?)",

@@ -244,19 +244,30 @@ def switch_profile(profile: Profile | None, code: str | None = None) -> None:
     st.rerun()
 
 
-def check_revision() -> None:
-    """Drop local copies on the next interaction after deletion in another tab."""
+def check_revision(active=None) -> bool:
+    """Discard stale history. Keep the current turn if it caused its own invalidation."""
     state = st.session_state
-    if not state.profile:
-        return
-    if not state.profile.database.is_file():
+    if not state.profile and state.get("transient") is None:
+        return False
+    if state.profile and not state.profile.database.is_file():
         switch_profile(None)
-    revision = management.get_revision(memory_path(), state.visitor)
-    if revision != state.revision:
-        new_chat()
-        state.scope_epoch += 1
-        state.revision = revision
-        st.rerun()
+    if active is not None and active.user_id == state.visitor:
+        revision, own = management.revision_for(memory_path(), state.visitor, active.turn_id)
+    else:
+        revision, own = management.get_revision(memory_path(),state.visitor), False
+    if revision == state.revision:
+        return False
+    new_chat()
+    state.scope_epoch += 1
+    state.revision = revision
+    if own:
+        # Failure after durable commit can be retried with the same ID. Never
+        # attach the old context again, even to the retry button's pending copy.
+        state.pending = active.model_copy(update={"chat_history": []})
+        state.pending_reference = False
+        return True
+    st.rerun()
+    return False
 
 
 def profile_panel(root: Path | None) -> None:
@@ -365,7 +376,7 @@ def memory_panel() -> bool:
         path, user = memory_path(), state.visitor
         enabled = management.care_enabled(path, user)
         setting = st.toggle("允许在聊天时主动关怀", value=enabled, key=f"care_{epoch}_{enabled}",
-                            help="关闭时会清空本页对话，避免历史消息带出旧待办。")
+                            help="关闭会清空本页对话，不再主动跟进。你仍可点名询问已保存的安排。")
         if setting != enabled:
             management.set_care_enabled(path, user, setting)
             if not setting:
@@ -387,7 +398,7 @@ def memory_panel() -> bool:
 
             selected = st.selectbox("选择来源轮", list(groups), format_func=label, key=f"origin_{epoch}")
             for record in groups[selected]:
-                status = "当前" if record["status"] == "current" else "历史"
+                status = {"current":"当前","cancelled":"已取消","muted":"不主动跟进"}.get(record["status"],"历史")
                 origin = "用户修正" if selected.startswith("edit_") else "原记录"
                 st.text(f"{status} · {origin} · {record['value']}")
             if management.can_edit(groups[selected]):
@@ -513,7 +524,9 @@ def web_model(config: dict[str, str]):
 
 
 def run_graph(turn, model, console, database: graph_api.Database | None = None, deep_audit: bool = False) -> str | None:
-    context = graph_api.PlannerContext(model, database or memory_path(), deep_audit=deep_audit)
+    attached = turn.user_id == getattr(st.session_state, "visitor", None)
+    context = graph_api.PlannerContext(model, database or memory_path(), deep_audit=deep_audit,
+                                       session_revision=getattr(st.session_state,"revision",None) if attached else None)
     draft, final, reviewed = None, None, False
     event("Graph", "开始本轮")
     terminal(console)
@@ -724,8 +737,11 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
                 reply = run_graph(turn, model, console, scratch, deep_audit)
         else:
             reply = run_graph(turn, model, console, memory_path(), deep_audit)
-        check_revision()
+        check_revision(turn)
     except Exception as error:
+        # Memory may already be committed when generation fails. Keep only a
+        # matching local receipt, never a request revoked by another page.
+        check_revision(turn)
         state.failure = "本轮未完成。可以用原消息重试，或直接发送新消息。"
         if isinstance(error, APIStatusError):
             state.failure = {
@@ -741,7 +757,9 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"
         event("Graph", "稿次耗尽 · 未发布")
         st.rerun()
-    if private:
+    if private or graph_api.explicit_scope.isolate(turn.user_input):
+        # Show this exchange once. Do not reintroduce an obsolete name or a
+        # retracted value through context after a later correction.
         state.private_messages.update((len(state.history), len(state.history) + 1))
     state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
                           schema.ChatMessage(role="assistant", content=reply)])

@@ -74,7 +74,7 @@ def replay(folder, job, server, model_path, logs):
     opts = SimpleNamespace(actor=job.actor, budget=job.ident["cap"], out=folder, model=model_path,
                            server=server, orders=job.ident["orders"], seed=job.ident["seed"],
                            output=job.ident["output"], observer=job.ident["observer"],
-                           reader=job.ident["reader"])
+                           reader=job.ident["reader"],guide_limit=job.ident["guide_limit"])
     ident = rp.identity(opts)
     if ident != job.ident:
         raise AssertionError("Plan is not replay-compatible")

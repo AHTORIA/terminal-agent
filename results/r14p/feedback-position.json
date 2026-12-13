@@ -1,0 +1,406 @@
+{
+  "all_slots": {
+    "common": 91,
+    "n": 93,
+    "same": 87,
+    "transitions": [
+      [
+        "+",
+        "+",
+        76
+      ],
+      [
+        "+",
+        "-",
+        2
+      ],
+      [
+        "+",
+        "missing",
+        1
+      ],
+      [
+        "-",
+        "+",
+        2
+      ],
+      [
+        "-",
+        "-",
+        11
+      ],
+      [
+        "missing",
+        "missing",
+        1
+      ]
+    ]
+  },
+  "audit": "d83622cbad1db277a7592a55796c7181d78f70fa977742502e21640066465db0",
+  "consensus": {
+    "agreement_in_all": [
+      46,
+      48
+    ],
+    "balanced_signed_recall": 0.7236842105263158,
+    "confusion": {
+      "+": {
+        "+": 37,
+        "missing": 1
+      },
+      "-": {
+        "+": 8,
+        "-": 9,
+        "missing": 2
+      },
+      "?": {
+        "+": 23,
+        "-": 1,
+        "missing": 1
+      }
+    },
+    "exact_including_neutral": 46,
+    "hits": 46,
+    "missed": 4,
+    "n": 82,
+    "signed_in_all": 87,
+    "signed_precision": 0.5897435897435898,
+    "signed_prediction": 78,
+    "signed_recall": 0.8070175438596491,
+    "signed_reference": 57,
+    "unscored_in_all": 6
+  },
+  "decisions": {
+    "common": 92,
+    "n": 92,
+    "same": 87,
+    "transitions": [
+      [
+        "Assumed",
+        "Assumed",
+        5
+      ],
+      [
+        "Bookend",
+        "Bookend",
+        4
+      ],
+      [
+        "Consultative",
+        "Consultative",
+        6
+      ],
+      [
+        "Detailed",
+        "Detailed",
+        4
+      ],
+      [
+        "Express",
+        "Express",
+        4
+      ],
+      [
+        "Find and hand off",
+        "Find and hand off",
+        4
+      ],
+      [
+        "Formal",
+        "Formal",
+        2
+      ],
+      [
+        "Full narration",
+        "Full narration",
+        2
+      ],
+      [
+        "Guided",
+        "Guided",
+        1
+      ],
+      [
+        "Hide",
+        "Hide",
+        4
+      ],
+      [
+        "Hide",
+        "avoid",
+        1
+      ],
+      [
+        "Infer",
+        "Infer",
+        2
+      ],
+      [
+        "Low",
+        "High",
+        1
+      ],
+      [
+        "Low",
+        "Low",
+        17
+      ],
+      [
+        "Organize",
+        "Organize",
+        8
+      ],
+      [
+        "Self-directed",
+        "Self-directed",
+        7
+      ],
+      [
+        "Show",
+        "Show",
+        3
+      ],
+      [
+        "Structured",
+        "Structured",
+        4
+      ],
+      [
+        "Suggest alternatives",
+        "Find and hand off",
+        2
+      ],
+      [
+        "Task-focused",
+        "Task-focused",
+        6
+      ],
+      [
+        "Terse",
+        "Terse",
+        2
+      ],
+      [
+        "avoid",
+        "Show",
+        1
+      ],
+      [
+        "avoid",
+        "avoid",
+        2
+      ]
+    ]
+  },
+  "domain": {
+    "common": 92,
+    "n": 92,
+    "same": 90,
+    "transitions": [
+      [
+        "personal",
+        "personal",
+        1
+      ],
+      [
+        "professional",
+        "personal",
+        2
+      ],
+      [
+        "professional",
+        "professional",
+        89
+      ]
+    ]
+  },
+  "input_sha256": "8914c5e7ec334e0c826a65d571924e90b6c1407f40e0344b1499c7f7de5bd40a",
+  "letter": {
+    "common": 92,
+    "n": 92,
+    "same": 26,
+    "transitions": [
+      [
+        "A",
+        "A",
+        3
+      ],
+      [
+        "A",
+        "B",
+        45
+      ],
+      [
+        "A",
+        "C",
+        2
+      ],
+      [
+        "B",
+        "A",
+        13
+      ],
+      [
+        "B",
+        "B",
+        21
+      ],
+      [
+        "B",
+        "avoid",
+        1
+      ],
+      [
+        "C",
+        "A",
+        4
+      ],
+      [
+        "avoid",
+        "B",
+        1
+      ],
+      [
+        "avoid",
+        "avoid",
+        2
+      ]
+    ]
+  },
+  "model": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "passed_both": 91,
+  "ratings": "1b3bcafcf124564c40b2e8c99bebb65e1859a08d67892b4ba715da23c3faa222",
+  "runs": [
+    {
+      "balanced_signed_recall": 0.75,
+      "domain": {
+        "common": 92,
+        "matches": 47
+      },
+      "observer": "criteria",
+      "signed": {
+        "agreement_in_all": [
+          47,
+          51
+        ],
+        "confusion": {
+          "+": {
+            "+": 37,
+            "-": 1
+          },
+          "-": {
+            "+": 9,
+            "-": 10
+          },
+          "?": {
+            "+": 23,
+            "-": 1,
+            "missing": 1
+          }
+        },
+        "exact_including_neutral": 47,
+        "hits": 47,
+        "missed": 1,
+        "n": 82,
+        "signed_in_all": 92,
+        "signed_precision": 0.5802469135802469,
+        "signed_prediction": 81,
+        "signed_recall": 0.8245614035087719,
+        "signed_reference": 57,
+        "unscored_in_all": 1
+      },
+      "usage": {
+        "attempts": 99,
+        "finish": {
+          "stop": 99
+        },
+        "functions": {},
+        "http_200": 99,
+        "http_seconds": 134.255,
+        "output": 6412,
+        "prompt": 98515,
+        "tokens_metered": 99
+      }
+    },
+    {
+      "balanced_signed_recall": 0.7368421052631579,
+      "domain": {
+        "common": 92,
+        "matches": 49
+      },
+      "observer": "criteria_reverse",
+      "signed": {
+        "agreement_in_all": [
+          47,
+          49
+        ],
+        "confusion": {
+          "+": {
+            "+": 38
+          },
+          "-": {
+            "+": 9,
+            "-": 9,
+            "missing": 1
+          },
+          "?": {
+            "+": 23,
+            "-": 1,
+            "missing": 1
+          }
+        },
+        "exact_including_neutral": 47,
+        "hits": 47,
+        "missed": 2,
+        "n": 82,
+        "signed_in_all": 91,
+        "signed_precision": 0.5875,
+        "signed_prediction": 80,
+        "signed_recall": 0.8245614035087719,
+        "signed_reference": 57,
+        "unscored_in_all": 2
+      },
+      "usage": {
+        "attempts": 99,
+        "finish": {
+          "stop": 99
+        },
+        "functions": {},
+        "http_200": 99,
+        "http_seconds": 140.485,
+        "output": 6501,
+        "prompt": 98515,
+        "tokens_metered": 99
+      }
+    }
+  ],
+  "same_letter_changed_option": 3,
+  "setting": "public synthetic user_a; paired calls; same-family model ratings; not human truth",
+  "verdict": {
+    "common": 92,
+    "n": 92,
+    "same": 88,
+    "transitions": [
+      [
+        "accept",
+        "accept",
+        77
+      ],
+      [
+        "accept",
+        "reject",
+        2
+      ],
+      [
+        "reject",
+        "accept",
+        2
+      ],
+      [
+        "reject",
+        "reject",
+        11
+      ]
+    ]
+  }
+}

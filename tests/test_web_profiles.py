@@ -391,6 +391,25 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("拼图", self.send(first, QUESTION))
         self.assertNotIn("拼图", str(self.model.requests))
 
+    def test_private_turn_has_no_active_profile_revision_after_care_changed(self):
+        page = self.page()
+        self.create(page)
+        profile = page.session_state["profile"]
+        self.send(page, FACT)
+        page.toggle(key="inspect_1").set_value(True).run()
+        page.toggle(key="care_1_True").set_value(False).run()
+        self.assertTrue(page.session_state["revision"])
+        page.toggle(key="pause_memory").set_value(True).run()
+        self.model.requests.clear()
+        self.assertEqual(self.send(page,"我喜欢轻舟。"),"我在听。")
+        self.assertGreaterEqual(len(self.model.requests),3)
+        self.assertNotIn("拼图",str(self.model.requests))
+        self.assertNotIn("轻舟",str(app.management.list_memories(profile.database,profile.user_id)))
+        page.toggle(key="pause_memory").set_value(False).run()
+        self.model.requests.clear()
+        self.send(page,"你好")
+        self.assertNotIn("轻舟",str(self.model.requests))
+
     def test_pause_private_turn_and_lock_reset(self):
         page = self.page()
         code = self.create(page)

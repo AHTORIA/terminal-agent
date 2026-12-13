@@ -18,7 +18,7 @@ from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_questi
                         records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
 from .management import contains_code, memory_action, private_turn
-from . import purpose, support
+from . import purpose, support, explicit_scope, key_privacy
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, reserve_turn, verify_snapshot
 from .storage import Database
@@ -39,6 +39,7 @@ class PlannerContext:
     today: date | None = None
     deep_audit: bool = False
     ablate: str = ""  # Offline single-factor controls.
+    session_revision: str | None = None
 
 
 def _recent_history(history: list[ChatMessage], byte_budget: int) -> list[dict[str, str]]:
@@ -84,7 +85,8 @@ steps：按回复时的实际顺序列出行动，每项说明要回应哪个具
 
 
 def _visible_history(state: AgentState, ctx: PlannerContext, *, writing=False):
-    if private_turn(state.user_input) or purpose.redact_history(state.user_input, ctx.ablate, writing=writing):
+    if (private_turn(state.user_input) or explicit_scope.isolate(state.user_input)
+            or purpose.redact_history(state.user_input, ctx.ablate, writing=writing)):
         return []
     return _recent_history(state.chat_history, ctx.history_budget_bytes)
 
@@ -98,7 +100,7 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
 
     if contains_code(state.user_input) or memory_action(state.user_input):
         raise ValueError("请用本地记忆管理功能核对，不能将此消息作为普通对话处理。")
-    reserve_turn(runtime.context.memory_db, state)
+    reserve_turn(runtime.context.memory_db, state, runtime.context.session_revision)
     conversation = {
         "chat_history": _visible_history(state, runtime.context),
         **_model_input(state.user_input),
@@ -202,6 +204,8 @@ def _reply_context(state: AgentState, history: list[dict[str, str]], *, reduced=
         "plan": True,
         "extracted_memories": memory_fields, "retrieved_memories": memory_fields,
     })
+    for name in ("extracted_memories","retrieved_memories"):
+        payload[name] = [key_privacy.for_model(row) for row in payload[name]]
     payload["chat_history"] = history
     payload.update(_model_input(state.user_input))
     if reduced:
@@ -214,7 +218,7 @@ def _reply_context(state: AgentState, history: list[dict[str, str]], *, reduced=
     if state.tool_receipts:
         payload["tool_receipts"] = [r.model_dump() for r in state.tool_receipts]
     if state.care_task:
-        payload["care_task"] = state.care_task.model_dump()
+        payload["care_task"] = key_privacy.for_model(state.care_task.model_dump())
     return payload
 
 
@@ -242,7 +246,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.draft_count >= MAX_DRAFTS:
         raise ValueError("已达到本轮稿次上限")
 
-    if state.stored_turn and (state.extracted_memories or state.retrieved_memories):
+    if state.stored_turn:
         verify_snapshot(runtime.context.memory_db, state, [*state.extracted_memories, *state.retrieved_memories])
     history = _visible_history(state, runtime.context, writing=True)
     reduced = purpose.redact_history(state.user_input, runtime.context.ablate, writing=True)
@@ -374,7 +378,7 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         statement = receipt_message(receipt)
         value = receipt.result if statement == receipt.result else f"{receipt.result}\n{statement}"
         evidence_rows.append(MemoryEntity(key=receipt.name, value=value, source_turn_id=state.turn_id))
-    payload["evidence"] = [r.model_dump() for r in evidence_rows]
+    payload["evidence"] = [key_privacy.for_model(r.model_dump()) for r in evidence_rows]
     personal = (not reduced and bool(title or recall_question(state, ablate=runtime.context.ablate))
                 and "required_reply" not in payload and not requested_tools(state.user_input))
     if (state.stored_turn and len(state.tool_receipts) == 1 and state.tool_receipts[0].name == "set_reminder"
@@ -471,7 +475,10 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     if not exact and runtime.context.ablate != "boundaries":
         if issue := support.revision(state, draft, strict=runtime.context.ablate != "support_check"):
             score, comments = min(score, PASS_SCORE - 1), issue
-    if required is None and state.stored_turn and not state.care_task:
+    if explicit_scope.violates(state.user_input,draft):
+        score = min(score, PASS_SCORE-1)
+        comments = "不要使用本轮明确拒绝的称呼。省略称呼，直接回应用户。"
+    if required is None and state.stored_turn:
         aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft,
                                   isolated=reduced)
         if aside:

@@ -144,7 +144,7 @@ def migrate(db: sqlite3.Connection, title_owner) -> None:
     db.execute("INSERT INTO memory_schema VALUES(1)")
 
 
-def append(db, state, owner, fact, today) -> bool:
+def append(db, state, owner, fact, today, *, batch=()) -> bool:
     """Return whether this evidence should also replace the legacy current projection."""
     fact.recorded_on = today.isoformat()
     fact.kind = classify(fact.key, fact.value)
@@ -172,6 +172,11 @@ def append(db, state, owner, fact, today) -> bool:
             # Cached observations can repeat a retracted phrase in unrelated, later turns.
             # Retain opaque turn IDs to prevent old retries from writing those phrases back.
             from .management import _invalidate, _tables
+            from .key_privacy import revoke
+            changed = revoke(db,state.user_id,event_id=target[0],replacement=fact.value,
+                             reserved=(r.key for r in batch))
+            for item in batch or (fact,):
+                item.key = changed.get(item.key,item.key)
             _invalidate(db, state.user_id, _tables(db))
             db.execute("DELETE FROM memory_events WHERE id=?", (target[0],))
             if target == previous:

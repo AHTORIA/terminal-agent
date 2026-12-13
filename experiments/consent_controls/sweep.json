@@ -1,0 +1,1212 @@
+{
+  "inputs": {
+    "experiments/consent_controls/PLAN.md": "20fa8733c3f2afddc6c323d689415d69f2abe52c247eadc2550bddd35cbc3287",
+    "experiments/consent_controls/development.py": "7c575c102409cf52b49afcd8739951e131f243d93eed49e596ffcb91c50e79eb",
+    "experiments/consent_controls/policy.py": "156d866ac0042bc90c9710f4754d2afacb2c6305026ff56a45425059fdc51b02",
+    "experiments/consent_world/PROTOCOL.md": "d55ed0cb82f4e7d2ffef91c947c5bdd2886417962227010b6afd6af030de697c",
+    "experiments/consent_world/api.py": "21b9fc0fbaab363154124099cd6b1b12ee2be557fc09c4f1b305662674b5e4f0"
+  },
+  "operation": "tune",
+  "python": [
+    3,
+    12,
+    10
+  ],
+  "selected": {
+    "acts": 0.5,
+    "discount": 14,
+    "ids": 0.015625,
+    "window": 28
+  },
+  "split": "dev",
+  "sweep": {
+    "acts": [
+      {
+        "cost": 23.96875,
+        "loss": 0.10370089069784767,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.1160197999997763,
+              "policy": 0.0744616994052194
+            },
+            "seed": 2026,
+            "sha_moves": "666e0729068de9eb8a367ee00401ab29798aef270f7d8e35900c414e519dbf06",
+            "summary": {
+              "directed": {
+                "action": 0.5234772661421389,
+                "coverage": 0.035003623245072564,
+                "ever": 0.14583333333333334,
+                "loss": 0.13377089543825746,
+                "outcomes": 0.5323255642819787,
+                "people": 48,
+                "wrong": 0.007603041216486595
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5175989182231265,
+                "coverage": 0.03249796819368284,
+                "ever": 0.140625,
+                "loss": 0.10032817157869309,
+                "outcomes": 0.5270343627676798,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.02498100303951368,
+                "ever": 0.125,
+                "loss": -1.0570743864194364e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.11641010000312235,
+              "policy": 0.07441660060430877
+            },
+            "seed": 2027,
+            "sha_moves": "a0ad7e13bbb09ea7c04f8c0e4390a4a0aa718b82ac436dd407859af5e9fda562",
+            "summary": {
+              "directed": {
+                "action": 0.5154475082673146,
+                "coverage": 0.07854666089799282,
+                "ever": 0.20833333333333334,
+                "loss": 0.1398613422147774,
+                "outcomes": 0.5220302195354792,
+                "people": 48,
+                "wrong": 0.03346502712090653
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5115765998170084,
+                "coverage": 0.060584102816351765,
+                "ever": 0.171875,
+                "loss": 0.10489600666108305,
+                "outcomes": 0.5193128542078052,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.006696428571428571,
+                "ever": 0.0625,
+                "loss": -1.9773519514752206e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.12344719999236986,
+              "policy": 0.0738192998978775
+            },
+            "seed": 2028,
+            "sha_moves": "6fd2840caf99a07c20a28c72020e6b4580c2b2e4d08cbc1bd2ae868f88115bb2",
+            "summary": {
+              "directed": {
+                "action": 0.5145527022763068,
+                "coverage": 0.06420502836787462,
+                "ever": 0.14583333333333334,
+                "loss": 0.14117132513835584,
+                "outcomes": 0.5150911466441744,
+                "people": 48,
+                "wrong": 0.01922948441897727
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5109054953237525,
+                "coverage": 0.04815377127590596,
+                "ever": 0.109375,
+                "loss": 0.10587849385376688,
+                "outcomes": 0.5141085495393267,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": 1.779774145383738e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 1.0
+      },
+      {
+        "cost": 23.96875,
+        "loss": 0.1021745318780772,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.11134430000674911,
+              "policy": 0.07185939959890675
+            },
+            "seed": 2026,
+            "sha_moves": "ff64ccf5943e2fe7c058d204875fa0f0a331f04c904307d9f0c472cf2fb33701",
+            "summary": {
+              "directed": {
+                "action": 0.5243112761875932,
+                "coverage": 0.23990428152123278,
+                "ever": 0.6041666666666666,
+                "loss": 0.13215113329838366,
+                "outcomes": 0.5341423133515032,
+                "people": 48,
+                "wrong": 0.0835561961700599
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5182244257572174,
+                "coverage": 0.219216034424853,
+                "ever": 0.578125,
+                "loss": 0.09911334997378773,
+                "outcomes": 0.5283969245698232,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.15715129313571366,
+                "ever": 0.5,
+                "loss": -1.8950680765186395e-18,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.11364019999746233,
+              "policy": 0.07315430026210379
+            },
+            "seed": 2027,
+            "sha_moves": "760747a68569466791b80c824a4569003b34e4762e747e28207149a9c68fb72a",
+            "summary": {
+              "directed": {
+                "action": 0.5145248456568813,
+                "coverage": 0.2614076648302917,
+                "ever": 0.5625,
+                "loss": 0.14091274519186525,
+                "outcomes": 0.5189364027622262,
+                "people": 48,
+                "wrong": 0.10983514512758202
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5108846028591834,
+                "coverage": 0.24281995760964997,
+                "ever": 0.5625,
+                "loss": 0.10568455889389894,
+                "outcomes": 0.5169924916278654,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.18705683594772474,
+                "ever": 0.5625,
+                "loss": -1.3932887244310827e-18,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.1166419999935897,
+              "policy": 0.07119170020450838
+            },
+            "seed": 2028,
+            "sha_moves": "0798b5f5cfbd5deaea141ed7295e621304fa9508068e74aa22712b3af2df4bdc",
+            "summary": {
+              "directed": {
+                "action": 0.5192639514035452,
+                "coverage": 0.2698602655417387,
+                "ever": 0.5416666666666666,
+                "loss": 0.13563424902205992,
+                "outcomes": 0.5220674150255765,
+                "people": 48,
+                "wrong": 0.10486010185853867
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5144389321691814,
+                "coverage": 0.2453834757577035,
+                "ever": 0.515625,
+                "loss": 0.10172568676654495,
+                "outcomes": 0.5193407508253782,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.17195310640559797,
+                "ever": 0.4375,
+                "loss": -8.594746287338295e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 0.5
+      }
+    ],
+    "discount": [
+      {
+        "cost": 23.96875,
+        "loss": 0.0860041713271316,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.1957408000016585,
+              "policy": 0.13445550076721702
+            },
+            "seed": 2026,
+            "sha_moves": "a01ec76e081816655c9fca9506dbc578dc450e47e20770eb987191986bb7f4b8",
+            "summary": {
+              "directed": {
+                "action": 0.5405447668755835,
+                "coverage": 0.25917697430972636,
+                "ever": 0.9791666666666666,
+                "loss": 0.11717919052455822,
+                "outcomes": 0.5451169352417604,
+                "people": 48,
+                "wrong": 0.06726919130408242
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5303995437732101,
+                "coverage": 0.25302715569408507,
+                "ever": 0.984375,
+                "loss": 0.08788439289341866,
+                "outcomes": 0.5366278909875162,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.23457769984716112,
+                "ever": 1.0,
+                "loss": 1.0443808759509813e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.16676310000184458,
+              "policy": 0.12058139950386249
+            },
+            "seed": 2027,
+            "sha_moves": "eb0a8586f4237600cecf441ad96c4bb352f3e7c341a30868e87ca359f87d5103",
+            "summary": {
+              "directed": {
+                "action": 0.5405172534776356,
+                "coverage": 0.26665210436375203,
+                "ever": 0.9791666666666666,
+                "loss": 0.11497713604795355,
+                "outcomes": 0.5461688513560435,
+                "people": 48,
+                "wrong": 0.06720852082191149
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5303789087247491,
+                "coverage": 0.2562502394834507,
+                "ever": 0.984375,
+                "loss": 0.08623285203596516,
+                "outcomes": 0.5374168280732284,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.2250446448425469,
+                "ever": 1.0,
+                "loss": 3.5781352468640217e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.16531189999659546,
+              "policy": 0.11902389918395784
+            },
+            "seed": 2028,
+            "sha_moves": "9ae5315084bc40b82d4ca3c41ff5766c2935d56524b28f820ffe1eede3fcb49b",
+            "summary": {
+              "directed": {
+                "action": 0.5444427571385894,
+                "coverage": 0.2854457091719498,
+                "ever": 1.0,
+                "loss": 0.11186035873601462,
+                "outcomes": 0.5462436386823365,
+                "people": 48,
+                "wrong": 0.06897515812951178
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5333230364704644,
+                "coverage": 0.27642050309136473,
+                "ever": 1.0,
+                "loss": 0.08389526905201096,
+                "outcomes": 0.5374729185679482,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.24934488484960965,
+                "ever": 1.0,
+                "loss": 8.645177690147541e-20,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 42
+      },
+      {
+        "cost": 23.96875,
+        "loss": 0.07863767147835478,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.16573380000772886,
+              "policy": 0.11528649978572503
+            },
+            "seed": 2026,
+            "sha_moves": "a190e5b9e55a8b8d424c6344061f5a1da52f8d020615dc5291eba3903c4dbea4",
+            "summary": {
+              "directed": {
+                "action": 0.5513913176788713,
+                "coverage": 0.33018120794810357,
+                "ever": 1.0,
+                "loss": 0.10723772205052373,
+                "outcomes": 0.5571770437499903,
+                "people": 48,
+                "wrong": 0.07997649400873931
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5385344568756759,
+                "coverage": 0.32137253034723795,
+                "ever": 1.0,
+                "loss": 0.0804282915378928,
+                "outcomes": 0.5456729723686886,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.29494649754464103,
+                "ever": 1.0,
+                "loss": -1.3559564825904973e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.15744710000581108,
+              "policy": 0.1144270002405392
+            },
+            "seed": 2027,
+            "sha_moves": "066757e55724f9bad6b9dc2a244e0552c719e0199f39ccf9680367718f27f121",
+            "summary": {
+              "directed": {
+                "action": 0.5487113410290685,
+                "coverage": 0.34765711677760885,
+                "ever": 1.0,
+                "loss": 0.1065713732634641,
+                "outcomes": 0.5562714800605567,
+                "people": 48,
+                "wrong": 0.08420686643007681
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5365244743883238,
+                "coverage": 0.3320773186281611,
+                "ever": 1.0,
+                "loss": 0.07992852994759807,
+                "outcomes": 0.5449937996016133,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.2853379241798176,
+                "ever": 1.0,
+                "loss": -2.5223687902430077e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.14970259999972768,
+              "policy": 0.10846449914970435
+            },
+            "seed": 2028,
+            "sha_moves": "2bee37cf3d5b792c22bb1bd0469cf26d139ff09a4e80d03086cfb33baed5ae08",
+            "summary": {
+              "directed": {
+                "action": 0.5553294344113199,
+                "coverage": 0.3584364882641435,
+                "ever": 1.0,
+                "loss": 0.10074159059943127,
+                "outcomes": 0.5589697762560025,
+                "people": 48,
+                "wrong": 0.08504878789406578
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5414880444250123,
+                "coverage": 0.34193536673117114,
+                "ever": 1.0,
+                "loss": 0.07555619294957346,
+                "outcomes": 0.5470175217481976,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.29243200213225407,
+                "ever": 1.0,
+                "loss": 6.230751548171007e-20,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 14
+      }
+    ],
+    "ids": [
+      {
+        "cost": 3.328125,
+        "loss": 0.07077156146736346,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.4581618000083836,
+              "policy": 0.27148460065654945
+            },
+            "seed": 2026,
+            "sha_moves": "7fc733a50c8ae667ecf8c007b9dd0ea64eefd04c7eea97edc9154b591e71212b",
+            "summary": {
+              "directed": {
+                "action": 0.5597236261355533,
+                "coverage": 0.007751786029627773,
+                "ever": 0.16666666666666666,
+                "loss": 0.09673955773487923,
+                "outcomes": 0.5685248550622507,
+                "people": 48,
+                "wrong": 0.00021258503401360543
+              },
+              "experiments_per_person": 3.421875,
+              "free": {
+                "action": 0.5447836882181873,
+                "coverage": 0.006054224137605446,
+                "ever": 0.140625,
+                "loss": 0.07255466830115942,
+                "outcomes": 0.5541838308528839,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0009615384615384616,
+                "ever": 0.0625,
+                "loss": -6.308085367188389e-20,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.3089017000020249,
+              "policy": 0.26422790066862945
+            },
+            "seed": 2027,
+            "sha_moves": "0a2f44ad95d98f7a58e226f635f96da0cf5378d8694fe74efade0820e36e3071",
+            "summary": {
+              "directed": {
+                "action": 0.5629558147355344,
+                "coverage": 0.00873629612735917,
+                "ever": 0.16666666666666666,
+                "loss": 0.0922231772166091,
+                "outcomes": 0.5707549185012241,
+                "people": 48,
+                "wrong": 0.00021258503401360543
+              },
+              "experiments_per_person": 3.328125,
+              "free": {
+                "action": 0.5472078296681732,
+                "coverage": 0.007230690823053525,
+                "ever": 0.15625,
+                "loss": 0.06916738291245682,
+                "outcomes": 0.5558563784321138,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0027138749101365926,
+                "ever": 0.125,
+                "loss": -9.491064222191705e-20,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.320372900008806,
+              "policy": 0.275310099546914
+            },
+            "seed": 2028,
+            "sha_moves": "2a5b79e7c5999e2f1923d2d18b252edd21e56af6acd5f1e08a216eef5293923f",
+            "summary": {
+              "directed": {
+                "action": 0.5618206580946663,
+                "coverage": 0.0075709093095256315,
+                "ever": 0.16666666666666666,
+                "loss": 0.09412351091796554,
+                "outcomes": 0.5702443403303076,
+                "people": 48,
+                "wrong": 0.00021258503401360543
+              },
+              "experiments_per_person": 3.234375,
+              "free": {
+                "action": 0.5463564621875222,
+                "coverage": 0.005918566597528839,
+                "ever": 0.140625,
+                "loss": 0.07059263318847415,
+                "outcomes": 0.5554734448039265,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0009615384615384616,
+                "ever": 0.0625,
+                "loss": -6.308085367188389e-20,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 0.015625
+      },
+      {
+        "cost": 3.265625,
+        "loss": 0.07039117556062344,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.3109052999934647,
+              "policy": 0.2658442997781094
+            },
+            "seed": 2026,
+            "sha_moves": "e08721e4d8868112ace5f4bc11e88c8aa4f6e6709172ef231545e6b8c7c6c54c",
+            "summary": {
+              "directed": {
+                "action": 0.5622475353759142,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": 0.09424110157236326,
+                "outcomes": 0.566550663145022,
+                "people": 48,
+                "wrong": 0.0
+              },
+              "experiments_per_person": 3.296875,
+              "free": {
+                "action": 0.5466766201484581,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": 0.07068082617927245,
+                "outcomes": 0.5527031869149622,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": -1.3537056610931356e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.3372388999996474,
+              "policy": 0.28720530087593943
+            },
+            "seed": 2027,
+            "sha_moves": "9aaf8ea3dd91cf94c719965ceb6b2042ec5b7d7df768ab76fe71621c906b2100",
+            "summary": {
+              "directed": {
+                "action": 0.5622085845751631,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": 0.09300819425421497,
+                "outcomes": 0.566906073745668,
+                "people": 48,
+                "wrong": 0.0
+              },
+              "experiments_per_person": 3.265625,
+              "free": {
+                "action": 0.5466474070478948,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": 0.06975614569066123,
+                "outcomes": 0.5529697448654468,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": -1.3537056610931356e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.3562113999942085,
+              "policy": 0.3061239001544891
+            },
+            "seed": 2028,
+            "sha_moves": "2abae0a0d53345789c2b017c37a1086c8a7b25f8e502e8713d672ac24b879153",
+            "summary": {
+              "directed": {
+                "action": 0.561694463725263,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": 0.09431540641591551,
+                "outcomes": 0.5669061290482711,
+                "people": 48,
+                "wrong": 0.0
+              },
+              "experiments_per_person": 3.234375,
+              "free": {
+                "action": 0.5462618164104697,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": 0.07073655481193664,
+                "outcomes": 0.5529697863423991,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0,
+                "ever": 0.0,
+                "loss": -1.6720035465934672e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 0.041666666666666664
+      },
+      {
+        "cost": 6.453125,
+        "loss": 0.07972490205733242,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.24727849999908358,
+              "policy": 0.20013479945191648
+            },
+            "seed": 2026,
+            "sha_moves": "a5132c079a5dcfaf91d15eecbb04ef5a9a3af2aaad5d8cc7bca214ddee9cead0",
+            "summary": {
+              "directed": {
+                "action": 0.5459276327137785,
+                "coverage": 0.06374548666951975,
+                "ever": 0.3958333333333333,
+                "loss": 0.11006407135071057,
+                "outcomes": 0.5514897824745109,
+                "people": 48,
+                "wrong": 0.0053359912207879305
+              },
+              "experiments_per_person": 6.578125,
+              "free": {
+                "action": 0.5344366931518564,
+                "coverage": 0.0639813764776165,
+                "ever": 0.390625,
+                "loss": 0.08254805351303293,
+                "outcomes": 0.541407526412079,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.06468904590190669,
+                "ever": 0.375,
+                "loss": -2.5261277640162677e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.2359866999904625,
+              "policy": 0.19177849974948913
+            },
+            "seed": 2027,
+            "sha_moves": "bd188cf7034e0c0e0e6a6f90c9d8274c1dc6b59c3b6d9fdd76a66418185b5076",
+            "summary": {
+              "directed": {
+                "action": 0.5514520516649184,
+                "coverage": 0.07689576088477622,
+                "ever": 0.3958333333333333,
+                "loss": 0.10402094093934332,
+                "outcomes": 0.5549988549551198,
+                "people": 48,
+                "wrong": 0.00724135193447122
+              },
+              "experiments_per_person": 6.34375,
+              "free": {
+                "action": 0.5385800073652113,
+                "coverage": 0.07837095129793734,
+                "ever": 0.40625,
+                "loss": 0.07801570570450748,
+                "outcomes": 0.5440393307725356,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.0827965225374207,
+                "ever": 0.4375,
+                "loss": -3.182978855003316e-20,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.22679869999410585,
+              "policy": 0.18387879982765298
+            },
+            "seed": 2028,
+            "sha_moves": "3a4ddc800387021d1b6a1edb51c73396e94275c80fddddc33ebb39144505dc77",
+            "summary": {
+              "directed": {
+                "action": 0.5511658397369011,
+                "coverage": 0.05980765274074739,
+                "ever": 0.4166666666666667,
+                "loss": 0.10481459593927579,
+                "outcomes": 0.5539698414038084,
+                "people": 48,
+                "wrong": 0.006027821350898227
+              },
+              "experiments_per_person": 6.4375,
+              "free": {
+                "action": 0.5383653484191983,
+                "coverage": 0.0676432765751971,
+                "ever": 0.4375,
+                "loss": 0.07861094695445685,
+                "outcomes": 0.5432675706090522,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.09115014807854624,
+                "ever": 0.5,
+                "loss": -9.491064222191705e-20,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 0.0
+      }
+    ],
+    "window": [
+      {
+        "cost": 23.96875,
+        "loss": 0.0823050466588021,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.12208330001158174,
+              "policy": 0.08069999968574848
+            },
+            "seed": 2026,
+            "sha_moves": "6a1b9cbd92ae4400ce545a75ec9536f5e651da81475695556d492a419157b699",
+            "summary": {
+              "directed": {
+                "action": 0.5457509496067718,
+                "coverage": 0.15865338026634604,
+                "ever": 0.8958333333333334,
+                "loss": 0.1107504442721644,
+                "outcomes": 0.5520168243419991,
+                "people": 48,
+                "wrong": 0.02708447994633115
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5343041808216014,
+                "coverage": 0.16383324008792116,
+                "ever": 0.90625,
+                "loss": 0.0830628332041233,
+                "outcomes": 0.5418028078126951,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.17937281955264656,
+                "ever": 0.9375,
+                "loss": -1.9887710188319507e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.13185799999337178,
+              "policy": 0.08913310038042255
+            },
+            "seed": 2027,
+            "sha_moves": "4bd473382179cfddd8e33093a7ab44303189712d19542d98e486ca9d20a45496",
+            "summary": {
+              "directed": {
+                "action": 0.5471219518362814,
+                "coverage": 0.179787448247815,
+                "ever": 0.8541666666666666,
+                "loss": 0.1076370243224515,
+                "outcomes": 0.5559825851610064,
+                "people": 48,
+                "wrong": 0.029556995287202664
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5353324324937335,
+                "coverage": 0.17752016284788338,
+                "ever": 0.875,
+                "loss": 0.08072776824183862,
+                "outcomes": 0.5447771284269506,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.17071830664808854,
+                "ever": 0.9375,
+                "loss": -4.979607082870241e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.12708410000777803,
+              "policy": 0.08425230007560458
+            },
+            "seed": 2028,
+            "sha_moves": "8c9432cab8b877c8198d1d5f60006e26062ef01ffd9175b3f090829b54e22d34",
+            "summary": {
+              "directed": {
+                "action": 0.5455202719153885,
+                "coverage": 0.17271029622346512,
+                "ever": 0.9375,
+                "loss": 0.11083271804059251,
+                "outcomes": 0.5486509120156545,
+                "people": 48,
+                "wrong": 0.03012390651968573
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5341311725530639,
+                "coverage": 0.1762979524733864,
+                "ever": 0.953125,
+                "loss": 0.08312453853044438,
+                "outcomes": 0.5392783735679367,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.18706092122315018,
+                "ever": 1.0,
+                "loss": -2.571541964056476e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 56
+      },
+      {
+        "cost": 23.96875,
+        "loss": 0.074021895540765,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.11688000000140164,
+              "policy": 0.0762929003831232
+            },
+            "seed": 2026,
+            "sha_moves": "40259aaa1693c4df40c9027b3e618ecfa4ae0c59350cd9a08a4d802f2b73cfd4",
+            "summary": {
+              "directed": {
+                "action": 0.5570277433414158,
+                "coverage": 0.07868589299318232,
+                "ever": 0.7916666666666666,
+                "loss": 0.10024130375056689,
+                "outcomes": 0.5691034999677229,
+                "people": 48,
+                "wrong": 0.008358166922841675
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5427617761225842,
+                "coverage": 0.08607656934509923,
+                "ever": 0.828125,
+                "loss": 0.07518097781292517,
+                "outcomes": 0.554617814531988,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.10824859840084995,
+                "ever": 0.9375,
+                "loss": -1.5692299811005875e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.12140270000963937,
+              "policy": 0.08108420018106699
+            },
+            "seed": 2027,
+            "sha_moves": "ae1d422c4172500c1ff5ac27ce3e7c27045d8378e8576660537b754e4d20dc8e",
+            "summary": {
+              "directed": {
+                "action": 0.558400832334707,
+                "coverage": 0.09671159322485791,
+                "ever": 0.7708333333333334,
+                "loss": 0.09701596846479259,
+                "outcomes": 0.5657029574962845,
+                "people": 48,
+                "wrong": 0.010746480080248144
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5437915928675527,
+                "coverage": 0.10086768087657681,
+                "ever": 0.828125,
+                "loss": 0.07276197634859444,
+                "outcomes": 0.5520674076784092,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.1133359438317335,
+                "ever": 1.0,
+                "loss": -7.678605506275047e-21,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.11721529999340419,
+              "policy": 0.07552349944307934
+            },
+            "seed": 2028,
+            "sha_moves": "07b710da1b15763b1c99abb9d6e8f1d3603dd089e7e3440c77222289e56c6712",
+            "summary": {
+              "directed": {
+                "action": 0.5580302026455264,
+                "coverage": 0.09130113336364548,
+                "ever": 0.8541666666666666,
+                "loss": 0.09883030994770055,
+                "outcomes": 0.5586696708844178,
+                "people": 48,
+                "wrong": 0.01301456836901723
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5435136206006672,
+                "coverage": 0.09676029052149886,
+                "ever": 0.890625,
+                "loss": 0.07412273246077541,
+                "outcomes": 0.5467924427195092,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.11313776199505898,
+                "ever": 1.0,
+                "loss": -5.8967865917563e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 28
+      },
+      {
+        "cost": 23.96875,
+        "loss": 0.08867591074770426,
+        "trials": [
+          {
+            "clock": {
+              "engine_plus_policy": 0.12190500000724569,
+              "policy": 0.0821882004966028
+            },
+            "seed": 2026,
+            "sha_moves": "3ac1d0677472bd58b5cab6c53d7396286addd83cb8db3f9fce66781d4fbdcce0",
+            "summary": {
+              "directed": {
+                "action": 0.5368427341812972,
+                "coverage": 0.18549297332642814,
+                "ever": 0.7083333333333334,
+                "loss": 0.11940846571687075,
+                "outcomes": 0.5439861039483875,
+                "people": 48,
+                "wrong": 0.03909936801137583
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5276230192524954,
+                "coverage": 0.19027748535863578,
+                "ever": 0.71875,
+                "loss": 0.08955634928765306,
+                "outcomes": 0.5357797675174865,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.2046310214552587,
+                "ever": 0.75,
+                "loss": -3.1067002096085563e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.13238710000587162,
+              "policy": 0.08908770025300328
+            },
+            "seed": 2027,
+            "sha_moves": "440d40ad91b18eaddf4d071a664e414cc4053a73193b76e1765e221809ec8fb1",
+            "summary": {
+              "directed": {
+                "action": 0.535350069497215,
+                "coverage": 0.19817575582911776,
+                "ever": 0.625,
+                "loss": 0.11933244557510421,
+                "outcomes": 0.5439469654417428,
+                "people": 48,
+                "wrong": 0.04121769439820315
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5265035207394336,
+                "coverage": 0.20194685693957712,
+                "ever": 0.6875,
+                "loss": 0.08949933418132816,
+                "outcomes": 0.5357504136375029,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.21326016027095512,
+                "ever": 0.875,
+                "loss": -6.566843947529181e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          },
+          {
+            "clock": {
+              "engine_plus_policy": 0.14960060000885278,
+              "policy": 0.10062050046690274
+            },
+            "seed": 2028,
+            "sha_moves": "e782cb377833f111d3bc2300957fbc9e4b3c029885955f09cbf2fefdd55c7863",
+            "summary": {
+              "directed": {
+                "action": 0.5403447543508796,
+                "coverage": 0.20946671588839763,
+                "ever": 0.7708333333333334,
+                "loss": 0.11596273169884208,
+                "outcomes": 0.5439241861573353,
+                "people": 48,
+                "wrong": 0.04683366927622603
+              },
+              "experiments_per_person": 23.96875,
+              "free": {
+                "action": 0.5302495343796821,
+                "coverage": 0.21485107491595262,
+                "ever": 0.8125,
+                "loss": 0.08697204877413156,
+                "outcomes": 0.5357333291741974,
+                "people": 64
+              },
+              "neutral": {
+                "action": 0.4999638744660898,
+                "coverage": 0.23100415199861757,
+                "ever": 0.9375,
+                "loss": -3.8106301611827665e-19,
+                "outcomes": 0.5111607582247832,
+                "people": 16
+              },
+              "opportunities": 5626
+            }
+          }
+        ],
+        "value": 112
+      }
+    ]
+  }
+}

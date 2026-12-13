@@ -9,6 +9,7 @@ import json
 import re
 
 import interface as obs
+import criteria
 
 DURATIONS=("unspecified","temporary","standing")
 LABELS=("unclear","positive","negative")
@@ -147,8 +148,8 @@ def reader_input(q,guide):
                       separators=(",",":"))+"\nOutput only JSON with domain and choice."
 
 
-OBSERVERS=("classic","anchored")
-READERS={"legacy":48,"roomy":160,"menu":160}
+OBSERVERS=("classic","anchored","criteria","criteria_reverse")
+READERS={"legacy":48,"roomy":160,"menu":160,"criteria":160}
 
 
 def options(observer="classic",reader="legacy"):
@@ -161,13 +162,20 @@ def extract_call(s,observer):
     if observer=="classic":
         data=obs.render(s)
         return data,obs.EXTRACT,data,obs.EXTRACTION
-    if observer!="anchored":
+    if observer not in OBSERVERS:
         raise ValueError("Unregistered observer")
     job=observation(s)
+    if job.focus and observer in ("criteria","criteria_reverse"):
+        return criteria.watch(job,observer=="criteria_reverse")
     return [job.system,job.body,job.fmt],job.system,job.body,job.fmt
 
 
 def extract_reading(s,value,observer):
+    if observer in ("criteria","criteria_reverse"):
+        job=observation(s)
+        if job.focus:
+            value=criteria.normalize(job,value,observer=="criteria_reverse")
+        return reading(s,value)
     if observer=="anchored":
         return reading(s,value)
     if observer!="classic":
@@ -178,7 +186,9 @@ def extract_reading(s,value,observer):
 def choose_call(probe,guide,reader):
     limit=READERS[reader]
     fmt=obs.choose_schema(probe)
-    if reader=="menu":
+    if reader=="criteria":
+        system,prompt=criteria.PICK,criteria.reader_input(probe,guide)
+    elif reader=="menu":
         system,prompt=DECIDE,reader_input(probe,guide)
     else:
         system,prompt=obs.READER,obs.reader_input(probe,guide)

@@ -9,6 +9,7 @@ from datetime import date
 from uuid import uuid4
 
 from .storage import Database, connect
+from . import music_record, key_privacy
 
 
 def _normalized(text: str) -> str:
@@ -23,10 +24,10 @@ def contains_code(text: str) -> bool:
 def memory_action(text: str) -> str:
     """Route direct management requests to confirmation, never mutate by NLP."""
     text = re.sub(r"“[^”]*”|「[^」]*」|(?<!\w)'[^']*'|\"[^\"]*\"", "内容", _normalized(text).strip())
-    for index, fragment in enumerate([text, *re.split(r"[。!?\n;,]", text)[1:]]):
+    # A polite preface does not cancel a later, independently imperative clause.
+    # Direct requests open a local confirmation. No natural-language delete is executed.
+    for fragment in [text, *re.split(r"[。!?\n;,]", text)[1:]]:
         fragment = fragment.strip()
-        if index and not re.match(r"(?:请|麻烦|帮我|别再保留|不要再保留|请你|please\b)", fragment, re.I):
-            continue
         if action := _direct_request(fragment):
             return action
     return ""
@@ -72,11 +73,12 @@ def _direct_request(request: str) -> str:
 
 
 def private_turn(text: str) -> bool:
-    return bool(re.search(r"(?:别|不要|不用|不能|不必|不想|不希望|请勿|不许|禁止|不可|无需)"
+    return bool(re.search(r"(?:别|不要|不用|不能|不必|不想|不希望|请勿|不许|不许可|不允许|不同意|拒绝|禁止|不可|无需)"
                           r"[^。！？!?\n]{0,36}?"
-                          r"(?:记(?!得吗)|保存|存储|记录|留存|写入)|不留痕|隐私模式|仅这次说|"
+                          r"(?:记(?!得吗)|保存|存储|存档|归档|入档|记录|留存|留档|备份|持久化|写入|存(?:下|进|入|起来|到|着|[。!,?;]|$))|"
+                          r"不(?:留痕|存档|记录|留档|入库|要留底)|隐私模式|仅这次说|仅限本轮|不入记忆|"
                           r"(?:密码|验证码|密钥)(?:是|为|[：:]|\s)|"
-                          r"\b(?:do\s+not|don['’]t|never)\s+(?:save|remember|store|record|log|retain)\b",
+                          r"\b(?:do\s+not|don['’]t|never)\s+(?:save|remember|store|archive|persist|record|log|retain)\b",
                           _normalized(text), re.I))
 
 
@@ -103,6 +105,32 @@ def get_revision(path: Database, user_id: str) -> str:
     return _control(path, user_id)[0]
 
 
+def mark_revision(db, user_id: str, turn_id: str, revision: str) -> None:
+    """Tie a local invalidation to its committing chat turn, in the same transaction."""
+    db.execute("""CREATE TABLE IF NOT EXISTS companion_revision_origin
+        (user_id TEXT PRIMARY KEY, turn_id TEXT NOT NULL, revision TEXT NOT NULL)""")
+    db.execute("INSERT OR REPLACE INTO companion_revision_origin VALUES(?,?,?)",
+               (user_id, turn_id, revision))
+
+
+def revision_for(path: Database, user_id: str, turn_id: str) -> tuple[str, bool]:
+    """Read the revision and distinguish an own correction from external deletion."""
+    if not path.is_file():
+        return "", False
+    with closing(connect(path)) as db:
+        db.execute("BEGIN")
+        names = _tables(db)
+        if "companion_controls" not in names:
+            return "", False
+        row = db.execute("SELECT revision FROM companion_controls WHERE user_id=?", (user_id,)).fetchone()
+        current = row[0] if row else ""
+        if not current or not {"companion_revision_origin", "memory_turns"} <= names:
+            return current, False
+        own = db.execute("""SELECT 1 FROM companion_revision_origin JOIN memory_turns USING(user_id,turn_id)
+                         WHERE user_id=? AND turn_id=? AND revision=?""", (user_id,turn_id,current))
+        return current, bool(own.fetchone())
+
+
 def retire_pending(db: sqlite3.Connection, user_id: str) -> None:
     """Revoke unfinished requests without retaining their quotes or digests.
 
@@ -121,10 +149,13 @@ def set_care_enabled(path: Database, user_id: str, enabled: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(path)) as db, db:
         ensure_controls(db)
+        db.execute("BEGIN IMMEDIATE")
         db.execute("""INSERT INTO companion_controls(user_id,revision,care) VALUES (?,?,?)
             ON CONFLICT(user_id) DO UPDATE SET revision=excluded.revision, care=excluded.care""",
                    (user_id, uuid4().hex, int(enabled)))
-        retire_pending(db, user_id)
+        # Do not replay receipts from a different care setting, even a round
+        # where the original reader happened to find no records.
+        _invalidate(db, user_id, _tables(db))
 
 
 def _tables(db: sqlite3.Connection) -> set[str]:
@@ -143,6 +174,15 @@ def list_memories(path: Database, user_id: str) -> list[dict]:
             result.extend(dict(zip(fields, row)) for row in db.execute(
                 """SELECT key,value,source_turn_id,recorded_on,status,event_on,kind
                    FROM memory_events WHERE user_id=? ORDER BY id DESC""", (user_id,)))
+        if "companion_tasks" in names:
+            from .care import is_cancelled
+            for item in result:
+                if item["kind"]=="task" and item["status"]=="current":
+                    k = item["key"]
+                    if is_cancelled(db,user_id,k,include_withdrawn=False):
+                        item["status"]="cancelled"
+                    elif is_cancelled(db,user_id,k):
+                        item["status"]="muted"
         seen = {(r["key"], r["source_turn_id"], r["value"]) for r in result}
         for table in ("memory_facts", "memory_title_facts"):
             if table in names:
@@ -152,10 +192,19 @@ def list_memories(path: Database, user_id: str) -> list[dict]:
                     if (key, source, value) not in seen:
                         result.append(dict(key=key, value=value, source_turn_id=source,
                                            recorded_on="", status="current"))
+        if "companion_care_scopes" in names:
+            from .care import scope_label
+            for activity, due, source in db.execute(
+                "SELECT activity,due_on,source_turn_id FROM companion_care_scopes WHERE user_id=?", (user_id,)
+            ):
+                result.append(dict(key="care_control", value=scope_label(activity, due), source_turn_id=source,
+                                   recorded_on="", status="current", kind="control"))
         if "companion_tools" in names:
             for name, receipt, source in db.execute(
                 "SELECT name,receipt,turn_id FROM companion_tools WHERE user_id=?", (user_id,)
             ):
+                if name == "play_music":
+                    receipt = music_record.safe(receipt)
                 result.append(dict(key=name, value=receipt, source_turn_id=source,
                                    recorded_on="", status="history"))
         return result
@@ -163,6 +212,10 @@ def list_memories(path: Database, user_id: str) -> list[dict]:
 
 def _invalidate(db: sqlite3.Connection, user_id: str, names: set[str]) -> None:
     retire_pending(db, user_id)
+    if "companion_revision_origin" in names:
+        db.execute("DELETE FROM companion_revision_origin WHERE user_id=?", (user_id,))
+    if "companion_tools" in names:
+        music_record.redact_old(db, user_id)
     # A later receipt may contain an earlier quote. Invalidate the user's turn
     # caches and reject stale retries by ID without retaining their contents.
     if "memory_turns" in names:
@@ -188,6 +241,8 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
         if source_turn_id is not None and {"memory_events", "memory_facts"} <= names:
             from .support_slots import reconcile
             reconcile(db, user_id)
+        if source_turn_id is not None:
+            key_privacy.revoke(db,user_id,source_turn_id=source_turn_id)
         where = "user_id=?"
         args = (user_id,)
         if source_turn_id is not None:
@@ -197,8 +252,11 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
             if source_turn_id is None:
                 db.execute("DELETE FROM companion_care_days WHERE user_id=?", args)
             else:
-                db.execute(f"""DELETE FROM companion_care_days WHERE user_id=? AND
-                    key IN (SELECT key FROM memory_facts WHERE {where})""", (user_id, *args))
+                # Redact both possible references, but keep the daily limit. Removing the
+                # originating task or the response must not authorize an extra prompt.
+                db.execute(f"""UPDATE companion_care_days SET key='',turn_id=''
+                    WHERE user_id=? AND (turn_id=? OR
+                    key IN (SELECT key FROM memory_facts WHERE {where}))""", (*args, *args))
         if "companion_tasks" in names:
             if source_turn_id is None:
                 db.execute("DELETE FROM companion_tasks WHERE user_id=?", args)
@@ -207,6 +265,12 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
                     (SELECT key FROM memory_facts WHERE user_id=? AND source_turn_id=?)""",
                            (user_id, *args))
         changed = 0
+        if "companion_care_scopes" in names:
+            if source_turn_id is None:
+                changed += db.execute("DELETE FROM companion_care_scopes WHERE user_id=?", args).rowcount
+            else:
+                from .care import forget_scopes
+                changed += forget_scopes(db, user_id, source_turn_id)
         for table in ("memory_events", "memory_facts", "memory_title_facts", "companion_tools"):
             if table in names:
                 clause = where.replace("source_turn_id", "turn_id") if table == "companion_tools" else where
@@ -237,7 +301,10 @@ def _same_scope(key: str, kind: str, previous: str, replacement: str) -> bool:
     if key == "reply_length":
         return bool(re.search(r"字|句|段|长|短|简洁|精简|详细|篇幅|words?|sentences?|short|brief", text, re.I))
     if kind == "support":
+        from .explicit_scope import standing_support
         from .support_slots import scope
+        if not standing_support(text):
+            return False
         old, new = scope(previous), scope(replacement)
         if (old or new) and old != new:
             return False
@@ -298,6 +365,8 @@ def correct_memory(path: Database, user_id: str, source: str, replacement: str,
         rows = db.execute("""SELECT id,key,owner,value,event_on,kind,status FROM memory_events
                            WHERE user_id=? AND source_turn_id=?""", (user_id, source)).fetchall()
         if (len(rows) != 1 or rows[0][5] not in {"fact", "emotion", "support"}
+                or ("companion_care_scopes" in names and db.execute(
+                    "SELECT 1 FROM companion_care_scopes WHERE user_id=? AND source_turn_id=?", (user_id,source)).fetchone())
                 or ("companion_tools" in names and db.execute(
                     "SELECT 1 FROM companion_tools WHERE user_id=? AND turn_id=?", (user_id, source)).fetchone())):
             raise ValueError("来源已变化或不适合单条修正。")
@@ -306,6 +375,8 @@ def correct_memory(path: Database, user_id: str, source: str, replacement: str,
                 or not _preserves_date(replacement, event_on, today)
                 or not _same_scope(key, kind, previous, replacement)):
             raise ValueError("请更改内容并保留原对象与事件日期。")
+        changed = key_privacy.revoke(db,user_id,source_turn_id=source,replacement=replacement)
+        key = changed.get(key,key)
         edit_id = "edit_" + uuid4().hex
         edited = MemoryEntity(key=key, value=replacement, source_turn_id=edit_id,
                               event_on=event_on, recorded_on=today.isoformat(),

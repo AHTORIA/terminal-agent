@@ -32,12 +32,13 @@ def identity(args):
              obs.ROOT/"examples/emotional-companion/core/credit.py", obs.EXP/"procedure_b5/policy.py",
              obs.EXP/"procedure_b5/upstream/gates.py",Path(obs.logging_policy.__file__),
              Path(obs.styles.__file__),Path(obs.styles.competitor.__file__),
+             Path(focused.criteria.__file__),focused.criteria.SOURCE,
              obs.EXP/"implicit_control/upstream/value_driven.py",
              obs.ROOT/"examples/emotional-companion/core/credit_bounds.py",
              obs.ROOT/"examples/emotional-companion/core/disputed_style.py"]
     return dict(**config(args), **opts, raw=mp.REVISION, condition=mp.CONDITION,
                 code={p.relative_to(obs.ROOT).as_posix():digest(p.read_text(encoding="utf8")) for p in paths},
-                cap=args.budget, orders=args.orders, archive=mp.HASHES[args.actor])
+                cap=args.budget, guide_limit=getattr(args,"guide_limit",obs.MAX_GUIDE), orders=args.orders, archive=mp.HASHES[args.actor])
 
 
 def frozen_call(path, key, compute, chat, stage, allowance=None):
@@ -108,12 +109,12 @@ def optimize(model, policy, kind, data, limit):
     if kind=="plain":
         messages = "Current guide:\n"+policy+"\n\nNew records:\n"+data
         return structured(model,obs.EDIT,messages,obs.REVISION,limit)["guide"]
-    optimizer = create_prompt_optimizer(model,kind=kind)
+    optimizer = create_prompt_optimizer(model,**obs.optimizer_spec(kind))
     return optimizer.invoke({"trajectories":data, "prompt":{
         "prompt":policy,"update_instructions":obs.INSTRUCTIONS}})
 
 
-def read_guide(arm, q, views, readings, states):
+def read_guide(arm, q, views, readings, states, capacity=obs.MAX_GUIDE):
     n = q.cutoff
     if n<=0 or n>len(views):
         raise ValueError("Missing visible prefix")
@@ -122,9 +123,9 @@ def read_guide(arm, q, views, readings, states):
     if arm=="none":
         return obs.BASE
     if arm=="fewshot":
-        return obs.retrieval(views[:n],q)
+        return obs.retrieval(views[:n],q,capacity=capacity)
     if arm=="facts":
-        return obs.retrieval(views[:n],q,facts=[r.fact for r in readings[:n]])
+        return obs.retrieval(views[:n],q,facts=[r.fact for r in readings[:n]],capacity=capacity)
     if arm in TYPED:
         return obs.guide(obs.typed(readings[:n],arm))
     return states[max(k for k in states if k<=n)]
@@ -132,6 +133,9 @@ def read_guide(arm, q, views, readings, states):
 
 def run_arm(args, chat, arm, views, probes, readings, extractor):
     folder = args.out/arm
+    capacity = getattr(args,"guide_limit",obs.MAX_GUIDE)
+    if capacity not in obs.CAPACITIES:
+        raise ValueError("Unregistered guide capacity")
     states, policy = {0:obs.BASE},obs.BASE
     events, calls = [],[]
     for end,kind,data in schedule(arm,views,probes,readings):
@@ -142,7 +146,7 @@ def run_arm(args, chat, arm, views, probes, readings, extractor):
         calls.extend(row["http"])
         value = row["value"]
         reason = row["error"]
-        if not reason and not accepted(value):
+        if not reason and not accepted(value,capacity):
             reason = "over_capacity" if isinstance(value,str) and value.strip() else "empty"
         new = value if reason is None else policy
         events.append(dict(after=end,changed=new!=policy,guide_size=len(new),failure=reason,
@@ -155,8 +159,8 @@ def run_arm(args, chat, arm, views, probes, readings, extractor):
         choices, reader_http, failed = [], [], []
         for i,q in enumerate(probes):
             this = mp.Probe(q.cutoff,q.context,q.attribute,q.options[::-1],q.opening) if order=="reverse" else q
-            guide = read_guide(arm,this,views,readings,states)
-            if len(guide)>obs.MAX_GUIDE:
+            guide = read_guide(arm,this,views,readings,states,capacity)
+            if len(guide)>capacity:
                 raise ValueError("Reader guide outside the common budget")
             signature,system,prompt,fmt,limit = focused.choose_call(this,guide,getattr(args,"reader","legacy"))
             # Identical reader prompts within one user, model and run can reuse a
@@ -185,6 +189,7 @@ def main():
     cli.add_argument("--actor",choices=tuple(mp.HASHES),default="user_a")
     cli.add_argument("--release",action="store_true")
     cli.add_argument("--freeze",type=Path)
+    cli.add_argument("--guide-limit",type=int,choices=obs.CAPACITIES,default=obs.MAX_GUIDE)
     cli.add_argument("--budget",choices=("cap","native"),default="cap")
     cli.add_argument("--observer",choices=focused.OBSERVERS,default="classic")
     cli.add_argument("--reader",choices=tuple(focused.READERS),default="legacy")
@@ -206,7 +211,10 @@ def main():
     if args.freeze:
         meta = json.loads(args.freeze.read_bytes())
         fixed = {key:value for key,value in ident.items() if key!="archive"}
-        if fixed not in meta["allowed"] or not set(args.arms)<=set(meta["arms"]):
+        matched_profiles = [p for p in meta["profiles"] if p["budget"]==args.budget and
+                            meta["models"].get(p["model"])==ident["model"]]
+        if (args.actor not in meta["actors"] or fixed not in meta["allowed"] or len(matched_profiles)!=1
+                or not set(args.arms)<=set(matched_profiles[0]["arms"])):
             cli.error("Unregistered protocol")
     raw,probes = mp.load(args.root,actor=args.actor)
     views = tuple(obs.compact(s) for s in raw)

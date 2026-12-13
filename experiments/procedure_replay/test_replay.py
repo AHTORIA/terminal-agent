@@ -96,6 +96,9 @@ class Bridge(unittest.TestCase):
         for kind,answers in [
              ("gradient",[("think",{"thought":"fixture"}),("recommend",{"warrants_adjustment":False})]),
              ("metaprompt",[improved()]*5),
+             ("metaprompt_one",[improved()]),
+             ("metaprompt_two",[improved()]*2),
+             ("metaprompt_three",[improved()]*3),
              ("prompt_memory",[dict(logic="fixture",update_prompt=False,new_prompt="")])]:
             # Inherit only the test transport. Use the official installed factory.
             fixture = Contracts("test_gradient_stops_without_replacement")
@@ -112,6 +115,16 @@ class Bridge(unittest.TestCase):
             from first_message import expected
             self.assertEqual(expected(obs.BASE,kind,obs.bundle([S])),
                              rp.digest(fixture.calls[0]["messages"]))
+
+    def test_more_space_is_shared_without_truncating_text(self):
+        roomy = obs.retrieval([S]*100,P,capacity=6144)
+        small = obs.retrieval([S]*100,P,capacity=2400)
+        self.assertGreater(len(roomy),len(small))
+        self.assertLessEqual(len(roomy),6144)
+        self.assertFalse(obs.accepted("a"*2450))
+        self.assertTrue(obs.accepted("a"*2450,6144))
+        with self.assertRaises(ValueError):
+            obs.optimizer_spec("metaprompt_typo")
 
     def test_resume_uses_recorded_cost(self):
         with tempfile.TemporaryDirectory() as folder:

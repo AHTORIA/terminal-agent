@@ -84,6 +84,8 @@ def score(run, root, actor, arms):
     meta = read(run/"config.json")
     require(meta["archive"]==mp.HASHES[actor] and meta["raw"]==mp.REVISION,"Wrong archive")
     opts=focused.options(meta.get("observer","classic"),meta.get("reader","legacy"))
+    capacity=meta.get("guide_limit",obs.MAX_GUIDE)
+    require(type(capacity) is int and capacity in obs.CAPACITIES,"Invalid guide capacity")
     require(meta.get("read_limit",48)==opts["read_limit"],"Invalid reader limit")
     raw,probes = mp.load(root,actor=actor)
     require(digest([asdict(q) for q in probes])==meta["probe_sha"],"Probe digest differs")
@@ -130,17 +132,22 @@ def score(run, root, actor, arms):
                 evidence(event,"edit",allowed)
                 if event["http"]:
                     from first_message import expected as first_message
-                    require(first_message(last,kind,payload)==event["http"][0]["prompt_digest"],
-                            "Unexpected initial LangMem request")
+                    if "guide_limit" in meta:
+                        body=first_message(last,kind,payload,include_body=True,seed=meta["seed"],output=meta["output"])
+                        require(digest(body)==event["http"][0]["body"],"Wrong first optimizer configuration")
+                        expected_messages=digest(body["messages"])
+                    else:
+                        expected_messages=first_message(last,kind,payload)
+                    require(expected_messages==event["http"][0]["prompt_digest"],"Unexpected initial LangMem request")
             failure=event["error"]
-            if not failure and not obs.accepted(event["value"]):
+            if not failure and not obs.accepted(event["value"],capacity):
                 failure="over_capacity" if isinstance(event["value"],str) and event["value"].strip() else "empty"
             require(failure==item["failure"],"Wrong editor failure classification")
             physical[f"{arm}/edit/{end}"] = event["http"]
             editor.extend(event["http"])
             choice=last if item["failure"] else event["value"]
             require(digest(choice)==item["new_hash"] and (last!=choice)==item["changed"],"Carry-forward error")
-            require(choice and choice.strip() and len(choice)<=obs.MAX_GUIDE,"Invalid policy")
+            require(choice and choice.strip() and len(choice)<=capacity,"Invalid policy")
             states[end]=choice
             for c in event["http"]:
                 if c.get("schema")=="GeneralResponse":
@@ -164,9 +171,9 @@ def score(run, root, actor, arms):
                     guide=obs.logging_policy.guide(arm,q,views[:n])
                     require(guide==obs.logging_policy.guide(arm,alt,views[:n]),"Unstable logging control")
                 elif arm=="fewshot":
-                    guide=obs.retrieval(views[:n],q)
+                    guide=obs.retrieval(views[:n],q,capacity=capacity)
                 elif arm=="facts":
-                    guide=obs.retrieval(views[:n],q,facts=[r.fact for r in signals[:n]])
+                    guide=obs.retrieval(views[:n],q,facts=[r.fact for r in signals[:n]],capacity=capacity)
                 elif requires and not (arm.startswith("signal_") or arm=="pid_prompt"):
                     guide=obs.guide(obs.typed(signals[:n],arm))
                 else:
