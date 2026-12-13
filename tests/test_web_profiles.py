@@ -243,6 +243,72 @@ class ProfileTests(unittest.TestCase):
             self.assertIsNone(page.session_state["profile"])
             self.assertFalse(page.session_state["history"])
 
+    def test_next_private_across_restore_and_back_to_normal(self):
+        page = self.page()
+        code = self.create(page)
+        self.send(page, FACT)
+        self.model.requests.clear()
+        self.assertEqual(self.send(page, "下一条消息请不要保存。"), app.next_private.ACK)
+        self.assertFalse(self.model.requests)
+        second = self.page()
+        self.unlock(second, code)
+        self.assertIn(app.next_private.NOTICE, [n.value for n in second.info])
+        hidden = "我喜欢七叶风车"
+        self.send(second, hidden)
+        self.assertEqual(second.session_state["private_messages"], {0, 1})
+        self.assertNotIn(FACT, json.dumps(self.model.requests, ensure_ascii=False))
+        self.model.requests.clear()
+        self.send(second, "你好。")
+        self.assertNotIn(hidden, json.dumps(self.model.requests, ensure_ascii=False))
+        third = self.page()
+        self.unlock(third, code)
+        self.assertNotIn(app.next_private.NOTICE, [n.value for n in third.info])
+        self.assertIn(FACT, self.send(third, QUESTION))
+        self.assertNotIn(hidden, json.dumps(self.model.requests, ensure_ascii=False))
+        self.send(third, "我喜欢冰雕")
+        self.assertIn("冰雕", self.send(third, QUESTION))
+
+    def test_deferred_guard_failed_retry_and_other_page_rearming(self):
+        page = self.page()
+        code = self.create(page)
+        profile = page.session_state["profile"]
+        self.send(page, "别把我下一句话归档。")
+        with patch.object(self.model, "invoke", side_effect=TimeoutError):
+            page.chat_input[0].set_value(FACT).run()
+        self.assertTrue(page.session_state["pending_private"])
+        self.assertTrue(page.session_state["pending"].off_record)
+        first = app.next_private.current(profile.database, profile.user_id)
+        self.assertTrue(first)
+        second = self.page()
+        self.unlock(second, code)
+        self.send(second, "Please do not remember my next message.")
+        new = app.next_private.current(profile.database, profile.user_id)
+        self.assertNotEqual(first, new)
+        page.button(key="retry").click().run()
+        self.assertFalse(page.exception)
+        self.assertFalse(page.session_state["failure"])
+        self.assertEqual(new, app.next_private.current(profile.database, profile.user_id))
+        self.send(second, "我喜欢秋叶。")
+        self.assertFalse(app.next_private.current(profile.database, profile.user_id))
+        self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+
+    def test_next_private_visible_promise_survives_another_page_and_reset(self):
+        page = self.page()
+        code = self.create(page)
+        profile = page.session_state["profile"]
+        self.send(page, "下一条别存。")
+        page.button(key="new_chat").click().run()
+        self.assertIn(app.next_private.NOTICE, [n.value for n in page.info])
+        second = self.page()
+        self.unlock(second, code)
+        self.send(second, FACT)
+        self.assertIsNone(app.next_private.current(profile.database, profile.user_id))
+        # A still-displayed notice is a promise even when a different page
+        # just consumed the same latch.
+        self.send(page, "我喜欢水彩")
+        self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+        self.assertEqual(page.session_state["private_messages"], {0, 1})
+
     def test_private_retry_cannot_fall_back_to_persistent_storage(self):
         page = self.page()
         self.create(page)

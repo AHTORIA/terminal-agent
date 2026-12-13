@@ -17,7 +17,7 @@ from .care import deferred_check_in, delivered_care, followup, pending_care
 from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_question, recall_records,
                         records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
-from .management import contains_code, memory_action, private_turn
+from .management import contains_code, memory_action, protected
 from . import purpose, support, explicit_scope, key_privacy
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, reserve_turn, verify_snapshot
@@ -85,7 +85,7 @@ steps：按回复时的实际顺序列出行动，每项说明要回应哪个具
 
 
 def _visible_history(state: AgentState, ctx: PlannerContext, *, writing=False):
-    if (private_turn(state.user_input) or explicit_scope.isolate(state.user_input)
+    if (protected(state) or explicit_scope.isolate(state.user_input)
             or purpose.redact_history(state.user_input, ctx.ablate, writing=writing)):
         return []
     return _recent_history(state.chat_history, ctx.history_budget_bytes)
@@ -132,7 +132,7 @@ def memory_node(state: AgentState, runtime: Runtime[PlannerContext]) -> MemoryUp
 def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict[str, CareTask | bool | None]:
     if runtime.context is None:
         raise ValueError("主动关怀需要运行上下文")
-    if private_turn(state.user_input):
+    if protected(state):
         return {"care_task": None, "stored_turn": False}
     if (purpose.isolated(state.user_input, runtime.context.ablate)
             or recall_question(state, ablate=runtime.context.ablate)
@@ -283,7 +283,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     elif state.draft_response is not None or state.critic_feedback is not None:
         raise ValueError("初稿状态与已有草稿或审查意见不一致")
 
-    names = requested_tools(state.user_input) if "required_reply" not in payload and not private_turn(state.user_input) else []
+    names = requested_tools(state.user_input) if "required_reply" not in payload and not protected(state) else []
     if (not reduced and (title or recall_question(state, ablate=runtime.context.ablate))
             and not names and "required_reply" not in payload):
         items = recall_records(state)

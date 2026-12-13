@@ -63,6 +63,7 @@ class TurnInput(BaseModel):
     user_id: Text         # 由调用方从已认证会话注入
     turn_id: Text         # 同一轮的重试复用此 ID
     user_input: Text
+    off_record: bool = False  # Caller-bound privacy scope, including retries.
     chat_history: list[ChatMessage] = Field(default_factory=list)
 
 

@@ -31,6 +31,7 @@ graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
 model_api = import_module(f"{PACKAGE}.model_settings")
 management = import_module(f"{PACKAGE}.management")
+next_private = import_module(f"{PACKAGE}.next_private")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 PROFILE_IDLE_SECONDS = 30 * 60
@@ -192,6 +193,8 @@ def new_chat() -> None:
     state = st.session_state
     state.pop("manage_action", None)
     state.pop("clear_snapshot", None)
+    state.pop("pending_privacy_token", None)
+    state.pop("privacy_offer", None)
     state.history, state.events, state.pending, state.failure = [], [], None, ""
     state.pop("retry_notice", None)
     state.player_message, state.selected_recording, state.choosing_song = None, None, False
@@ -584,6 +587,9 @@ def main() -> None:
             with profile_lease():
                 check_revision()
                 paused = memory_panel()
+                armed = next_private.current(memory_path(), state.visitor)
+                shown = state.get("privacy_offer")
+                state.privacy_offer = armed
         except ProfileBusy:
             st.warning("另一页正在使用此档案。请稍后刷新，或锁定后切换档案。")
             st.stop()
@@ -613,6 +619,8 @@ def main() -> None:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
     if paused:
         st.info("记忆已暂停。每条消息单独交给模型，已启用的导入记录仍会发送。")
+    if armed:
+        st.info(next_private.NOTICE)
     if notice := state.pop("retry_notice", None):
         st.info(notice)
     if state.get("manage_action"):
@@ -654,7 +662,7 @@ def main() -> None:
     if contains_code(candidate):
         st.warning("恢复码只能在侧栏使用，这条消息未发送给模型。")
         return
-    if action := management.memory_action(candidate):
+    if not next_private.requested(candidate) and (action := management.memory_action(candidate)):
         state.manage_action = action
         state.scope_epoch += 1
         state[f"inspect_{state.scope_epoch}"] = True
@@ -663,21 +671,36 @@ def main() -> None:
         with profile_lease():
             # A different page may have erased the current history since rendering.
             check_revision()
-            answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot, deep_audit)
+            answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot,
+                        deep_audit, shown or armed)
     except ProfileBusy:
         st.warning("此档案正在另一页处理消息。本条未发送，请稍后重试。")
     except STORAGE_ERRORS:
         st.error("无法验证档案，本条未发送。请检查服务器存储。")
 
 
-def answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot, deep_audit):
+def answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot,
+                deep_audit, shown=None):
     state = st.session_state
     # A failed reference-only question must never become a persistent personal fact.
     reference = bool(use_reference and state.reference_lines)
     if not prompt and retry and state.pending_reference != reference:
         return
     text = prompt or state.pending.user_input
-    private = paused or management.private_turn(text) or (not prompt and retry and state.pending_private)
+    if next_private.requested(text):
+        next_private.arm(memory_path(), state.visitor)
+        state.private_messages.update((len(state.history), len(state.history) + 1))
+        state.history.extend([schema.ChatMessage(role="user", content=text),
+                              schema.ChatMessage(role="assistant", content=next_private.ACK)])
+        state.pending, state.pending_private, state.pending_reference, state.failure = None, False, False, ""
+        state.pop("pending_privacy_token", None)
+        st.rerun()
+        return
+    # Honor both the last page's visible promise and the newest flag
+    # under the profile lease, even if another tab consumed the former.
+    token = (next_private.current(memory_path(), state.visitor) or shown) if prompt else state.get("pending_privacy_token")
+    private = bool(token or paused or management.private_turn(text) or (not prompt and retry and state.pending_private))
+    state.pending_privacy_token = token
     history = [] if private else [
         message for i, message in enumerate(state.history)
         if i not in state.private_messages
@@ -687,7 +710,7 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     state.pending_reference = reference
     state.pending = schema.TurnInput(user_id=uuid4().hex if private else state.visitor,
                                      turn_id=uuid4().hex if prompt else state.pending.turn_id,
-                                     user_input=text, chat_history=history)
+                                     user_input=text, chat_history=history, off_record=private)
     state.failure = ""
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
@@ -757,6 +780,10 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"
         event("Graph", "稿次耗尽 · 未发布")
         st.rerun()
+    if token:
+        next_private.finish(memory_path(), state.visitor, token)
+        state.pop("privacy_offer", None)
+    state.pop("pending_privacy_token", None)
     if private or graph_api.explicit_scope.isolate(turn.user_input):
         # Show this exchange once. Do not reintroduce an obsolete name or a
         # retracted value through context after a later correction.

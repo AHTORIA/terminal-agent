@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, TypeAdapter, field_validator
 from .care import retire_task, upcoming_tasks
 from . import purpose, support_slots, timeline
 from . import explicit_scope, key_privacy, care as care_policy
-from .management import contains_code, ensure_controls, mark_revision, memory_action, private_turn, retire_pending
+from .management import contains_code, ensure_controls, mark_revision, memory_action, protected, retire_pending
 from .storage import Database, connect
 from .grounding import question_clause
 from .local_tools import requested_tools
@@ -114,7 +114,7 @@ def _reserve(db, user_id: str, turn_id: str, input_hash: bytes, *, live: bool = 
 def reserve_turn(path: Database, state, expected_revision: str | None = None) -> None:
     """Bind an unfinished attempt before planning. Never persist private turns."""
     if (not state.user_input.strip() or contains_code(state.user_input)
-            or memory_action(state.user_input) or private_turn(state.user_input)):
+            or memory_action(state.user_input) or protected(state)):
         return
     if isinstance(path, str):
         from pathlib import Path
@@ -456,7 +456,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         raise ValueError("重试回执需跨连接保留，请为 memory_db 指定 SQLite 文件路径")
     user_id, turn_id = state.user_id, state.turn_id
     today = today or date.today()
-    if contains_code(state.user_input) or memory_action(state.user_input) or private_turn(state.user_input):
+    if contains_code(state.user_input) or memory_action(state.user_input) or protected(state):
         return {"extracted_memories": [], "retrieved_memories": []}
     input_hash = hashlib.sha256(state.user_input.encode("utf-8")).digest()
     database_path.parent.mkdir(parents=True, exist_ok=True)

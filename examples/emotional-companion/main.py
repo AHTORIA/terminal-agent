@@ -18,6 +18,7 @@ from pydantic import ValidationError
 
 from core.graph import PlannerContext, build_graph
 from core.explicit_scope import isolate
+from core import next_private
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
 from core.management import (contains_code, correct_memory, forget, list_memories, memory_action,
@@ -135,6 +136,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     revision = None
     history: list[ChatMessage] = []
     pending: TurnInput | None = None
+    pending_token = None
     interactive = sys.stdin.isatty()
     if interactive:
         print("本终端使用明文 SQLite，用户编号只隔离数据，不负责登录鉴权。加密档案请用 Echo Studio。")
@@ -158,6 +160,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 pending = None
                 print("记忆已在其他窗口更改，对话上下文已重置。")
             revision = observed
+            if next_private.requested(text) and not contains_code(text):
+                next_private.arm(args.db, args.user_id)
+                pending, pending_token = None, None
+                print(next_private.ACK)
+                continue
+            token = next_private.current(args.db, args.user_id)
             reset = manage(text, args.db, args.user_id)
             if reset:
                 revision = get_revision(args.db,args.user_id)
@@ -175,10 +183,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             if pending is None:
                 print("当前没有待重试的轮次。")
                 continue
-            turn = pending
+            turn, token = pending, pending_token
         else:
-            turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex,
-                             user_input=text, chat_history=[] if private_turn(text) else history.copy())
+            off_record = bool(token or private_turn(text))
+            if token:
+                print(next_private.NOTICE)
+            turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex, off_record=off_record,
+                             user_input=text, chat_history=[] if off_record else history.copy())
         if context is None:
             try:
                 context = PlannerContext(configured_model(), args.db, deep_audit=args.deep_audit)
@@ -187,7 +198,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 2
             graph = build_graph()
         try:
-            private = private_turn(turn.user_input)
+            private = turn.off_record or private_turn(turn.user_input)
             try:
                 reply = run_turn(graph, replace(context,session_revision=revision), turn,
                                  args.show_memory and not private, args.trace and not private)
@@ -212,7 +223,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 pending = None
                 print("记忆已变化，请重新发送当前请求。")
                 continue
-            pending = turn
+            pending, pending_token = turn, token
             print("输入 /retry 可用原轮次重试，也可以直接输入新消息。")
             continue
         pending = None
@@ -220,7 +231,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("最终回复：无（稿次已耗尽）。", flush=True)
         else:
             print(f"最终回复：{reply}", flush=True)
-            if not private_turn(turn.user_input) and not isolate(turn.user_input):
+            if token:
+                try:
+                    next_private.finish(args.db, args.user_id, token)
+                except (OSError, sqlite3.Error):
+                    print("未能核对隐私开关，下一条消息也可能被单独处理。", file=sys.stderr)
+                    return 1
+            if not private and not isolate(turn.user_input):
                 history.extend([ChatMessage(role="user", content=turn.user_input),
                                 ChatMessage(role="assistant", content=reply)])
 

@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 from .care_scope import DAY as _DAY, changes, due_date, hold_this_turn, topics
 from .schema import AgentState, CareTask, DataConflict
-from .management import _invalidate, _tables, care_enabled, private_turn
+from .management import _invalidate, _tables, care_enabled, protected
 from .storage import Database, connect
 
 _ACTIVITY = re.compile(r"(?<![思参])考(?!虑|验|量|察)(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|会议|交作业")
@@ -203,7 +203,7 @@ def _due_rows(db: sqlite3.Connection, state: AgentState, today: date, *, include
 
 
 def pending_care(path: Database, state: AgentState, today: date) -> CareTask | None:
-    if not care_enabled(path, state.user_id) or private_turn(state.user_input):
+    if protected(state) or not care_enabled(path, state.user_id):
         return None
     scope = state.plan.care_scope if state.plan else "skip"
     open_chat = scope == "open_chat" or _RETURN_GREETING.fullmatch(state.user_input.strip()) is not None
