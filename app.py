@@ -437,6 +437,8 @@ def reference_panel() -> bool:
     if state.reference_lines:
         enabled = st.toggle(f"参考已导入的 {len(state.reference_lines)} 条消息", value=True,
                             key=f"use_reference_{epoch}")
+        if enabled:
+            st.caption("问答只会参考这份资料和围绕它的追问。普通聊天和个人记忆不随问题发送。")
         if st.button("移除记录", key="remove_reference"):
             replace_reference(())
             st.rerun()
@@ -682,6 +684,24 @@ def main() -> None:
         st.error("无法验证档案，本条未发送。请检查服务器存储。")
 
 
+def channel_history(state, *, reference):
+    """Keep chat and each imported conversation in separate model contexts.
+
+    Indices refer to the visible session, including hidden and older reference
+    turns. Filter before clipping, before creating a pending retry and before
+    serializing either request. Never put an ordinary exchange in recent_chat.
+    """
+    kept = []
+    for i, message in enumerate(state.history):
+        if i in state.private_messages or (i in state.reference_messages) != reference:
+            continue
+        if not reference or i >= state.reference_start:
+            kept.append(message)
+    if reference:
+        return graph_api.settings.visible_history(kept, graph_api.settings.moment())
+    return kept
+
+
 def answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot,
                 deep_audit, shown=None):
     state = st.session_state
@@ -704,11 +724,7 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     token = (next_private.current(memory_path(), state.visitor) or shown) if prompt else state.get("pending_privacy_token")
     private = bool(token or paused or management.private_turn(text) or (not prompt and retry and state.pending_private))
     state.pending_privacy_token = token
-    history = [] if private else [
-        message for i, message in enumerate(state.history)
-        if i not in state.private_messages
-        and (i not in state.reference_messages or (use_reference and i >= state.reference_start))
-    ]
+    history = [] if private else channel_history(state, reference=reference)
     state.pending_private = private
     state.pending_reference = reference
     state.pending = schema.TurnInput(user_id=uuid4().hex if private else state.visitor,

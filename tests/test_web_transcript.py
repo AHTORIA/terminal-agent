@@ -48,6 +48,47 @@ class TranscriptTests(unittest.TestCase):
         self.assertEqual(source_lookup(lines, "谁要旅行？"), NO_EVIDENCE)
         self.assertEqual(source_lookup(lines, "面试在几号楼？"), NO_EVIDENCE)
 
+    def test_reference_retains_only_own_nonprivate_questions(self):
+        messages = [app.schema.ChatMessage(role="user" if i%2==0 else "assistant",content=x)
+                    for i,x in enumerate(["以前的问题","旧资料","普通聊天","你好",
+                                          "这次叫我青石","青石你好","问题一","答复一",
+                                          "不记录这句","私下的答复","我想念家里","陪你聊聊"])]
+        state = Mock(history=messages, private_messages={8,9}, reference_start=4,
+                     reference_messages={0,1,4,5,6,7,8,9})
+        reference = app.channel_history(state,reference=True)
+        ordinary = app.channel_history(state,reference=False)
+        self.assertEqual([m.content for m in reference], ["问题一","答复一"])
+        self.assertEqual([m.content for m in ordinary], ["普通聊天","你好","我想念家里","陪你聊聊"])
+        self.assertEqual(len(state.history),12)
+
+    def test_web_reference_isolates_both_model_calls(self):
+        answer = Mock(invoke=Mock(return_value={"answer":"小林周五面试。",
+                                                "citations":[{"line":1,"quote":"我周五面试。"}]}))
+        review = Mock(invoke=Mock(return_value={"supported":True}))
+        model = Mock()
+        model.with_structured_output.side_effect = [answer,review,answer,review]
+        app.web_model.clear()
+        self.addCleanup(app.web_model.clear)
+        with (patch.dict(os.environ, OPENAI_MODEL="isolation-only", OPENAI_API_KEY="",
+                         OPENAI_BASE_URL="http://127.0.0.1:1/v1"),
+              patch.object(app.st, "secrets", {}),
+              patch.object(app.model_api,"configured_model", return_value=model)):
+            view = AppTest.from_file(str(Path(app.__file__)), default_timeout=20).run()
+            view.session_state["history"] = [
+                app.schema.ChatMessage(role="user",content="今天叫我紫笺。"),
+                app.schema.ChatMessage(role="assistant",content="好，紫笺。")]
+            view.text_area[0].input("小林：我周五面试。")
+            next(b for b in view.button if b.label=="导入到当前对话").click().run()
+            for question in ("谁要面试？","那是在周几？"):
+                view.chat_input[0].set_value(question).run()
+                self.assertFalse(view.exception)
+            for arm in (answer,review):
+                self.assertEqual(arm.invoke.call_count,2)
+                packets = [json.loads(c.args[0][-1].content) for c in arm.invoke.call_args_list]
+                self.assertEqual(packets[0]["recent_chat"],[])
+                self.assertIn("谁要面试",repr(packets[1]["recent_chat"]))
+                self.assertNotIn("紫笺",repr(arm.invoke.call_args_list))
+
     def test_web_reference_session_and_personal_memory_isolation(self):
         model = self.model([{"line":1,"quote":"我周五面试。"}])
         # Explicit fictitious local endpoint. The actual client factory is replaced.
