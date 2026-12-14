@@ -1,0 +1,48 @@
+{
+  "arms": [
+    "forest",
+    "full",
+    "short",
+    "default"
+  ],
+  "assets": {
+    "q4": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "server": "7398415776427543d9c123a8473f20890f310d72cf6cc7500cf54266c6558ff6",
+    "smp": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "tokenizer": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+    "weights": "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc"
+  },
+  "batch": 3,
+  "ctx": 12288,
+  "dependencies": {
+    "httpx": "0.29.0",
+    "langchain-core": "1.9.4",
+    "langchain-openai": "1.8.8",
+    "langgraph": "1.2.25",
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "openai": "2.54.0",
+    "pydantic": "2.14.4",
+    "sqlcipher3": "0.6.5",
+    "streamlit": "1.52.2",
+    "tokenizers": "0.23.3"
+  },
+  "experiment": "R34-echo-v1",
+  "manifest": "e3139070ed656b7ba4c7d442edb98470faf9708a4468e7c7a3c9444e3f727dea",
+  "max_drafts": 3,
+  "max_tokens": 512,
+  "models": [
+    "q4",
+    "smp"
+  ],
+  "operations_timeout_s": 1800,
+  "profile": "encrypted_automatic",
+  "python": "3.12.10",
+  "request_retries": 0,
+  "request_timeout_s": 180,
+  "seed": 1729,
+  "temperature": 0.35,
+  "threads": 6,
+  "top_p": 0.9,
+  "world": "92c20f3458927a7df86c31808ba6579d284957e6eb82aec658f47699f6c3116a"
+}

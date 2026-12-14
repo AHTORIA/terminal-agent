@@ -37,17 +37,38 @@ def diagnostic(event, **fields):
     print("echo-meter " + json.dumps(dict(event=event, **fields), sort_keys=True), file=sys.stderr, flush=True)
 
 
+def _outgoing(request):
+    """Verify non-secret decoding parameters, including the per-request seed."""
+    body = json.loads(request.content)
+    tokens = body.get("max_completion_tokens", body.get("max_tokens"))
+    budget = dict(model=body.get("model"),temperature=body.get("temperature"),top_p=body.get("top_p"),
+                  seed=body.get("seed"),limit=tokens)
+    h = hashlib.sha256(request.content).hexdigest()
+    diagnostic("request",request_sha256=h, **budget)
+    if budget != dict(model="echo-qwen",temperature=.35,top_p=.9,seed=1729,limit=512):
+        raise ValueError("Request is not the registered decoding configuration")
+
+
 def _meter(response):
     response.read()
-    usage, reason = {}, None
+    reason, usage = None, {}
     try:
-        parsed = response.json()
-        usage = parsed.get("usage") or {}
-        reason = parsed["choices"][0].get("finish_reason")
-    except (ValueError, KeyError, IndexError, TypeError):
-        pass
-    diagnostic("http", status=response.status_code, prompt=usage.get("prompt_tokens"),
-               completion=usage.get("completion_tokens"), finish=reason,
+        raw = response.json()
+    except (ValueError,UnicodeError):
+        raw = {}
+    if isinstance(raw,dict):
+        usage = raw.get("usage") if isinstance(raw.get("usage"),dict) else {}
+        choices = raw.get("choices")
+        if isinstance(choices,list) and choices and isinstance(choices[0],dict):
+            reason = choices[0].get("finish_reason")
+    # Do not log provider output, body, addresses, API keys, or error details.
+    if reason not in ("stop","length","tool_calls","content_filter","function_call"):
+        reason = None
+    def count(field):
+        n = usage.get(field)
+        return n if type(n) is int and n>=0 else None
+    diagnostic("http", status=response.status_code, prompt=count("prompt_tokens"),
+               completion=count("completion_tokens"), finish=reason,
                request_sha256=hashlib.sha256(response.request.content).hexdigest())
 
 
@@ -57,6 +78,7 @@ def create_model():
     if not model_api.local_target(cfg):
         raise ValueError("A loopback model endpoint is required")
     model = model_api.configured_model(cfg)
+    model.http_client.event_hooks["request"].append(_outgoing)
     model.http_client.event_hooks["response"].append(_meter)
     return model
 
@@ -80,6 +102,16 @@ class Application:
         self.pipeline = None
 
     def step(self, *, text: str, now: str, new_session: bool) -> str:
+        diagnostic("begin")
+        try:
+            reply = self._step(text=text, now=now, new_session=new_session)
+            diagnostic("end", published=bool(reply and reply.strip()))
+            return reply
+        except Exception as exc:
+            diagnostic("error", kind=type(exc).__name__)
+            raise
+
+    def _step(self, *, text: str, now: str, new_session: bool) -> str:
         moment = datetime.fromisoformat(now)
         if moment.utcoffset() is None or moment.utcoffset().total_seconds() != 28800:
             raise ValueError("Expected a Beijing timestamp")
@@ -152,8 +184,8 @@ class Application:
             finally:
                 if scratch:
                     scratch.close()
-            diagnostic("graph", drafts=n, recalled=reads, published=bool(sent))
-            if not sent:
+            diagnostic("graph", drafts=n, recalled=reads, published=bool(sent and sent.strip()))
+            if not sent or not sent.strip():
                 # Never put an unapproved draft into history. The collection
                 # protocol counts a missing reply as a failed trajectory.
                 return ""
@@ -172,3 +204,10 @@ class Application:
         finally:
             self.chat.clear()
             self.temp.cleanup()
+
+
+def assigned(name, arm):
+    """Tie each adapter to its own checked server launch, even on resume."""
+    if os.environ.get("ECHO_STUDY_MODEL")!=name:
+        raise ValueError("Unexpected local model for this adapter")
+    return Application(arm=arm)
