@@ -1,0 +1,335 @@
+{
+  "distinct_fingerprints": 1702,
+  "incompatible_truth_cells": 280,
+  "mass": {
+    "multi": 0.2823611111111111,
+    "single": 0.7176388888888889
+  },
+  "methods": {
+    "agnostic": {
+      "multi": {
+        "conditional_coverage": 1.0,
+        "excess_contribution": 0.2827536349826389,
+        "penalty_contribution": 0.0,
+        "score_contribution": 0.5647222222222222,
+        "width_contribution": 0.5647222222222222
+      },
+      "single": {
+        "conditional_coverage": 1.0,
+        "excess_contribution": 1.4352777777777779,
+        "penalty_contribution": 0.0,
+        "score_contribution": 1.4352777777777779,
+        "width_contribution": 1.4352777777777779
+      }
+    },
+    "audit": {
+      "multi": {
+        "conditional_coverage": 0.9965568125922283,
+        "excess_contribution": 0.24510538736979165,
+        "penalty_contribution": 0.0010762532552083333,
+        "score_contribution": 0.527073974609375,
+        "width_contribution": 0.5259977213541667
+      },
+      "single": {
+        "conditional_coverage": 0.979436810528353,
+        "excess_contribution": 0.9416809760199653,
+        "penalty_contribution": 0.02064446343315972,
+        "score_contribution": 0.9416809760199653,
+        "width_contribution": 0.9210365125868055
+      }
+    },
+    "bayes_tuned": {
+      "multi": {
+        "conditional_coverage": 0.5676340383669454,
+        "excess_contribution": 0.37507942650130505,
+        "penalty_contribution": 0.44232608104683585,
+        "score_contribution": 0.6570480137408884,
+        "width_contribution": 0.21472193269405254
+      },
+      "single": {
+        "conditional_coverage": 0.7625314495838978,
+        "excess_contribution": 0.7985614647033955,
+        "penalty_contribution": 0.4253552319961193,
+        "score_contribution": 0.7985614647033955,
+        "width_contribution": 0.3732062327072762
+      }
+    },
+    "candidate": {
+      "multi": {
+        "conditional_coverage": 0.5853418593212001,
+        "excess_contribution": 0.35174245305490764,
+        "penalty_contribution": 0.4060071107551955,
+        "score_contribution": 0.633711040294491,
+        "width_contribution": 0.2277039295392954
+      },
+      "single": {
+        "conditional_coverage": 0.7667408554286821,
+        "excess_contribution": 0.8587236610885772,
+        "penalty_contribution": 0.47373799641076353,
+        "score_contribution": 0.8587236610885772,
+        "width_contribution": 0.38498566467781375
+      }
+    },
+    "capacity": {
+      "multi": {
+        "conditional_coverage": 0.9985243482538121,
+        "excess_contribution": 0.24257609049479173,
+        "penalty_contribution": 0.0007100423177083333,
+        "score_contribution": 0.5245446777343751,
+        "width_contribution": 0.5238346354166667
+      },
+      "single": {
+        "conditional_coverage": 0.9766305399651636,
+        "excess_contribution": 0.8284580485026042,
+        "penalty_contribution": 0.02461174858940972,
+        "score_contribution": 0.8284580485026042,
+        "width_contribution": 0.8038462999131945
+      }
+    },
+    "direct": {
+      "multi": {
+        "conditional_coverage": 0.5853418593212001,
+        "excess_contribution": 0.38991558617895944,
+        "penalty_contribution": 0.45716224072449024,
+        "score_contribution": 0.6718841734185428,
+        "width_contribution": 0.21472193269405254
+      },
+      "single": {
+        "conditional_coverage": 0.7705148054964196,
+        "excess_contribution": 0.873108094082816,
+        "penalty_contribution": 0.4999018613755397,
+        "score_contribution": 0.873108094082816,
+        "width_contribution": 0.3732062327072762
+      }
+    },
+    "gap_raw": {
+      "multi": {
+        "conditional_coverage": 0.5868175110673881,
+        "excess_contribution": 0.2840081840922097,
+        "penalty_contribution": 0.31265825742581427,
+        "score_contribution": 0.565976771331793,
+        "width_contribution": 0.25331851390597876
+      },
+      "single": {
+        "conditional_coverage": 0.7728856202825625,
+        "excess_contribution": 0.7576287033392929,
+        "penalty_contribution": 0.3078449441134467,
+        "score_contribution": 0.7576287033392929,
+        "width_contribution": 0.44978375922584624
+      }
+    },
+    "gapmix": {
+      "multi": {
+        "conditional_coverage": 0.822429906542056,
+        "excess_contribution": 0.08139452903935829,
+        "penalty_contribution": 0.03427703486368462,
+        "score_contribution": 0.36336311627894163,
+        "width_contribution": 0.329086081415257
+      },
+      "single": {
+        "conditional_coverage": 0.9028933617185988,
+        "excess_contribution": 0.6169717867079646,
+        "penalty_contribution": 0.03265770509766775,
+        "score_contribution": 0.6169717867079646,
+        "width_contribution": 0.5843140816102969
+      }
+    },
+    "linkbayes": {
+      "multi": {
+        "conditional_coverage": 0.5900147565174618,
+        "excess_contribution": 0.2632333637194461,
+        "penalty_contribution": 0.2959711362248613,
+        "score_contribution": 0.5452019509590295,
+        "width_contribution": 0.24923081473416814
+      },
+      "single": {
+        "conditional_coverage": 0.8080123862976583,
+        "excess_contribution": 0.7083423762622815,
+        "penalty_contribution": 0.2751565704413359,
+        "score_contribution": 0.7083423762622815,
+        "width_contribution": 0.4331858058209456
+      }
+    },
+    "no_contamination": {
+      "multi": {
+        "conditional_coverage": 0.5853418593212001,
+        "excess_contribution": 0.3897891288454564,
+        "penalty_contribution": 0.4572262120199991,
+        "score_contribution": 0.6717577160850398,
+        "width_contribution": 0.21453150406504068
+      },
+      "single": {
+        "conditional_coverage": 0.7645635765434489,
+        "excess_contribution": 0.8724125935083085,
+        "penalty_contribution": 0.5007296666790402,
+        "score_contribution": 0.8724125935083085,
+        "width_contribution": 0.3716829268292683
+      }
+    },
+    "no_pair": {
+      "multi": {
+        "conditional_coverage": 0.5853418593212001,
+        "excess_contribution": 0.3517473162686178,
+        "penalty_contribution": 0.40601197396890576,
+        "score_contribution": 0.6337159035082012,
+        "width_contribution": 0.2277039295392954
+      },
+      "single": {
+        "conditional_coverage": 0.7667408554286821,
+        "excess_contribution": 0.8583381053049076,
+        "penalty_contribution": 0.47341444341386973,
+        "score_contribution": 0.8583381053049076,
+        "width_contribution": 0.3849236618910378
+      }
+    },
+    "no_pull": {
+      "multi": {
+        "conditional_coverage": 0.5823905558288244,
+        "excess_contribution": 0.33796507730458153,
+        "penalty_contribution": 0.3922297350048695,
+        "score_contribution": 0.6199336645441649,
+        "width_contribution": 0.2277039295392954
+      },
+      "single": {
+        "conditional_coverage": 0.7609347784013935,
+        "excess_contribution": 0.7959290184289782,
+        "penalty_contribution": 0.4109433537511645,
+        "score_contribution": 0.7959290184289782,
+        "width_contribution": 0.38498566467781375
+      }
+    },
+    "nonnegative": {
+      "multi": {
+        "conditional_coverage": 0.9972946384653222,
+        "excess_contribution": 0.2485748969184028,
+        "penalty_contribution": 0.001068115234375,
+        "score_contribution": 0.5305434841579861,
+        "width_contribution": 0.5294753689236111
+      },
+      "single": {
+        "conditional_coverage": 0.9806464099090382,
+        "excess_contribution": 0.8446598307291667,
+        "penalty_contribution": 0.018333604600694445,
+        "score_contribution": 0.8446598307291667,
+        "width_contribution": 0.8263262261284723
+      }
+    },
+    "random_design": {
+      "multi": {
+        "conditional_coverage": 0.5853418593212001,
+        "excess_contribution": 0.3514761938321946,
+        "penalty_contribution": 0.40593055342950146,
+        "score_contribution": 0.6334447810717779,
+        "width_contribution": 0.22751422764227644
+      },
+      "single": {
+        "conditional_coverage": 0.7652893361718599,
+        "excess_contribution": 0.8572592691937388,
+        "penalty_contribution": 0.4733823486539036,
+        "score_contribution": 0.8572592691937388,
+        "width_contribution": 0.3838769205398353
+      }
+    },
+    "retuned_pull": {
+      "multi": {
+        "conditional_coverage": 0.5846040334481062,
+        "excess_contribution": 0.38428841253321194,
+        "penalty_contribution": 0.45172549570775455,
+        "score_contribution": 0.6662569997727953,
+        "width_contribution": 0.21453150406504068
+      },
+      "single": {
+        "conditional_coverage": 0.7616605380298045,
+        "excess_contribution": 0.8601684560943424,
+        "penalty_contribution": 0.48848552926507416,
+        "score_contribution": 0.8601684560943424,
+        "width_contribution": 0.3716829268292683
+      }
+    },
+    "saturated": {
+      "multi": {
+        "conditional_coverage": 0.9972946384653222,
+        "excess_contribution": 0.25155069986979167,
+        "penalty_contribution": 0.001068115234375,
+        "score_contribution": 0.533519287109375,
+        "width_contribution": 0.532451171875
+      },
+      "single": {
+        "conditional_coverage": 0.9806464099090382,
+        "excess_contribution": 0.8659000651041667,
+        "penalty_contribution": 0.018333604600694445,
+        "score_contribution": 0.8659000651041667,
+        "width_contribution": 0.8475664605034722
+      }
+    },
+    "switch": {
+      "multi": {
+        "conditional_coverage": 0.9985243482538121,
+        "excess_contribution": 0.24036587185329866,
+        "penalty_contribution": 0.0008056640625,
+        "score_contribution": 0.522334459092882,
+        "width_contribution": 0.521528795030382
+      },
+      "single": {
+        "conditional_coverage": 0.9709696148635572,
+        "excess_contribution": 0.8200975290934245,
+        "penalty_contribution": 0.027410803900824652,
+        "score_contribution": 0.8200975290934245,
+        "width_contribution": 0.7926867251925999
+      }
+    },
+    "vexact": {
+      "multi": {
+        "conditional_coverage": 0.9985243482538121,
+        "excess_contribution": 0.24318976508246531,
+        "penalty_contribution": 0.0008056640625,
+        "score_contribution": 0.5251583523220487,
+        "width_contribution": 0.5243526882595486
+      },
+      "single": {
+        "conditional_coverage": 0.9709696148635572,
+        "excess_contribution": 0.9319206746419271,
+        "penalty_contribution": 0.027344682481553816,
+        "score_contribution": 0.9319206746419271,
+        "width_contribution": 0.9045759921603733
+      }
+    },
+    "weighted": {
+      "multi": {
+        "conditional_coverage": 0.9972946384653222,
+        "excess_contribution": 0.25155069986979167,
+        "penalty_contribution": 0.001068115234375,
+        "score_contribution": 0.533519287109375,
+        "width_contribution": 0.532451171875
+      },
+      "single": {
+        "conditional_coverage": 0.9806464099090382,
+        "excess_contribution": 0.8659000651041667,
+        "penalty_contribution": 0.018333604600694445,
+        "score_contribution": 0.8659000651041667,
+        "width_contribution": 0.8475664605034722
+      }
+    },
+    "weighted_relaxed": {
+      "multi": {
+        "conditional_coverage": 0.9972946384653222,
+        "excess_contribution": 0.2516158040364584,
+        "penalty_contribution": 0.001068115234375,
+        "score_contribution": 0.5335843912760417,
+        "width_contribution": 0.5325162760416667
+      },
+      "single": {
+        "conditional_coverage": 0.9806464099090382,
+        "excess_contribution": 0.9067434353298611,
+        "penalty_contribution": 0.018333604600694445,
+        "score_contribution": 0.9067434353298611,
+        "width_contribution": 0.8884098307291667
+      }
+    }
+  },
+  "oracle": {
+    "exact": "346483/1228800",
+    "interval_score": 0.28196858723958335
+  },
+  "scope": "post-release, finite primary table, not a prospective risk"
+}
