@@ -95,11 +95,12 @@ class Listening(unittest.TestCase):
                 result, model, events = self.run_turn(
                     "我画了一张街景，今天很开心。只想你听我说。", rejected, book=book)
                 self.assertIn("开心", result["final_response"] or "")
-                self.assertEqual(len(model.writes), 2)
-                self.assertEqual(len(model.reviews), 3)
-                self.assertNotIn(rejected, repr(model.writes[1]))
+                self.assertEqual(len(model.writes), 1)
+                self.assertEqual(len(model.reviews), 1)
+                self.assertNotIn(rejected, repr(model.reviews))
+                self.assertEqual(events[4]["critic"]["critic_feedback"].local_check, "倾听要求未通过")
                 self.assertEqual(model.reviews[-1]["draft_response"], result["final_response"])
-                self.assertEqual(events[-2]["executor"]["draft_count"], 3)
+                self.assertEqual(events[-2]["executor"]["draft_count"], 2)
 
     def test_archive_does_not_supply_unrelated_context(self):
         old = "我的工作室在榕溪路。"
@@ -124,7 +125,7 @@ class Listening(unittest.TestCase):
                 result, model, _ = self.run_turn("我今天很难过。先听我说。", "你怎么了？", **review)
                 self.assertIsNone(result["final_response"])
                 self.assertFalse(result["critic_feedback"].approved)
-                self.assertEqual(len(model.reviews), 3)
+                self.assertEqual(len(model.reviews), 2)
 
     def test_unattributed_affect_is_not_repeated_as_the_users(self):
         for text in ("她说她很难过。先听我说。", "昨天我很难过，先听我说。",

@@ -121,6 +121,9 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
             return {"plan": episode_book.plan(state.user_input)}
         if adjacent_edit.detect(state.user_input) and not settings.changes(state, runtime.context.time()):
             return {"plan": adjacent_edit.plan()}
+        if (not runtime.context.ablate and (p := listening.direct_plan(state.user_input))
+                and not settings.changes(state, runtime.context.time())):
+            return {"plan": p}
     conversation = {
         "chat_history": _visible_history(state, runtime.context),
         **_model_input(state.user_input),
@@ -470,6 +473,13 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
             and draft == state.tool_receipts[0].result and not state.care_task):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对 SQLite 模拟提醒回执。", local_check="模拟提醒回执"),
                 "final_response": draft}
+    if (reduced and runtime.context.ablate != "boundaries" and not state.tool_receipts
+            and not runtime.context.deep_audit and listening.direct_plan(state.user_input)
+            and listening.applies(state, payload) and (issue := listening.revision(state.user_input, draft))):
+        # No provider review can turn a locally vetoed draft into an approved
+        # reply. The next candidate still needs a real review before delivery.
+        return {"critic_feedback": CriticFeedback(score=0, Fact_Accuracy=0, comments=issue,
+                    local_check="倾听要求未通过"), "final_response": None}
     prompt = _CRITIC_PROMPT
     if reduced:
         prompt += ("\n按 support_action 审查本次回应，不能要求用户倾诉时必须给出建议。"

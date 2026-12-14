@@ -9,7 +9,7 @@ import re
 
 from . import purpose, quote_voice, settings, support
 from .local_tools import requested_tools
-from .schema import MAX_DRAFTS, AgentState
+from .schema import MAX_DRAFTS, AgentState, ResponsePlan
 from .timeline import CORRECTION
 
 
@@ -43,6 +43,14 @@ def explicit(text: str) -> bool:
                 or c.endswith(("?", "？")) and not support._LISTEN.search(c)):
             return False
     return True
+
+
+def direct_plan(text: str):
+    if (not explicit(text) or not _feeling(text) or _OTHER_PERSON.search(text)
+            or any(c in text for c in "“”「」『』\"'")):
+        return None
+    return ResponsePlan(intent="听对方说完当下的感受", tone="简短平和",
+                        steps=["只回应对方刚说的感受，不解释原因，不追问。"], care_scope="skip")
 
 
 def applies(state: AgentState, payload: dict) -> bool:
@@ -88,7 +96,7 @@ def revision(text: str, draft: str) -> str:
 
 
 def prepare(state: AgentState, payload: dict) -> str:
-    """Remove unsafe examples from rewrites. Return a candidate only at the cap."""
+    """Discard locally rejected drafts without asking the reviewer about them."""
     words = _feeling(state.user_input)
     payload["reply_task"] = _GUIDE + (f"对方自己说的是「{words}」。" if words else "")
     if not state.draft_count:
@@ -98,6 +106,7 @@ def prepare(state: AgentState, payload: dict) -> str:
         return ""
     payload.pop("previous_draft", None)
     payload["critic_feedback"] = {**payload["critic_feedback"], "comments": _GUIDE}
-    if state.draft_count == MAX_DRAFTS - 1:
+    if (state.draft_count == MAX_DRAFTS - 1
+            or (words and state.critic_feedback and state.critic_feedback.local_check == "倾听要求未通过")):
         return f"嗯，{words}啊。我在这儿听着。" if words else "嗯，我在这儿听着。"
     return ""
