@@ -74,7 +74,8 @@ def intention(text: str) -> str:
     """An uncertain restriction can pause use but never confirm deletion."""
     original = _text(text)
     text = reuse_scope.actionable(original)
-    if reuse_scope.withdrawal(original):
+    from .model_pause import past_veto
+    if reuse_scope.withdrawal(original) or past_veto(original):
         return "pause"
     if (_RESTRICT.search(text) or re.search(r"(?:以后|以后都|下次|从此|今后).{0,10}?(?:别|不要|不许)(?:再)?(?:问|说|提|谈|讲|联系|追问)", text)):
         if reuse_scope.temporary(text) or (_LOCAL.search(text) and not _LASTING.search(text)):
@@ -218,7 +219,8 @@ def hold(path: Database, user: str, revision: str) -> None:
 
 
 def previous_veto(text: str) -> bool:
-    return intention(text) == "pause" and reuse_scope.addresses_history(text)
+    from .model_pause import past_veto
+    return (intention(text) == "pause" and reuse_scope.addresses_history(text)) or past_veto(text)
 
 
 _ONE_SOURCE = re.compile(

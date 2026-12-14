@@ -18,7 +18,7 @@ from pydantic import ValidationError
 
 from core.graph import PlannerContext, build_graph
 from core.explicit_scope import isolate
-from core import next_private, preference_controls as preferences
+from core import next_private, model_pause, preference_controls as preferences
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
 from core.management import (contains_code, correct_memory, forget, list_memories, memory_action,
@@ -179,7 +179,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if interactive:
         print("本终端使用明文 SQLite，用户编号只隔离数据，不负责登录鉴权。加密档案请用 Echo Studio。")
         print("输入消息开始对话，/prefs 对话偏好，/memory 查看记忆，/forget 来源轮次，/edit 来源轮次 新内容，"
-              "/clear confirm 清空，/care on 或 off，/exit 退出。")
+              "/clear confirm 清空，/pause 暂停模型，/resume confirm 恢复，/care on 或 off，/exit 退出。")
     while True:
         try:
             text = input("你： " if interactive else "").strip()
@@ -199,6 +199,33 @@ def main(argv: Sequence[str] | None = None) -> int:
                 pending = None
                 print("记忆已在其他窗口更改，对话上下文已重置。")
             revision = observed
+            stopped = model_pause.current(args.db, args.user_id)
+            if text == "/resume confirm":
+                if stopped:
+                    model_pause.set_state(args.db, args.user_id, revision, resume=stopped)
+                    revision = get_revision(args.db, args.user_id)
+                    history.clear()
+                    pending, pending_token = None, None
+                    print(model_pause.ON)
+                else:
+                    print("当前没有暂停。")
+                continue
+            stop = "hold" if text == "/pause" else model_pause.request(text)
+            restrict = not text.startswith("/") and model_pause.past_veto(text)
+            isolated = model_pause.isolated(stopped)
+            if (stop or restrict) and not contains_code(text):
+                if stop == "hold" or (restrict and (isolated or not stopped)):
+                    model_pause.set_state(args.db, args.user_id, revision, history_only=stop != "hold")
+                    revision = get_revision(args.db, args.user_id)
+                    history.clear()
+                    print(model_pause.HOLD if stop == "hold" else model_pause.ISOLATED)
+                    print("核对后可用 /resume confirm 恢复原来的使用权限。")
+                else:
+                    print(model_pause.SKIP)
+                pending, pending_token = None, None
+                if next_private.requested(text):
+                    next_private.arm(args.db, args.user_id)
+                continue
             if next_private.requested(text) and not contains_code(text):
                 next_private.arm(args.db, args.user_id)
                 pending, pending_token = None, None
@@ -218,13 +245,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 history.clear()
                 pending = None
             continue
+        if stopped and not isolated:
+            print(model_pause.STOPPED + "可用 /memory 核对，/resume confirm 恢复。")
+            continue
         if text == "/retry":
             if pending is None:
                 print("当前没有待重试的轮次。")
                 continue
             turn, token = pending, pending_token
         else:
-            off_record = bool(token or private_turn(text))
+            off_record = bool(token or isolated or private_turn(text))
             if token:
                 print(next_private.NOTICE)
             turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex, off_record=off_record,

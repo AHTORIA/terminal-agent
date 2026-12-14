@@ -18,7 +18,7 @@ from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_questi
                         records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
 from .management import contains_code, memory_action, protected
-from . import purpose, support, explicit_scope, key_privacy, settings, episode_book, listening, adjacent_edit
+from . import purpose, support, explicit_scope, key_privacy, settings, episode_book, listening, adjacent_edit, model_pause
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, reserve_turn, verify_snapshot
 from .storage import Database
@@ -107,6 +107,9 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
     if runtime.context is None:
         raise ValueError("请在图的运行上下文中传入 PlannerContext(model=...)")
 
+    stopped = model_pause.current(runtime.context.memory_db, state.user_id)
+    if model_pause.request(state.user_input) or (stopped and not (model_pause.isolated(stopped) and protected(state))):
+        raise DataConflict("已暂停向模型发送，请通过本机控制处理。")
     if contains_code(state.user_input) or memory_action(state.user_input):
         raise ValueError("请用本地记忆管理功能核对，不能将此消息作为普通对话处理。")
     if not protected(state) and episode_book.manual(runtime.context.memory_db, state.user_id):

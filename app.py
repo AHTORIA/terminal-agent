@@ -34,6 +34,7 @@ management = import_module(f"{PACKAGE}.management")
 book = import_module(f"{PACKAGE}.episode_book")
 preferences = import_module(f"{PACKAGE}.preference_controls")
 next_private = import_module(f"{PACKAGE}.next_private")
+model_pause = import_module(f"{PACKAGE}.model_pause")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 PROFILE_IDLE_SECONDS = 30 * 60
@@ -842,6 +843,22 @@ def main() -> None:
                                "从最近 192 条可用原话中取至多 4 条。本轮和短期对话另计。")
                 paused = memory_panel()
                 preference_panel()
+                hold = model_pause.current(memory_path(), state.visitor)
+                if hold:
+                    st.warning(model_pause.ISOLATED if model_pause.isolated(hold) else model_pause.HOLD)
+                    if st.button("恢复正常对话并允许使用原有记忆", key=f"resume_model_{hold}_{state.revision}"):
+                        model_pause.set_state(memory_path(), state.visitor, state.revision, resume=hold)
+                        new_chat()
+                        state.scope_epoch += 1
+                        state.revision = management.get_revision(memory_path(), state.visitor)
+                        state.retry_notice = model_pause.ON
+                        st.rerun()
+                elif st.button("暂停向模型发送", key=f"stop_model_{state.scope_epoch}"):
+                    model_pause.set_state(memory_path(), state.visitor, state.revision)
+                    new_chat()
+                    state.scope_epoch += 1
+                    state.revision = management.get_revision(memory_path(), state.visitor)
+                    st.rerun()
                 armed = next_private.current(memory_path(), state.visitor)
                 shown = state.get("privacy_offer")
                 state.privacy_offer = armed
@@ -851,7 +868,7 @@ def main() -> None:
         except STORAGE_ERRORS:
             st.error("记忆库暂时不可用，请检查服务端存储后重试。")
             st.stop()
-        use_reference = reference_panel()
+        use_reference = reference_panel() if not hold else False
         if deep_audit:
             st.caption("已开启逐句核验，会增加模型调用。")
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
@@ -872,7 +889,13 @@ def main() -> None:
            '<div class="kicker">ECHO / COMPANION</div><h1>回声空间</h1><p>此刻，想从哪里聊起？</p></section>')
     if model_config is None and not by_quote:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
-    if paused:
+    if hold and not model_pause.isolated(hold):
+        st.warning("已暂停向模型发送。可以在侧栏查看或删除记忆，再决定是否恢复。")
+        return
+    if model_pause.isolated(hold):
+        st.info("仅发送这一条消息，不使用档案和对话历史。")
+        paused = True
+    elif paused:
         st.info("记忆已暂停。每条消息单独交给模型，已启用的导入记录仍会发送。")
     if armed:
         st.info(next_private.NOTICE)
@@ -939,7 +962,8 @@ def main() -> None:
     if contains_code(candidate):
         st.warning("恢复码只能在侧栏使用，这条消息未发送给模型。")
         return
-    if not next_private.requested(candidate) and (action := management.memory_action(candidate)):
+    if (not next_private.requested(candidate) and not model_pause.request(candidate)
+            and (action := management.memory_action(candidate))):
         if action == "forget" and by_quote:
             try:
                 with profile_lease():
@@ -997,6 +1021,41 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     if not prompt and retry and state.pending_reference != reference:
         return
     text = prompt or state.pending.user_input
+    # Check again under the lease before model construction, even on retries
+    # or a page that was rendered before a different tab withdrew permission.
+    stopped = model_pause.current(memory_path(), state.visitor)
+    isolated = model_pause.isolated(stopped)
+    action = model_pause.request(text)
+    by_quote = bool(state.profile and book.enrolled(memory_path(), state.visitor))
+    restrict = not by_quote and model_pause.past_veto(text)
+    blocked = stopped and not isolated
+    if blocked or action or restrict:
+        if blocked:
+            notice = model_pause.STOPPED
+        elif action == "hold" or restrict:
+            history_only = action != "hold"
+            model_pause.set_state(memory_path(), state.visitor, state.revision, history_only=history_only)
+            notice = model_pause.ISOLATED if history_only else model_pause.HOLD
+        else:
+            notice = model_pause.SKIP
+        if next_private.requested(text):
+            next_private.arm(memory_path(), state.visitor)
+            if not (blocked or action == "hold"):
+                notice += next_private.ACK
+        if blocked or action == "hold" or restrict:
+            new_chat()
+            state.scope_epoch += 1
+            state.revision = management.get_revision(memory_path(), state.visitor)
+        state.private_messages.update((len(state.history), len(state.history) + 1))
+        state.history.extend([schema.ChatMessage(role="user", content="〔本地操作〕"),
+                              schema.ChatMessage(role="assistant", content=notice)])
+        state.pending, state.pending_private, state.pending_reference, state.failure = None, False, False, ""
+        state.pop("pending_privacy_token", None)
+        st.rerun()
+        return
+    if isolated:
+        reference = False
+        paused = True
     if next_private.requested(text):
         veto = (not reference and state.profile and book.previous_veto(text)
                 and book.enrolled(memory_path(), state.visitor))
@@ -1051,7 +1110,7 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     state.pending = schema.TurnInput(user_id=uuid4().hex if private else state.visitor,
                                      turn_id=uuid4().hex if prompt else retry_id,
                                      user_input=text, chat_history=history, off_record=private,
-                                   adjacent_turn_id=None if private or reference else previous)
+                                     adjacent_turn_id=None if private or reference else previous)
     state.failure = ""
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
