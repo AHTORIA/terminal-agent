@@ -101,3 +101,9 @@ GitHub 独立分支 research/echo-evidence 已核实发布到 [adff734](https://
 本次续作自 03:57:08 开始。GitHub 研究分支 [d8d8bec](https://github.com/AHTORIA/terminal-agent/commit/d8d8bec2fa062cb15433575dea0b70fb41e0a426) 已冻结 [R34](PRE_RELEASE_R34.md) 和 [R36](PRE_RELEASE_R36.md)。用当时独立克隆运行，固定摘要以相应登记为准，后续代码不能替代原版本。R36 的 CPU 面板 259/259 已完成，逐项重放通过，等待 4B 后才可开分。开发人员未读正式题、答案或封存预测。R34 核心 286 项、仓库 96 项测试通过，另做了自动留存、逐轮授权、跨页停用、纠错与手动删除后的[复审](R34_PRIVACY_RECHECK.md)。已见样例只能做回归。R14P 的第三位保留用户已完 4B 限额组合，正在第 10/12 项，必须先核对所有日志并公开证明摘要，再整批开分。GPU 顺序为 R14P、R28、R36、R34，随后按剩余时间检查其他读者。隔离目录包含 R14 的 `r14p-release`、R28 的 `frozen28b`、R34 和 R36 的 `frozen3436`，不要覆盖已有结果。
 
 [R35 续发报告](R35_CONTINUED.md)、[独立流量与割检验](R35_CONTINUED_REVIEW.md)、[R37 两日模型](R37_TWO_DAY.md)、[取整项](R37_LATTICE.md)、[离线构造和抽样](R37_OFFLINE_REVIEW.md)、[优先权与四日分离](R37_PRIORITY_AUDIT.md)已有可复算脚本。主稿在 `paper/two-day` 编写。真实浏览器和本地 4B 的[更正失败](R38_ORIGIN.md)引出 R38。新题方与强对照作者隔离，仅可读取 `benchmarks/repair_chat` 内的 `PROTOCOL.md`、`api.py` 和 `dev.json`，不能读 `R38_WORLD.md` 或调用 test。先做合成回归和开发组，冻结再检验。
+
+## 12 月 14 日 18:50 · 聊天实测与修复
+
+[完整跨月测试](R28_RESULTS.md)完成 768 轮与两份匿名 AI 评价。完整图在要求历史决定答案的 13 个位置，两个模型各为 0 个双过。配对判断优先于单条看似正确的答复。在[修复后的实际聊天图](R39_OBJECT.md)中，两模型能正确回应指定物品的更正、恢复和删除。该修复的适用范围有限。仅有[明确倾听请求](R40_LISTENING.md)时隔离不相关的旧原话，并减少无用重写。本地机器划拨的时间与同一台机器的不同负载均需单独说明。
+
+原 R14P-3 中断，未经统一评分。研究分支[先行登记](https://github.com/AHTORIA/terminal-agent/commit/467bb47a1b7b52f69f09970632125013bdd26b8f)后，按[重建登记](PRE_RELEASE_R14_REBUILD.md)运行独立两组。原现场作为单独证据保留。下一步验证按事件、人物与时间找回必要细节，禁止将已经暴露的 R28 案例当作新样本。
