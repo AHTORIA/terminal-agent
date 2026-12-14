@@ -207,6 +207,7 @@ def replace_reference(lines: tuple[Line, ...]) -> None:
 def new_chat() -> None:
     state = st.session_state
     state.pop("manage_action", None)
+    state.pop("quote_selection", None)
     state.pop("clear_snapshot", None)
     state.pop("pending_privacy_token", None)
     state.pop("privacy_offer", None)
@@ -374,8 +375,8 @@ def change_memory(epoch: int, snapshot: bytes, source: str | None = None,
                 state.profile_notice = "另一页改动过档案，请重新确认。"
                 state.scope_epoch += 1
                 return
-            if permission == "allow" and source:
-                book.allow_one(path, state.visitor, state.revision, source)
+            if permission in {"allow", "pause"} and source:
+                book.set_allowed(path, state.visitor, state.revision, source, allow=permission == "allow")
             elif permission == "hold" and source is None:
                 book.hold(path, state.visitor, state.revision)
             elif permission is not None:
@@ -450,6 +451,9 @@ def memory_panel() -> bool:
             if any(r.get("kind") == book.KIND and r["status"] == "paused" for r in groups[selected]):
                 st.button("重新允许引用这条原话", key=f"allow_{epoch}_{selected}", on_click=change_memory,
                           args=(*expected, selected), kwargs={"permission": "allow"})
+            elif any(r.get("kind") == book.KIND for r in groups[selected]):
+                st.button("暂停引用这条原话", key=f"pause_one_{epoch}_{selected}", on_click=change_memory,
+                          args=(*expected, selected), kwargs={"permission": "pause"})
             if management.can_edit(groups[selected]):
                 item = groups[selected][0]
                 st.text(f"记忆字段 · {item['key']}   事件日期 · {item['event_on'] or '未知'}")
@@ -694,6 +698,7 @@ def run_graph(turn, model, console, database: graph_api.Database | None = None, 
     context = graph_api.PlannerContext(model, database or memory_path(), deep_audit=deep_audit, book=policy,
                                        session_revision=getattr(st.session_state,"revision",None) if attached else None)
     draft, final, reviewed = None, None, False
+    selected = ()
     event("Graph", "开始本轮")
     terminal(console)
     try:
@@ -702,6 +707,8 @@ def run_graph(turn, model, console, database: graph_api.Database | None = None, 
                 if node == "planner":
                     event("Planner", f"规划完成 · {len(data['plan'].steps)} 个步骤")
                 elif node == "memory":
+                    selected = tuple(e.source_turn_id for e in data["retrieved_memories"]
+                                     if getattr(e, "kind", "") == book.KIND)
                     event("Memory", f"提取 {len(data['extracted_memories'])} · 召回 {len(data['retrieved_memories'])}")
                 elif node == "Proactive_Check":
                     event("Proactive_Check", "有关怀待办" if data.get("care_task") else "无待跟进事项")
@@ -725,7 +732,38 @@ def run_graph(turn, model, console, database: graph_api.Database | None = None, 
         event("Graph", "数据冲突 · 使用安全回复")
         terminal(console)
         return SAFE_REPLY
+    if policy and selected and final:
+        # Keep only IDs. Dereference through the currently authorized profile
+        # after an explicit click. A later revision invalidates these IDs.
+        st.session_state.quote_selection = (turn.turn_id, selected)
     return final
+
+
+def show_selected_quotes():
+    state = st.session_state
+    turn_id, selected = state.quote_selection
+    if not st.toggle(f"查看本轮选出的 {len(selected)} 条旧原话", key=f"sources_{turn_id}"):
+        return
+    try:
+        with profile_lease():
+            check_revision()
+            records = management.list_memories(memory_path(), state.visitor)
+            by_id = {r["source_turn_id"]: r for r in records
+                     if r.get("kind") == book.KIND and r["status"] == "history"}
+            if any(key not in by_id for key in selected):
+                st.caption("相关记忆已经变更。")
+                return
+            st.caption("这些原话进入了本轮的检索结果。无法据此确定模型实际采用了哪一条。"
+                       "暂停引用会清空本页对话，保留原文，之后可以在侧栏重新允许。")
+            snapshot = source_snapshot(records)
+            for i, key in enumerate(selected):
+                record = by_id[key]
+                st.caption(f"说于 {record['recorded_on']}")
+                st.text(record["value"])
+                st.button("以后先别用这条", key=f"quiet_{turn_id}_{i}", on_click=change_memory,
+                          args=(state.scope_epoch, snapshot, key), kwargs={"permission": "pause"})
+    except (ProfileBusy, *STORAGE_ERRORS):
+        st.warning("未能核对这次使用的原话。请稍后再试。")
 
 
 def main() -> None:
@@ -789,7 +827,7 @@ def main() -> None:
            f'<span class="status"><i class="{dot}"></i>{status}</span></div>')
     markup('<section class="hero"><img alt="" src="data:image/png;base64,' + signal_art() + '">'
            '<div class="kicker">ECHO / COMPANION</div><h1>回声空间</h1><p>此刻，想从哪里聊起？</p></section>')
-    if model_config is None:
+    if model_config is None and not by_quote:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
     if paused:
         st.info("记忆已暂停。每条消息单独交给模型，已启用的导入记录仍会发送。")
@@ -798,7 +836,10 @@ def main() -> None:
     if notice := state.pop("retry_notice", None):
         st.info(notice)
     if state.get("manage_action"):
-        st.info("这条请求没有发送给模型。档案尚未改动，请在侧栏「记忆与关怀」确认或取消。")
+        if by_quote and state.manage_action == "forget":
+            st.info("旧原话已暂停引用，未发送给模型。尚未删除任何原文，请在侧栏确认要删除的来源。")
+        else:
+            st.info("这条请求没有发送给模型。档案尚未改动，请在侧栏「记忆与关怀」确认或取消。")
         return
 
     choice = None
@@ -816,6 +857,9 @@ def main() -> None:
                 st.caption("本轮隔离，不进入后续模型历史。")
             if index == state.player_message and state.selected_recording is not None:
                 render_player(state.selected_recording)
+        if (by_quote and state.get("quote_selection") and not state.pending and state.history
+                and not paused and not use_reference and not armed):
+            show_selected_quotes()
         pending_slot, response_slot = st.empty(), st.empty()
         if state.pending:
             bubble("user", state.pending.user_input, pending_slot)
@@ -884,6 +928,7 @@ def channel_history(state, *, reference):
 def answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot,
                 deep_audit, shown=None):
     state = st.session_state
+    state.pop("quote_selection", None)
     # A failed reference-only question must never become a persistent personal fact.
     reference = bool(use_reference and state.reference_lines)
     if not prompt and retry and state.pending_reference != reference:

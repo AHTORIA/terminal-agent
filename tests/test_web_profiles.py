@@ -161,6 +161,31 @@ class ProfileTests(unittest.TestCase):
         self.assertTrue(any("仅支持本机" in w.value for w in blocked.warning))
         self.assertTrue(not blocked.chat_input or blocked.chat_input[0].disabled)
 
+    def test_local_quote_selection_is_private_until_revealed(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="quotes_0").check().run()
+            self.create(page)
+            self.send(page, "我买的琉璃花窗要送表姐。")
+            page.button(key="new_chat").click().run()
+            self.send(page, "又见到琉璃花窗了。")
+            profile = page.session_state["profile"]
+            sources = page.session_state["quote_selection"]
+            self.assertEqual(len(sources[1]), 1)
+            self.assertNotIn("表姐", str(sources))
+            self.assertFalse(any("表姐" in x.value for x in page.text))
+            page.toggle(key="sources_"+sources[0]).set_value(True).run()
+            self.assertTrue(any("表姐" in x.value for x in page.text))
+            page.button(key=f"quiet_{sources[0]}_0").click().run()
+            self.assertFalse(page.exception)
+            self.assertNotIn("quote_selection", page.session_state)
+            self.assertFalse(page.session_state["history"])
+            rows = app.management.list_memories(profile.database, profile.user_id)
+            self.assertEqual([r["status"] for r in rows], ["history","paused"])
+            self.model.requests.clear()
+            self.send(page, "那扇琉璃花窗让我想起不少事。")
+            self.assertNotIn("表姐", str(self.model.requests))
+
     def test_loopback_guard_is_exact(self):
         for url in ("https://127.0.0.1/v1","http://127.0.0.1.evil.invalid:91/v1",
                     "http://admin@127.0.0.1:91/v1","http://127.0.0.1:91/v1?follow=1",

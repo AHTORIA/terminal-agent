@@ -262,14 +262,17 @@ def writer_context(state, payload, day):
         small["please_revise"] = state.critic_feedback.comments
     return small
 
-def allow_one(path: Database, user: str, revision: str, source: str) -> None:
-    """Reauthorize just the source the caller selected, under a revision check."""
+def set_allowed(path: Database, user: str, revision: str, source: str, *, allow: bool) -> None:
+    """Change permission only for the selected source and the displayed revision."""
+    if type(allow) is not bool:
+        raise ValueError("必须指定允许或暂停。")
     with closing(connect(path, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT revision FROM companion_controls WHERE user_id=?", (user,)).fetchone()
         if not _registered(db, user) or not row or revision != row[0] or not source:
             raise DataConflict("档案已变化，未执行操作。")
-        if db.execute("""UPDATE companion_episodes SET paused=0 WHERE
-                       user_id=? AND source_turn_id=? AND paused=1""", (user, source)).rowcount != 1:
+        if db.execute("""UPDATE companion_episodes SET paused=? WHERE
+                       user_id=? AND source_turn_id=? AND paused=?""",
+                      (int(not allow), user, source, int(allow))).rowcount != 1:
             raise DataConflict("选择的原话已变更。")
         management._invalidate(db, user, management._tables(db))
