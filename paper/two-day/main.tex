@@ -1,0 +1,973 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,top=23mm,bottom=24mm,left=25mm,right=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{172E3D}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{muted}{HTML}{485F6B}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Identification with anonymous two-day feedback},
+ pdfauthor={Echo research project},pdfsubject={Working paper, mathematical model and reproducible checks}}
+\newcommand{\off}{^{\mathrm{off}}}
+\newcommand{\rT}{R_T(v)}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\file}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\tagline}[1]{{\sffamily\small\bfseries\color{sea}#1\par}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\renewcommand{\proofname}{Proof}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-3ex plus -.5ex minus -.2ex}
+{1.35ex plus .2ex}{\sffamily\Large\bfseries\color{ink}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.6ex plus -.4ex minus -.2ex}
+{1.1ex plus .2ex}{\sffamily\large\bfseries\color{ink}}}
+\def\ps@echo{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize ECHO\quad / \quad RESEARCH NOTE 37\hfil Anonymous two-day feedback}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize Working paper\quad / \quad December 2026\hfil\thepage}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{echo}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.4em}
+\widowpenalty=9000
+\clubpenalty=9000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\tagline{ECHO RESEARCH PROJECT\quad /\quad WORKING PAPER 37}
+\vspace{9pt}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{ink}
+Identification with anonymous\\[2pt] two-day feedback\par}
+\vspace{5pt}
+{\sffamily\large\color{muted}How the timing of a decision changes what a record can reveal\par}
+\vspace{9pt}
+{\color{sea}\hrule height 1.3pt}
+\vspace{10pt}
+\tagline{ABSTRACT}
+An experiment assigns one of two actions each day. Each binary response arrives exactly
+once, one or two days later, without a source label. How different can today's action
+effects be in two environments that generate exactly the same observable law?
+We compute the largest half-gap for any horizon $T$ and bound $v$ on daily changes
+of each response probability. A scalar recurrence is both necessary and sufficient
+when the dispatcher may use all outcomes available so far. Necessity holds for
+asymmetric environments and arbitrary hidden dispatch histories. A constructive
+converse conceals an interval of effects under one law. With constant means the radius
+is $\sec(\pi/(2T+1))-1$. With slowly varying means and a sufficiently long history
+it is asymptotic to $2.5026475886\,v^{2/3}$, with an oscillating lattice correction.
+Giving the dispatcher the full future changes the stationary order from $T^{-2}$
+to $T^{-1}$. The first strict separation occurs at four days. We give exact arithmetic
+checks and specify which conclusions depend on knowing the full distribution.
+
+\section{Introduction}
+Imagine receiving two responses together, one favorable and one unfavorable.
+One follows an offer to listen and the other an offer of practical help.
+The record omits the pairing. There is no reporting error, and the experimental
+assignments are known. Even an observer who knows the probability of every possible
+record may be unable to determine which action has the larger response probability.
+
+Our motivation is a recurring decision in a companion application. A later message
+can concern an earlier interaction. Attributing it to the last response may encode a
+spurious preference. We isolate a deliberately favorable setting with genuine feedback,
+randomized actions and a hard delivery deadline. Human conversations can violate all
+three assumptions. We study the information loss in this idealization without treating
+a return visit as a measure of well-being.
+
+The difficulty lies in nonanticipation. A coupling of complete input words can
+quietly use tomorrow's response to decide what to deliver today. We determine the
+exact cost of respecting the information available at each decision. The lower
+bound maintains an interval for one unreported bit. The upper bound follows two
+different public histories and compares the two arms even when their signed
+discrepancies start in opposite directions. A separate construction for a dispatcher
+with foresight shows how much an unrestricted coupling can overstate the ambiguity.
+
+
+\medskip
+\tagline{WHAT THE NUMBERS MEAN}
+A radius of $0.16$ means that two effects as far apart as $0.32$ can agree on
+the distribution of the full observed history. It does not assign a probability
+of $0.16$ to a wrong decision. The bound concerns exact equality of probability
+laws. Section~\ref{sec:checks} gives a four-day example where merely changing
+when a report can be scheduled changes the answer.
+
+\clearpage
+\section{Related work and scope}
+\textbf{Anonymous feedback.}
+Pike-Burke et al.\ \cite{pike} analyze stochastic bandits when rewards from different
+rounds arrive as an anonymous sum. Cesa-Bianchi et al.\ \cite{composite} study
+composite anonymous feedback, where a single loss can contribute at several dates.
+Lancewicki et al.\ \cite{delay} show how dependence between rewards and delays
+can hide information from a learner. We observe the counts of both signs, including
+the zeros, and require indivisible, truthful reports. We optimize the diameter of
+an identified set under equality of the entire record law. Regret under partial
+observations and estimation from a finite sample are different targets.
+
+\textbf{Anonymous queues and transport.}
+Ghaderi and Srikant \cite{mix} already consider mixers that choose what to keep
+after observing the queue and the arriving colors. Their criterion is anonymity
+measured by conditional entropy. Here the two mechanisms may differ across worlds.
+For fixed input processes one can formulate the common release law as a causal
+transport barycenter \cite{bary}. Take an input to be the sequence of action--bit pairs
+and an output to be the sequence of action--next-batch pairs. Give illegal input--output
+pairs cost one and legal ones cost zero. A common target law of zero total causal
+transport cost is precisely a pair of nonanticipating dispatch rules with identical
+records. On finite spaces the causal kernels can be implemented by drawing successive
+conditional outputs. If the causality constraints are omitted, the same feasibility
+question becomes an ordinary coupling on a support graph. We compute the radius
+over the input means and quantify the difference between these two formulations.
+
+\textbf{Spectral and drift tools.}
+The tridiagonal test below uses elementary elimination. The stationary root is related
+to the classical path polynomial zeros in Scott and Sokal \cite[Example 3.2]{path}.
+The continuum boundary condition has an analogue in the triangular potential of
+Castro and de Castro \cite{airy}. Neither the spectral tools nor a bound on drift
+is specific to this problem. For example, Mazzetto and Upfal \cite{drift} study
+estimation under distribution drift. The distinctive steps here are the equivalence
+between the dispatch problem and a single scalar test, the treatment of unequal
+arms at the start of the active window, and the separation from foresight.
+We make no priority claim for a recurrence or an Airy function in isolation.
+
+\section{Experiment and estimand}\label{sec:model}
+Fix an integer $T\ge1$ and $v\ge0$. An exogenous action word $A_0,\ldots,A_{T-1}$
+has positive probability on every binary word. Reveal each action only on its day,
+after that day's deliveries. Given that word, independent hidden bits satisfy
+\[
+ \Pr(X_i=1\mid A_0,\ldots,A_{T-1})=u_{A_i,i},\qquad
+ 0\le u_{a,i}\le1,\qquad |u_{a,i+1}-u_{a,i}|\le v.
+\]
+Each arm has a mean at day $T$ as well. There is no action on that day.
+At the start of day $i+1$, the dispatcher observes all actions and bits through
+$i$, and may use private randomness independent of future inputs. It can release
+$X_i$ then or wait one more day. A bit still held at age two must be delivered.
+No bit may be altered, copied or lost.
+
+The observer sees actions and the numbers of zeros and ones delivered each day
+through $T$. Anything left is delivered at $T+1$, beyond the observation window.
+A world specifies the means and the dispatch kernel. Let $\mathcal L$ denote its
+record law and let $\Delta_T=u_{1,T}-u_{0,T}$. Define
+\[
+ \rT=\sup_{\mathcal L^+=\mathcal L^-}
+            \tfrac12|\Delta_T^+-\Delta_T^-|.
+\]
+The assignment law is the same in both worlds. A mechanism can depend on its own
+world. Full support makes equality equivalent to equality conditional on every
+action word. Nonanticipation means that changing a future action cannot change
+the joint distribution of a public prefix and its hidden state. We will use
+both facts.
+
+\section{An exact test for ambiguity}
+For a proposed radius $0\le r\le1$ write
+\begin{equation}\label{eq:profile}
+ d_i=(r-2v(T-i))_+,\qquad h_i=(1+d_i)/2,\qquad l_i=1-h_i.
+\end{equation}
+Call dates with $d_i>0$ active. They form a suffix, possibly empty. The dependence
+on $T-i$ includes the step from the last input to the target.
+
+\begin{thm}[Finite horizon]\label{thm:test}
+Start at $M_{-1}=1$. For $0\le i<T$ test the denominator in
+\begin{equation}\label{eq:rec}
+ M_i=\frac{h_i}{1-h_i M_{i-1}}.
+\end{equation}
+Require strict positivity before the last step and nonnegativity at the last step,
+where testing the sign suffices. Then $\rT$ is the maximum $r\in[0,1]$ passing this
+test. One record law admits every effect in $[-\rT,\rT]$.
+\end{thm}
+
+For example, consider two dates, no drift and $r=1/5$. Here $h=3/5$.
+The first step gives $M_0=3/2$, and the final denominator is $1/10$.
+For $r=1/4$ we get $h=5/8$, $M_0=5/3$, and a negative final denominator.
+The radius lies between these candidates. Observing only expected totals would
+give the much weaker necessary bound $r\le1/2$.
+
+\subsection{Sufficiency by a common dispatch law}
+Fix an action word. In fact we can handle any sequence of independent bits with
+probabilities $p_i\in[l_i,h_i]$ under one law for the batches. The kernel needs only
+the probabilities up through the current input. Apply it to
+\begin{equation}\label{eq:mirror}
+ u_{a,i}(\lambda)=\tfrac12+\tfrac{\lambda}{2}(2a-1)d_i,
+ \qquad -1\le\lambda\le1,\quad 0\le i\le T .
+\end{equation}
+These trajectories respect the drift bound and give $\Delta_T=\lambda r$.
+The number of hidden bits is public, since it is the number generated minus
+the number delivered. It is zero or one. With no pending bit we hold the new
+bit, leaving posterior $x=p_i$ in the interval $[l_i,h_i]$. Otherwise, $x$ denotes
+the posterior that the old bit is one, conditional on this public history in
+the given world. Maintain a common interval $[L,U]$ containing all such posteriors.
+
+\begin{figure}[ht]
+ \centering\includegraphics[width=\linewidth]{dispatch.pdf}
+ \caption{Dispatch conditional on a public history with an old bit present.
+ The middle column gives public probabilities. The choice of which unlike
+ pairs to release together depends on the world.}\label{fig:dispatch}
+\end{figure}
+
+Suppress the index and put $p=p_i$, $h=h_i$, $l=1-h$. Suppose
+\begin{equation}\label{eq:capacity}
+ Uh\le L,\qquad (1-L)h\le1-U.
+\end{equation}
+From the old--new pair $(1,0)$ release both bits on mass $x-L$, and from
+$(0,1)$ on mass $U-x$. These masses fit since $xp\le L$ and
+$(1-x)(1-p)\le1-U$. Within each pair draw with probability equal to the
+requested mass divided by the available mass, skipping zero-mass pairs.
+Release only the old bit otherwise. The probabilities in Figure~\ref{fig:dispatch}
+follow. A single one leaves posterior $xp/L$ in $[l,Uh/L]$.
+A single zero leaves posterior $1-(1-x)(1-p)/(1-U)$ in
+$[1-(1-L)h/(1-U),h]$. A double release clears the queue. These intervals and
+public probabilities use only the common history and the given bounds.
+
+Set $m=\max\{U/L,(1-L)/(1-U)\}$ when another step is needed.
+Equation~\eqref{eq:capacity} says $hm\le1$. After a single one, the two ratios
+are bounded by $mh/l$ and $h/(1-mh)$ respectively. The second dominates the
+first by $(m-1)(hm-l)\ge0$. A single zero exchanges their roles.
+Starting from empty gives the ratio $h/l$, also at most $h/(1-mh)$ for $m\ge1$.
+Thus $M_{i-1}$ bounds the pre-step ratio by induction, taking $m=1$ for an
+empty queue. A zero denominator can only be accepted on the very last step.
+Any remaining bit then goes out the next day. This proves sufficiency with
+no posterior division by zero.
+
+\subsection{Necessity without a symmetry assumption}\label{sec:upper}
+Order the two worlds so that $\Delta_T^+-\Delta_T^-=2r\ge0$.
+Compare arm one in that order and arm zero in the opposite order.
+The larger of these two directed gaps at $T$ is $r+k$ and the smaller $r-k$,
+with $k\ge0$. Call the corresponding arms strong and weak. On the active suffix
+their directed gaps satisfy
+\begin{equation}\label{eq:shift}
+ \delta_i^{\mathrm S}\ge d_i+k,\qquad \delta_i^{\mathrm W}\ge d_i-k.
+\end{equation}
+In particular, assuming from the outset that both directed gaps are positive
+could discard valid worlds. We first develop a bound inside a run of positive
+gaps, then justify how to enter that run.
+
+Fix a public prefix of positive probability and a direction for comparing
+worlds. Let $p,q$ be the two success probabilities of the incoming bit,
+$\delta=p-q$. Write $x,y$ for the old bit posteriors and $c=x-y$, setting
+$c=0$ if the queue is empty. On public branches $j$ retaining the new bit let
+$\alpha_j$ be the common probability and $c'_j$ the new posterior difference.
+
+Conservation of positive bits and equality of the reported counts give
+\begin{equation}\label{eq:mass}
+ \sum_j\alpha_j c'_j=c+\delta,\qquad \sum_j\alpha_j\le1-|c|.
+\end{equation}
+Indeed, retaining the new bit in the presence of an old one requires a single
+release of the old bit. The two possible single masses are bounded by
+$\min(x,y)$ and $\min(1-x,1-y)$. If $c+\delta>0$, some branch has
+$c'_j\ge(c+\delta)/(1-|c|)$, or the constraint is impossible.
+If $c+\delta\le0$ and $|c|>0$, a double release clearing the queue has positive mass.
+
+\begin{lem}[Two histories]\label{lem:two}
+Put $W(t)=2t/(1+t)$ for $t\ge0$ and $\phi(z)=z/(1-z)$ for $0\le z<1$.
+After attaining posterior difference $c>0$, a sequence of subsequent positive
+gaps $\delta$ permits an initial bound $Z\ge W(c)$ and successive bounds
+\begin{equation}\label{eq:z}
+ Z'\ge W(\delta)+\phi(Z).
+\end{equation}
+These quantities must be at most one, strictly below one if a further positive
+gap follows. From an empty queue or zero difference the same bound starts at zero.
+\end{lem}
+\begin{proof}
+When $x>y$, set $U=(x-y)/x$ and $V=(x-y)/(1-y)$. Here these letters refer
+to ratios, independently of the interval used in the construction.
+Initially $Z=\sqrt{UV}\ge W(c)$ since $x+1-y=1+c$.
+Write $a=p$, $b=1-q$, so $a+b=1+\delta$.
+Let $s_1,s_0$ be the common probabilities of releasing one bit of the indicated
+sign, and $m_1,m_0$ those of releasing two equal bits of that sign.
+A single one leaves joint mass $xp-m_1$ or $yq-m_1$ for a positive hidden bit,
+since old and new bits are independent given the prefix. A single zero has
+the complementary formula. Thus
+\[
+ s_1c'_1=xp-yq>0,\qquad
+ s_0c'_0=(1-y)(1-q)-(1-x)(1-p)>0.
+\]
+Both single releases occur. This also excludes $y=0$ or $x=1$ when another
+positive gap is present. Using $s_1+m_1\le y$ and $s_0+m_0\le1-x$ gives
+\begin{align*}
+ V'_1&=\frac{xp-yq}{s_1+m_1-yq}
+       \ge \frac{\delta+a\phi(U)}{b},\\
+ U'_0&=\frac{(1-y)(1-q)-(1-x)(1-p)}{s_0+m_0-(1-x)(1-p)}
+       \ge \frac{\delta+b\phi(V)}{a}.
+\end{align*}
+
+Continue the first ratio along the single-one branch as $V'_1$, and the second
+along the single-zero branch as $U'_0$. At the next step exchange roles.
+The ratios may be on different histories, but both histories can use the same
+next action and hence the same $p,q$. For the geometric mean across the two
+histories this gives
+\[
+ Z'\ge\frac{\delta}{\sqrt{ab}}+
+       \sqrt{\phi(U)\phi(V)}
+ \ge \frac{2\delta}{1+\delta}+\frac{Z}{1-Z}.
+\]
+The first inequality uses
+$(\delta+s)(\delta+t)\ge(\delta+\sqrt{st})^2$ for $s,t\ge0$.
+The second uses $\sqrt{ab}\le(1+\delta)/2$ and
+$\sqrt{(1-U)(1-V)}\le1-\sqrt{UV}$.
+For $c=0$ or no old bit, \eqref{eq:mass} provides a branch with
+$c'\ge\delta$ from which to start. This proves the lemma.
+\end{proof}
+
+\subsection{The adverse initial bit}
+If the active suffix has at most one day, the proposed test passes.
+Otherwise let $s$ be its first day and put $d=d_s>0$. When some prefix at
+$s$ is empty or has nonnegative $c$ in the strong direction, choose that
+prefix and always use the strong arm. Equation~\eqref{eq:mass} starts the
+bound at $W(d)$ or above. Lemma~\ref{lem:two} supplies the later steps with
+gaps at least $d_i$.
+
+In the remaining case every prefix contains an old bit with negative difference
+in the strong direction. In particular $s>0$. Fix actions through $s-1$, choosing
+the strong arm at $s-1$. The bit from that day is still present on \emph{every}
+prefix. Averaging its posterior difference with the common weights of these
+prefixes gives the actual directed difference at $s-1$. By drift there is a
+prefix with $c=-D$ where
+\begin{equation}\label{eq:D}
+ 0<D\le2v-d-k<1 .
+\end{equation}
+The strict upper bound follows from $2v<r\le1$. Keep this prefix and consider
+choosing the strong arm thereafter, or the weak arm thereafter.
+By \eqref{eq:mass} the respective initial posterior differences can reach at least
+\[
+ C_{\mathrm S}=\frac{(d+k-D)_+}{1-D},\qquad
+ C_{\mathrm W}=\frac{(d-k+D)_+}{1-D}.
+\]
+A zero lower bound can be attained as an empty branch. A bound above one
+already contradicts feasibility. If $D\le k$, the strong branch suffices.
+Suppose $D>k$. Equation~\eqref{eq:D} ensures $d_i-k>0$ for $i>s$.
+
+First we show that the two starts obey
+\begin{equation}\label{eq:starts}
+ \tfrac12\{W(C_{\mathrm S})+W(C_{\mathrm W})\}\ge W(d).
+\end{equation}
+Put $z=D-k>0$. For $z\le d$ this is equivalent to $z^2\le Dd(1-D+d)$.
+If $D\le d$ the right side is at least $D^2$. Otherwise it exceeds $d^2$
+by $d(D-d)(1-D)$. For $z>d$, we have $D>d$ and
+$C_{\mathrm W}>2d/(1-D)$, so the weak term alone suffices.
+
+To compare the future constraints, run \eqref{eq:z} backward from terminal
+capacity one. Give each remaining nominal gap the same shift $t\in[-k,k]$.
+Write $B_T(t)=1$ and for $i=T-1,\ldots,s+1$ set
+\[
+ B_i(t)=F(B_{i+1}(t),d_i+t),\qquad
+ F(u,y)=1-\frac{1+y}{1-y+(1+y)u}.
+\]
+Here $F(u,y)$ is the largest previous value satisfying
+$W(y)+\phi(Z)\le u$. Feasibility at $t=k$ provides $u\ge W(y)$ at each step.
+Since $F$ increases in $u$ and decreases in $y$, backward induction gives the
+same domain and a nonincreasing $B_i$ throughout the interval. For
+$Q=1-y+(1+y)u$ the partial derivatives satisfy
+\[
+ F_u=(1+y)^2/Q^2,\qquad F_y=-2/Q^2,\qquad
+ F_{uu}\le0,\quad F_{yy}\le0,\quad F_{uy}\ge0.
+\]
+Thus $B_i''=F_{uu}(B_{i+1}')^2+2F_{uy} B_{i+1}'+F_{yy}+F_u B_{i+1}''\le0$
+inductively. By concavity,
+\[
+ B_{s+1}(0)\ge\tfrac12\{B_{s+1}(k)+B_{s+1}(-k)\}
+ \ge\tfrac12\{W(C_{\mathrm S})+W(C_{\mathrm W})\}\ge W(d).
+\]
+Consequently the nominal forward recursion starting at zero with gaps $d_i$
+cannot exceed one, and stays below one before its last step. Substituting
+$Z=1-1/M$ gives precisely \eqref{eq:rec}. The backward comparison is important.
+Averaging the two forward recursions would not justify this conclusion.
+
+\subsection{Closedness, integer arithmetic and the stationary formula}
+Let $V_i=W(d_i)=2-1/h_i$. Form the $T$ by $T$ tridiagonal matrix $B$ with
+diagonal $1/h_i-\one_{\{i=0\}}$ and nearest off-diagonals $-1$.
+Elimination has pivots $1/h_i-M_{i-1}$. A zero pivot before the end leaves
+a two by two principal minor of determinant $-1$ in the Schur complement.
+Positive earlier pivots and a nonnegative final pivot are sufficient.
+Thus the test is equivalent to
+\begin{equation}\label{eq:energy}
+ B\succeq0\quad\Longleftrightarrow\quad
+ \sum_{i=0}^{T-1}(y_{i+1}-y_i)^2
+ \ge\sum_{i=0}^{T-1}V_i y_i^2\quad\text{for every } y_T=0.
+\end{equation}
+The right side is continuous and nondecreasing in $r$ for each vector.
+The feasible set is a closed interval containing zero. This completes
+Theorem~\ref{thm:test}, including attainment.
+
+For rational inputs, write $h_i=H_i/D$ with a common positive denominator.
+A sign check avoids division near a pole. The state $(A,C)$ represents $A/C$.
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\toprule
+\textsf{\textbf{Algorithm 1}\quad Feasibility at a proposed rational radius}\\
+\midrule
+Set $(A,C)\leftarrow(1,1)$. Skip any initial $d_i=0$.\\
+For each remaining $i$ from left to right, in increasing date order\\
+\quad compute $(A,C)\leftarrow (H_i C,\ D C-H_i A)$ simultaneously.\\
+\quad If $C<0$, or $C=0$ and $i<T-1$, return infeasible.\\
+Return feasible. Bisect on $[0,1]$ if a numerical radius is desired.\\
+\bottomrule
+\end{tabular}
+\end{center}
+A test takes linearly many arithmetic operations in the number of active dates.
+The integers grow with the length of the product. The bit complexity therefore depends on the input precision and horizon.
+
+For $v=0$, write $B=2I/(1+r)-J_T$ where $J_T$ has ones on the two adjacent
+diagonals and at the first diagonal entry, zeros elsewhere.
+With $\alpha=\pi/(2T+1)$ the vector $y_i=\cos((i+1/2)\alpha)$ is strictly positive.
+It satisfies $y_{-1}=y_0$ and $y_T=0$ and has eigenvalue $2\cos\alpha$ for
+$J_T$. Positivity gives the largest eigenvalue. We conclude
+\begin{equation}\label{eq:stationary}
+ R_T(0)=\sec\!\left(\frac{\pi}{2T+1}\right)-1
+       \sim \frac{\pi^2}{8T^2}.
+\end{equation}
+This includes $T=1$, where the sole bit can be hidden until after the cutoff.
+
+\begin{figure}[ht]
+ \centering\includegraphics[width=\linewidth]{rates.pdf}
+ \caption{The radius from integer bisection. Both axes are logarithmic.
+ Under positive drift, sufficiently early dates have no effect on the test.
+ The lines join discrete horizons and the dots mark powers of two.}\label{fig:rates}
+\end{figure}
+
+\section{Slow drift and the length of useful history}
+Let $\eps=v^{1/3}$ for $v>0$. Let $L$ be the first positive zero of
+\begin{equation}\label{eq:airy}
+ f''+4xf=0,\qquad f(0)=1,\quad f'(0)=0.
+\end{equation}
+The derivative condition matters. Substituting the first zero of the standard
+Airy function alone would give a different constant.
+
+\begin{thm}[Crossover]\label{thm:airy}
+As $v\downarrow0$, if $T\eps\to0$ then $R_T(v)/R_T(0)\to1$.
+If $T\eps\to\tau\in(0,\infty]$ then
+\[
+ \frac{R_T(v)}{\eps^2}\longrightarrow
+ \begin{cases}
+ 2\tau+\tfrac12\lambda_1(\tau),& 0<\tau<L,\\
+ 2L,& L\le\tau\le\infty,
+ \end{cases}
+\]
+where $\lambda_1(\tau)$ is the lowest eigenvalue of $-d^2/dx^2-4x$ on
+$[0,\tau]$ with Neumann condition at zero and Dirichlet condition at $\tau$.
+The long-history constant satisfies $2.502647588607325<2L<2.502647588607326$.
+\end{thm}
+\begin{proof}
+Comparison of profiles gives $R_T(0)\le R_T(v)\le R_T(0)+2vT$, proving the
+first case by \eqref{eq:stationary}. For the other cases fix $C>0$ and test
+$r=C\eps^2$. Drop the zero prefix. There remain
+$n=\min(T,\lceil C/(2\eps)\rceil-1)$ active dates for small $\eps$.
+Reindex these from $j=0$ to $n-1$. With $y_{-1}=y_0=1$, elimination is
+equivalent to
+\begin{equation}\label{eq:rec-y}
+ y_{j+1}=(2-V_j)y_j-y_{j-1}.
+\end{equation}
+Here $y_{j+1}$ is the leading determinant of size $j+1$ on the shortened
+path. Check positivity before $n$ and nonnegativity at $n$.
+
+Let $x_j=j\eps$. If $C<2\tau$ then
+$d_j/\eps^2=C-2(n-j)\eps=2x_j+O(\eps)$ uniformly.
+Thus $V_j/\eps^2=4x_j+O(\eps)$. For $C>2\tau$ all dates are active
+and $V_j/\eps^2$ converges uniformly to $4x_j+2(C-2\tau)$.
+Setting $z_j=(y_j-y_{j-1})/\eps$ gives
+\[
+ z_{j+1}=z_j-\eps(V_j/\eps^2)y_j,\qquad y_{j+1}=y_j+\eps z_{j+1}.
+\]
+On every fixed bounded interval of this grid the update norm is at most
+$1+K\eps$. The smooth limiting solution inserted in the two equations incurs
+local error $O(\eps^2+\eps\eta)$ with $\eta=0$ in the first case and
+$\eta=|T\eps-\tau|$ in the second. Summing the geometric bound gives
+$O(\eps+\eta)$ error in both components for $O(1/\eps)$ steps.
+The limiting initial state is $(1,0)$.
+
+In the first case the limiting solution is $f$, followed until $C/2$.
+In the second, replace $4x$ by $4x+\lambda$ with $\lambda=2(C-2\tau)$
+and follow the solution until $\tau$. A first zero strictly beyond the
+endpoint gives a positive lower bound. A first zero strictly before it gives
+a subsequent negative interval by uniqueness, so that the test eventually
+fails. For two parameters $\lambda_2>\lambda_1$, the Wronskian
+$f_1 f_2'-f_1'f_2$ has derivative $-(\lambda_2-\lambda_1)f_1 f_2$.
+This forces the larger parameter to give an earlier first zero. Comparison
+with a constant positive coefficient sends that zero to zero as $\lambda$
+increases. The parameter with first zero at $\tau<L$ yields the positive
+ground state and hence $\lambda_1(\tau)$. Bracketing with strict test values
+handles equality, including $\tau=L$.
+
+Finally,
+\[
+ f(x)=\sum_{j\ge0}\frac{(-4)^j x^{3j}}
+                    {\prod_{k=1}^j(3k)(3k-1)} .
+\]
+For $0<x\le4/3$ the derivative series starts negative with successively
+decreasing magnitudes. The ratio of its second term to its first in magnitude
+is $8x^3/30<1$ and later ratios are smaller. Thus $f$ decreases there.
+Alternating partial sums after the first term bracket the sign at $4/3$
+and at half the two rational endpoints stated above. The code checks these
+signs with integer or rational arithmetic.
+\end{proof}
+
+\subsection{A correction from whole days}
+A constant second coefficient cannot describe all fine time grids.
+Let $b=f'(L)$ and $P(t)=\{t\}(1-\{t\})$, where braces denote fractional part.
+
+\begin{thm}[Lattice term]\label{thm:lattice}
+For $v\downarrow0$ and $\liminf T\eps>L$,
+\begin{equation}\label{eq:lattice}
+ \rT=2L\eps^2+
+ \left(\frac{2L^2}{3}-\frac{4}{b^2}P(L/\eps)\right)\eps^4
+ +O(\eps^5).
+\end{equation}
+\end{thm}
+
+In particular, letting $\eps=L/m$ or $\eps=L/(m+1/2)$ for integers $m\to\infty$
+gives two distinct limits for the difference from the leading term divided by
+$\eps^4$. They differ by $1/b^2$. Appendix~\ref{sec:latticeproof} gives the
+uniform expansion including the point where the number of active dates changes.
+
+\begin{figure}[ht]
+ \centering\includegraphics[width=\linewidth]{phase.pdf}
+ \caption{After subtracting the leading term, divide the residual by $\eps^4$.
+ The curve is the coefficient in \eqref{eq:lattice}. The points use $T=2m$
+ and $\eps=1/m$ on integer grids.}\label{fig:phase}
+\end{figure}
+
+\clearpage
+\section{Giving the dispatcher the future}\label{sec:off}
+Change exactly one information constraint. Allow the dispatcher to see all
+$T$ actions and bits before its first decision. Denote the resulting radius
+by $R_T\off(v)$.
+
+\begin{thm}[Foresight]\label{thm:off}
+For all $T\ge1$ and $v\ge0$,
+\[
+ \min\!\left(1,\max\!\left(\frac1{6T},\sqrt{\frac{2v}{3}}\right)\right)
+ \le R_T\off(v)\le
+ \min\!\left(1,4\max\!\left(\frac1T,\sqrt v\right)\right).
+\]
+At zero drift the two radii agree through $T=3$ and differ strictly for
+every $T\ge4$. At $T=4$ the radius with foresight is $2h-1$, where $h$ is the
+unique root in $[1/2,1]$ of $h^3=(1-h)^3(1+h)$.
+\end{thm}
+
+\subsection{The compatibility graph}
+Fix an action word. Two bit strings can generate a common record if and only
+if they agree up to disjoint swaps of unequal neighbors and, optionally, a
+change of the final bit when it is outside those pairs. Indeed the cumulative
+batch sizes specify after each step whether the latest bit remains. Thus the
+batch sizes determine the assignment of dates to sources. A batch containing
+two bits can only contain neighbors, and the only possible unobserved item
+is the last bit. Conversely, delay the first bit of each swapped pair by two
+days and the second by one. Let an unmatched different last bit arrive one
+day after the cutoff. Give all other bits delay one. This describes two
+calendars agreeing publicly, without editing any physical bit.
+
+Equality of public laws gives a coupling on these edges by drawing a common
+record and then completing each word conditionally. Conversely, a dispatcher
+with the actual word can draw a partner from the corresponding conditional
+row or column and use the common calendar. Such a coupling suffices for
+each action word, provided that the means were fixed across the words.
+Access to the entire actual word is essential to this argument.
+
+\subsection{Necessary bounds}
+Put $g_{a,i}=u^+_{a,i}-u^-_{a,i}$ with the effect difference $2r$ nonnegative.
+At most one positive report can remain unseen. Equality of observed totals in
+expectation implies $|\sum_i g_{A_i,i}|\le1$ on each action word.
+Subtracting the minimum from the maximum over action words gives
+$\sum_i|g_{1,i}-g_{0,i}|\le2$. By drift,
+\begin{equation}\label{eq:massupper}
+ \sum_{i=0}^{T-1}d_i\le1.
+\end{equation}
+If $v=0$ this gives $r\le1/T$. If $v>0$ and $r$ exceeds both $4/T$ and
+$4\sqrt v$, the last $\min(T,\lfloor r/(4v)\rfloor)$ dates each contribute
+at least $r/2$. Their number exceeds $2/r$, a contradiction.
+
+For a sharper stationary bound, choose a constant action with success
+probabilities $p>q$ differing by at least $r$, reversing worlds if needed.
+For $T\ge2$, strings starting with $T-1$ ones can pair only with strings
+starting with $T-2$ ones and having a one somewhere in the final two
+positions. Applying this and the complementary bound gives
+\[
+ p^{T-1}\le q^{T-1}(2-q),\qquad
+ (1-q)^{T-1}\le(1-p)^{T-1}(1+p).
+\]
+These exclude $q=0$ and $p=1$. Put $h=(1+p-q)/2$ and $z=p(1-q)$.
+Then $q(1-p)=z-(2h-1)$ and $z\le h^2$. Multiply both inequalities and use
+$(2-q)(1+p)\le(1+h)^2$ to obtain
+\begin{equation}\label{eq:odds}
+ \left(\frac{h}{1-h}\right)^{T-1}\le1+h .
+\end{equation}
+The left-to-right ratio increases with $h$, so this holds for $h=(1+r)/2$
+as well. For $T=2,3$ it reduces to the stationary determinant bound
+\eqref{eq:stationary}. At $T=1$ both radii equal one.
+
+\subsection{A constructive lower bound}
+Appendix~\ref{sec:couple} constructs a coupling with the required product
+marginals for every action word whenever
+\begin{equation}\label{eq:lowerweight}
+ \sum_{i=0}^{T-1}m_{T-i}d_i\le\tfrac12,\qquad
+ (m_1,m_2,m_3,m_4,m_5,\ldots)=(2/3,5/3,8/3,8/3,3,\ldots).
+\end{equation}
+In particular $\sum_i d_i\le1/6$ is sufficient. Use $d_i\le r$ or, for
+$v>0$, bound the sum by the integral of $(r-2vx)_+$ over $[0,\infty)$,
+which is $r^2/(4v)$. This proves the lower rate in Theorem~\ref{thm:off}.
+For $T\ge4$ at zero drift the sharper weights yield
+\[
+ R_T\off(0)\ge\frac1{6T-26/3}>
+ \frac{\pi^2}{2(2T+1)^2-\pi^2}>R_T(0).
+\]
+For the first strict inequality use $\pi^2(6T-23/3)<2(2T+1)^2$,
+verified at four with $\pi<22/7$ and increasing slack thereafter.
+The second follows from $\cos x>1-x^2/2$. Taking logs in
+\eqref{eq:odds} also yields
+\[
+ \tfrac16\le\liminf_T T R_T\off(0)
+ \le\limsup_T T R_T\off(0)\le\tfrac12\log(3/2)\simeq0.202733 .
+\]
+The optimal constant remains open.
+
+\subsection{An exact four-day certificate}
+We complete Theorem~\ref{thm:off} by proving attainability at equality in
+\eqref{eq:odds} for $T=4$. Fix the endpoints of \eqref{eq:mirror} with
+$h=(1+r)/2$. For any action word, a string with $k$ bits matching their actions
+has mass $h^k(1-h)^{4-k}$ in one world and $h^{4-k}(1-h)^k$ in the other.
+A coupling exists if for each subset of left strings its mass is at most the
+right mass of all its neighbors. This follows by placing the two sets of
+marginals on the source and sink arcs of a bipartite network with unit capacity
+on all allowed edges, then applying max-flow min-cut \cite{flow}.
+
+The accompanying certificate enumerates the $16(2^{16}-2)=1{,}048{,}544$
+nontrivial inequalities. It first builds the graph twice, by all delay calendars
+and by the swap rule, and compares each entry. For the unique root of
+$F(h)=(1-h)^3(1+h)-h^3$, bracket $h$ by consecutive multiples of $10^{-16}$
+with opposite signs. In each mass monomial, independently give $h$ and $1-h$
+their upper endpoints on the left and their lower endpoints on the right.
+Integer comparison after scaling gives strict slack for all but four cuts.
+For each exceptional cut the exact coefficients of right minus left in the
+basis $(h^k(1-h)^{4-k})_{k=0}^4$ are $(1,2,0,-1,-1)$, exactly $F$.
+This is a finite computer-assisted proof. It certifies no equality for larger
+horizons.
+
+\section{Numerical checks and a timing ablation}\label{sec:checks}
+\textbf{Setup.} All computations use synthetic probabilities and exact integers
+or fractions in the certificates. There are no sampled users. We compared the
+sign test with a separate implementation of the leading determinants on 5,525
+rational settings and checked 64 stationary horizons against the trigonometric
+formula. An independent verifier enumerated 168,042 pairs of matching one-step
+kernels and 211,876 paired paths. Such finite checks can expose incorrect
+formulas. The statements for all real probabilities rely on the proofs.
+
+\begin{table}[ht]
+ \centering
+ \caption{Maximum half-gap under nonanticipation, rounded to six decimals.
+ Columns vary the permitted change in each arm per day.}\label{tab:grid}
+ \begin{tabular}{@{}rrrrr@{}}\toprule
+ $T$ & $v=0$ & $1/1024$ & $1/64$ & $1/8$\\\midrule
+ 2   &0.236068&0.239435&0.289974&0.669695\\
+ 3   &0.109916&0.114673&0.185895&0.669695\\
+ 5   &0.042217&0.049726&0.159937&0.669695\\
+ 8   &0.017322&0.028896&0.159937&0.669695\\
+ 32  &0.001169&0.024706&0.159937&0.669695\\
+ 256 &0.000019&0.024706&0.159937&0.669695\\\bottomrule
+ \end{tabular}
+\end{table}
+
+\textbf{Case study.} With $T=256$ and $v=1/64$ the exact test gives
+$\rT=0.1599371189\ldots$. The last five source dates suffice since
+$5/32<\rT<6/32$. Two worlds can respectively favor arm one and arm zero
+by almost sixteen percentage points under the same observable distribution.
+The resulting gap between effects is twice the table entry. Including earlier
+dates does not improve this worst case. A particular record law may permit a
+narrower range.
+
+\textbf{Changing one assumption.} For $T=4$, $v=0$, removal of nonanticipation
+raises the radius from $0.06417777\ldots$ to $0.07137477\ldots$.
+A rational diagnostic avoids a close numerical comparison. Set $r=1/15$,
+so $h=8/15$. The successive determinants of $15I-8J_4$, including the empty one,
+are $1,7,41,167,-119$. Thus the causal test fails. The smallest nontrivial
+slack on the foresight graph is $209/15^4>0$. This example holds fixed every
+input restriction and the observation cutoff.
+
+\textbf{A second check.} At $\eps=1/m$, $T=2m$, exact 80-step bisection
+on eleven grids checks the residual predicted by \eqref{eq:lattice}.
+For $m=64,256,512$ the scaled residuals are respectively $0.93378,0.74805,0.75646$.
+The predicted coefficients are $0.94170,0.74867,0.75612$.
+The nonmonotone last two values illustrate why a single fitted coefficient
+can mislead.
+
+\section{Discussion and limitations}
+An identified set describes what the observation law alone can distinguish.
+Even infinitely many independent records cannot recover an effect within a
+common-law interval without additional assumptions. For example, any random
+interval with coverage at least $1-\alpha$ in every world of
+Theorem~\ref{thm:test} must have expected length at least $2\rT(1-\alpha)$
+on its common law. Integrate the coverage probability over $[-\rT,\rT]$
+and interchange expectation and integration. This bound does not imply that
+an interval of that length can be estimated from one finite trajectory.
+
+Conversely, a small radius may depend on extremely rare events. In particular,
+a comparison that uses a very long constant action word can demand an
+impractical amount of data. Our upper bound uses equality on every
+positive-probability history. We do not claim a stable numerical inverse when
+the two laws are only close. There is also a modeling cost to exogenous
+assignment. A policy that reacts to the conversation, missing responses,
+correlated outcomes, or a decision that fixes the delay irrevocably at
+generation would require a different proof. Even the two-day restriction
+does real work. A third day permits two pending sources and destroys the
+single-bit description.
+
+\subsection{Ethical considerations}
+The example motivating the model does not authorize real-world experimentation.
+No person was assigned an intervention and no private conversation was used.
+A user may choose to return, remain silent, change topics or withdraw permission
+for many reasons. In a companion interface, a later message by itself should
+not be treated as an endorsement of a specific response. A practical design
+can let users correct an attribution and decline future prompts. Even a
+correct attribution would leave the value of a support action to the person
+receiving it.
+
+\clearpage
+\section{Conclusion}
+In a binary experiment with bounded drift and truthful anonymous reports, one
+pending bit is enough to conceal an interval of effects. Posterior ratios
+that control a feasible release rule also motivate a converse along two public paths.
+The resulting radius has a stationary spectral formula and a drift threshold
+with a whole-day correction. With foresight the radius is larger from day
+four onward at zero drift and has a different asymptotic order. Sharp
+foresight constants, robustness to approximate equality of laws and finite
+sample procedures remain open.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{pike} C. Pike-Burke, S. Agrawal, C. Szepesv\'ari and S. Gr\"unew\"alder.
+\href{https://proceedings.mlr.press/v80/pike-burke18a.html}{Bandits with delayed,
+aggregated anonymous feedback}. ICML, PMLR 80, 4105--4113, 2018.
+
+\bibitem{composite} N. Cesa-Bianchi, T. Cesari, R. Colomboni, C. Gentile and
+Y. Mansour. \href{https://www.jmlr.org/papers/v23/21-1443.html}{Nonstochastic bandits
+with composite anonymous feedback}. JMLR 23(277), 1--24, 2022.
+
+\bibitem{delay} T. Lancewicki, S. Segal, T. Koren and Y. Mansour.
+\href{https://arxiv.org/abs/2106.02436}{Stochastic multi-armed bandits with
+unrestricted delay distributions}. arXiv 2106.02436, 2021.
+
+\bibitem{mix} J. Ghaderi and R. Srikant.
+\href{https://arxiv.org/abs/0908.1805}{Towards a theory of anonymous networking}.
+arXiv 0908.1805, 2009.
+
+\bibitem{bary} B. Acciaio, D. Kr\v{s}ek and G. Pammer.
+\href{https://arxiv.org/abs/2401.12748}{Multicausal transport: barycenters and dynamic
+matching}. arXiv 2401.12748, 2024, Section 5.
+
+\bibitem{path} A. D. Scott and A. D. Sokal.
+\href{https://arxiv.org/abs/cond-mat/0309352}{The repulsive lattice gas, the
+independent-set polynomial, and the Lov\'asz local lemma}.
+arXiv cond-mat/0309352, 2003.
+
+\bibitem{airy} L. B. Castro and A. S. de Castro.
+\href{https://arxiv.org/abs/1003.2993}{On the bound-state spectrum of a
+nonrelativistic particle in the background of a short-ranged linear potential}.
+arXiv 1003.2993, 2010.
+
+\bibitem{drift} A. Mazzetto and E. Upfal.
+\href{https://proceedings.mlr.press/v202/mazzetto23a.html}{Nonparametric density
+estimation under distribution drift}. ICML, PMLR 202, 24251--24270, 2023.
+
+\bibitem{flow} L. R. Ford, Jr.\ and D. R. Fulkerson.
+\href{https://doi.org/10.4153/CJM-1956-045-5}{Maximal flow through a network}.
+Canadian Journal of Mathematics 8, 399--404, 1956.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section{Proof of the lattice term}\label{sec:latticeproof}
+Set $t=\rT/(2\eps^2)$, so $t\to L$. Write
+$n=\lceil t/\eps\rceil-1$ and $\theta=t/\eps-n\in(0,1]$.
+Eventually $n<T$. At the radius the last determinant is zero, since all
+earlier pivots are positive and the radius is below one. On the shifted grid
+$x_j=(j+\theta)\eps$ we have $x_n=t$ and
+\[
+ y_{j+1}-2y_j+y_{j-1}+\eps^2\frac{4x_j}{1+2\eps^2 x_j}y_j=0,\qquad
+ y_{-1}=y_0=1,\quad y_n=0.
+\]
+The case $\theta=1$ skips a date with zero potential.
+On a fixed compact interval define $g=g_\theta$ by
+\begin{align*}
+ g''+4xg &= 8x^2 f-f^{(4)}/12
+           =\tfrac{20}3 x^2 f+\tfrac23 f',\\
+ g(0)&=0,\qquad g'(0)=\tfrac23(3\theta^2-3\theta+1).
+\end{align*}
+Substitute $f(x_j)+\eps^2g(x_j)$ into the grid equation.
+The second and fourth order terms vanish, leaving $O(\eps^6)$ local residual.
+Since $f(x)=1-\tfrac23x^3+O(x^6)$ near zero, the initial displacement error
+is $O(\eps^3)$. The choice of $g'(0)$ cancels the term of order $\eps^2$
+in the initial difference quotient across $x_{-1},x_0$. Extend the smooth
+solutions one step to the left of zero if needed. All estimates are uniform
+in $\theta$. The slope residual is $O(\eps^5)$ per step, so the stability
+argument of Theorem~\ref{thm:airy} gives
+\[
+ 0=f(t)+\eps^2g(t)+O(\eps^3).
+\]
+The simple zero implies $t-L=O(\eps^2)$ and then
+$t=L-\eps^2g(L)/b+O(\eps^3)$.
+
+Write $I=\int_0^L x^2f(x)^2\,dx$. Integrate the derivative of $fg'-f'g$ to get
+\[
+ -b g(L)=g'(0)+\tfrac{20}3 I-\tfrac13 .
+\]
+Integration by parts gives $\int_0^L x f'^2\,dx=1/2+4I$.
+Integrating the derivative of $x^2f'^2+4x^3 f^2$ now gives
+$L^2 b^2=1+20I$. Therefore
+\[
+ -g(L)/b=L^2/3-2\theta(1-\theta)/b^2 .
+\]
+The periodic function $P$ is continuous and Lipschitz across integers,
+so replacing $t/\eps$ by $L/\eps$ in the coefficient incurs $O(\eps)$
+error. Multiplying the expansion of $t$ by $2\eps^2$ proves
+Theorem~\ref{thm:lattice}.
+
+\section{A product coupling for the foresight bound}\label{sec:couple}
+This appendix proves the sufficiency of \eqref{eq:lowerweight}. Matrices are
+indexed by binary words. Their entries represent densities relative to the
+uniform word law. Divide a matrix on length $n$ by $2^n$ when converting from
+density units to masses. Only compatible edges are used.
+
+\subsection{A parity kernel}
+Construct $K_n$ with column sums one. Let $P_n$ denote its row sums.
+For $n=0$ take the one by one unit matrix. The all-zero row goes only to itself
+with mass one at even $n$, one half at odd $n$.
+For any other row write $g_0,\ldots,g_k$ for the numbers of zeros preceding,
+between and following its $k$ ones. If $g_0$ is odd the row is empty. Otherwise
+move each one $j<k$ one position to the right exactly when $g_j$ is odd.
+For the last one, use both choices. Give staying and moving masses $1,1/2$
+if $g_k$ is even, and $1/2,1$ if it is odd. Moving the final symbol out of
+the word means that its paired word ends in zero. Nonterminal moves swap
+disjoint adjacent pairs. Every nonempty row containing a one has mass $3/2$.
+
+To check the columns, first suppose no one moves out of the word. Denote
+output gaps by $b_0,\ldots,b_k$ and the movement indicators by $e_j$, with
+$e_0=0$. Then
+\[
+ b_j=g_j-e_j+e_{j+1}\quad(j<k),\qquad b_k=g_k-e_k .
+\]
+Since $g_j-e_j$ is even for $j<k$, recover $e_{j+1}=b_j\bmod2$ and
+$g_j=b_j+e_j-e_{j+1}\ge0$, with $g_k=b_k+e_k$.
+This unique edge has mass one for even $b_k$ and one half otherwise.
+The same statement holds for the all-zero output's self-edge.
+An extra one can move out exactly for odd $b_k$, since the last equation
+then becomes $b_k=g_k-e_k+1$ with $g_k-e_k$ even. Its unique input has
+$g_{k+1}=0$ and adds mass $1/2$. This proves the column claim.
+
+\subsection{A unit discrepancy on the first bit}
+Let $\sigma(x)=2x_1-1$ using one-based indexing within a suffix. The definition,
+including the all-zero exception, gives
+\[
+ P_n(x)+\one_{\{x_1=0\}}P_{n-1}(x_{2:n})=\tfrac32.
+\]
+Add $2K_n$ and a copy of $2K_{n-1}$ restricted to first bit zero on both sides.
+The resulting matrix $D_n$ has row sums 3 and column sums $3-\sigma$.
+Complementing all bits on both sides and transposing gives $E_n$ with row sums
+$3+\sigma$ and column sums 3. Hence $(1/2-\gamma)D_n+(1/2+\gamma)E_n$ has
+respective row and column sums
+\begin{equation}\label{eq:suffix}
+ m_n+(\gamma+1/2)\sigma,\qquad m_n+(\gamma-1/2)\sigma
+\end{equation}
+for $m_n=3$ and $|\gamma|\le1/2$.
+
+For $n\le4$ use the following finite refinement. Set $b_n=\min(n,3)$.
+Take a one-sided matrix with row sums $b_n$ and column sums $b_n-\sigma$,
+its complemented transpose, a centered matrix with sums
+$b_n-1/2\pm\sigma/2$, and the identity. For $|\gamma|\le1/6$ multiply
+them in order by
+\[
+ 2(-\gamma)_+,\qquad 2\gamma_+,\qquad 1-2|\gamma|,\qquad 1/6-|\gamma|.
+\]
+Their sum has \eqref{eq:suffix} with $m_n=b_n-1/3$.
+The table lists rows in binary order, using one hexadecimal column digit per
+unit of mass, repetitions for multiplicity and a dash for an empty row.
+It allows direct checks of all sums and edges.
+
+\begin{center}\small
+\begin{tabular}{@{}cll@{}}\toprule
+$n$ & One-sided & Centered\\\midrule
+1 & \texttt{0,0} & \texttt{-,0}\\
+2 & \texttt{00,01,11,23} & \texttt{0,0,11,23}\\
+3 & $D_3$ & \texttt{00,01,11,23,334,224,556,677}\\
+4 & $D_4$ & \texttt{00,01,11,23,22,33,59,67,489,448,556,677,acc,abb,dde,eff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Adding the blocks}
+Return to dates $i=0,\ldots,T-1$. For a fixed action word let $a_i=2A_i-1$,
+$\sigma_i=a_i(2x_i-1)$ and use the prefix densities
+\[
+ P_i^+=\prod_{j<i}(1+d_j\sigma_j),\qquad
+ P_i^-=\prod_{j<i}(1-d_j\sigma_j),\qquad
+ C_i=\sum_{j\le i}m_{T-j}d_j,\quad C_{-1}=0.
+\]
+The target marginals are $P_T^+$ and $P_T^-$ from \eqref{eq:mirror}.
+For each prefix of length $i$, put a matrix \eqref{eq:suffix} on the remaining
+suffix, keeping the prefix identical on both sides. Complement all suffix
+labels on both sides when $a_i=-1$. Multiply this block by
+$d_i(P_i^++P_i^-)$ and use
+\[
+ \gamma_i=C_i\frac{P_i^+-P_i^-}{P_i^++P_i^-}.
+\]
+All densities are positive under \eqref{eq:lowerweight}. In any proper prefix
+every cost is at least $5/3$, so $\sum_{j<i}d_j\le3/10$. The addition rule
+for hyperbolic tangent gives
+\[
+ \left|\frac{P_i^+-P_i^-}{P_i^++P_i^-}\right|=
+ \left|\tanh\!\sum_{j<i}\operatorname{artanh}(d_j\sigma_j)\right|
+ \le\sum_{j<i}d_j .
+\]
+Thus $|\gamma_i|\le3/20<1/6$ as required.
+
+At each word the difference of row and column sums contributed by date $i$
+is $(P_{i+1}^+-P_{i+1}^-)-(P_i^+-P_i^-)$. Their average is
+\begin{align*}
+ &m_{T-i}d_i(P_i^++P_i^-)+C_i d_i(P_i^+-P_i^-)\sigma_i\\
+ &\hspace{15mm}=C_i(P_{i+1}^++P_{i+1}^-)-C_{i-1}(P_i^++P_i^-).
+\end{align*}
+Add the blocks across dates. These are sums of matrices, so the construction
+never composes incompatible sequences of swaps. Both expressions telescope.
+Adding $(1/2-C_{T-1})(P_T^++P_T^-)$ to each corresponding diagonal entry
+completes the two marginals and proves the desired coupling.
+
+\section{Reproducibility and verification scope}\label{sec:repr}
+Run the commands below at the repository root using Python 3.10 or newer.
+These checks use only the standard library and synthetic inputs. Do not pass
+the optimization flag that disables Python assertions. No model, remote
+service or archived personal data is needed.
+
+\begin{small}
+\begin{verbatim}
+python -I -B experiments/two_day/radius.py
+python -I -B experiments/two_day/tests.py -v
+python -I -B experiments/two_day/phase.py
+python -I -B experiments/binary_referee/audit.py
+python -I -B experiments/lookahead_referee/check.py
+python -I -B experiments/hindsight_bound/check.py
+python -I -B experiments/hindsight_bound/check_sampler.py
+\end{verbatim}
+\end{small}
+\textbf{Online verification.}
+The radius code uses integer signs and gives a bracket instead of taking a
+reciprocal at a pole. The dispatch implementation separately checks conditional
+probabilities and delivery dates. The independent verifier searches for
+violations of conservation, the paired inequalities, the adverse start and the
+backward comparison on finite grids.
+
+\textbf{Foresight verification.}
+The four-day script checks every proper nonempty Hall cut at the rational
+example and at the algebraic boundary. A separate implementation checks all
+21,844 pairs of words of lengths one to seven against physical calendars.
+It verifies 378 product profiles using the basic construction and 252 with
+the sharper weights. To sample without listing the full matrix, draw a date
+block or diagonal term in proportion to its row or column contribution.
+Then draw a partner inside the selected block, using the parity inverse for
+columns. The sampling implementation compares 6,120 conditional laws with
+the enumerated matrix, and checks calendars for 36 longer draws up to 1,024
+bits. One draw requires linearly many rational operations, again with growing
+bit lengths.
+
+\textbf{Materials.}
+The source and vector figure generator live in \file{paper/two-day}.
+The repository's \file{research/R37_TWO_DAY.md} and companion notes provide a
+Chinese derivation, independent reviews and a discussion of earlier work.
+The mathematical experiments are separate from the language-model studies.
+No human evaluation or deployment claim is attached to this paper.
+\end{document}
