@@ -201,6 +201,9 @@ def list_memories(path: Database, user_id: str) -> list[dict]:
                     if (key, source, value) not in seen:
                         result.append(dict(key=key, value=value, source_turn_id=source,
                                            recorded_on="", status="current"))
+        if "companion_episodes" in names:
+            from .episode_book import cards as quote_cards
+            result.extend(quote_cards(db, user_id))
         if "companion_care_scopes" in names:
             from .care import scope_label
             for activity, due, source in db.execute(
@@ -290,6 +293,10 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
             else:
                 from .care import forget_scopes
                 changed += forget_scopes(db, user_id, source_turn_id)
+        if "companion_episodes" in names:
+            changed += db.execute(f"DELETE FROM companion_episodes WHERE {where}", args).rowcount
+        if "episode_members" in names and source_turn_id is None:
+            db.execute("DELETE FROM episode_members WHERE user_id=?", (user_id,))
         for table in ("memory_events", "memory_facts", "memory_title_facts", "companion_tools"):
             if table in names:
                 clause = where.replace("source_turn_id", "turn_id") if table == "companion_tools" else where

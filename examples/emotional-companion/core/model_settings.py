@@ -36,3 +36,14 @@ def configured_model(settings: Mapping[str, str] | None = None):
     from .model import configured_model as build_client
 
     return build_client(settings)
+
+
+def local_target(settings: Mapping[str, str]) -> bool:
+    """Limit the optional local runner to the literal loopback address it creates."""
+    try:
+        cfg = resolve(settings)
+        parsed = urlsplit(cfg.base_url or "")
+        return bool(parsed.port and cfg.base_url == f"http://127.0.0.1:{parsed.port}/v1"
+                    and cfg.name == "echo-qwen")
+    except ValueError:
+        return False

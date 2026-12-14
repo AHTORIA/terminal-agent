@@ -13,7 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .care import retire_task, upcoming_tasks
-from . import purpose, support_slots, timeline, time_repair, settings
+from . import purpose, support_slots, timeline, time_repair, settings, episode_book
 from . import explicit_scope, key_privacy, care as care_policy
 from .management import contains_code, ensure_controls, mark_revision, memory_action, protected, retire_pending
 from .storage import Database, connect
@@ -172,6 +172,9 @@ def _read_receipt(
         # question. The live graph separately checks the current request before use.
         _verify_facts(db, user_id, facts, direct=True, active_turn=turn_id)
     for item in facts:
+        if item.kind == episode_book.KIND:
+            episode_book.check_row(db, user_id, item)
+            continue
         if not db.execute("""SELECT 1 FROM memory_events WHERE user_id=? AND key=? AND value=?
                            AND source_turn_id=? AND status IN ('current','history')""", (user_id, item.key, item.value, item.source_turn_id)).fetchone():
             raise DataConflict("这次重试引用了已撤回的记忆")
@@ -409,6 +412,9 @@ def _save_fact(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None
 def _verify_facts(db: sqlite3.Connection, user_id: str, facts: list[MemoryEntity], *, active_turn=None,direct=False) -> None:
     seen: dict[tuple[str, str], str] = {}
     for fact in facts:
+        if fact.kind == episode_book.KIND:
+            episode_book.check_row(db, user_id, fact)
+            continue
         identity = (fact.key, _title_owner(fact.key, fact.value))
         if fact.source_turn_id!=active_turn and (fact.kind=="task" or fact.key.startswith("upcoming_task_")) and care_policy.is_cancelled(
                 db,user_id,fact.key,include_withdrawn=not direct,for_recall=direct):
@@ -512,7 +518,8 @@ def initialize_store(db, *, include_settings=False):
 
 
 def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: Database,
-                        today: date | None = None, *, ablate: str = "", now: datetime | None = None) -> MemoryUpdate:
+                        today: date | None = None, *, ablate: str = "", now: datetime | None = None,
+                        book: episode_book.Policy | None = None) -> MemoryUpdate:
     """模型在事务外运行，提交时核对首次登记的轮次。
 
     纯查询按原轮次重放的是当时的只读快照。不能直接将它当作当前状态。
@@ -537,6 +544,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         with db:
             db.execute("BEGIN IMMEDIATE")
             _repair_calendar(db, state)
+            episode_book.ensure_mode(db, user_id, book)
             revision, care = control()
             cached = _reserve(db, user_id, turn_id, input_hash)
             issued = settings.bind_window(db, state, now, pending=cached is None)
@@ -545,7 +553,17 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             if issued != now:
                 ops = settings.changes(state,issued)
 
-        extracted, terms, proposed_tasks = _extract(state, model, db, ablate)
+        episode_data = []
+        episode_recall = []
+        if book is None:
+            extracted, terms, proposed_tasks = _extract(state, model, db, ablate)
+        else:
+            # Select outside write locks. Even if another page changes the
+            # eligible pool, only the original snapshot may be committed.
+            extracted, terms, proposed_tasks = [], [], []
+            if not episode_book.expose_current_only(state.user_input):
+                episode_data = episode_book.pool(db, user_id, today)
+                episode_recall = episode_book.recall(episode_data, state.user_input, book)
         extracted = settings.admit(extracted, state, ops)
         tasks = (upcoming_tasks(state.user_input, turn_id, today, proposed_tasks)
                  if care and not settings.disclaimed(state.user_input) else [])
@@ -561,6 +579,9 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             db.execute("BEGIN IMMEDIATE")
             if control()[0] != revision:
                 raise DataConflict("记忆设置已更改")
+            if book and not episode_book.expose_current_only(state.user_input):
+                if episode_data != episode_book.pool(db, user_id, today):
+                    raise DataConflict("续聊资料在检索时发生了变更。")
             cached = _read_receipt(db, user_id, turn_id, input_hash)
             if cached is not None:
                 return cached
@@ -571,6 +592,10 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             if consumed.rowcount != 1:
                 raise DataConflict("待处理的轮次已失效")
             before_write = db.total_changes
+            authored = []
+            if book:
+                text = episode_book.admitted(state, ops=ops, task=bool(tasks))
+                authored = episode_book.commit(db, state, today, text)
             support_slots.reconcile(db, user_id)
             setting_receipt = settings.commit(db, state, ops, now, extracted)
             if not settings.disclaimed(state.user_input):
@@ -614,6 +639,9 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                         and _visible_after_mute(db,state,r,care,direct)]
             recalled = support_slots.for_current_turn(db, state, recalled)
             recalled = settings.relevant(db, state, now, ops, recalled)
+            if book:
+                recalled = episode_recall
+                extracted.extend(authored)
             # 本轮写入已包含在 extracted 中。
             update: MemoryUpdate = {
                 "extracted_memories": extracted,

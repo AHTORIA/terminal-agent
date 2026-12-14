@@ -50,6 +50,14 @@ def configured_model(settings: Mapping[str, str] | None = None) -> ChatOpenAI:
         model=config.name, base_url=config.base_url, api_key=SecretStr(config.api_key),
         use_responses_api=False, timeout=120, max_retries=1,
     )
+    if settings is not None and settings.get("ECHO_LOCAL") == "1":
+        from .model_settings import local_target
+        if not local_target(settings):
+            raise ValueError("本机对话仅允许本地启动器的模型地址。")
+        import httpx
+        options.update(timeout=180, max_retries=0, temperature=.35, top_p=.9, seed=1729,
+                       max_tokens=512, http_client=httpx.Client(trust_env=False, follow_redirects=False),
+                       http_async_client=httpx.AsyncClient(trust_env=False, follow_redirects=False))
     if config.deepseek:
         # DeepSeek accepts named tools in non-thinking mode. Use the same mode
         # across the graph, including the Executor's explicit music/reminder tools.

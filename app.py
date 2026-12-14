@@ -31,6 +31,7 @@ graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
 model_api = import_module(f"{PACKAGE}.model_settings")
 management = import_module(f"{PACKAGE}.management")
+book = import_module(f"{PACKAGE}.episode_book")
 preferences = import_module(f"{PACKAGE}.preference_controls")
 next_private = import_module(f"{PACKAGE}.next_private")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
@@ -287,7 +288,7 @@ def check_revision(active=None) -> bool:
     return False
 
 
-def profile_panel(root: Path | None) -> None:
+def profile_panel(root: Path | None, *, allow_quotes=False) -> None:
     state = st.session_state
     if not authorized(root):
         state.profile_notice = "档案已锁定。请用恢复码重新打开。"
@@ -330,8 +331,22 @@ def profile_panel(root: Path | None) -> None:
                     state.profile_notice = "无法恢复，请核对恢复码和服务器。首次使用旧版档案需要同意迁移。"
                     st.rerun()
             consent = st.checkbox("同意保存个人记忆并用于后续对话", key=f"consent_{epoch}")
+            with_quotes = False
+            if allow_quotes:
+                with_quotes = st.checkbox("另同意按原话续聊（本机实验）", key=f"quotes_{epoch}")
+                if with_quotes:
+                    st.caption("普通消息将尽量按原话加密保存，单条上限 320 字，保留到你删除。"
+                               "每次从最近 192 条可用原话中取至多 4 条交给本机模型。"
+                               "暂停记忆可让下一段聊天独立进行。设置、工具回执另行管理。")
             if st.button("创建新档案", key="profile_create", disabled=not consent) and consent:
-                switch_profile(*create_profile(root))
+                profile, new_code = create_profile(root)
+                if with_quotes:
+                    try:
+                        with profile.database.lease():
+                            book.enroll(profile.database, profile.user_id, revision="", consent=True)
+                    except (ValueError, *STORAGE_ERRORS):
+                        state.profile_notice = "新档案已创建，原话续聊未能确认。请保存恢复码后查看状态。"
+                switch_profile(profile, new_code)
 
 
 def source_snapshot(records: list[dict]) -> bytes:
@@ -341,7 +356,7 @@ def source_snapshot(records: list[dict]) -> bytes:
 
 
 def change_memory(epoch: int, snapshot: bytes, source: str | None = None,
-                  edit_key: str | None = None) -> None:
+                  edit_key: str | None = None, *, permission: str | None = None) -> None:
     """Streamlit callbacks run before main(), so authorize before any mutation."""
     state = st.session_state
     try:
@@ -359,7 +374,13 @@ def change_memory(epoch: int, snapshot: bytes, source: str | None = None,
                 state.profile_notice = "另一页改动过档案，请重新确认。"
                 state.scope_epoch += 1
                 return
-            if edit_key is not None:
+            if permission == "allow" and source:
+                book.allow_one(path, state.visitor, state.revision, source)
+            elif permission == "hold" and source is None:
+                book.hold(path, state.visitor, state.revision)
+            elif permission is not None:
+                return
+            elif edit_key is not None:
                 management.correct_memory(path, state.visitor, source, replacement)
             else:
                 management.forget(path, state.visitor, source)
@@ -405,6 +426,10 @@ def memory_panel() -> bool:
         for record in records:
             groups.setdefault(record["source_turn_id"], []).append(record)
         expected = (epoch, source_snapshot(records))
+        if any(r.get("kind") == book.KIND and r["status"] != "paused" for r in records):
+            st.button("暂停引用全部旧原话", key=f"hold_{epoch}", on_click=change_memory,
+                      args=expected, kwargs={"permission": "hold"})
+            st.caption("原文仍在档案里，可按来源重新允许。现有对话会清空。偏好和关怀开关单独管理。")
         st.caption("按来源轮管理。删除会一并清除同轮记忆与关联，并清空本页对话。")
         if groups:
             numbers = {turn_id: n for n, turn_id in enumerate(groups, 1)}
@@ -416,12 +441,15 @@ def memory_panel() -> bool:
             selected = st.selectbox("选择来源轮", list(groups), format_func=label, key=f"origin_{epoch}")
             for record in groups[selected]:
                 status = {"current":"当前", "cancelled":"已取消", "muted":"不主动跟进",
-                          "invalid_date":"日期无法核实，已隔离"}.get(record["status"],"历史")
+                          "paused":"暂停引用", "invalid_date":"日期无法核实，已隔离"}.get(record["status"],"历史")
                 origin = ("偏好面板" if selected.startswith("pref_") else
                           "用户修正" if selected.startswith("edit_") else "原记录")
                 st.text(f"{status} · {origin} · {record['value']}")
             if any(item["status"] == "invalid_date" for item in groups[selected]):
                 st.caption("此记录不会用于聊天。核对日期后，可忘记所选轮次，再在聊天中重新说明。")
+            if any(r.get("kind") == book.KIND and r["status"] == "paused" for r in groups[selected]):
+                st.button("重新允许引用这条原话", key=f"allow_{epoch}_{selected}", on_click=change_memory,
+                          args=(*expected, selected), kwargs={"permission": "allow"})
             if management.can_edit(groups[selected]):
                 item = groups[selected][0]
                 st.text(f"记忆字段 · {item['key']}   事件日期 · {item['event_on'] or '未知'}")
@@ -592,6 +620,10 @@ def reference_panel() -> bool:
 
 def settings(keys=("OPENAI_MODEL", "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_BASE")) -> dict[str, str]:
     result = {key: os.environ[key] for key in keys if key in os.environ}
+    if os.environ.get("ECHO_LOCAL") == "1":
+        if "OPENAI_MODEL" in keys:
+            result["ECHO_LOCAL"] = "1"
+        return result
     try:
         result.update({key: str(st.secrets[key]) for key in keys if key in st.secrets})
     except StreamlitSecretNotFoundError:
@@ -650,7 +682,16 @@ def web_model(config: dict[str, str]):
 
 def run_graph(turn, model, console, database: graph_api.Database | None = None, deep_audit: bool = False) -> str | None:
     attached = turn.user_id == getattr(st.session_state, "visitor", None)
-    context = graph_api.PlannerContext(model, database or memory_path(), deep_audit=deep_audit,
+    policy = None
+    if (attached and not turn.off_record and getattr(st.session_state, "profile", None)
+            and book.enrolled(database or memory_path(), turn.user_id)):
+        cfg = settings()
+        if not (cfg.get("ECHO_LOCAL") == "1" and model_api.local_target(cfg)):
+            raise schema.DataConflict("原话续聊仅能在本机启动器中使用。")
+        path = os.environ.get("ECHO_BOOK_ENCODER", "")
+        encoder = import_module(f"{PACKAGE}.episode_encoder").load_encoder(path) if path else None
+        policy = book.Policy(encoder)
+    context = graph_api.PlannerContext(model, database or memory_path(), deep_audit=deep_audit, book=policy,
                                        session_revision=getattr(st.session_state,"revision",None) if attached else None)
     draft, final, reviewed = None, None, False
     event("Graph", "开始本轮")
@@ -705,9 +746,19 @@ def main() -> None:
                '<div><strong>Echo Studio</strong><small>COMPANION CONSOLE</small></div></div>')
         st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
         try:
-            profile_panel(profile_root(controls))
+            quotes_allowed = bool(model_config and model_config.get("ECHO_LOCAL") == "1"
+                                  and model_api.local_target(model_config))
+            profile_panel(profile_root(controls), allow_quotes=quotes_allowed)
             with profile_lease():
                 check_revision()
+                by_quote = bool(state.profile and book.enrolled(memory_path(), state.visitor))
+                if by_quote and not quotes_allowed:
+                    model_config, deepseek = None, False
+                    st.warning("此档案按原话续聊，仅支持本机启动器。这里仍可以管理记忆。")
+                elif by_quote:
+                    mode = "语义与原词" if os.environ.get("ECHO_BOOK_ENCODER") else "原词"
+                    st.caption(f"原话续聊 · {mode}检索 · 本机实验。保存符合条件的原话，单条最多 320 字。"
+                               "从最近 192 条可用原话中取至多 4 条。本轮和短期对话另计。")
                 paused = memory_panel()
                 preference_panel()
                 armed = next_private.current(memory_path(), state.visitor)
@@ -786,6 +837,16 @@ def main() -> None:
         st.warning("恢复码只能在侧栏使用，这条消息未发送给模型。")
         return
     if not next_private.requested(candidate) and (action := management.memory_action(candidate)):
+        if action == "forget" and by_quote:
+            try:
+                with profile_lease():
+                    book.hold(memory_path(), state.visitor, state.revision)
+                    state.revision = management.get_revision(memory_path(), state.visitor)
+                    new_chat()
+                    state.profile_notice = book.PAUSED
+            except (ValueError, *STORAGE_ERRORS):
+                st.warning("未能暂停旧原话，消息没有发送。请重新打开档案再试。")
+                return
         state.manage_action = action
         state.scope_epoch += 1
         state[f"inspect_{state.scope_epoch}"] = True
@@ -921,7 +982,9 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         next_private.finish(memory_path(), state.visitor, token)
         state.pop("privacy_offer", None)
     state.pop("pending_privacy_token", None)
-    if private or graph_api.explicit_scope.isolate(turn.user_input):
+    if (private or graph_api.explicit_scope.isolate(turn.user_input) or
+            (state.profile and book.enrolled(memory_path(), state.visitor)
+             and book.expose_current_only(turn.user_input))):
         # Show this exchange once. Do not reintroduce an obsolete name or a
         # retracted value through context after a later correction.
         state.private_messages.update((len(state.history), len(state.history) + 1))

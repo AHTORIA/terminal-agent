@@ -18,7 +18,7 @@ from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_questi
                         records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
 from .management import contains_code, memory_action, protected
-from . import purpose, support, explicit_scope, key_privacy, settings
+from . import purpose, support, explicit_scope, key_privacy, settings, episode_book
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, reserve_turn, verify_snapshot
 from .storage import Database
@@ -41,6 +41,8 @@ class PlannerContext:
     ablate: str = ""  # Offline single-factor controls.
     session_revision: str | None = None
     now: datetime | None = None  # Optional fixed local clock for replay.
+
+    book: episode_book.Policy | None = None  # Enrolled local profiles only.
 
     def time(self) -> datetime:
         return settings.moment(self.today, self.now)
@@ -89,6 +91,8 @@ steps：按回复时的实际顺序列出行动，每项说明要回应哪个具
 
 
 def _visible_history(state: AgentState, ctx: PlannerContext, *, writing=False):
+    if ctx.book and episode_book.expose_current_only(state.user_input):
+        return []
     if (protected(state) or explicit_scope.isolate(state.user_input)
             or purpose.redact_history(state.user_input, ctx.ablate, writing=writing)
             or settings.boundary_crossed(ctx.memory_db, state, ctx.time(), revision=ctx.session_revision)):
@@ -107,6 +111,11 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
         raise ValueError("请用本地记忆管理功能核对，不能将此消息作为普通对话处理。")
     reserve_turn(runtime.context.memory_db, state, runtime.context.session_revision,
                  now=runtime.context.time())
+    if not protected(state):
+        if episode_book.enrolled(runtime.context.memory_db, state.user_id) != (runtime.context.book is not None):
+            raise DataConflict("续聊设置已变化，请重新打开档案。")
+        if runtime.context.book:
+            return {"plan": episode_book.plan(state.user_input)}
     conversation = {
         "chat_history": _visible_history(state, runtime.context),
         **_model_input(state.user_input),
@@ -136,7 +145,7 @@ def memory_node(state: AgentState, runtime: Runtime[PlannerContext]) -> MemoryUp
             and settings.boundary_crossed(database, state, now)):
         state = state.model_copy(update={"chat_history": []})
     result = process_memory_turn(state, runtime.context.model, database, runtime.context.today,
-                                 ablate=runtime.context.ablate, now=now)
+                                 ablate=runtime.context.ablate, now=now, book=runtime.context.book)
     if not (protected(state) or contains_code(state.user_input) or memory_action(state.user_input)):
         prefs = settings.for_turn(database, state, now)
         if prefs:
@@ -149,7 +158,8 @@ def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict
         raise ValueError("主动关怀需要运行上下文")
     if protected(state):
         return {"care_task": None, "stored_turn": False}
-    if (settings.muted(state) or settings.correction_only(state)
+    if ((runtime.context.book and episode_book.expose_current_only(state.user_input))
+            or settings.muted(state) or settings.correction_only(state)
             or purpose.isolated(state.user_input, runtime.context.ablate)
             or recall_question(state, ablate=runtime.context.ablate)
             or venue_question(state.user_input) or requested_tools(state.user_input)
@@ -270,11 +280,15 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.stored_turn:
         verify_snapshot(runtime.context.memory_db, state, [*state.extracted_memories, *state.retrieved_memories],
                         now=runtime.context.time())
+        if runtime.context.book and (note := episode_book.note(state)):
+            return {"draft_response": note, "draft_count": state.draft_count + 1}
     if (state.stored_turn and settings.correction_only(state) and not requested_tools(state.user_input)
             and "required_reply" not in _model_input(state.user_input)):
         return {"draft_response": settings.confirmation(state), "draft_count": state.draft_count + 1}
     history = _visible_history(state, runtime.context, writing=True)
-    reduced = purpose.redact_history(state.user_input, runtime.context.ablate, writing=True)
+    continuity = runtime.context.book and state.stored_turn
+    reduced = (episode_book.expose_current_only(state.user_input) if continuity
+               else purpose.redact_history(state.user_input, runtime.context.ablate, writing=True))
     payload = _reply_context(state, history, reduced=reduced)
     prompt = _EXECUTOR_PROMPT
     prompt += ("\n用对方的视角说‘你’，不要把用户的经历当自己的经历。记忆的日期是当时的陈述，"
@@ -322,6 +336,12 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         draft = answer_from_records(runtime.context.model, state, items, prompt)
         return {"draft_response": draft, "draft_count": state.draft_count + 1}
 
+    if (continuity and not names and not state.care_task and not reduced and
+            not any(k in payload for k in ("required_reply", "reported_reply", "support_boundary"))):
+        payload = episode_book.writer_context(state, payload, runtime.context.time().date())
+        prompt = episode_book.WRITE
+        if strategy and strategy not in ("reflect",):
+            prompt += "\n" + support.GUIDE[strategy]
     messages = [SystemMessage(content=prompt), HumanMessage(content=json.dumps(payload, ensure_ascii=False))]
     receipts = []
     if names:
@@ -395,13 +415,18 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         raise ValueError("审查需要执行节点生成的当前草稿和稿次")
 
     history = _visible_history(state, runtime.context)
-    reduced = purpose.isolated(state.user_input, runtime.context.ablate)
+    continuity = runtime.context.book and state.stored_turn
+    reduced = (episode_book.expose_current_only(state.user_input) if continuity
+               else purpose.isolated(state.user_input, runtime.context.ablate))
     payload = _reply_context(state, history, reduced=reduced)
     payload["draft_response"] = state.draft_response
     title = _venue_target(state, payload, reduced=reduced)
     evidence_rows = records(state)
     if state.stored_turn:
         verify_snapshot(runtime.context.memory_db, state, evidence_rows, now=runtime.context.time())
+        if continuity and draft == episode_book.note(state):
+            return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已核对续聊暂停回执。"),
+                    "final_response": draft}
         if settings.correction_only(state) and draft == settings.confirmation(state):
             return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已核对本轮设置回执。"),
                     "final_response": draft}
@@ -509,6 +534,9 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     if (not exact or "support_boundary" in payload) and runtime.context.ablate != "boundaries":
         if issue := support.revision(state, draft, strict=runtime.context.ablate != "support_check"):
             score, comments = min(score, PASS_SCORE - 1), issue
+    if continuity and episode_book.claim_unsafe(draft) and not state.tool_receipts:
+        score = min(score, PASS_SCORE - 1)
+        comments = "不要声称已删除原文或会在会话外联系用户。"
     if explicit_scope.violates(state.user_input,draft):
         score = min(score, PASS_SCORE-1)
         comments = "不要使用本轮明确拒绝的称呼。省略称呼，直接回应用户。"

@@ -123,6 +123,52 @@ class ProfileTests(unittest.TestCase):
         next(b for b in page.button if b.label == "恢复档案").click().run()
         self.assertFalse(page.exception)
 
+    def test_local_quote_opt_in_restore_hold_resume_and_block_remote(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="quotes_0").check().run()
+            code = self.create(page)
+            profile = page.session_state["profile"]
+            self.assertTrue(app.book.enrolled(profile.database, profile.user_id))
+            self.send(page, "蓝花瓷砖是我替姐姐挑的。")
+            self.assertNotIn("蓝花瓷砖".encode(), profile.database.read_bytes())
+            second = self.page()
+            self.unlock(second, code)
+            self.model.requests.clear()
+            self.send(second, "又看见那块蓝花瓷砖了。")
+            self.assertIn("蓝花瓷砖是我", str(self.model.requests[0]["user_quotes"]))
+            second.toggle(key="inspect_1").set_value(True).run()
+            second.button(key="hold_1").click().run()
+            self.assertFalse(second.exception)
+            self.assertEqual(second.session_state["history"], [])
+            rows = app.management.list_memories(profile.database, profile.user_id)
+            self.assertEqual(len(rows), 2)
+            self.assertTrue(all(r["status"] == "paused" for r in rows))
+            second.toggle(key="inspect_2").set_value(True).run()
+            selector = second.selectbox(key="origin_2")
+            selector.select(rows[1]["source_turn_id"]).run()
+            second.button(key=f"allow_2_{rows[1]['source_turn_id']}").click().run()
+            statuses = [x["status"] for x in app.management.list_memories(profile.database, profile.user_id)]
+            self.assertEqual(statuses, ["paused", "history"])
+            self.model.requests.clear()
+            second.chat_input[0].set_value("请忘记我的记忆").run()
+            self.assertFalse(second.exception)
+            self.assertFalse(self.model.requests)
+            self.assertTrue(all(r["status"]=="paused" for r in
+                                app.management.list_memories(profile.database, profile.user_id)))
+        blocked = self.page()
+        self.unlock(blocked, code)
+        self.assertTrue(any("仅支持本机" in w.value for w in blocked.warning))
+        self.assertTrue(not blocked.chat_input or blocked.chat_input[0].disabled)
+
+    def test_loopback_guard_is_exact(self):
+        for url in ("https://127.0.0.1/v1","http://127.0.0.1.evil.invalid:91/v1",
+                    "http://admin@127.0.0.1:91/v1","http://127.0.0.1:91/v1?follow=1",
+                    "http://127.0.0.1:66000/v1","http://127.0.0.1:0/v1","http://localhost:91/v1"):
+            self.assertFalse(app.model_api.local_target(dict(OPENAI_MODEL="echo-qwen",OPENAI_BASE_URL=url)))
+        self.assertTrue(app.model_api.local_target(dict(OPENAI_MODEL="echo-qwen",
+                                                      OPENAI_BASE_URL="http://127.0.0.1:91/v1")))
+
     def open_prefs(self,page):
         epoch = page.session_state["scope_epoch"]
         if not page.toggle(key=f"prefs_{epoch}").value:
