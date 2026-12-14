@@ -109,6 +109,9 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
 
     if contains_code(state.user_input) or memory_action(state.user_input):
         raise ValueError("请用本地记忆管理功能核对，不能将此消息作为普通对话处理。")
+    if not protected(state) and episode_book.manual(runtime.context.memory_db, state.user_id):
+        if runtime.context.book is None or runtime.context.book.approved_turn != state.turn_id:
+            raise DataConflict("本轮未授权使用长期档案。")
     reserve_turn(runtime.context.memory_db, state, runtime.context.session_revision,
                  now=runtime.context.time())
     if not protected(state):

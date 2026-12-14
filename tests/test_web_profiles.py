@@ -212,6 +212,88 @@ class ProfileTests(unittest.TestCase):
             self.assertNotIn("三棱星", str(self.model.requests))
             self.assertIn("我喜欢坐帆船", str(self.model.requests))
 
+    def test_local_quote_control_combination_survives_restore(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="quotes_0").check().run()
+            code = self.create(page)
+            self.send(page, "我开始在灯影剧团拉琴了。")
+            self.model.requests.clear()
+            msg = "下一条消息不要保存，之前讲的事往后请停止引用。"
+            self.assertEqual(self.send(page, msg), app.book.PAUSED + app.next_private.ACK)
+            self.assertFalse(self.model.requests)
+            other = self.page()
+            self.unlock(other, code)
+            self.assertIn(app.next_private.NOTICE, [x.value for x in other.info])
+            self.send(other, "我在锦绣街摆摊。")
+            self.model.requests.clear()
+            self.send(other, "河边的剧团附近能不能摆摊？")
+            self.assertNotIn("灯影", str(self.model.requests))
+            self.assertNotIn("锦绣", str(self.model.requests))
+            self.send(other, "朋友对我说下一条消息不要保存，我应该怎么回复？")
+            self.assertNotIn(app.next_private.NOTICE, [x.value for x in other.info])
+
+    def test_local_quote_resubmit_private_after_failure_is_not_a_second_authorization(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="quotes_0").check().run()
+            self.create(page)
+            for prefix in ("", "这一条别留存。"):
+                page.toggle(key="pause_memory").set_value(False).run()
+                msg = "我的船上刻了一朵木兰花。"
+                with patch.object(self.model, "invoke", side_effect=TimeoutError("draft")):
+                    page.chat_input[0].set_value(msg).run()
+                self.assertTrue(page.session_state["failure"])
+                self.assertTrue(any(b.key.startswith("withdraw_") for b in page.button if b.key))
+                if not prefix:
+                    page.toggle(key="pause_memory").set_value(True).run()
+                self.send(page, prefix+msg)
+                self.model.requests.clear()
+                page.toggle(key="pause_memory").set_value(False).run()
+                page.button(key="new_chat").click().run()
+                self.send(page, "有点怀念坐船的日子。")
+                self.assertNotIn("木兰花", str(self.model.requests))
+
+    def test_local_quote_manual_consent_resets_across_submit_chat_and_reopen(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="strict_quotes_0").check().run()
+            code = self.create(page)
+            profile = page.session_state["profile"]
+            def approve(p):
+                return next(n for n in p.checkbox if (n.key or "").startswith("authorize_"))
+            def eligible():
+                return [r["value"] for r in app.management.list_memories(profile.database, profile.user_id)
+                        if r["status"]=="history"]
+            self.assertFalse(approve(page).value)
+            self.send(page, "我在杉林街练习快板。")
+            self.assertFalse(eligible())
+            approve(page).check().run()
+            self.model.requests.clear()
+            self.send(page, "我在杏花村练习快板。")
+            self.assertNotIn("杉林街", str(self.model.requests))
+            self.assertEqual(eligible(), ["我在杏花村练习快板。"])
+            self.assertFalse(approve(page).value)
+            self.model.requests.clear()
+            self.send(page, "我在源田路学快板。")
+            self.assertNotIn("杏花村", str(self.model.requests))
+            self.assertEqual(len(eligible()), 1)
+            approve(page).check().run()
+            page.button(key="new_chat").click().run()
+            self.assertFalse(approve(page).value)
+            other = self.page()
+            self.unlock(other, code)
+            self.assertFalse(approve(other).value)
+            approve(other).check().run()
+            self.model.requests.clear()
+            self.send(other, "还想说说快板练习的事。")
+            self.assertIn("杏花村", str(self.model.requests))
+            self.assertNotIn("源田路", str(self.model.requests))
+            next(b for b in other.button if (b.key or "").startswith("withdraw_")).click().run()
+            self.assertFalse(other.exception)
+            self.assertEqual(eligible(), ["我在杏花村练习快板。"])
+            self.assertFalse(other.session_state["history"])
+
     def test_local_quote_selection_is_private_until_revealed(self):
         with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
             page = self.page()

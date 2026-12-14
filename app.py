@@ -208,6 +208,8 @@ def new_chat() -> None:
     state = st.session_state
     state.pop("manage_action", None)
     state.pop("quote_selection", None)
+    state.pop("latest_quote", None)
+    state.approval_nonce = state.get("approval_nonce", 0) + 1
     state.pop("clear_snapshot", None)
     state.pop("pending_privacy_token", None)
     state.pop("privacy_offer", None)
@@ -332,11 +334,19 @@ def profile_panel(root: Path | None, *, allow_quotes=False) -> None:
                     state.profile_notice = "无法恢复，请核对恢复码和服务器。首次使用旧版档案需要同意迁移。"
                     st.rerun()
             consent = st.checkbox("同意保存个人记忆并用于后续对话", key=f"consent_{epoch}")
-            with_quotes = False
+            with_quotes = per_turn = False
             if allow_quotes:
-                with_quotes = st.checkbox("另同意按原话续聊（本机实验）", key=f"quotes_{epoch}")
+                per_turn = st.checkbox("原话续聊 · 逐条授权", key=f"strict_quotes_{epoch}")
+                automatic = st.checkbox("原话续聊 · 自动保存（实验）", key=f"quotes_{epoch}",
+                                        disabled=per_turn)
+                with_quotes = per_turn or automatic
+                if per_turn:
+                    st.caption("未勾选本轮授权时，只处理当前一句，不带入聊天或更新档案。"
+                               "授权仅限一次发送。暂停、撤回、设置管理和主动选择的导入记录另行处理。")
+                elif automatic:
+                    st.warning("语句识别有漏判风险。私密内容请提前打开「暂停记忆」或选择逐条授权。")
                 if with_quotes:
-                    st.caption("普通消息将尽量按原话加密保存，单条上限 320 字，保留到你删除。"
+                    st.caption("在授权范围内按原话加密保存，单条上限 320 字，保留到你删除。"
                                "每次从最近 192 条可用原话中取至多 4 条交给本机模型。"
                                "暂停记忆可让下一段聊天独立进行。设置、工具回执另行管理。")
             if st.button("创建新档案", key="profile_create", disabled=not consent) and consent:
@@ -344,7 +354,7 @@ def profile_panel(root: Path | None, *, allow_quotes=False) -> None:
                 if with_quotes:
                     try:
                         with profile.database.lease():
-                            book.enroll(profile.database, profile.user_id, revision="", consent=True)
+                            book.enroll(profile.database, profile.user_id, revision="", consent=True, per_turn=per_turn)
                     except (ValueError, *STORAGE_ERRORS):
                         state.profile_notice = "新档案已创建，原话续聊未能确认。请保存恢复码后查看状态。"
                 switch_profile(profile, new_code)
@@ -684,7 +694,8 @@ def web_model(config: dict[str, str]):
     return model_api.configured_model(config)
 
 
-def run_graph(turn, model, console, database: graph_api.Database | None = None, deep_audit: bool = False) -> str | None:
+def run_graph(turn, model, console, database: graph_api.Database | None = None, deep_audit: bool = False,
+              *, approved_turn: str | None = None) -> str | None:
     attached = turn.user_id == getattr(st.session_state, "visitor", None)
     policy = None
     if (attached and not turn.off_record and getattr(st.session_state, "profile", None)
@@ -694,7 +705,7 @@ def run_graph(turn, model, console, database: graph_api.Database | None = None, 
             raise schema.DataConflict("原话续聊仅能在本机启动器中使用。")
         path = os.environ.get("ECHO_BOOK_ENCODER", "")
         encoder = import_module(f"{PACKAGE}.episode_encoder").load_encoder(path) if path else None
-        policy = book.Policy(encoder)
+        policy = book.Policy(encoder, approved_turn=approved_turn)
     context = graph_api.PlannerContext(model, database or memory_path(), deep_audit=deep_audit, book=policy,
                                        session_revision=getattr(st.session_state,"revision",None) if attached else None)
     draft, final, reviewed = None, None, False
@@ -707,6 +718,9 @@ def run_graph(turn, model, console, database: graph_api.Database | None = None, 
                 if node == "planner":
                     event("Planner", f"规划完成 · {len(data['plan'].steps)} 个步骤")
                 elif node == "memory":
+                    if policy and any(getattr(r, "kind", "") == book.KIND
+                                      for r in data["extracted_memories"]):
+                        st.session_state.latest_quote = turn.turn_id
                     selected = tuple(e.source_turn_id for e in data["retrieved_memories"]
                                      if getattr(e, "kind", "") == book.KIND)
                     event("Memory", f"提取 {len(data['extracted_memories'])} · 召回 {len(data['retrieved_memories'])}")
@@ -737,6 +751,25 @@ def run_graph(turn, model, console, database: graph_api.Database | None = None, 
         # after an explicit click. A later revision invalidates these IDs.
         st.session_state.quote_selection = (turn.turn_id, selected)
     return final
+
+
+def show_latest_permission():
+    """Only a turn ID lives in page state. Never display a previous quote by default."""
+    state = st.session_state
+    key = state.latest_quote
+    try:
+        with profile_lease():
+            check_revision()
+            records = management.list_memories(memory_path(), state.visitor)
+            if not any(r.get("kind") == book.KIND and r["status"] == "history"
+                       and r["source_turn_id"] == key for r in records):
+                state.pop("latest_quote", None)
+                return
+            st.caption("最近保存的这条原话可用于后续对话。暂停会清空本页上下文，原文仍可在侧栏删除。")
+            st.button("暂停引用最近保存的这条", key=f"withdraw_{key}", on_click=change_memory,
+                      args=(state.scope_epoch, source_snapshot(records), key), kwargs={"permission": "pause"})
+    except (ProfileBusy, *STORAGE_ERRORS):
+        st.warning("未能核对最近的原话。请在侧栏查看。")
 
 
 def show_selected_quotes():
@@ -790,12 +823,14 @@ def main() -> None:
             with profile_lease():
                 check_revision()
                 by_quote = bool(state.profile and book.enrolled(memory_path(), state.visitor))
+                per_turn = bool(by_quote and book.manual(memory_path(), state.visitor))
                 if by_quote and not quotes_allowed:
                     model_config, deepseek = None, False
                     st.warning("此档案按原话续聊，仅支持本机启动器。这里仍可以管理记忆。")
                 elif by_quote:
                     mode = "语义与原词" if os.environ.get("ECHO_BOOK_ENCODER") else "原词"
-                    st.caption(f"原话续聊 · {mode}检索 · 本机实验。保存符合条件的原话，单条最多 320 字。"
+                    consent_mode = "逐条授权" if per_turn else "自动保存"
+                    st.caption(f"原话续聊 · {consent_mode} · {mode}检索。单条最多 320 字。"
                                "从最近 192 条可用原话中取至多 4 条。本轮和短期对话另计。")
                 paused = memory_panel()
                 preference_panel()
@@ -843,6 +878,7 @@ def main() -> None:
         return
 
     choice = None
+    this_turn = False
     with st.container(key="room"):
         markup('<div class="roomhead"><b>实时对话</b><span class="micro">CONVERSATION</span></div>')
         bubble("assistant", WELCOME)
@@ -860,9 +896,18 @@ def main() -> None:
         if (by_quote and state.get("quote_selection") and not state.pending and state.history
                 and not paused and not use_reference and not armed):
             show_selected_quotes()
+        if by_quote and state.get("latest_quote"):
+            show_latest_permission()
         pending_slot, response_slot = st.empty(), st.empty()
         if state.pending:
             bubble("user", state.pending.user_input, pending_slot)
+        if per_turn and not paused and not use_reference and not armed and model_config:
+            this_turn = st.checkbox("仅这次发送允许读取和更新档案", value=False,
+                                    key=f"authorize_{state.scope_epoch}_{state.get('approval_nonce', 0)}",
+                                    help="可带入已授权历史并保存这条原话。发送后自动取消勾选。")
+            if not this_turn:
+                st.caption("本次只发送当前消息给本机模型，不读旧原话，不将聊天写入档案。"
+                           "暂停引用和下一条免记等管理指令仍然生效。")
         retry = False
         if state.failure:
             st.warning(state.failure)
@@ -880,6 +925,8 @@ def main() -> None:
     prompt = (submitted or choice or "").strip()
     if not model_config or not (prompt or retry):
         return
+    if per_turn:
+        state.approval_nonce = state.get("approval_nonce", 0) + 1
     candidate = prompt or state.pending.user_input
     if contains_code(candidate):
         st.warning("恢复码只能在侧栏使用，这条消息未发送给模型。")
@@ -904,7 +951,7 @@ def main() -> None:
             # A different page may have erased the current history since rendering.
             check_revision()
             answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot,
-                        deep_audit, shown or armed)
+                        deep_audit, shown or armed, per_turn=per_turn, this_turn=this_turn)
     except ProfileBusy:
         st.warning("此档案正在另一页处理消息。本条未发送，请稍后重试。")
     except STORAGE_ERRORS:
@@ -930,7 +977,7 @@ def channel_history(state, *, reference):
 
 
 def answer_turn(prompt, retry, paused, use_reference, model_config, console, pending_slot, response_slot,
-                deep_audit, shown=None):
+                deep_audit, shown=None, *, per_turn=False, this_turn=False):
     state = st.session_state
     state.pop("quote_selection", None)
     # A failed reference-only question must never become a persistent personal fact.
@@ -939,10 +986,18 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         return
     text = prompt or state.pending.user_input
     if next_private.requested(text):
-        next_private.arm(memory_path(), state.visitor)
+        veto = (not reference and state.profile and book.previous_veto(text)
+                and book.enrolled(memory_path(), state.visitor))
+        next_private.arm(memory_path(), state.visitor, quote_veto_revision=state.revision if veto else None)
+        ack = next_private.ACK
+        if veto:
+            new_chat()
+            state.scope_epoch += 1
+            state.revision = management.get_revision(memory_path(), state.visitor)
+            ack = book.PAUSED + ack
         state.private_messages.update((len(state.history), len(state.history) + 1))
         state.history.extend([schema.ChatMessage(role="user", content=text),
-                              schema.ChatMessage(role="assistant", content=next_private.ACK)])
+                              schema.ChatMessage(role="assistant", content=ack)])
         state.pending, state.pending_private, state.pending_reference, state.failure = None, False, False, ""
         state.pop("pending_privacy_token", None)
         st.rerun()
@@ -950,10 +1005,13 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     # Honor both the last page's visible promise and the newest flag
     # under the profile lease, even if another tab consumed the former.
     token = (next_private.current(memory_path(), state.visitor) or shown) if prompt else state.get("pending_privacy_token")
-    private = bool(token or paused or management.private_turn(text) or (not prompt and retry and state.pending_private))
+    private = bool(token or paused or (per_turn and not this_turn) or management.private_turn(text)
+                   or (not prompt and retry and state.pending_private))
     retry_id = state.pending.turn_id if not prompt and retry else None
-    if (private and retry_id and state.profile and not reference and not state.pending_private
-            and book.suspend_failed_source(memory_path(), state.visitor, state.revision, retry_id)):
+    repeats = (state.pending and not state.pending_reference and not state.pending_private
+               and (retry_id or book.repeats_failed(text, state.pending.user_input)))
+    if (private and repeats and state.profile and not reference
+            and book.suspend_failed_source(memory_path(), state.visitor, state.revision, state.pending.turn_id)):
         new_chat()
         state.revision = management.get_revision(memory_path(), state.visitor)
         state.scope_epoch += 1
@@ -1027,7 +1085,8 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
             with closing(TransientDatabase(Path("."))) as scratch:
                 reply = run_graph(turn, model, console, scratch, deep_audit)
         else:
-            reply = run_graph(turn, model, console, memory_path(), deep_audit)
+            reply = run_graph(turn, model, console, memory_path(), deep_audit,
+                              approved_turn=turn.turn_id if this_turn else None)
         check_revision(turn)
     except Exception as error:
         # Memory may already be committed when generation fails. Keep only a

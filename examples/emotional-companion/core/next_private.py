@@ -12,6 +12,7 @@ import unicodedata
 from uuid import uuid4
 
 from .storage import Database, connect
+from .reuse_scope import actionable
 
 ACK = ("下一条聊天消息不写入记忆，也不会放进之后的模型对话。"
        "这项设置只保存一个开关，本条指令没有发给模型。"
@@ -32,19 +33,28 @@ def requested(text: str) -> bool:
     for clause in re.split(r"[。!?\n;]", value):
         compact = re.sub(r"\s+", "", clause)
         if re.search(_CN_TARGET, compact) and re.search(_CN_GUARD, compact):
-            return True
+            scoped = actionable(compact)
+            # A reference to a future return to ordinary conversation is
+            # not a request to suppress that future message.
+            scoped = re.sub(_CN_TARGET + r"(?:再|就|照常|恢复|照旧|还是|继续正常){1,4}"
+                            r"(?:恢复|正常|照常|照旧|如常|即可)?(?=[,。!?;]|$)", "", scoped)
+            if re.search(_CN_TARGET, scoped) and re.search(_CN_GUARD, scoped):
+                return True
         if re.search(_EN_TARGET, clause, re.I) and re.search(_EN_GUARD, clause, re.I):
             return True
     return False
 
 
-def arm(path: Database, user: str) -> str:
+def arm(path: Database, user: str, *, quote_veto_revision: str | None = None) -> str:
     if not user.strip():
         raise ValueError("Missing privacy scope")
     path.parent.mkdir(parents=True, exist_ok=True)
     token = uuid4().hex
     with closing(connect(path, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        if quote_veto_revision is not None:
+            from .episode_book import hold_in_transaction
+            hold_in_transaction(db, user, quote_veto_revision)
         db.execute("""CREATE TABLE IF NOT EXISTS companion_next_private (
                     user_id TEXT PRIMARY KEY, generation TEXT NOT NULL)""")
         db.execute("""INSERT INTO companion_next_private VALUES (?,?)

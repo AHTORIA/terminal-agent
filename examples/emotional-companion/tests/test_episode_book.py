@@ -197,6 +197,51 @@ class RecordTests(unittest.TestCase):
                         "如果我之前说错了怎么办？"):
             self.assertFalse(book.revision(neutral))
 
+    def test_manual_archive_checks_each_turn_before_reserving_or_using_profile(self):
+        self.user = "manual"
+        book.enroll(self.path, self.user, revision="", consent=True, per_turn=True)
+        self.assertTrue(book.manual(self.path, self.user))
+        self.assertFalse(book.manual(self.path, "a"))
+        with self.assertRaises(DataConflict):
+            self.send("没有同意看这条。", key="turn")
+        self.assertEqual(self.model.calls, [])
+        self.assertFalse(management.list_memories(self.path, self.user))
+        self.policy = book.Policy(arm="full", approved_turn="turn")
+        self.send("我以前住在槐树巷。", key="turn")
+        self.model.calls.clear()
+        with self.assertRaises(DataConflict):
+            self.send("换个话题。", key="another")
+        self.assertFalse(self.model.calls)
+        self.send("早上好。", private=True)
+        self.assertNotIn("槐树巷", self.texts())
+        self.assertEqual(len(management.list_memories(self.path, self.user)), 1)
+        management.forget(self.path, self.user)
+        self.assertFalse(book.manual(self.path, self.user))
+
+    def test_atomic_withdraw_and_next_message_flag(self):
+        from core import next_private
+        self.send("去年曾经去过滇池。")
+        rev = management.get_revision(self.path, self.user)
+        with self.assertRaises(DataConflict):
+            next_private.arm(self.path, self.user, quote_veto_revision="stale")
+        self.assertIsNone(next_private.current(self.path, self.user))
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute("CREATE TABLE companion_next_private(user_id PRIMARY KEY, generation)")
+            db.execute("""CREATE TRIGGER broken_insert BEFORE INSERT ON companion_next_private
+                        BEGIN SELECT RAISE(ABORT,'simulated failure'); END""")
+            db.commit()
+        with self.assertRaises(sqlite3.IntegrityError):
+            next_private.arm(self.path, self.user, quote_veto_revision=rev)
+        self.assertIsNone(next_private.current(self.path, self.user))
+        self.assertEqual(management.get_revision(self.path, self.user), rev)
+        self.assertEqual(management.list_memories(self.path, self.user)[0]["status"], "history")
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute("DROP TRIGGER broken_insert")
+            db.commit()
+        token = next_private.arm(self.path, self.user, quote_veto_revision=rev)
+        self.assertEqual(token, next_private.current(self.path, self.user))
+        self.assertEqual(management.list_memories(self.path, self.user)[0]["status"], "paused")
+
     def test_forget_while_drafting(self):
         self.send("我以前种过蓝雪花。", key="flower")
         self.model.after_draft = lambda: management.forget(self.path, "a", "flower")

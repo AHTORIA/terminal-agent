@@ -96,7 +96,11 @@ class Application:
             if management.contains_code(text):
                 return ""
             if next_private.requested(text):
-                next_private.arm(db, user)
+                veto = self.policy and book.previous_veto(text)
+                next_private.arm(db, user, quote_veto_revision=revision if veto else None)
+                if veto:
+                    self.chat = []
+                    return book.PAUSED + next_private.ACK
                 return next_private.ACK
             if action := management.memory_action(text):
                 if self.policy and action == "forget":

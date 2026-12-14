@@ -544,7 +544,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         with db:
             db.execute("BEGIN IMMEDIATE")
             _repair_calendar(db, state)
-            episode_book.ensure_mode(db, user_id, book)
+            episode_book.ensure_mode(db, user_id, book, turn_id)
             revision, care = control()
             cached = _reserve(db, user_id, turn_id, input_hash)
             issued = settings.bind_window(db, state, now, pending=cached is None)

@@ -295,6 +295,8 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
                 changed += forget_scopes(db, user_id, source_turn_id)
         if "companion_episodes" in names:
             changed += db.execute(f"DELETE FROM companion_episodes WHERE {where}", args).rowcount
+        if "episode_per_turn" in names and source_turn_id is None:
+            db.execute("DELETE FROM episode_per_turn WHERE user_id=?", (user_id,))
         if "episode_members" in names and source_turn_id is None:
             db.execute("DELETE FROM episode_members WHERE user_id=?", (user_id,))
         for table in ("memory_events", "memory_facts", "memory_title_facts", "companion_tools"):

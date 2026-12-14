@@ -57,6 +57,7 @@ _NEVER_CLAIM = re.compile(r"(?:(?:已经|已|刚刚|帮你|为你).{0,6}(?:删�
 class Policy:
     encoder: object | None = None
     arm: str = "forest"  # Only 'forest' is exposed in the user interface.
+    approved_turn: str | None = None  # Authenticated caller, outside the language model.
 
     def __post_init__(self):
         if self.arm not in {"forest", "short", "full", "unary", "nominal", "dense"}:
@@ -87,6 +88,7 @@ _REVISION = re.compile(
     r"(?:更正|纠正|勘误|改正|澄清)(?:一下|一点|下|个事|的是|之前|上次|我|[,。:])"
     r"|(?:^|[!,。;])(?:其实|对了|对不起|抱歉)?(?:我|刚才|刚刚|以前|之前|原来|当时|先前|前面|上回|上次|那个|那里|那天|不小心){1,6}"
     r"(?:有点|把[^。!?;]{1,20})?(?:记错|写错|说错|弄错|搞错|看错|讲错|口误|听错)(?:了|的|[,:。;])"
+    r"|(?:我|刚|才|重新|再三|又){1,5}(?:确认|核实|查过|发现|弄清).{0,42}(?:并非|有误|并不是|原来不是|之前错|弄错)"
     r"|(?:^|[,。!;])(?:我|你|是我|是你)?(?:上次|上回|以前|之前|刚才|那天)?(?:说的|记的|写的|提到的)(?:有误|不对|错了)")
 _DISPUTED = re.compile(r"[?？]|(?:也许|可能|或许|有没有|是不是|要不要|假如|如果|似乎|好像|比如|例如|听说|不确定|假设|开玩笑)")
 
@@ -130,9 +132,29 @@ def _registered(db, user: str) -> bool:
     return bool(db.execute("SELECT 1 FROM episode_members WHERE user_id=?", (user,)).fetchone())
 
 
-def ensure_mode(db, user: str, policy: Policy | None) -> None:
+def _manual(db, user: str) -> bool:
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='episode_per_turn'").fetchone():
+        return False  # Pre-existing local profiles explicitly authorized automatic capture.
+    return bool(db.execute("SELECT 1 FROM episode_per_turn WHERE user_id=?", (user,)).fetchone())
+
+
+def manual(path: Database, user: str) -> bool:
+    if not path.is_file():
+        return False
+    with closing(connect(path)) as db:
+        return _registered(db, user) and _manual(db, user)
+
+
+def check_approval(db, user: str, policy: Policy | None, turn: str) -> None:
+    if _manual(db, user) and (not policy or not turn or policy.approved_turn != turn):
+        raise DataConflict("按次授权的档案需要本轮单独同意。")
+
+
+def ensure_mode(db, user: str, policy: Policy | None, turn: str) -> None:
     if _registered(db, user) != (policy is not None):
         raise DataConflict("当前档案的续聊设置已变化，请重新打开。")
+    if policy:
+        check_approval(db, user, policy, turn)
 
 
 def enrolled(path: Database, user: str) -> bool:
@@ -142,9 +164,9 @@ def enrolled(path: Database, user: str) -> bool:
         return _registered(db, user)
 
 
-def enroll(path: Database, user: str, *, revision: str, consent: bool = False) -> None:
+def enroll(path: Database, user: str, *, revision: str, consent: bool = False, per_turn: bool = False) -> None:
     """A deliberate new-profile action. No automatic ingestion of legacy memories."""
-    if consent is not True or not user.strip():
+    if consent is not True or not user.strip() or type(per_turn) is not bool:
         raise ValueError("请先确认按原话记录对话的范围。")
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(path, timeout=10)) as db, db:
@@ -166,6 +188,9 @@ def enroll(path: Database, user: str, *, revision: str, consent: bool = False) -
             UNIQUE(user_id, source_turn_id))""")
         db.execute("CREATE INDEX IF NOT EXISTS episode_book_owner ON companion_episodes(user_id, paused, id)")
         db.execute("INSERT INTO episode_members VALUES (?)", (user,))
+        if per_turn:
+            db.execute("CREATE TABLE IF NOT EXISTS episode_per_turn (user_id TEXT PRIMARY KEY)")
+            db.execute("INSERT INTO episode_per_turn VALUES (?)", (user,))
         db.execute("""INSERT INTO companion_controls(user_id, revision) VALUES (?,?)
                     ON CONFLICT(user_id) DO UPDATE SET revision=excluded.revision""", (user, uuid4().hex))
 
@@ -175,14 +200,32 @@ def _suspend(db, user):
     management._invalidate(db, user, management._tables(db))
 
 
+def hold_in_transaction(db, user: str, revision: str) -> None:
+    row = db.execute("SELECT revision FROM companion_controls WHERE user_id=?", (user,)).fetchone()
+    if not _registered(db, user) or not row or revision != row[0]:
+        raise DataConflict("档案已变化，未执行操作。")
+    _suspend(db, user)
+
+
 def hold(path: Database, user: str, revision: str) -> None:
     """Freeze access now. Physical deletion still requires selecting the source and confirming."""
     with closing(connect(path, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
-        row = db.execute("SELECT revision FROM companion_controls WHERE user_id=?", (user,)).fetchone()
-        if not _registered(db, user) or not row or revision != row[0]:
-            raise DataConflict("档案已变化，未执行操作。")
-        _suspend(db, user)
+        hold_in_transaction(db, user, revision)
+
+
+def previous_veto(text: str) -> bool:
+    return intention(text) == "pause" and reuse_scope.addresses_history(text)
+
+
+def repeats_failed(text: str, pending: str) -> bool:
+    """Do not silently re-use the old copy of a re-sent private message.
+
+    Exact text can carry a privacy prefix or suffix. Rephrasing cannot be
+    resolved this way and stays under the explicit source controls.
+    """
+    old, new = reuse_scope.normalized(pending), reuse_scope.normalized(text)
+    return bool(old and (old == new or (len(old) >= 5 and old in new and management.private_turn(text))))
 
 
 def hold_privately(path: Database, user: str, revision: str, text: str) -> bool:
@@ -191,8 +234,7 @@ def hold_privately(path: Database, user: str, revision: str, text: str) -> bool:
     Call under the authenticated profile lease. The only durable effect is
     withdrawal. No new turn, text, quote, model call or addendum is created.
     """
-    if not (intention(text) == "pause" and reuse_scope.addresses_history(text)
-            and enrolled(path, user)):
+    if not (previous_veto(text) and enrolled(path, user)):
         return False
     hold(path, user, revision)
     return True
