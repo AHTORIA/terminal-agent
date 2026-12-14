@@ -33,7 +33,8 @@ def kernel(old: Pending | None, bit: int, p: Q, h: Q):
     Each row consists of a public batch, new backlog and probability.
     Both input bits have already been generated. No future input is used.
     """
-    if type(bit) is not int or bit not in (0,1) or not Q(1,2)<=h<=1 or not 1-h<=p<=h:
+    if (type(bit) is not int or bit not in (0,1) or type(h) not in (int,Q)
+            or type(p) not in (int,Q) or not Q(1,2)<=h<=1 or not 1-h<=p<=h):
         raise ValueError("Impossible input")
     if not (p if bit else 1-p):
         raise ValueError("An impossible bit was supplied")
@@ -69,13 +70,15 @@ def public_law(heights):
     """Compute only public probabilities, without knowing any world parameters."""
     states={((),None):Q(1)}
     for h in heights:
+        if type(h) not in (int,Q) or not Q(1,2)<=h<=1:
+            raise ValueError("Require exact heights in [1/2,1]")
         new=defaultdict(Q)
         for (path,bounds),mass in states.items():
             if bounds is None:
                 new[path+((),),(1-h,h)] += mass
                 continue
             lo,hi=bounds
-            if hi*h>lo or (1-lo)*h>1-hi:
+            if hi*h>lo or (1-lo)*h>1-hi or not 0<lo<=hi<1:
                 raise ValueError("Infeasible public law")
             options=[
                 ((1,),(1-h,Q(hi*h,lo)),lo),

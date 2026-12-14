@@ -94,6 +94,9 @@ class TestWitness(unittest.TestCase):
         self.assertEqual(corners([Q(1)]),(3,1))
 
     def test_impossible(self):
+        for bad in ([Q(1,3),Q(1,2)], [Q(5,4)], [0.7], [Q(1),Q(1,2)]):
+            with self.assertRaises(ValueError):
+                public_law(bad)
         with self.assertRaises(ValueError):
             kernel(None,0,Q(1),Q(1))
         with self.assertRaises(ValueError):
