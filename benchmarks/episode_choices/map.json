@@ -1,0 +1,1 @@
+{"dev":{"constructed":{"max_history":52,"min_history":46,"n":6,"pairs":3,"units":2},"native":{"max_history":43,"min_history":37,"n":9,"pairs":3,"units":2}},"test":{"constructed":{"max_history":120,"min_history":35,"n":174,"pairs":87,"units":16},"native":{"max_history":64,"min_history":35,"n":85,"pairs":22,"units":16}}}
