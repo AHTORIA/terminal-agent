@@ -95,3 +95,9 @@ GitHub 独立分支 research/echo-evidence 已核实发布到 [adff734](https://
 - [R35](R35_LIMITS.md) 证明了在一个特定报告渠道和随机动作实验里，单靠历史也不能判定支持动作效果的方向。[有限样本界](R35_POWER.md)另算。`python -I -B -X utf8 experiments/delay_limits/check_all.py` 已通过，独立人继续查验模型假设和推广。
 - [原话续聊](R34_METHOD.md) 的独立隐私审查复现了不留存、停引、重试、转述、纠错的跨会话问题。`9a249bc` 是复测的本地代码版本。网页和仓库测试 91 项，核心 277 项，通过。公开开发流程 42 次替身回复通过接线。第一轮未见表达已暴露漏判，继续修正，不宣称自然语言控制足以保护敏感内容。
 - LangMem 串行队列第七项于 09:54 开始。未打开正式分数。GPU 依序用于 R14P、R28、R34/R36 和其他已登记读者。正式 R34、R36 方法还未登记，仍遵守上次记录的封存边界。没有付费接口、外发或主分支变更。
+
+## 第十四次检查点 · 2026-12-14 12:49
+
+本次续作自 03:57:08 开始。GitHub 研究分支 [d8d8bec](https://github.com/AHTORIA/terminal-agent/commit/d8d8bec2fa062cb15433575dea0b70fb41e0a426) 已冻结 [R34](PRE_RELEASE_R34.md) 和 [R36](PRE_RELEASE_R36.md)。用当时独立克隆运行，固定摘要以相应登记为准，后续代码不能替代原版本。R36 的 CPU 面板 259/259 已完成，逐项重放通过，等待 4B 后才可开分。开发人员未读正式题、答案或封存预测。R34 核心 286 项、仓库 96 项测试通过，另做了自动留存、逐轮授权、跨页停用、纠错与手动删除后的[复审](R34_PRIVACY_RECHECK.md)。已见样例只能做回归。R14P 的第三位保留用户已完 4B 限额组合，正在第 10/12 项，必须先核对所有日志并公开证明摘要，再整批开分。GPU 顺序为 R14P、R28、R36、R34，随后按剩余时间检查其他读者。隔离目录包含 R14 的 `r14p-release`、R28 的 `frozen28b`、R34 和 R36 的 `frozen3436`，不要覆盖已有结果。
+
+[R35 续发报告](R35_CONTINUED.md)、[独立流量与割检验](R35_CONTINUED_REVIEW.md)、[R37 两日模型](R37_TWO_DAY.md)、[取整项](R37_LATTICE.md)、[离线构造和抽样](R37_OFFLINE_REVIEW.md)、[优先权与四日分离](R37_PRIORITY_AUDIT.md)已有可复算脚本。主稿在 `paper/two-day` 编写。真实浏览器和本地 4B 的[更正失败](R38_ORIGIN.md)引出 R38。新题方与强对照作者隔离，仅可读取 `benchmarks/repair_chat` 内的 `PROTOCOL.md`、`api.py` 和 `dev.json`，不能读 `R38_WORLD.md` 或调用 test。先做合成回归和开发组，冻结再检验。
