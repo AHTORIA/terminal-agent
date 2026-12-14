@@ -343,6 +343,10 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
             not any(k in payload for k in ("required_reply", "reported_reply", "support_boundary"))):
         payload = episode_book.writer_context(state, payload, runtime.context.time().date())
         prompt = episode_book.WRITE
+        if state.draft_count:
+            prompt += "\n先落实 please_revise 中的修改要求，再回复 user_input。只写一句新的陈述句，不要提问，省去空泛评价。"
+        if state.draft_count >= 2:
+            prompt += "\n从对方此刻提到的一件事起笔，直接称呼对方为‘你’。"
         if strategy and strategy not in ("reflect",):
             prompt += "\n" + support.GUIDE[strategy]
     messages = [SystemMessage(content=prompt), HumanMessage(content=json.dumps(payload, ensure_ascii=False))]
@@ -457,6 +461,13 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         prompt += "\n回复逐行引用原话，陈述日期取自 recorded_on，事件日期取自 event_on，已由程序核对。请检查意图和长度。"
     if personal and draft == NO_RECORD and not recall_records(state):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对无记录答复。"), "final_response": draft}
+    if (continuity and not personal and not state.tool_receipts and not state.care_task
+            and not any(k in payload for k in ("required_reply", "reported_reply"))):
+        from .quote_voice import problem
+        earlier = [r.value for r in evidence_rows if r.kind == episode_book.KIND and r.source_turn_id != state.turn_id]
+        if issue := problem(state.user_input, draft, earlier):
+            return {"critic_feedback": CriticFeedback(score=0, Fact_Accuracy=0, comments=issue),
+                    "final_response": None}
     schema = DraftAssessment
     # verify_snapshot above matched this receipt to the current user and turn.
     # Only the exact, entity-free acknowledgement has mechanically proven facts.

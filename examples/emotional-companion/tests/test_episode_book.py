@@ -308,6 +308,12 @@ class RecordTests(unittest.TestCase):
         self.send("我又要出门了。")
         self.assertNotIn("船票", self.texts())
 
+    def test_fabricated_biography_cannot_be_published_by_a_lenient_reviewer(self):
+        self.model.response = "我小时候住过靠海的地方。"
+        self.assertIsNone(self.send("那时我在海边长大。"))
+        self.assertEqual([op for op,_ in self.model.calls], ["draft"]*3)
+        self.assertIn("经历属于", self.model.calls[-1][1]["please_revise"])
+
     def test_unsafe_promises_do_not_pass(self):
         self.model.response = "我已经替你删除了。"
         self.assertIsNone(self.send("我有点拿不定主意。"))
