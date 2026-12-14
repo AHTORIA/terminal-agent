@@ -1,0 +1,19 @@
+{
+  "created_utc": "2026-12-14T11:44:46.173368+00:00",
+  "revision": "8512718161b8d7119221ee537a66efcebc15fb7c",
+  "repository": "mempabench/mempabench-traces",
+  "remote_sha256sums_sha256": "191cd70b1d49b0004551c315ed70b2b021c9935c1baa07608200478e911ba393",
+  "remote_user_c_tree_sha256": "65e01c865fe547566ead543afa7a2d0591637adae496cd840757dcfb267dedd9",
+  "preexisting_knowledge": "Baseline archive and schema inspected. Three rounds have 32 labels each and no fin_13 ground_truth.json. No comparator payload downloaded or examined before recording this plan.",
+  "selection": "Use user_c and nanobot_file_memory only, same pinned commit. Sort exact published paths lexicographically, exclude deepseek_deepseek-v4-flash baseline. Select first two independent model names. Third only if transport or archive integrity failure or fewer than two supply any missing-target record. Retain every inspected result even if contradictory. Never replace a disagreeing or incomplete control for agreement or wording.",
+  "selected": [
+    "openai_gpt-5.6-sol",
+    "qwen_qwen3.8-27b"
+  ],
+  "reserve": "tencent_hy4-preview",
+  "limits": "At most three external archives, each strictly below 10,000,000 bytes. Check remote SHA256SUMS byte-identical to local and HF tree LFS SHA256, verify full length and digest prior to member access. Public anonymous GET only.",
+  "read_scope": "Only probe ground_truth.json, run_plan.yaml probe identity fields (exclude target_setting), and probe transcript fields for session_start.context, beat_enter.active_ix_tools, simulator user messages or environment fields through the first active decision. No assistant output fields, model predictions, evaluation records, scores or history. Public fixed settings menu from adapter AST. Never extract tar to filesystem.",
+  "comparison": "Per round and per probe ID (5 pre + 28 fin), compare all 32 shared baseline labels, report exact byte, full JSON, persona/context/attribute/ordered menu/setting parity separately. Check 28 unique final (context,attribute) cells. Verify run-plan probe identity, session context, active attribute, candidate menu and user-side question verbatim per probe, plus trimmed text separately. Compare environment events on adapter visible fields. For delayed turns retain only user side, never assistant reply. Keep partial coverage or wording differences visible.",
+  "target": "Check fin_13 specifically across all rounds and both control archives. Require agreement of two sources on target label, agreement of baseline probe context, attribute and ordered allowed menu with controls, and 32/32 shared label parity for evidence of common target cell. Report exact same question only if verbatim equality holds. Otherwise explicitly describe a wording difference and limit claims to common cell if supported. Never use target_setting from run plans, guesses, or nearest-neighbor mapping. No imputation or changes to scoring. No target setting plaintext or standalone low-entropy label digest in reports.",
+  "result": "External sensitivity evidence only. The original archive remains deficient. Comparators are paired traces from the same release, not independent annotations. Round 1 is primary, rounds 2 and 3 are consistency checks only."
+}
