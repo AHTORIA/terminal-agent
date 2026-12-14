@@ -26,6 +26,8 @@ class Reviewed:
                         base_score=94, comments="记录和答复一致。")
         if self.schema.__name__ == "ResponsePlan":
             return dict(intent="倾听", tone="克制", steps=["回应"])
+        if self.schema.__name__ == "RecallSelection":
+            return dict(index=None, quote="")
         if self.schema.__name__ == "MemoryProposal":
             return dict(facts=[], lookup_terms=[])
         raise AssertionError(self.schema.__name__)
@@ -133,6 +135,67 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(len(management.list_memories(self.path, "a")), 1)
         self.send("说说原先的事吧。")
         self.assertIn("青崖", self.texts())
+
+    def test_decline_storage_or_future_use_before_history_is_sent(self):
+        self.send("当时提过一幅纸鸢画。")
+        for rule in ("这条不留存。", "不留底。", "仅供本次会话使用。", "这件事只在这次对话里讲。",
+                     "以下内容仅供本次对话使用，跨会话不要再用。", "新会话里不要用这段话。",
+                     "For this chat only. ", "Off the record. ", "请勿留档。", "这条不\u200b留 存！"):
+            with self.subTest(rule=rule):
+                self.model.calls.clear()
+                self.send(rule + "我要去松树岭。", history=[ChatMessage(role="user", content="明信片")])
+                self.assertTrue(self.model.calls)
+                self.assertNotIn("纸鸢", self.texts())
+                self.assertNotIn("明信片", self.texts())
+                self.assertNotIn("松树岭", str(management.list_memories(self.path, "a")))
+                self.model.calls.clear()
+                self.send("还记得我讲过的地方吗？")
+                self.assertIn("纸鸢", self.texts())
+                self.assertNotIn("松树岭", self.texts())
+                with closing(sqlite3.connect(self.path)) as db:
+                    self.assertNotIn("松树岭", str(list(db.iterdump())))
+
+    def test_withdrawal_pauses_prior_sources_without_fake_erasure(self):
+        for request in ("请暂停引用全部旧原话。", "刚才那件事往后都不能再用来续聊。", "刚才讲的事跨会话不要再用。",
+                        "以后不要提到这次比赛的事。", "她说‘还行’，但以后别拿旧事来举例。"):
+            with self.subTest(request=request):
+                self.send("金色跑道在翻修。")
+                self.model.calls.clear()
+                self.assertEqual(self.send(request), book.PAUSED)
+                self.assertFalse(self.model.calls)
+                self.send("还有什么事？")
+                self.assertNotIn("金色跑道", self.texts())
+                self.assertTrue(all(x["status"] == "paused"
+                                    for x in management.list_memories(self.path, "a")
+                                    if "金色跑道" in x["value"]))
+
+    def test_embedded_or_momentary_restriction_does_not_change_archived_permission(self):
+        self.send("从小就喜欢陶艺。")
+        for request in ("她发来一句‘以后别再提了’，我该怎么回？", "我没有说别提。",
+                        "“以后别再提了”是他说的。", "她说以后别再提了，怎么办？",
+                        "这轮不要引用之前的内容。", "这次别再提起以前的事。", "今天不要再用我以前说的例子。"):
+            with self.subTest(request=request):
+                self.model.calls.clear()
+                self.assertNotEqual(self.send(request), book.PAUSED)
+                self.assertNotIn("陶艺", self.texts())
+                self.model.calls.clear()
+                self.send("小时候的事，接着聊吧。")
+                self.assertIn("陶艺", self.texts())
+
+    def test_revision_does_not_leave_only_the_revoked_claim(self):
+        for correction in ("更正一下，排练的地方改在平湖剧场。", "我之前说错了，排练地点是平湖剧场。"):
+            self.send("我们一直在小河剧场排练。")
+            self.model.calls.clear()
+            self.assertEqual(self.send(correction), book.REVISED)
+            self.assertEqual(self.model.calls, [])
+            self.send("今天又去剧场了。")
+            self.assertIn("平湖剧场", self.texts())
+            self.assertNotIn("小河剧场", self.texts())
+            rows = management.list_memories(self.path, self.user)
+            self.assertTrue(all(r["status"] == "paused" for r in rows if "小河剧场" in r["value"]))
+        for neutral in ("她说我讲错了。", "她问我是不是记错了时间。", "她说‘更正一下，那天不去’。",
+                        "如果我之前说错了怎么办？"):
+            self.assertFalse(book.revision(neutral))
 
     def test_forget_while_drafting(self):
         self.send("我以前种过蓝雪花。", key="flower")

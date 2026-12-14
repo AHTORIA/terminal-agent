@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 from uuid import uuid4
 
-from . import explicit_scope, management
+from . import explicit_scope, management, reuse_scope
 from .episode_choice import Quote, choose
 from .schema import DataConflict, MemoryEntity
 from .storage import Database, connect
@@ -27,12 +27,15 @@ KIND = "episode"
 PAUSED = ("之前的续聊原话已暂停引用，没有删除原文。要彻底移除，请在记忆管理里确认删除。")
 SAVED = "这次另外指定要记的那句，我已单独记下。"
 FIRST = "这轮只看你现在说的，先不带入旧事。"
+REVISED = ("这次更正我记下了。为免再引用旧说法，之前的续聊原话都先暂停了。"
+           "原文还在，你可以到记忆管理里逐条恢复。")
 
 # Err toward withholding evidence. Do not execute user-data deletion by parsing a sentence.
 _RESTRICT = re.compile(
     r"(?:不要|别(?!人|处|的|扭|致|家)|请勿|不准|不许|禁止|不想|不希望|不用|不必|不能|不再|无需|别再|不要再)"
     r"[^。!?;\n]{0,16}?(?:提及|说起|翻出|带出|举例|讲起|拿.{0,10}来说|再说这|问起|再问|再谈|提(?:醒.{0,6}(?:过往|以前|之前)|起|这|它|那|及|我|旧|.{0,2}(?:了|吧|[。,!?;]|$))|"
     r"带(?:出来|回来|进来)|当[作成](?:例子|背景)|追问|联想|用.{0,8}(?:以前|过去|之前|旧|那件|这件)|找旧|回忆|引用|再聊|聊这)"
+    r"|(?:暂停|停用|关闭|停止|撤销)(?:所有|一切|全部|这些|之前的|旧的?|以前的|对|用){0,6}(?:引用|调用|续聊|原话|回忆|回看|复用)"
     r"|(?:先|以后|彻底|全都|都|给我|里|中|请|直接|就|把.{0,28})(?:封存|藏起来|收起来|撤回|删(?:了|掉|除)|抹掉|清掉)"
     r"|(?:忘掉|忘了吧|忘记这|删了吧|删除记录|不许再来|别翻旧账|不希望.{0,12}提|不愿再谈)"
     r"|\b(?:forget (?:about |what )?(?:that|this|my)|do not bring|don't mention|erase my)\b", re.I)
@@ -66,14 +69,38 @@ def _text(text):
 
 def intention(text: str) -> str:
     """An uncertain restriction can pause use but never confirm deletion."""
-    text = _text(text)
+    original = _text(text)
+    text = reuse_scope.actionable(original)
+    if reuse_scope.withdrawal(original):
+        return "pause"
     if (_RESTRICT.search(text) or re.search(r"(?:以后|以后都|下次|从此|今后).{0,10}?(?:别|不要|不许)(?:再)?(?:问|说|提|谈|讲|联系|追问)", text)):
-        if _LOCAL.search(text) and not _LASTING.search(text):
+        if reuse_scope.temporary(text) or (_LOCAL.search(text) and not _LASTING.search(text)):
             return "local"
         return "pause"
-    if _LOCAL.search(text):
+    if _LOCAL.search(text) or _RESTRICT.search(original) or reuse_scope.one_time(original):
         return "local"
     return ""
+
+
+_REVISION = re.compile(
+    r"(?:^|[。!,;:])(?:对了|还有|等下|等等|抱歉|不好意思|对不起|先|请|我要|我想|我|我得|我来|让我|这里|需要){0,3}"
+    r"(?:更正|纠正|勘误|改正|澄清)(?:一下|一点|下|个事|的是|之前|上次|我|[,。:])"
+    r"|(?:^|[!,。;])(?:其实|对了|对不起|抱歉)?(?:我|刚才|刚刚|以前|之前|原来|当时|先前|前面|上回|上次|那个|那里|那天|不小心){1,6}"
+    r"(?:有点|把[^。!?;]{1,20})?(?:记错|写错|说错|弄错|搞错|看错|讲错|口误|听错)(?:了|的|[,:。;])"
+    r"|(?:^|[,。!;])(?:我|你|是我|是你)?(?:上次|上回|以前|之前|刚才|那天)?(?:说的|记的|写的|提到的)(?:有误|不对|错了)")
+_DISPUTED = re.compile(r"[?？]|(?:也许|可能|或许|有没有|是不是|要不要|假如|如果|似乎|好像|比如|例如|听说|不确定|假设|开玩笑)")
+
+
+def revision(text: str) -> bool:
+    """Only an explicit, asserted self-correction can supersede quote evidence.
+
+    This does not resolve topics or alter a name, setting or reminder. With
+    no reliable pointer to the old source, withhold earlier quotes until the
+    owner chooses which ones remain useful.
+    """
+    line = reuse_scope.actionable(text)
+    return bool(_REVISION.search(line) and not _DISPUTED.search(line)
+                and not next(explicit_scope.bans(text), None))
 
 
 def addendum(text: str) -> str:
@@ -89,7 +116,7 @@ def addendum(text: str) -> str:
 
 
 def expose_current_only(text: str) -> bool:
-    return bool(intention(text) or explicit_scope.isolate(text) or _SINGLE.search(text)
+    return bool(intention(text) or revision(text) or explicit_scope.isolate(text) or _SINGLE.search(text)
                 or _ENVELOPE.search(_text(text)) or management.private_turn(text))
 
 
@@ -158,6 +185,35 @@ def hold(path: Database, user: str, revision: str) -> None:
         _suspend(db, user)
 
 
+def hold_privately(path: Database, user: str, revision: str, text: str) -> bool:
+    """An explicit old-source veto mixed with no-storage must survive a new chat.
+
+    Call under the authenticated profile lease. The only durable effect is
+    withdrawal. No new turn, text, quote, model call or addendum is created.
+    """
+    if not (intention(text) == "pause" and reuse_scope.addresses_history(text)
+            and enrolled(path, user)):
+        return False
+    hold(path, user, revision)
+    return True
+
+
+def suspend_failed_source(path: Database, user: str, revision: str, turn: str) -> bool:
+    """Promoting an ordinary retry to private must not leave its failed quote usable."""
+    if not enrolled(path, user):
+        return False
+    with closing(connect(path, timeout=10)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        if not db.execute("SELECT 1 FROM companion_controls WHERE user_id=? AND revision=?",
+                          (user, revision)).fetchone():
+            raise DataConflict("档案已变化，请重新打开。")
+        if not db.execute("""UPDATE companion_episodes SET paused=1 WHERE
+                          user_id=? AND source_turn_id=? AND paused=0""", (user, turn)).rowcount:
+            return False
+        management._invalidate(db, user, management._tables(db))
+        return True
+
+
 def cards(db, user: str):
     return [dict(key=FIELD, value=text, source_turn_id=turn, recorded_on=day, event_on="",
                  kind=KIND, status="paused" if paused else "history")
@@ -207,14 +263,15 @@ def admitted(state, *, ops, task: bool) -> str:
         return ""
     if intention(text) == "pause":
         text = addendum(text)
-    if (not text or len(text) > LENGTH or explicit_scope.isolate(text) or _SINGLE.search(text)
+    if (not text or len(text) > LENGTH or (explicit_scope.isolate(text) and not revision(text))
+            or _SINGLE.search(text)
             or _ENVELOPE.search(_text(text)) or intention(text)):
         return ""
     return text
 
 
 def commit(db, state, day, text: str):
-    if intention(state.user_input) == "pause":
+    if intention(state.user_input) == "pause" or (text and revision(state.user_input)):
         _suspend(db, state.user_id)
     if not text:
         return []
@@ -236,9 +293,12 @@ WRITE = """直接给对方发一条自然的中文消息，不输出分析、评
 
 
 def note(state) -> str:
-    if intention(state.user_input) != "pause" or not state.stored_turn:
+    if not state.stored_turn:
         return ""
-    return PAUSED + (SAVED if any(r.kind == KIND for r in state.extracted_memories) else "")
+    saved = any(r.kind == KIND for r in state.extracted_memories)
+    if intention(state.user_input) == "pause":
+        return PAUSED + (SAVED if saved else "")
+    return REVISED if saved and revision(state.user_input) else ""
 
 
 def plan(text):

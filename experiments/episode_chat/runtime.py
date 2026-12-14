@@ -108,6 +108,11 @@ class Application:
                         else "请选择来源轮并确认修正。")
             token = next_private.current(db, user)
             private = bool(token or management.private_turn(text))
+            if private and self.policy and book.hold_privately(db, user, revision, text):
+                self.chat = []
+                if token:
+                    next_private.finish(db, user, token)
+                return book.PAUSED
             turn = schema.TurnInput(user_id=user, turn_id=uuid4().hex, user_input=text,
                                     off_record=private, chat_history=[] if private else list(self.chat))
             scratch = TransientDatabase(Path(self.temp.name)) if private else None

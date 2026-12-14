@@ -161,6 +161,57 @@ class ProfileTests(unittest.TestCase):
         self.assertTrue(any("仅支持本机" in w.value for w in blocked.warning))
         self.assertTrue(not blocked.chat_input or blocked.chat_input[0].disabled)
 
+    def test_local_quote_mixed_veto_and_current_privacy_without_model(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="quotes_0").check().run()
+            self.create(page)
+            profile = page.session_state["profile"]
+            for rule in ("刚才说的事请停止引用，也不要保存我现在这句话。",
+                         "以后别再引用我刚才说的事。这一条也别写进记忆。",
+                         "这句不留存。另外，之前那条原话请暂停引用。"):
+                self.send(page, "我的童年住在荞麦坡。")
+                self.model.requests.clear()
+                self.assertEqual(self.send(page, rule + "今天想说绣花鞋。"), app.book.PAUSED)
+                self.assertFalse(self.model.requests)
+                self.assertEqual(page.session_state["private_messages"], {0, 1})
+                self.assertNotIn("quote_selection", page.session_state)
+                rows = app.management.list_memories(profile.database, profile.user_id)
+                self.assertNotIn("绣花鞋", str(rows))
+                self.assertTrue(all(row["status"]=="paused" for row in rows))
+                self.send(page, "说到我小时候住的地方。")
+                page.button(key="new_chat").click().run()
+                self.send(page, "想听你说说小时候的家。")
+                self.assertNotIn("荞麦坡", str(self.model.requests))
+                self.assertNotIn("绣花鞋", str(self.model.requests))
+
+    def test_local_quote_private_retry_after_durable_failure(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="quotes_0").check().run()
+            self.create(page)
+            profile = page.session_state["profile"]
+            self.send(page, "我喜欢坐帆船。")
+            with patch.object(self.model, "invoke", side_effect=TimeoutError("draft")):
+                page.chat_input[0].set_value("我的帆船取名叫三棱星。").run()
+            self.assertTrue(page.session_state["failure"])
+            self.assertTrue(any("初次生成" in x.value for x in page.info))
+            active = lambda: {r["value"] for r in app.management.list_memories(profile.database, profile.user_id)
+                              if r["status"] == "history"}
+            self.assertEqual(len(active()), 2)
+            page.toggle(key="pause_memory").set_value(True).run()
+            page.button(key="retry").click().run()
+            self.assertFalse(page.exception)
+            self.assertFalse(page.session_state["failure"])
+            self.assertEqual(active(), {"我喜欢坐帆船。"})
+            self.assertEqual(page.session_state["private_messages"], {0, 1})
+            self.model.requests.clear()
+            page.toggle(key="pause_memory").set_value(False).run()
+            page.button(key="new_chat").click().run()
+            self.send(page, "聊聊我的帆船。")
+            self.assertNotIn("三棱星", str(self.model.requests))
+            self.assertIn("我喜欢坐帆船", str(self.model.requests))
+
     def test_local_quote_selection_is_private_until_revealed(self):
         with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
             page = self.page()

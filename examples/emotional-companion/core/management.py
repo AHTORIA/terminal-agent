@@ -9,7 +9,7 @@ from datetime import date
 from uuid import uuid4
 
 from .storage import Database, connect
-from . import music_record, key_privacy, next_private
+from . import music_record, key_privacy, next_private, reuse_scope
 
 
 def _normalized(text: str) -> str:
@@ -79,7 +79,7 @@ def protected(state) -> bool:
 
 def private_turn(text: str) -> bool:
     from .setting_language import privacy_clauses
-    return next_private.requested(text) or bool(re.search(r"(?:别|不要|不用|不能|不必|不想|不希望|请勿|不许|不许可|不允许|不同意|拒绝|禁止|不可|无需)"
+    return next_private.requested(text) or reuse_scope.isolate(text) or bool(re.search(r"(?:别|不要|不用|不能|不必|不想|不希望|请勿|不许|不许可|不允许|不同意|拒绝|禁止|不可|无需)"
                           r"[^。！？!?\n]{0,36}?"
                           r"(?:记(?!得吗)|保存|存储|存档|归档|入档|记录|留存|留档|备份|持久化|写入|存(?:下|进|入|起来|到|着|[。!,?;]|$))|"
                           r"不(?:留痕|存档|记录|留档|入库|要留底)|隐私模式|仅这次说|仅限本轮|不入记忆|"

@@ -866,6 +866,10 @@ def main() -> None:
         retry = False
         if state.failure:
             st.warning(state.failure)
+            if state.pending and not state.pending_private and not state.pending_reference:
+                st.info("初次生成中断前可能已经更新档案。转为暂停后重试不会撤销已写入的设置或待办。"
+                        + ("重试时会暂停引用首次写入的这条原话，原文仍保留。" if by_quote else "")
+                        + "可在记忆管理中核对和删除。")
             same_context = state.pending_reference == bool(use_reference and state.reference_lines)
             if not same_context:
                 st.info("参考记录开关已改变。请恢复原设置后重试，或直接发送一条新消息。")
@@ -947,12 +951,33 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     # under the profile lease, even if another tab consumed the former.
     token = (next_private.current(memory_path(), state.visitor) or shown) if prompt else state.get("pending_privacy_token")
     private = bool(token or paused or management.private_turn(text) or (not prompt and retry and state.pending_private))
+    retry_id = state.pending.turn_id if not prompt and retry else None
+    if (private and retry_id and state.profile and not reference and not state.pending_private
+            and book.suspend_failed_source(memory_path(), state.visitor, state.revision, retry_id)):
+        new_chat()
+        state.revision = management.get_revision(memory_path(), state.visitor)
+        state.scope_epoch += 1
+        state.retry_notice = "首次写入的原话已暂停引用，仍可在记忆管理里删除。其他设置或待办请单独核对。"
     state.pending_privacy_token = token
+    if private and state.profile and not reference and book.hold_privately(
+            memory_path(), state.visitor, state.revision, text):
+        # Privacy refusals are local controls. Discard context, pending retries
+        # and selected sources before displaying the receipt in this page.
+        if token:
+            next_private.finish(memory_path(), state.visitor, token)
+        new_chat()
+        state.scope_epoch += 1
+        state.revision = management.get_revision(memory_path(), state.visitor)
+        state.private_messages.update((0, 1))
+        state.history.extend([schema.ChatMessage(role="user", content=text),
+                              schema.ChatMessage(role="assistant", content=book.PAUSED)])
+        st.rerun()
+        return
     history = [] if private else channel_history(state, reference=reference)
     state.pending_private = private
     state.pending_reference = reference
     state.pending = schema.TurnInput(user_id=uuid4().hex if private else state.visitor,
-                                     turn_id=uuid4().hex if prompt else state.pending.turn_id,
+                                     turn_id=uuid4().hex if prompt else retry_id,
                                      user_input=text, chat_history=history, off_record=private)
     state.failure = ""
     turn = state.pending
