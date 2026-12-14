@@ -284,6 +284,9 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
                     (SELECT key FROM memory_facts WHERE user_id=? AND source_turn_id=?)""",
                            (user_id, *args))
         changed = 0
+        if "companion_edit_sources" in names and source_turn_id is not None:
+            from .adjacent_edit import forget_dependents
+            changed += forget_dependents(db, user_id, source_turn_id)
         if "companion_settings" in names:
             from .settings import forget as forget_settings
             changed += forget_settings(db, user_id, source_turn_id)

@@ -13,7 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .care import retire_task, upcoming_tasks
-from . import purpose, support_slots, timeline, time_repair, settings, episode_book
+from . import purpose, support_slots, timeline, time_repair, settings, episode_book, adjacent_edit
 from . import explicit_scope, key_privacy, care as care_policy
 from .management import contains_code, ensure_controls, mark_revision, memory_action, protected, retire_pending
 from .storage import Database, connect
@@ -555,8 +555,15 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
 
         episode_data = []
         episode_recall = []
+        edit = adjacent_edit.proposal(state, book=book, ops=ops)
         if book is None:
-            extracted, terms, proposed_tasks = _extract(state, model, db, ablate)
+            literal = None if edit or ops else adjacent_edit.extract(state)
+            if edit:
+                extracted, terms, proposed_tasks = [], [edit.noun] if edit.noun else [], []
+            elif literal is not None:
+                extracted, terms, proposed_tasks = literal, [], []
+            else:
+                extracted, terms, proposed_tasks = _extract(state, model, db, ablate)
         else:
             # Select outside write locks. Even if another page changes the
             # eligible pool, only the original snapshot may be committed.
@@ -613,6 +620,10 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 if timeline.append(db, state, _title_owner(fact.key, fact.value), fact, today, batch=extracted,
                                    setting_correction=settings.corrects_default(fact,ops,state.user_input)):
                     _save_fact(db, user_id, fact)
+            if edit and edit.value:
+                extracted = adjacent_edit.commit(db, state, edit, today)
+                for fact in extracted:
+                    _save_fact(db, user_id, fact)
             if any(f.kind == "support" for f in extracted):
                 support_slots.reconcile(db, user_id)
                 # A later veto in this same turn may just have demoted an
@@ -631,9 +642,13 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 mark_revision(db, user_id, turn_id, current_revision)
             if db.total_changes != before_write:
                 retire_pending(db, user_id)
-            initial = _recall(db, user_id, turn_id, terms, state.user_input)
-            recalled = timeline.enrich(db, state, terms, mentioned_titles(state.user_input)[:5],
-                                       initial, today, ablate)
+            recalled = None
+            if edit:
+                recalled = [] if edit.value else adjacent_edit.lookup(db, state, edit, today)
+            if recalled is None:
+                initial = _recall(db, user_id, turn_id, terms, state.user_input)
+                recalled = timeline.enrich(db, state, terms, mentioned_titles(state.user_input)[:5],
+                                           initial, today, ablate)
             direct = _solicited_task(state)
             recalled = [r for r in recalled if explicit_scope.permit_recall(state.user_input,r)
                         and _visible_after_mute(db,state,r,care,direct)]

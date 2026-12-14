@@ -566,11 +566,13 @@ def correction_only(state):
                 and not re.search(r"顺便|另外|还想|同时|然后|此外|因为|但是|为什么|能不能|怎么做|可不可以|帮我", state.user_input))
 
 
-def boundary_crossed(path, state, now, *, revision=None):
+def boundary_crossed(path, state, now, *, revision=None, check_adjacent=False):
     """A reply may repeat a name on the next day, even without its original instruction."""
     if not state.chat_history or str(path) == ":memory:":
         return False
-    if (explicit_scope.isolate(state.user_input)
+    # Only the in-transaction hash check may see an adjacent literal source on
+    # a correction. Model inputs and histories always use the default policy.
+    if ((explicit_scope.isolate(state.user_input) and not check_adjacent)
             or any(c.scope != "clarify" for c in changes(state,now))):
         return True
     if state.settings and (state.settings.isolate_history or state.settings.correction):

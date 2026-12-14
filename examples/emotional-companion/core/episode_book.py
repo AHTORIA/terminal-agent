@@ -120,8 +120,9 @@ def addendum(text: str) -> str:
 
 
 def expose_current_only(text: str) -> bool:
+    from .listening import explicit
     return bool(intention(text) or revision(text) or explicit_scope.isolate(text) or _SINGLE.search(text)
-                or _ENVELOPE.search(_text(text)) or management.private_turn(text))
+                or _ENVELOPE.search(_text(text)) or management.private_turn(text) or explicit(text))
 
 
 def claim_unsafe(text: str) -> bool:

@@ -7,7 +7,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from .schema import AgentState, MemoryEntity
-from . import key_privacy
+from . import key_privacy, adjacent_edit
 from .timeline import TREND
 from .time_scope import axis, planned, range_question
 from .purpose import personal_probe
@@ -48,6 +48,9 @@ class RecallSelection(BaseModel):
 
 
 def timeline_answer(state: AgentState, items: list[MemoryEntity]) -> str:
+    # A merged correction is a record, never a verbatim statement.
+    if any(r.kind == adjacent_edit.KIND for r in items):
+        return ""
     if not 2 <= len(items) <= 5 or not (TREND.search(state.user_input) or range_question(state.user_input)):
         return ""
     if not (all(row.kind == "emotion" for row in items) or len({row.key for row in items}) == 1):
@@ -76,7 +79,8 @@ def attributed(quote: str) -> str:
 def supported_excerpt(draft: str, items: list[MemoryEntity]) -> bool:
     if draft.startswith("你当时说的是「") and draft.endswith("」。"):
         quote = draft.removeprefix("你当时说的是「").removesuffix("」。")
-        return bool(quote and draft == attributed(quote) and any(quote in item.value for item in items))
+        return bool(quote and draft == attributed(quote) and any(
+            quote in item.value and item.kind != adjacent_edit.KIND for item in items))
     return any(draft in row.value for row in items)
 
 
@@ -101,6 +105,8 @@ def answer_from_records(model: BaseChatModel, state: AgentState, items: list[Mem
     source = chosen.value
     if not quote or quote not in source:
         return NO_RECORD
+    if chosen.kind == adjacent_edit.KIND:
+        return source
     if planned(chosen.kind, chosen.event_on, chosen.recorded_on):
         # A place name alone can turn an intention into an assertion of fact.
         quote = source

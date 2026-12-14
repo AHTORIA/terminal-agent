@@ -18,7 +18,7 @@ from .grounding import (NO_RECORD, FactClaim, answer_from_records, recall_questi
                         records, supported_excerpt, timeline_answer)
 from .statement_audit import check_claims
 from .management import contains_code, memory_action, protected
-from . import purpose, support, explicit_scope, key_privacy, settings, episode_book
+from . import purpose, support, explicit_scope, key_privacy, settings, episode_book, listening, adjacent_edit
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, reserve_turn, verify_snapshot
 from .storage import Database
@@ -119,6 +119,8 @@ def planner_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Planner
             raise DataConflict("续聊设置已变化，请重新打开档案。")
         if runtime.context.book:
             return {"plan": episode_book.plan(state.user_input)}
+        if adjacent_edit.detect(state.user_input) and not settings.changes(state, runtime.context.time()):
+            return {"plan": adjacent_edit.plan()}
     conversation = {
         "chat_history": _visible_history(state, runtime.context),
         **_model_input(state.user_input),
@@ -144,8 +146,11 @@ def memory_node(state: AgentState, runtime: Runtime[PlannerContext]) -> MemoryUp
     if isinstance(database, str):
         database = Path(database)
     now = runtime.context.time()
-    if (not protected(state) and runtime.context.session_revision is None
-            and settings.boundary_crossed(database, state, now)):
+    local = (runtime.context.book is None and state.plan == adjacent_edit.plan()
+             and bool(getattr(adjacent_edit.detect(state.user_input), "value", "")))
+    if (not protected(state) and (local or runtime.context.session_revision is None)
+            and settings.boundary_crossed(database, state, now, revision=runtime.context.session_revision,
+                                         check_adjacent=local)):
         state = state.model_copy(update={"chat_history": []})
     result = process_memory_turn(state, runtime.context.model, database, runtime.context.today,
                                  ablate=runtime.context.ablate, now=now, book=runtime.context.book)
@@ -161,7 +166,8 @@ def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict
         raise ValueError("主动关怀需要运行上下文")
     if protected(state):
         return {"care_task": None, "stored_turn": False}
-    if ((runtime.context.book and episode_book.expose_current_only(state.user_input))
+    if (state.plan == adjacent_edit.plan()
+            or (runtime.context.book and episode_book.expose_current_only(state.user_input))
             or settings.muted(state) or settings.correction_only(state)
             or purpose.isolated(state.user_input, runtime.context.ablate)
             or recall_question(state, ablate=runtime.context.ablate)
@@ -283,6 +289,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.stored_turn:
         verify_snapshot(runtime.context.memory_db, state, [*state.extracted_memories, *state.retrieved_memories],
                         now=runtime.context.time())
+        if not runtime.context.book and (reply := adjacent_edit.answer(state)):
+            return {"draft_response": reply, "draft_count": state.draft_count + 1}
         if runtime.context.book and (note := episode_book.note(state)):
             return {"draft_response": note, "draft_count": state.draft_count + 1}
     if (state.stored_turn and settings.correction_only(state) and not requested_tools(state.user_input)
@@ -328,6 +336,10 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
             prompt += "\n这次只写一两句陈述句，回应用户的原话并留出空间，不提问，不代替用户解释感受。"
     elif state.draft_response is not None or state.critic_feedback is not None:
         raise ValueError("初稿状态与已有草稿或审查意见不一致")
+
+    if reduced and listening.applies(state, payload):
+        if candidate := listening.prepare(state, payload):
+            return {"draft_response": candidate, "draft_count": state.draft_count + 1}
 
     names = requested_tools(state.user_input) if "required_reply" not in payload and not protected(state) else []
     if (not reduced and (title or recall_question(state, ablate=runtime.context.ablate))
@@ -431,11 +443,18 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     evidence_rows = records(state)
     if state.stored_turn:
         verify_snapshot(runtime.context.memory_db, state, evidence_rows, now=runtime.context.time())
+        if not continuity and (local := adjacent_edit.answer(state)):
+            if draft != local:
+                raise DataConflict("回复与已核对的更正记录不一致。")
+            label = "待澄清" if not evidence_rows else (
+                "更正记录" if evidence_rows[0].kind == adjacent_edit.KIND else "物品记录")
+            return {"critic_feedback": CriticFeedback(score=PASS_SCORE, Fact_Accuracy=10,
+                       comments="已核对更正来源或缺失依据。", local_check=label), "final_response": draft}
         if continuity and draft == episode_book.note(state):
-            return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已核对续聊暂停回执。"),
+            return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已核对续聊暂停回执。", local_check="暂停回执"),
                     "final_response": draft}
         if settings.correction_only(state) and draft == settings.confirmation(state):
-            return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已核对本轮设置回执。"),
+            return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已核对本轮设置回执。", local_check="设置回执"),
                     "final_response": draft}
     if reduced:
         # Verify the real records, but pass only the current sources to the model and claim checker.
@@ -449,7 +468,7 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
                 and "required_reply" not in payload and not requested_tools(state.user_input))
     if (state.stored_turn and len(state.tool_receipts) == 1 and state.tool_receipts[0].name == "set_reminder"
             and draft == state.tool_receipts[0].result and not state.care_task):
-        return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对 SQLite 模拟提醒回执。"),
+        return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对 SQLite 模拟提醒回执。", local_check="模拟提醒回执"),
                 "final_response": draft}
     prompt = _CRITIC_PROMPT
     if reduced:
@@ -460,7 +479,7 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     if dated:
         prompt += "\n回复逐行引用原话，陈述日期取自 recorded_on，事件日期取自 event_on，已由程序核对。请检查意图和长度。"
     if personal and draft == NO_RECORD and not recall_records(state):
-        return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对无记录答复。"), "final_response": draft}
+        return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对无记录答复。", local_check="未检出可用记录"), "final_response": draft}
     if (continuity and not personal and not state.tool_receipts and not state.care_task
             and not any(k in payload for k in ("required_reply", "reported_reply"))):
         from .quote_voice import problem
@@ -547,6 +566,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
     if (not exact or "support_boundary" in payload) and runtime.context.ablate != "boundaries":
         if issue := support.revision(state, draft, strict=runtime.context.ablate != "support_check"):
+            score, comments = min(score, PASS_SCORE - 1), issue
+        if reduced and listening.applies(state, payload) and (issue := listening.revision(state.user_input, draft)):
             score, comments = min(score, PASS_SCORE - 1), issue
     if continuity and episode_book.claim_unsafe(draft) and not state.tool_receipts:
         score = min(score, PASS_SCORE - 1)

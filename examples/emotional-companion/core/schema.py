@@ -53,6 +53,7 @@ class CriticFeedback(BaseModel):
     Fact_Accuracy: int = Field(default=10, ge=0, le=10, strict=True)
     score: int = Field(ge=0, le=100, strict=True)
     comments: Text        # 给出评分理由，退回时写明具体修改要求
+    local_check: str = ""  # Display a verified local outcome separately from model ratings.
 
     @property
     def approved(self) -> bool:
@@ -65,6 +66,7 @@ class TurnInput(BaseModel):
     user_input: Text
     off_record: bool = False  # Caller-bound privacy scope, including retries.
     chat_history: list[ChatMessage] = Field(default_factory=list)
+    adjacent_turn_id: str | None = None  # Immediate completed public turn in this same conversation.
 
 
 class ReplySettings(BaseModel):

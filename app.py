@@ -209,6 +209,7 @@ def new_chat() -> None:
     state.pop("manage_action", None)
     state.pop("quote_selection", None)
     state.pop("latest_quote", None)
+    state.pop("adjacent_turn", None)
     state.approval_nonce = state.get("approval_nonce", 0) + 1
     state.pop("clear_snapshot", None)
     state.pop("pending_privacy_token", None)
@@ -742,7 +743,10 @@ def run_graph(turn, model, console, database: graph_api.Database | None = None, 
                         raise schema.DataConflict("inconsistent publication")
                     reviewed = True
                     decision = "通过" if feedback.approved else "退回"
-                    event("Critic", f"{feedback.score}/100 · 事实 {feedback.Fact_Accuracy}/10 · {decision}")
+                    if feedback.local_check:
+                        event("本地核对", feedback.local_check)
+                    else:
+                        event("模型自评", f"{feedback.score}/100 · 事实 {feedback.Fact_Accuracy}/10 · {decision}")
                 terminal(console)
         if not reviewed:
             raise schema.DataConflict("missing review")
@@ -985,6 +989,9 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     state = st.session_state
     state.pop("quote_selection", None)
     prior_quote = state.pop("latest_quote", None)
+    previous = state.pop("adjacent_turn", None)
+    if not prompt and retry:
+        previous = getattr(state.pending, "adjacent_turn_id", None)
     # A failed reference-only question must never become a persistent personal fact.
     reference = bool(use_reference and state.reference_lines)
     if not prompt and retry and state.pending_reference != reference:
@@ -1043,7 +1050,8 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
     state.pending_reference = reference
     state.pending = schema.TurnInput(user_id=uuid4().hex if private else state.visitor,
                                      turn_id=uuid4().hex if prompt else retry_id,
-                                     user_input=text, chat_history=history, off_record=private)
+                                     user_input=text, chat_history=history, off_record=private,
+                                   adjacent_turn_id=None if private or reference else previous)
     state.failure = ""
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
@@ -1124,6 +1132,8 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         # Show this exchange once. Do not reintroduce an obsolete name or a
         # retracted value through context after a later correction.
         state.private_messages.update((len(state.history), len(state.history) + 1))
+    elif not reference:
+        state.adjacent_turn = turn.turn_id
     state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
                           schema.ChatMessage(role="assistant", content=reply)])
     if playback is not None:

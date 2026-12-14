@@ -68,7 +68,10 @@ def run_turn(
         if "critic" in update:
             last_review = update["critic"]
             feedback = last_review["critic_feedback"]
-            print(f"审查（第 {draft_count} 稿）：{feedback.score}/100　Fact_Accuracy={feedback.Fact_Accuracy}/10")
+            if feedback.local_check:
+                print(f"本地核对 · {feedback.local_check}")
+            else:
+                print(f"模型自评（第 {draft_count} 稿） {feedback.score}/100　Fact_Accuracy={feedback.Fact_Accuracy}/10")
     if last_review is None:
         raise RuntimeError("图已结束，但缺少审查结果。")
     return last_review["final_response"]
@@ -169,6 +172,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     context = graph = None
     revision = None
     history: list[ChatMessage] = []
+    adjacent = None
     pending: TurnInput | None = None
     pending_token = None
     interactive = sys.stdin.isatty()
@@ -185,6 +189,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 130
         if not text:
             continue
+        previous, adjacent = adjacent, None
         if text == "/exit":
             return int(pending is not None)
         try:
@@ -223,7 +228,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             if token:
                 print(next_private.NOTICE)
             turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex, off_record=off_record,
-                             user_input=text, chat_history=[] if off_record else history.copy())
+                             user_input=text, chat_history=[] if off_record else history.copy(),
+                             adjacent_turn_id=None if off_record else previous)
         if context is None:
             try:
                 context = PlannerContext(configured_model(), args.db, deep_audit=args.deep_audit)
@@ -272,6 +278,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print("未能核对隐私开关，下一条消息也可能被单独处理。", file=sys.stderr)
                     return 1
             if not private and not isolate(turn.user_input):
+                adjacent = turn.turn_id
                 history.extend([ChatMessage(role="user", content=turn.user_input),
                                 ChatMessage(role="assistant", content=reply)])
 
