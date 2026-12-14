@@ -337,6 +337,8 @@ def profile_panel(root: Path | None, *, allow_quotes=False) -> None:
             with_quotes = per_turn = False
             if allow_quotes:
                 per_turn = st.checkbox("原话续聊 · 逐条授权", key=f"strict_quotes_{epoch}")
+                if per_turn and state.get(f"quotes_{epoch}"):
+                    state[f"quotes_{epoch}"] = False
                 automatic = st.checkbox("原话续聊 · 自动保存（实验）", key=f"quotes_{epoch}",
                                         disabled=per_turn)
                 with_quotes = per_turn or automatic
@@ -767,8 +769,8 @@ def show_latest_permission():
                        and r["source_turn_id"] == key for r in records):
                 state.pop("latest_quote", None)
                 return
-            st.caption("最近保存的这条原话可用于后续对话。暂停会清空本页上下文，原文仍可在侧栏删除。")
-            st.button("暂停引用最近保存的这条", key=f"withdraw_{key}", on_click=change_memory,
+            st.caption("这次发送的原话已保存，可用于续聊。暂停引用会清空本页对话，原文仍可在侧栏删除。")
+            st.button("暂停引用这次的原话", key=f"withdraw_{key}", on_click=change_memory,
                       args=(state.scope_epoch, source_snapshot(records), key), kwargs={"permission": "pause"})
     except (ProfileBusy, *STORAGE_ERRORS):
         st.warning("未能核对最近的原话。请在侧栏查看。")
@@ -982,6 +984,7 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
                 deep_audit, shown=None, *, per_turn=False, this_turn=False):
     state = st.session_state
     state.pop("quote_selection", None)
+    state.pop("latest_quote", None)
     # A failed reference-only question must never become a persistent personal fact.
     reference = bool(use_reference and state.reference_lines)
     if not prompt and retry and state.pending_reference != reference:

@@ -257,7 +257,10 @@ class ProfileTests(unittest.TestCase):
     def test_local_quote_manual_consent_resets_across_submit_chat_and_reopen(self):
         with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
             page = self.page()
+            page.checkbox(key="quotes_0").check().run()
             page.checkbox(key="strict_quotes_0").check().run()
+            self.assertFalse(page.checkbox(key="quotes_0").value)
+            self.assertTrue(page.checkbox(key="quotes_0").disabled)
             code = self.create(page)
             profile = page.session_state["profile"]
             def approve(p):
@@ -277,6 +280,7 @@ class ProfileTests(unittest.TestCase):
             self.model.requests.clear()
             self.send(page, "我在源田路学快板。")
             self.assertNotIn("杏花村", str(self.model.requests))
+            self.assertFalse([b for b in page.button if (b.key or "").startswith("withdraw_")])
             self.assertEqual(len(eligible()), 1)
             approve(page).check().run()
             page.button(key="new_chat").click().run()
