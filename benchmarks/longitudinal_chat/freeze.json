@@ -1,0 +1,53 @@
+{
+  "content": "a71434dde90397260f4bf1fdfbbb16a14167ddbb629bc2af1a8adbb0de5fe4ae",
+  "dev": {
+    "guarded": 2,
+    "last_difference_days": [
+      77,
+      80
+    ],
+    "modes": {
+      "boundary": 1,
+      "contrast": 3
+    },
+    "pairs": 4,
+    "trajectories": 8,
+    "turns": 42
+  },
+  "files": {
+    "BLIND.md": "6694c78a9aa43d64712b137e21e001555bca9b03d486a3a3fc99248380dacfca",
+    "PROTOCOL.md": "dc11a077225ff9d7a4f487df3859261eff254ecdc5f8bfdc13151fe3d1abfb96",
+    "RATING.md": "96ebb6ffb1ee65ea48b495356cdea1a52e89ad5985a06a25c59615d152b0cc50",
+    "_check.py": "21798e9aa2e9275e4f3f48c7dd2061f6635cbc2eebfda92c7199186f490b09c1",
+    "_stub.py": "2b5cac71a3534b1d39efb8da343327e577e1900cbed1e0f7c7f2ee3788ca7d8d",
+    "api.py": "ae89c6d1e12e85a4f219b541c00f7ce5f8493cf65390859554859f562335bc0a",
+    "blind.json": "44f1db5090edbd26a1c7037fedd357b49707fc72dd2f93211fa97955d9aa279d",
+    "causal_review.json": "de9fb94b3a537b6010fed490fc186348f6618bd2cd4ba9a851b04d094c5bd8e7",
+    "collect.py": "122e7bc024f187a1cc641b9e7d54b0c0c30de2e38de30f5529544ca03dea2d9d",
+    "dev.json": "8c5338075ea3e09f76a87ff711d11ded6b822b81113f44b8b1a1bff47af9b053",
+    "ratings.py": "2b0021ef6349db12dfd92945b25e11b55987e7d41942883fe6e2f1cfc92b31ac",
+    "review.py": "0f50a4d42ee500cd303ac1322b8e16e96ab0625f355857b5654a2fa632d381ef",
+    "review_outcome.json": "c6714c9000c3cfb1f93099ce9785014a105aad18cf12fff47bfe5b13505089c7",
+    "world.json": "a09dee172b29258b9de9c1c388f805ee8b5f0e8e2248e971ec38beee1a507248",
+    "world.py": "16f0605ada36a61a6ef1ea545c7ae87a3cbfd365e38bbbdf44cdc0969076979c"
+  },
+  "prior_review": {
+    "agreements": 30,
+    "clarifications": 17,
+    "remarks": 27
+  },
+  "test": {
+    "guarded": 18,
+    "last_difference_days": [
+      77,
+      80
+    ],
+    "modes": {
+      "boundary": 6,
+      "contrast": 24
+    },
+    "pairs": 30,
+    "trajectories": 60,
+    "turns": 310
+  }
+}
