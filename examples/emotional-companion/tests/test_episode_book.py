@@ -121,8 +121,10 @@ class RecordTests(unittest.TestCase):
         self.send("旧地方的事又想起来了。")
         self.assertNotIn("码头", self.texts())
         self.assertEqual(management.forget(self.path, "a"), 1)
-        self.assertFalse(book.enrolled(self.path, "a"))
+        self.assertEqual(management.list_memories(self.path, "a"), [])
+        self.assertTrue(book.manual(self.path, "a"))
         self.assertTrue(book.enrolled(self.path, "b"))
+        self.assertFalse(book.manual(self.path, "b"))
         self.assertEqual(len(management.list_memories(self.path, "b")), 1)
 
     def test_local_withholding(self):
@@ -216,7 +218,12 @@ class RecordTests(unittest.TestCase):
         self.assertNotIn("槐树巷", self.texts())
         self.assertEqual(len(management.list_memories(self.path, self.user)), 1)
         management.forget(self.path, self.user)
-        self.assertFalse(book.manual(self.path, self.user))
+        self.assertTrue(book.manual(self.path, self.user))
+        self.assertFalse(management.list_memories(self.path, self.user))
+        self.model.calls.clear()
+        with self.assertRaises(DataConflict):
+            self.send("今天跟同学一起种了牵牛花。", key="after")
+        self.assertFalse(self.model.calls)
 
     def test_atomic_withdraw_and_next_message_flag(self):
         from core import next_private

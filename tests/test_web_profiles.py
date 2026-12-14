@@ -294,6 +294,38 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(eligible(), ["我在杏花村练习快板。"])
             self.assertFalse(other.session_state["history"])
 
+    def test_local_quote_clear_cannot_return_to_automatic_extraction_or_remote_access(self):
+        for opt in ("strict_quotes_0", "quotes_0"):
+            with self.subTest(mode=opt), patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen",
+                                                   ECHO_BOOK_ENCODER=""):
+                page = self.page()
+                page.checkbox(key=opt).check().run()
+                code = self.create(page)
+                if opt.startswith("strict"):
+                    next(w for w in page.checkbox if (w.key or "").startswith("authorize_")).check().run()
+                self.send(page, "以前学过法语。")
+                profile = page.session_state["profile"]
+                self.assertTrue(app.management.list_memories(profile.database, profile.user_id))
+                epoch = page.session_state["scope_epoch"]
+                page.toggle(key=f"inspect_{epoch}").set_value(True).run()
+                page.checkbox(key=f"confirm_clear_{epoch}").check().run()
+                page.button(key="clear_memory").click().run()
+                self.assertFalse(page.exception)
+                self.assertTrue(app.book.manual(profile.database, profile.user_id))
+                self.assertFalse(next(w for w in page.checkbox if (w.key or "").startswith("authorize_")).value)
+                self.send(page, "以后请叫我树影。")
+                self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+                other = self.page()
+                self.unlock(other, code)
+                self.model.requests.clear()
+                self.send(other, "还记得我吗？")
+                self.assertNotIn("树影", str(self.model.requests))
+                self.assertNotIn("法语", str(self.model.requests))
+                self.assertFalse(app.management.list_memories(profile.database, profile.user_id))
+            remote = self.page()
+            self.unlock(remote, code)
+            self.assertTrue(not remote.chat_input or remote.chat_input[0].disabled)
+
     def test_local_quote_selection_is_private_until_revealed(self):
         with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
             page = self.page()

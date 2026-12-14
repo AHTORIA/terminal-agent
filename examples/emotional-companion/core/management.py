@@ -295,10 +295,13 @@ def forget(path: Database, user_id: str, source_turn_id: str | None = None) -> i
                 changed += forget_scopes(db, user_id, source_turn_id)
         if "companion_episodes" in names:
             changed += db.execute(f"DELETE FROM companion_episodes WHERE {where}", args).rowcount
-        if "episode_per_turn" in names and source_turn_id is None:
-            db.execute("DELETE FROM episode_per_turn WHERE user_id=?", (user_id,))
         if "episode_members" in names and source_turn_id is None:
-            db.execute("DELETE FROM episode_members WHERE user_id=?", (user_id,))
+            # A content wipe is not consent to return to legacy automatic
+            # extraction or a remote model. Preserve local-only access and
+            # require a fresh per-message grant, even for former auto users.
+            db.execute("CREATE TABLE IF NOT EXISTS episode_per_turn (user_id TEXT PRIMARY KEY)")
+            db.execute("""INSERT OR IGNORE INTO episode_per_turn(user_id)
+                          SELECT user_id FROM episode_members WHERE user_id=?""", (user_id,))
         for table in ("memory_events", "memory_facts", "memory_title_facts", "companion_tools"):
             if table in names:
                 clause = where.replace("source_turn_id", "turn_id") if table == "companion_tools" else where

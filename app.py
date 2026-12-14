@@ -482,6 +482,8 @@ def memory_panel() -> bool:
             state[clear_key] = False
             st.info("记忆或对话已变化。若仍要清空，请重新勾选确认。")
         state.clear_snapshot = expected
+        if state.profile and book.enrolled(path, user):
+            st.caption("清空后仍限本机使用，每次发送都需单独勾选才会读写档案。")
         confirmed = st.checkbox("确认清空全部记忆及工具回执", key=clear_key)
         st.button("清空全部记忆", key="clear_memory", disabled=not confirmed,
                   on_click=change_memory if confirmed else None, args=expected)
