@@ -249,6 +249,26 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(token, next_private.current(self.path, self.user))
         self.assertEqual(management.list_memories(self.path, self.user)[0]["status"], "paused")
 
+    def test_last_source_guard_does_not_follow_a_different_page(self):
+        self.send("很想再看风铃。", key="a1")
+        self.send("我的小狗叫九月。", key="b1")
+        self.send("很想再看风铃。", key="a2")
+        request = "以后不要再引用上一条消息。"
+        rev = management.get_revision(self.path, self.user)
+        for key in (None, "a1", "b1"):
+            self.assertFalse(book.suspend_last(self.path, self.user, rev, request, key))
+        self.assertFalse(book.suspend_last(self.path, self.user, rev,
+                         "上一条和之前的原话都不要再用。", "a2"))
+        self.assertTrue(book.suspend_last(self.path, self.user, rev, request, "a2"))
+        self.assertEqual([r["status"] for r in management.list_memories(self.path, self.user)],
+                         ["paused", "history", "paused"])
+        with self.assertRaises(DataConflict):
+            book.suspend_last(self.path, self.user, rev, request, "a2")
+        self.model.calls.clear()
+        self.send("隔了一段时间了。")
+        self.assertIn("九月", self.texts())
+        self.assertNotIn("风铃", self.texts())
+
     def test_forget_while_drafting(self):
         self.send("我以前种过蓝雪花。", key="flower")
         self.model.after_draft = lambda: management.forget(self.path, "a", "flower")

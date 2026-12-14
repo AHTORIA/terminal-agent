@@ -984,7 +984,7 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
                 deep_audit, shown=None, *, per_turn=False, this_turn=False):
     state = st.session_state
     state.pop("quote_selection", None)
-    state.pop("latest_quote", None)
+    prior_quote = state.pop("latest_quote", None)
     # A failed reference-only question must never become a persistent personal fact.
     reference = bool(use_reference and state.reference_lines)
     if not prompt and retry and state.pending_reference != reference:
@@ -1022,8 +1022,10 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         state.scope_epoch += 1
         state.retry_notice = "首次写入的原话已暂停引用，仍可在记忆管理里删除。其他设置或待办请单独核对。"
     state.pending_privacy_token = token
-    if private and state.profile and not reference and book.hold_privately(
-            memory_path(), state.visitor, state.revision, text):
+    single = bool(state.profile and not reference and prior_quote and book.suspend_last(
+        memory_path(), state.visitor, state.revision, text, prior_quote))
+    if single or (private and state.profile and not reference and book.hold_privately(
+            memory_path(), state.visitor, state.revision, text)):
         # Privacy refusals are local controls. Discard context, pending retries
         # and selected sources before displaying the receipt in this page.
         if token:
@@ -1033,7 +1035,7 @@ def answer_turn(prompt, retry, paused, use_reference, model_config, console, pen
         state.revision = management.get_revision(memory_path(), state.visitor)
         state.private_messages.update((0, 1))
         state.history.extend([schema.ChatMessage(role="user", content=text),
-                              schema.ChatMessage(role="assistant", content=book.PAUSED)])
+                              schema.ChatMessage(role="assistant", content=book.LAST_PAUSED if single else book.PAUSED)])
         st.rerun()
         return
     history = [] if private else channel_history(state, reference=reference)

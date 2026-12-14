@@ -330,6 +330,26 @@ class ProfileTests(unittest.TestCase):
             self.unlock(remote, code)
             self.assertTrue(not remote.chat_input or remote.chat_input[0].disabled)
 
+    def test_local_quote_explicit_last_source_stops_without_other_topic(self):
+        with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
+            page = self.page()
+            page.checkbox(key="quotes_0").check().run()
+            code = self.create(page)
+            profile = page.session_state["profile"]
+            self.send(page, "我的合唱团叫小白帆。")
+            self.send(page, "花店隔壁有间书店叫望川。")
+            self.model.requests.clear()
+            self.assertEqual(self.send(page, "请暂停引用上一条原话。"), app.book.LAST_PAUSED)
+            self.assertFalse(self.model.requests)
+            rows = app.management.list_memories(profile.database, profile.user_id)
+            self.assertEqual([r["status"] for r in rows], ["paused","history"])
+            self.assertTrue(all("望川" not in m.content for m in page.session_state["history"]))
+            other = self.page()
+            self.unlock(other, code)
+            self.send(other, "聊起了我的合唱团。")
+            self.assertIn("小白帆", str(self.model.requests))
+            self.assertNotIn("望川", str(self.model.requests))
+
     def test_local_quote_selection_is_private_until_revealed(self):
         with patch.dict(os.environ, ECHO_LOCAL="1", OPENAI_MODEL="echo-qwen", ECHO_BOOK_ENCODER=""):
             page = self.page()

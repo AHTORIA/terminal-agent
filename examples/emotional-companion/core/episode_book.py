@@ -26,6 +26,8 @@ KIND = "episode"
 # The acknowledgement must describe a suspension, not a completed erasure.
 PAUSED = ("之前的续聊原话已暂停引用，没有删除原文。要彻底移除，请在记忆管理里确认删除。")
 SAVED = "这次另外指定要记的那句，我已单独记下。"
+LAST_PAUSED = ("刚才那条原话和相同的副本已暂停引用，其他原话没动。"
+               "原文仍在，你可以到记忆管理里核对或删除。")
 FIRST = "这轮只看你现在说的，先不带入旧事。"
 REVISED = ("这次更正我记下了。为免再引用旧说法，之前的续聊原话都先暂停了。"
            "原文还在，你可以到记忆管理里逐条恢复。")
@@ -216,6 +218,44 @@ def hold(path: Database, user: str, revision: str) -> None:
 
 def previous_veto(text: str) -> bool:
     return intention(text) == "pause" and reuse_scope.addresses_history(text)
+
+
+_ONE_SOURCE = re.compile(
+    r"(?:上(?:一|1)?(?:条|句)(?:原话|信息|消息|发言|内容|话)?|"
+    r"刚(?:才|刚)(?:我)?(?:说|发|讲|聊|提到)(?:的|过的)?(?:那|这)?(?:一)?(?:条|句|原话|内容|消息)|"
+    r"刚(?:才|刚)(?:那|这)一?(?:条|句)(?:原话|内容|消息)?)")
+_OTHER_SOURCE = re.compile(
+    r"(?:这些|那些|所有|每一|任何|一律|整个|其它|全部|全都|全给|更早|之前|先前|从前|以前|以往|"
+    r"过去|历[史次]|一直到|总体|这一?段|那一?段|另外一?|还有|包括|以及|跟.{0,12}有关|相似|"
+    r"这件|那件|这个话题|那个话题|别的也|都不许|都不要|一起|上上|昨[天晚])")
+
+
+def suspend_last(path: Database, user: str, revision: str, text: str, source: str | None) -> bool:
+    """Scope a direct veto to an identified last source, never a guessed topic.
+
+    An authenticated page supplies the immediately preceding saved turn ID.
+    If a different tab has appended a source, the pointer is stale. The
+    caller then keeps the broad hold. Do not search other turns by similarity.
+    """
+    if not source or not previous_veto(text) or addendum(text):
+        return False
+    clean = reuse_scope.actionable(text)
+    if (len(_ONE_SOURCE.findall(clean))!=1 or _OTHER_SOURCE.search(clean)
+            or len(clean)>75 or management.memory_action(text)):
+        return False
+    with closing(connect(path, timeout=10)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        if not _registered(db,user) or not db.execute(
+                "SELECT 1 FROM companion_controls WHERE user_id=? AND revision=?", (user,revision)).fetchone():
+            raise DataConflict("档案已变化，请重新打开。")
+        row = db.execute("""SELECT source_turn_id, value, paused FROM companion_episodes
+                          WHERE user_id=? ORDER BY id DESC LIMIT 1""", (user,)).fetchone()
+        if not row or row[0]!=source or row[2]:
+            return False
+        db.execute("UPDATE companion_episodes SET paused=1 WHERE user_id=? AND value=? AND paused=0",
+                   (user,row[1]))
+        management._invalidate(db,user,management._tables(db))
+        return True
 
 
 def repeats_failed(text: str, pending: str) -> bool:

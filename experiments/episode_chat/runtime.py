@@ -76,6 +76,7 @@ class Application:
             with self.profile.database.lease():
                 book.enroll(self.profile.database, self.profile.user_id, revision="", consent=True)
         self.chat = []
+        self.latest = None
         self.pipeline = None
 
     def step(self, *, text: str, now: str, new_session: bool) -> str:
@@ -84,6 +85,7 @@ class Application:
             raise ValueError("Expected a Beijing timestamp")
         if new_session:
             self.chat = []
+            self.latest = None
             self.profile = restore_profile(self.root, self.code)
             if self.profile is None:
                 raise RuntimeError("Cannot reopen synthetic profile")
@@ -93,6 +95,7 @@ class Application:
         db, user = self.profile.database, self.profile.user_id
         with db.lease():
             revision = management.get_revision(db, user)
+            previous, self.latest = self.latest, None
             if management.contains_code(text):
                 return ""
             if next_private.requested(text):
@@ -112,11 +115,12 @@ class Application:
                         else "请选择来源轮并确认修正。")
             token = next_private.current(db, user)
             private = bool(token or management.private_turn(text))
-            if private and self.policy and book.hold_privately(db, user, revision, text):
+            single = self.policy and book.suspend_last(db, user, revision, text, previous)
+            if single or (private and self.policy and book.hold_privately(db, user, revision, text)):
                 self.chat = []
                 if token:
                     next_private.finish(db, user, token)
-                return book.PAUSED
+                return book.LAST_PAUSED if single else book.PAUSED
             turn = schema.TurnInput(user_id=user, turn_id=uuid4().hex, user_input=text,
                                     off_record=private, chat_history=[] if private else list(self.chat))
             scratch = TransientDatabase(Path(self.temp.name)) if private else None
@@ -127,6 +131,8 @@ class Application:
                 for update in self.pipeline.stream(turn, context=ctx, stream_mode="updates"):
                     for name, payload in update.items():
                         if name == "memory":
+                            if self.policy and any(r.kind == book.KIND for r in payload["extracted_memories"]):
+                                self.latest = turn.turn_id
                             reads = [hashlib.sha256(row.value.encode()).hexdigest()
                                      for row in payload["retrieved_memories"]]
                         elif name == "executor":
@@ -136,6 +142,7 @@ class Application:
                 changed, own = management.revision_for(db, user, turn.turn_id)
                 if changed != revision:
                     self.chat = []
+                    self.latest = None
                     if not own:
                         raise schema.DataConflict("Lost lease")
             except (schema.DataConflict, *INTEGRITY_ERRORS):
