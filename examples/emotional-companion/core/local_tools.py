@@ -3,6 +3,7 @@ import json
 import re
 import sqlite3
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 
 from langchain_core.language_models import BaseChatModel
@@ -10,7 +11,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
-from .schema import AgentState, DataConflict, ToolReceipt
+from .schema import AgentState, DataConflict, InvalidReminder, ToolReceipt
 
 
 @tool
@@ -34,26 +35,70 @@ def set_reminder(time: str, task: str) -> str:
 TOOLS = {t.name: t for t in (play_music, set_reminder)}
 _INTENTS = {
     "play_music": re.compile(r"(?:放|播|播放|听)(?:一|点|段|首|个|些|轻|舒缓|放松|音乐|歌){0,8}(?:歌|音乐|曲)|来首歌"),
-    "set_reminder": re.compile(r"提醒我|帮我.{0,6}提醒|设置.{0,6}提醒|设(?:一)?个提醒"),
+    "set_reminder": re.compile(r"提醒我|帮我.{0,6}提醒|设置.{0,6}提醒|设(?:一)?个提醒"
+                               r"|^\s*(?:请你?|麻烦你?)?(?:帮|给)我设(?:置)?一个.{1,32}的提醒"),
 }
 _SKIP = re.compile(r"别|不要|不用|无需|不想|不必|取消|怎么(?:用|设置)|如何")
-_TIME = re.compile(r"\d{1,2}[:：]\d{2}|[零一二三四五六七八九十两\d]+[点时分]|今天|明天|后天|早上|晚上|下午|周[一二三四五六日天]|\d{4}-\d\d-\d\d")
+_TIME = re.compile(r"\d{1,2}[:：]\d{2}|[零一二三四五六七八九十两\d]+(?:[点时]半?|分)"
+                   r"|今天|明天|后天|早上|晚上|上午|中午|下午|周[一二三四五六日天]|\d{4}-\d\d-\d\d")
+_RECALL = re.compile(r"几点|几号|哪天|什么时候|何时|在哪里|在哪[个里]|哪家|谁")
+_CLOCK = re.compile(r"(\d+)[:：](\d+)")
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def requested_tools(text: str) -> list[str]:
-    text = re.sub(r'“[^”]*”|「[^」]*」|"[^"]*"', "", text)
-    selected = []
+def _requests(text: str) -> dict[str, list[str]]:
+    text = re.sub(r'“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|"[^"]*"', " ", text)
+    selected: dict[str, list[str]] = {}
     for sentence in re.split(r"[。！？!?；;\n]", text):
         if re.search(r"假如|如果|他说|她说|他让我|她让我|举例|比如说", sentence):
             continue
-        for clause in re.split(r"[，,]", sentence):
+        clauses = re.split(r"[，,]", sentence)
+        for i, clause in enumerate(clauses):
+            if re.fullmatch(r"\s*(?:算了|(?:请)?(?:取消(?:这个)?提醒|不用提醒(?:我)?了|别提醒(?:我)?了))\s*", clause):
+                selected.pop("set_reminder", None)
+                continue
             for name, pattern in _INTENTS.items():
-                if name in selected or not pattern.search(clause) or _SKIP.search(clause):
+                match = pattern.search(clause)
+                if not match or _SKIP.search(clause):
                     continue
-                if name == "set_reminder" and not _TIME.search(sentence) and not re.search(r"设置|设个|设一个", clause):
-                    continue  # “提醒我上次在哪家餐厅”是事实询问。
-                selected.append(name)
+                scope = clause.strip()
+                if name == "set_reminder":
+                    # “提醒我明天的面试是几点” is recall, not permission to schedule.
+                    if _RECALL.search(clause) and not _TIME.search(clause[:match.start()]):
+                        continue
+                    if re.search(r"不是|没(?:有)?(?:叫你|让你|要你|要求)", clause):
+                        continue
+                    # Accept an adjacent time on its own, not another action or a veto.
+                    previous = clauses[i - 1].strip() if i else ""
+                    if _TIME.search(previous) and not _TIME.sub("", previous).strip(" \t请在到于半"):
+                        scope = previous + "，" + scope
+                    if not _TIME.search(scope) and not re.search(r"设置|设个|设一个", clause):
+                        continue
+                selected.setdefault(name, []).append(scope)
     return selected
+
+
+def requested_tools(text: str) -> list[str]:
+    return list(_requests(text))
+
+
+def _reminder_source(text: str) -> str | None:
+    requests = _requests(text).get("set_reminder", [])
+    if len(requests) != 1 or not _TIME.search(requests[0]):
+        return None
+    source = requests[0]
+    clocks, days = _CLOCK.findall(source), _DATE.findall(source)
+    if len(clocks) > 1 or len(days) > 1:
+        return None
+    for hours, minutes in clocks:
+        if len(hours) > 2 or len(minutes) != 2 or int(hours) > 23 or int(minutes) > 59:
+            return None
+    try:
+        for day in days:
+            date.fromisoformat(day)
+    except ValueError:
+        return None
+    return source
 
 
 def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[str, str]) -> ToolReceipt:
@@ -65,9 +110,13 @@ def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[st
     if name == "set_reminder" and "提醒我" in arguments["task"]:
         task = arguments["task"].split("提醒我", 1)[1].strip(" ，,。")
         arguments = {**arguments, "task": task.removeprefix(arguments["time"]).strip()}
-    if name == "set_reminder" and (not arguments["task"] or not _TIME.search(arguments["time"])
-                                   or not all(value in state.user_input for value in arguments.values())):
-        raise DataConflict("提醒缺少用户提供的时间或事项")
+    if name == "set_reminder":
+        source = _reminder_source(state.user_input)
+        when, task = arguments["time"], arguments["task"]
+        if (not source or not task or task in when or when in task or not _TIME.search(when)
+                or not all(value in source and value in state.user_input for value in arguments.values())
+                or any(token not in when for token in _TIME.findall(source.replace(task, "", 1)))):
+            raise DataConflict("提醒时间和事项需要来自同一条明确请求")
     with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         old = db.execute("SELECT receipt FROM companion_tools WHERE user_id=? AND turn_id=? AND name=?",
@@ -98,10 +147,21 @@ def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentSt
                db_path: Path, names: list[str]) -> tuple[BaseMessage, list[ToolReceipt]]:
     # One decision per explicitly requested tool; an Executor rewrite reuses its receipt.
     receipts = list(state.tool_receipts)
+    reminder = None
+    if "set_reminder" in names and not any(r.name == "set_reminder" for r in receipts):
+        reminder = _reminder_source(state.user_input)
+        if not reminder:
+            raise InvalidReminder
     for name in names:
         if any(item.name == name for item in receipts):
             continue
-        choice = model.bind_tools([TOOLS[name]], tool_choice=name).invoke(messages)
+        inputs = messages
+        if name == "set_reminder":
+            inputs = [
+                SystemMessage(content="只从本条请求逐字提取完整时间和事项。保留日期、时段和时刻，不要改写。"),
+                HumanMessage(content=json.dumps({"user_input": reminder}, ensure_ascii=False)),
+            ]
+        choice = model.bind_tools([TOOLS[name]], tool_choice=name).invoke(inputs)
         calls = choice.tool_calls
         if choice.invalid_tool_calls or len(calls) != 1 or calls[0]["name"] != name:
             raise DataConflict("工具选择与请求不一致")

@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
-from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, MemoryEntity, TurnInput, TurnOutput
+from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, InvalidReminder, MemoryEntity, TurnInput, TurnOutput
 
 
 def show_memories(label: str, memories: list[MemoryEntity]) -> None:
@@ -48,6 +48,10 @@ def run_turn(
                 expected = draft if review["critic_feedback"].approved else None
                 if review["final_response"] != expected or draft is None:
                     raise DataConflict("终端交付与审查结果不一致")
+    except InvalidReminder:
+        if trace:
+            print('TRACE {"event":"invalid_reminder","route":"clarify"}')
+        return InvalidReminder.reply
     except (DataConflict, sqlite3.IntegrityError):
         if trace:
             print('TRACE {"event":"data_conflict","route":"safe_reply"}')

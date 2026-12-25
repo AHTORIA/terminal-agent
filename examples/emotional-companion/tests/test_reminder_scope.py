@@ -1,0 +1,93 @@
+"""Checking each argument somewhere in the whole message can combine unrelated requests."""
+import io
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing, redirect_stdout
+from pathlib import Path
+
+from core.graph import PlannerContext, build_graph
+from core.local_tools import execute_mock, requested_tools
+from core.schema import AgentState, DataConflict, TurnInput
+from main import run_turn
+from test_critic_routes import ScriptedModel, structured
+
+
+class ReminderScopeTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.db = Path(tmp.name) / "memory.sqlite3"
+
+    def run_request(self, text, when, task):
+        model = ScriptedModel(messages=iter([
+            structured("ResponsePlan", {"intent": "提醒", "tone": "自然", "steps": ["确认"]}),
+            structured("MemoryProposal", {"facts": [], "lookup_terms": []}),
+            structured("set_reminder", {"time": when, "task": task}),
+        ]))
+        turn = TurnInput(user_id="a", turn_id="request", user_input=text)
+        with redirect_stdout(io.StringIO()):
+            reply = run_turn(build_graph(), PlannerContext(model, self.db), turn, False)
+        return reply, model.requests
+
+    def test_time_questions_and_examples_do_not_request_a_new_reminder(self):
+        for text in ("能提醒我明天的面试是几点吗？", "提醒我一下后天的比赛是什么时候？",
+                     "同学说：“明天08:00提醒我带伞。”我该怎么回？", "如果明天提醒我带伞就好了。",
+                     "我没让你明天08:00提醒我带卡。", "08:00提醒我带卡。算了，不用提醒了。"):
+            with self.subTest(text=text):
+                self.assertEqual(requested_tools(text), [])
+        for text in ("能明天08:00提醒我带伞吗？", "明天08:00，提醒我带伞。", "请帮我设置一个明天早上九点散步的提醒。"):
+            with self.subTest(text=text):
+                self.assertEqual(requested_tools(text), ["set_reminder"])
+
+    def test_only_one_positive_request_reaches_the_tool_model(self):
+        text = "别在08:00提醒我带伞，请在09:30提醒我带电脑。"
+        reply, calls = self.run_request(text, "09:30", "带电脑")
+        self.assertEqual(reply, "已模拟设置提醒：09:30，带电脑。")
+        self.assertEqual(len(calls), 3)
+        self.assertIn("09:30", str(calls[-1]))
+        self.assertNotIn("带伞", str(calls[-1]))
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM companion_tools").fetchone(), (1,))
+
+    def test_invalid_or_cross_clause_calls_cannot_commit(self):
+        self.run_request("08:00提醒我带卡。", "08:00", "带卡")
+        text = "别在08:00提醒我带伞，请在09:30提醒我带电脑。"
+        for i, (prompt, when, task) in enumerate((
+            (text, "08:00", "带伞"), (text, "09:30", "带伞"), (text, "08:00", "带电脑"),
+            ("同事说“08:00提醒我买书”，09:30提醒我带电脑。", "08:00", "买书"),
+            ("18:00提醒我带门卡。", "8:00", "带门卡"),
+            ("明天08:00提醒我带门卡。", "08:00", "带门卡"),
+            ("明天上午九点半提醒我出门。", "明天上午九点", "出门"),
+            ("明天上午九点半提醒我出门。", "明天", "出门"),
+            ("明天上午九点半提醒我出门。", "明天上午九点半", "九点"),
+            ("明天25:75提醒我带门卡。", "明天", "带门卡"),
+            ("2027-02-29 08:00提醒我交材料。", "2027-02-29 08:00", "交材料"),
+            ("08:00提醒我带书，09:00提醒我带伞。", "09:00", "带书"),
+        )):
+            with self.subTest(prompt=prompt, when=when, task=task):
+                turn = AgentState(user_id="a", turn_id=str(i), user_input=prompt)
+                with self.assertRaises(DataConflict):
+                    execute_mock(self.db, turn, "set_reminder", {"time": when, "task": task})
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT turn_id FROM companion_tools").fetchall(), [("request",)])
+
+    def test_bad_clocks_and_dates_do_not_trigger_tool_selection(self):
+        for i, when in enumerate(("25:75", "08：60", "2027-02-29 08:00", "08:00或09:00")):
+            with self.subTest(when=when):
+                self.db = self.db.with_name(f"invalid-{i}.db")
+                reply, calls = self.run_request(f"{when}提醒我带门卡。", when, "带门卡")
+                self.assertEqual(len(calls), 2)
+                self.assertIn("请确认", reply)
+                self.assertNotIn("已模拟设置", reply)
+                with closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute("SELECT count(*) FROM companion_tools").fetchone(), (0,))
+
+    def test_valid_leap_day_and_adjacent_time_are_preserved(self):
+        for i, (prompt, when) in enumerate((("请在2028-02-29 08:00提醒我带卡。", "2028-02-29 08:00"),
+                                           ("明天08:00，提醒我带卡。", "明天08:00"),
+                                           ("明天上午九点半提醒我带卡。", "明天上午九点半"))):
+            with self.subTest(prompt=prompt):
+                self.db = self.db.with_name(f"valid-{i}.db")
+                reply, _ = self.run_request(prompt, when, "带卡")
+                self.assertEqual(reply, f"已模拟设置提醒：{when}，带卡。")

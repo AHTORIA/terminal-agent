@@ -308,6 +308,10 @@ def run_graph(turn, model, console) -> str | None:
                 terminal(console)
         if not reviewed:
             raise schema.DataConflict("missing review")
+    except schema.InvalidReminder:
+        event("Tool", "提醒输入需要确认 · 未执行")
+        terminal(console)
+        return schema.InvalidReminder.reply
     except (schema.DataConflict, sqlite3.IntegrityError):
         event("Graph", "数据冲突 · 使用安全回复")
         terminal(console)
