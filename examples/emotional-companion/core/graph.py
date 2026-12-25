@@ -189,6 +189,10 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if state.draft_count >= MAX_DRAFTS:
         raise ValueError("已达到本轮稿次上限")
 
+    # A replayed turn receipt keeps its original snapshot, even after corrections.
+    # Validate it before giving any of its records to the writer or a tool.
+    if state.stored_turn:
+        verify_snapshot(runtime.context.memory_db, state, records(state))
     history = _recent_history(state.chat_history, runtime.context.history_budget_bytes)
     payload = _reply_context(state, history)
     prompt = _EXECUTOR_PROMPT
@@ -371,6 +375,10 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         instruction = f"无依据时只回复「{NO_RECORD}」。" if personal else "删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
     feedback = CriticFeedback(score=score, comments=comments, Fact_Accuracy=accuracy)
+    if feedback.approved and state.stored_turn:
+        # A second connection may have committed while the reviewer was running.
+        # Rebuild the fact rows without the synthetic tool evidence added above.
+        verify_snapshot(runtime.context.memory_db, state, records(state))
     if feedback.approved and state.care_task and state.care_task.quote in draft:
         delivered_care(runtime.context.memory_db, state)
     return {
