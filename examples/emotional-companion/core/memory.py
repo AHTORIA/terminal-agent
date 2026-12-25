@@ -67,7 +67,10 @@ _TEMPORARY_STYLE = re.compile(
 _ONE_SENTENCE = re.compile(r"(?:请)?(?:用)?一句话(?:回答|回复|说完)?就(?:好|行|够)(?:了)?")
 _ONGOING_REPLY = re.compile(r"(?:以后|今后|每次|平时|平常|默认|长期)(?:$|.{0,12}(?:回复|回答|回我))")
 _NAME_ACTION = re.compile(r"叫我|喊我|称呼我|我叫|我的(?:昵称|名字|称呼)(?:是|改为)")
-_NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)")
+_NAME_LOOKUP = re.compile(
+    r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)"
+    r"|(?:之前|以前|平时|原来).{0,12}(?:怎么|如何)(?:称呼|叫|喊)我"
+)
 _LITERAL_REQUEST = re.compile(r"^(?:请你?|你)?(?:只回(?:复)?|只说|只答(?:复)?)")
 _REJECT_NAME = re.compile(r"(?:不要|别|不用|不许)(?:再)?(?:叫我|喊我|称呼我)")
 _WITHDRAW_NAME = re.compile(
@@ -160,7 +163,8 @@ def _extract(
     lookup_name = any(_NAME_LOOKUP.search(c) for c in clauses)
     if lookup_name:
         terms["preferred_name"] = None
-    guarded_name = lookup_name or any(_NAME_ACTION.search(c) or _LITERAL_REQUEST.match(c) for c in temporary)
+    guarded_name = lookup_name or any(_NAME_ACTION.search(c) for c in temporary)
+    literal_reply = any(_LITERAL_REQUEST.match(c) for c in temporary)
     for fact in proposal.facts:
         if not fact.value.strip() or fact.key.startswith("upcoming_task_"):
             continue
@@ -178,10 +182,11 @@ def _extract(
             evidence in c for c in durable_clauses
         ):
             continue
-        if fact.key == "preferred_name" and guarded_name and not any(
-            _NAME_ACTION.search(c) and evidence in c for c in durable_clauses
-        ):
-            continue
+        if fact.key == "preferred_name":
+            # “请只说答案”限制本轮输出，不应拦下已存称呼的核对。
+            guard = guarded_name or (literal_reply and fact.value in state.user_input)
+            if guard and not any(_NAME_ACTION.search(c) and evidence in c for c in durable_clauses):
+                continue
         if fact.value not in state.user_input:
             # 模型可能把 plan 中的旧答案误报为本轮事实。只在同一用户、同一键的
             # 已存原文能印证它时按检索处理，保留数据库中的完整措辞及原始轮次。

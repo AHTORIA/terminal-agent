@@ -19,10 +19,10 @@ class NameWithdrawalTests(unittest.TestCase):
         self.path = Path(directory.name) / "test.sqlite3"
         self.turn("setup", "以后请叫我青柚七号。", "青柚七号")
 
-    def turn(self, key, text, proposed=None, *, user="one", extra=None):
+    def turn(self, key, text, proposed=None, *, user="one", extra=None, lookup=True):
         facts = [{"key": "preferred_name", "value": proposed}] if proposed else []
         facts.extend({"key": k, "value": v} for k, v in (extra or {}).items())
-        reply = structured("MemoryProposal", {"facts": facts, "lookup_terms": ["preferred_name"]})
+        reply = structured("MemoryProposal", {"facts": facts, "lookup_terms": ["preferred_name"] if lookup else []})
         model = ScriptedModel(messages=iter([reply]))
         state = AgentState(user_id=user, turn_id=key, user_input=text,
                            plan=ResponsePlan(intent="称呼", tone="自然", steps=["回应"]))
@@ -70,6 +70,26 @@ class NameWithdrawalTests(unittest.TestCase):
         self.assertEqual(self.current(), ("知了", "edit"))
         self.turn("whole", "请你以后别再叫我「知了」了。")
         self.assertIsNone(self.current())
+
+    def test_reply_directive_does_not_suppress_a_verified_historical_lookup(self):
+        # With recent chat, the planner may already know the answer. The extractor
+        # can then propose it as a new fact while providing no retrieval terms.
+        for i, (text, proposed) in enumerate((
+            ("我之前请你怎么称呼我？请只说出那个称呼。", "青柚七号"),
+            ("还记得给我的昵称吗？请只说答案。", "青柚七号"),
+            ("你之前怎么称呼我？", None),
+        )):
+            with self.subTest(text=text):
+                result = self.turn(str(i), text, proposed, lookup=False)
+                self.assertEqual(result["extracted_memories"], [])
+                self.assertEqual([(r.value, r.source_turn_id) for r in result["retrieved_memories"]],
+                                 [("青柚七号", "setup")])
+        unverified = self.turn("unknown", "还记得给我的昵称吗？请只说答案。", "其他名字", lookup=False)
+        self.assertEqual(unverified["extracted_memories"] + unverified["retrieved_memories"], [])
+
+    def test_reply_fragment_in_unrelated_clause_is_not_enough_to_authorize_a_name(self):
+        self.turn("overlap", "我收到一封信。只回收到。", "收")
+        self.assertEqual(self.current(), ("青柚七号", "setup"))
 
     def test_explicit_no_write_and_an_unrelated_fact(self):
         self.turn("no-write", "以后别叫我青柚七号了。不要保存。", "青柚七号")
