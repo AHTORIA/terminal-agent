@@ -66,8 +66,17 @@ _ANCHORS = re.compile(
     r"《[^《》\n]{1,100}》|(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|(?<!\d)\d{1,2}[:：]\d{2}(?!\d)"
     r"|(?:[零二三四五六七八九十两\d][零一二三四五六七八九十\d]*|一(?=点半))点(?:半|[零一二三四五六七八九十\d]+分)?"
 )
-_ACTION_REPORTS = {"play_music": re.compile(r"(?:已|正在|为你|给你).{0,7}(?:播放|放了)"),
-                   "set_reminder": re.compile(r"(?:已|为你|给你).{0,8}(?:设好|设置|设了).{0,5}提醒")}
+_ACTION_REPORTS = {
+    "play_music": re.compile(r"(?:已|正在|为你|给你).{0,7}(?:播放|放了)"),
+    "set_reminder": re.compile(
+        r"(?:已|为你|给你).{0,8}(?:设好|设置|设了).{0,5}提醒"
+        # A complete time and task can be longer than five characters. Check an
+        # affirmative report within its own clause, even if a fact proves the time.
+        r'|(?:^|[。！？!?；;\n])(?:[^，,。！？!?；;“”「」"\n]+[，,])?\s*'
+        r"我?已(?:经)?(?:帮你|给你|为你)?(?:模拟)?(?:设好|设置|设了)"
+        r'[^，,。！？!?；;“”「」"\n]*提醒了?(?=[，,。！!；;\n]|$)'
+    ),
+}
 
 
 def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntity], tool_names: set[str]) -> list[str]:

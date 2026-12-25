@@ -7,8 +7,9 @@ from contextlib import closing, redirect_stdout
 from pathlib import Path
 
 from core.graph import PlannerContext, build_graph
+from core.grounding import check_claims
 from core.local_tools import execute_mock, requested_tools
-from core.schema import AgentState, DataConflict, TurnInput
+from core.schema import AgentState, DataConflict, MemoryEntity, TurnInput
 from main import run_turn
 from test_critic_routes import ScriptedModel, structured
 
@@ -29,6 +30,23 @@ class ReminderScopeTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             reply = run_turn(build_graph(), PlannerContext(model, self.db), turn, False)
         return reply, model.requests
+
+    def test_a_clock_in_an_unrelated_fact_cannot_prove_an_action(self):
+        preference = MemoryEntity(key="reply_length", source_turn_id="prior",
+                                  value="以后早上08:00之前回复最多五十个字")
+        for text in ("好的，我已帮你设置明天08:00的提醒，记得带伞哦。",
+                     "我已经为你设好了下周五早上08:00带门卡的提醒。",
+                     "已设置好明天早上出门前的提醒。",
+                     "这件事我知道了。已为你设置了明天上午08:00的提醒。"):
+            with self.subTest(text=text):
+                self.assertIn("set_reminder", check_claims([], text, [preference], set()))
+                self.assertIn("set_reminder", check_claims([], text, [preference], {"play_music"}))
+        for text in ("我没有设置明天08:00的提醒。", "你可以设置明天08:00的提醒。",
+                     "你可以回复：“好的，我已帮你设置明天08:00的提醒。”",
+                     "我已帮你设置明天08:00的提醒吗？", "如果我已帮你设置明天08:00的提醒，就能查到。"):
+            with self.subTest(text=text):
+                self.assertEqual(check_claims([], text, [preference], set()), [])
+        self.assertEqual(check_claims([], "已模拟设置提醒：08:00，带伞。", [preference], {"set_reminder"}), [])
 
     def test_time_questions_and_examples_do_not_request_a_new_reminder(self):
         for text in ("能提醒我明天的面试是几点吗？", "提醒我一下后天的比赛是什么时候？",
