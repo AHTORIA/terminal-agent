@@ -1,4 +1,5 @@
 """Local mock tools. Only their SQLite receipts represent successful execution."""
+import hashlib
 import json
 import re
 import sqlite3
@@ -14,9 +15,7 @@ from pydantic import BaseModel, Field
 from .schema import AgentState, DataConflict, InvalidReminder, ToolReceipt
 
 
-@tool
-def play_music(mood: str) -> str:
-    """根据当前心情模拟播放一段音乐。mood 是简短心情描述。"""
+def _music_text(mood: str) -> str:
     if re.search(r"紧张|焦虑|放松|平静|calm|focus|anxious|stress", mood, re.I):
         track = "舒缓钢琴"
     elif re.search(r"开心|兴奋|快乐|happy|upbeat", mood, re.I):
@@ -26,10 +25,20 @@ def play_music(mood: str) -> str:
     return f"Mock 播放成功：{track}（心情：{mood}）"
 
 
+def _reminder_text(time: str, task: str) -> str:
+    return f"已模拟设置提醒：{time}，{task}。"
+
+
+@tool
+def play_music(mood: str) -> str:
+    """根据当前心情模拟播放一段音乐。mood 是简短心情描述。"""
+    return _music_text(mood)
+
+
 @tool
 def set_reminder(time: str, task: str) -> str:
     """在本地模拟设置提醒。time 和 task 须逐字摘自本轮用户请求。"""
-    return f"已模拟设置提醒：{time}，{task}。"
+    return _reminder_text(time, task)
 
 
 TOOLS = {t.name: t for t in (play_music, set_reminder)}
@@ -101,7 +110,7 @@ def _reminder_source(text: str) -> str | None:
     return source
 
 
-def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[str, str]) -> ToolReceipt:
+def _checked_arguments(state: AgentState, name: str, arguments: dict[str, str]) -> dict[str, str]:
     if name not in requested_tools(state.user_input):
         raise DataConflict("工具不在本轮请求范围内")
     expected = {"mood"} if name == "play_music" else {"time", "task"}
@@ -117,12 +126,49 @@ def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[st
                 or not all(value in source and value in state.user_input for value in arguments.values())
                 or any(token not in when for token in _TIME.findall(source.replace(task, "", 1)))):
             raise DataConflict("提醒时间和事项需要来自同一条明确请求")
+    return arguments
+
+
+def _stored_receipt(state: AgentState, name: str, raw: str) -> ToolReceipt:
+    try:
+        saved = ToolReceipt.model_validate_json(raw)
+    except ValueError as error:
+        raise DataConflict("工具回执已损坏") from error
+    if saved.name != name or _checked_arguments(state, name, saved.arguments) != saved.arguments:
+        raise DataConflict("工具回执与请求不一致")
+    render = _music_text if name == "play_music" else _reminder_text
+    if saved.result != render(**saved.arguments):
+        raise DataConflict("工具回执内容和参数不符")
+    return saved
+
+
+def _previous_receipts(db_path: Path, state: AgentState, names: list[str]) -> list[ToolReceipt]:
+    """A fresh graph for a retry has no in-memory trace of earlier commits."""
+    if state.tool_receipts or not state.stored_turn:
+        return list(state.tool_receipts)
+    with closing(sqlite3.connect(db_path)) as db:
+        rows = db.execute(
+            """SELECT t.name, t.receipt, m.input_hash FROM companion_tools AS t
+               LEFT JOIN memory_turns AS m USING(user_id,turn_id)
+               WHERE t.user_id=? AND t.turn_id=?""", (state.user_id, state.turn_id)
+        ).fetchall()
+    saved = {}
+    current = hashlib.sha256(state.user_input.encode("utf-8")).digest()
+    for name, raw, digest in rows:
+        if name not in names or digest != current:
+            raise DataConflict("工具回执不属于本轮输入")
+        saved[name] = _stored_receipt(state, name, raw)
+    return [saved[name] for name in names if name in saved]
+
+
+def execute_mock(db_path: Path, state: AgentState, name: str, arguments: dict[str, str]) -> ToolReceipt:
+    arguments = _checked_arguments(state, name, arguments)
     with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         old = db.execute("SELECT receipt FROM companion_tools WHERE user_id=? AND turn_id=? AND name=?",
                          (state.user_id, state.turn_id, name)).fetchone()
         if old:
-            return ToolReceipt.model_validate_json(old[0])
+            return _stored_receipt(state, name, old[0])
         result = TOOLS[name].invoke(arguments)
         receipt = ToolReceipt(name=name, arguments=arguments, result=result)
         db.execute("INSERT INTO companion_tools VALUES(?,?,?,?)",
@@ -146,7 +192,7 @@ def music_confirmation(receipt: ToolReceipt) -> str:
 def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentState,
                db_path: Path, names: list[str]) -> tuple[BaseMessage, list[ToolReceipt]]:
     # One decision per explicitly requested tool; an Executor rewrite reuses its receipt.
-    receipts = list(state.tool_receipts)
+    receipts = _previous_receipts(db_path, state, names)
     reminder = None
     if "set_reminder" in names and not any(r.name == "set_reminder" for r in receipts):
         reminder = _reminder_source(state.user_input)
