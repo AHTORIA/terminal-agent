@@ -22,6 +22,21 @@ class CliPauseTests(unittest.TestCase):
                      "不要忘记提醒我。模型叫什么？", "我想了解 /pause 用法"):
             self.assertIsNone(request(text))
 
+    def test_source_scope_and_named_destinations(self):
+        for text in ("请不要把这段聊天记录发给模型。", "不要把这段对话发给 AI", "请别把附件发给 DeepSeek。",
+                     "请勿将这份文件发送至 OpenAI。", "这条记录不要发给大语言模型。",
+                     "请别把附件发给“DeepSeek”。", "不要把这段“聊天记录”发给模型。", "Never share my history with ChatGPT."):
+            with self.subTest(text=text):
+                self.assertEqual(request(text), "pause")
+        for text in ("这段话不要发给模型。", "这一条别发给 Qwen。", "Don't send this message to DeepSeek.",
+                     "这条消息请勿上传到 OpenAI。", "请别把这条发给「模型」。", "本轮不要调用模型。另一段聊天记录里提过。"):
+            with self.subTest(text=text):
+                self.assertEqual(request(text), "skip")
+        for text in ("他说“这段对话不要传给 DeepSeek”是什么意思？", "把这个文件发给模型好不好？",
+                     "请别把消息发给同学。你知道 Qwen 吗？"):
+            with self.subTest(text=text):
+                self.assertIsNone(request(text))
+
     def test_commands_and_messages_while_paused_stay_local_even_with_trace(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

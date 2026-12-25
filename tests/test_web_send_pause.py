@@ -43,6 +43,28 @@ class SendPauseTests(unittest.TestCase):
         self.model.with_structured_output.assert_called_once()
         self.assertFalse(page.session_state["pending"].chat_history)
 
+    def test_refusing_the_attachment_is_not_a_one_message_veto(self):
+        page = self.page()
+        page.text_area[0].input("小林：周五。")
+        next(b for b in page.button if b.label == "导入到当前对话").click().run()
+        page.chat_input[0].set_value("请不要把这段聊天记录发给模型。").run()
+        page.run()
+        self.assertFalse(page.exception)
+        self.assertTrue(page.chat_input[0].disabled)
+        self.assertFalse(page.session_state["history"])
+        self.assertIsNone(page.session_state["pending"])
+        page.button(key="resume_sending").click().run()
+        self.assertFalse(page.chat_input[0].disabled)
+        self.assertEqual(self.model.mock_calls, [])
+        page.chat_input[0].set_value("这条别发给 DeepSeek。").run()
+        self.assertFalse(page.exception)
+        self.assertEqual(self.model.mock_calls, [])
+        self.assertFalse(page.session_state["history"])
+        self.assertIsNone(page.session_state["pending"])
+        page.chat_input[0].set_value("哪一天？").run()
+        self.model.with_structured_output.assert_called_once()
+        self.assertEqual(self.model.with_structured_output.call_args.args[0].__name__, "ReferenceAnswer")
+
     def test_single_veto_precedes_attachment_and_does_not_disable_next_turn(self):
         page = self.page()
         page.text_area[0].input("小林：周五。")
