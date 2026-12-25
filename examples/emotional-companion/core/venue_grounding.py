@@ -73,6 +73,33 @@ def _stated_venues(text: str, title: str) -> list[str]:
     return values
 
 
+def _venue_event(text: str, title: str) -> str | None:
+    # Only read the event directly attached to this title. The title itself,
+    # a room name such as 会议厅, or a second topic may also contain event words.
+    _, found, tail = text.partition(title)
+    if not found or title in tail:
+        return None
+    match = re.match(rf"\s*(?:项目|作品)?的?({_EVENT})", tail)
+    if not match or match[1] == "活动":
+        return None
+    if _ASSIGN.match(tail) or re.match(rf"的?{_LOCATION}", tail[match.end():]):
+        return match[1]
+    return None
+
+
+def venue_scope(state: AgentState, title: str) -> AgentState:
+    """Exclude only a positively identified *different* event, on both reads."""
+    event = _venue_event(state.user_input, title)
+    if not event or set(re.findall(_EVENT, state.user_input.replace(title, ""))) != {event}:
+        return state
+    # Do not change general fact indices or use the turn ID to distinguish
+    # events. A single turn can mention two rooms for the same project.
+    return state.model_copy(update={
+        field: [row for row in getattr(state, field) if _venue_event(row.value, title) in (None, event)]
+        for field in ("extracted_memories", "retrieved_memories")
+    })
+
+
 def venue_evidence(state: AgentState, title: str, history: list[dict[str, str]]) -> list[dict[str, str]]:
     # Turn IDs are opaque. Prefer the current user's words, then current extraction and recall.
     for group in ([(state.turn_id, state.user_input)],
