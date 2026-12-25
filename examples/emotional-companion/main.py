@@ -7,6 +7,7 @@ import getpass
 import json
 import sqlite3
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Sequence
 from uuid import uuid4
@@ -121,14 +122,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             turn = TurnInput(user_id=args.user_id, turn_id=uuid4().hex,
                              user_input=text, chat_history=history.copy())
+        temporary = turn.temporary
+        if temporary:
+            print("本条仍发送给模型，不读写记忆、不加入聊天历史。终端或服务商可能留存内容。")
+            pending = None
+            turn = turn.model_copy(update={"chat_history": []})
         try:
-            reply = run_turn(graph, context, turn, args.show_memory, args.trace)
+            if temporary:
+                reply = run_turn(graph, replace(context, current_only=True), turn, False)
+            else:
+                reply = run_turn(graph, context, turn, args.show_memory, args.trace)
         except KeyboardInterrupt:
             return 130
         except Exception as error:
             print(error_summary(error), file=sys.stderr)
             if not interactive:
                 return 1
+            if temporary:
+                print("本条未保留重试内容。")
+                continue
             pending = turn
             print("输入 /retry 可用原轮次重试，也可以直接输入新消息。")
             continue
@@ -137,7 +149,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("最终回复：无（稿次已耗尽）。", flush=True)
         else:
             print(f"最终回复：{reply}", flush=True)
-            if not args.current_only:
+            if not (args.current_only or temporary):
                 history.extend([ChatMessage(role="user", content=turn.user_input),
                                 ChatMessage(role="assistant", content=reply)])
 

@@ -187,7 +187,7 @@ def new_chat() -> None:
 def reference_panel() -> bool:
     state = st.session_state
     isolated = st.checkbox("逐条独立对话", key="current_only", on_change=new_chat)
-    st.caption("切换会清空本页聊天、附件和待重试消息，保留已有个人记忆。")
+    st.caption("切换会清空本页聊天、附件和待重试消息，保留已有个人记忆。只想独立处理一条，可用「这条不要保存。」开头。")
     if isolated:
         return False
     epoch = state.reference_epoch
@@ -284,7 +284,7 @@ def web_model(config: dict[str, str]):
 def run_graph(turn, model, console) -> str | None:
     state = st.session_state
     context = graph_api.PlannerContext(model, Path(state.storage.name) / "memory.sqlite3",
-                                       current_only=getattr(state, "current_only", False))
+                                       current_only=turn.temporary or getattr(state, "current_only", False))
     if context.current_only:
         turn = turn.model_copy(update={"chat_history": []})
     draft, final, reviewed = None, None, False
@@ -388,6 +388,20 @@ def main() -> None:
                                      user_input=prompt or state.pending.user_input, chat_history=history)
     state.failure = ""
     turn = state.pending
+    if turn.temporary:
+        # Clear before any model I/O. Never retain either side for replay.
+        state.pending = None
+        bubble("user", turn.user_input, pending_slot)
+        st.info("本条仍发送给模型。跳过历史、个人记忆和附件，问答只显示到下次页面更新。服务商可能留存请求。")
+        try:
+            reply = run_graph(turn, model, console)
+        except Exception:
+            reply = None
+        if reply is None:
+            st.warning("本条未能完成，未保留重试内容。")
+        else:
+            publish(reply, response_slot)
+        return
     bubble("user", turn.user_input, pending_slot)
     response_slot.caption("正在准备回复…")
     # Explicit media commands control the page. The model never supplies an audio URL.

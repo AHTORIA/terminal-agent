@@ -1,3 +1,4 @@
+import re
 from typing import Annotated, Final, Literal
 
 from pydantic import BaseModel, Field
@@ -54,11 +55,23 @@ class CriticFeedback(BaseModel):
         return self.score >= PASS_SCORE and self.Fact_Accuracy == 10
 
 
+_THIS_MESSAGE = r"(?:这一?条|本条)(?:消息|信息)?"
+_NO_SAVE = r"(?:不要|别|不用|勿)(?:保存|记录|记住|记)"
+_TEMPORARY = re.compile(
+    rf"^(?:请)?(?:{_THIS_MESSAGE}(?:请)?{_NO_SAVE}|{_NO_SAVE}{_THIS_MESSAGE})(?:$|[，,。.!！:：；;\n])"
+)
+
+
 class TurnInput(BaseModel):
     user_id: Text         # 由调用方从已认证会话注入
     turn_id: Text         # 同一轮的重试复用此 ID
     user_input: Text
     chat_history: list[ChatMessage] = Field(default_factory=list)
+
+    @property
+    def temporary(self) -> bool:
+        """A direct leading opt-out at the CLI and web entrances, not a quoted example."""
+        return bool(_TEMPORARY.match(re.sub(r"[^\S\n]+", "", self.user_input.strip())))
 
 
 class AgentState(TurnInput):

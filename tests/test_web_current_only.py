@@ -70,6 +70,47 @@ class CurrentOnlyPageTests(unittest.TestCase):
         self.assertIn("拼图", str(self.calls))
         self.assertNotIn("独立消息", str(self.calls))
 
+    def test_one_turn_no_save_omits_both_message_and_reply_without_resetting_chat(self):
+        self.send("我喜欢拼图，只回收到")
+        before = list(self.page.session_state["history"])
+
+        def acknowledgements():
+            return sum('class="row assistant"' in item.value and "收到" in item.value for item in self.page.markdown)
+
+        visible = acknowledgements()
+        with patch("sqlite3.connect", side_effect=AssertionError("storage accessed")):
+            self.send("这条不要保存。我给松鼠取名蓝风铃，只回收到")
+        self.assertEqual([name for name, _ in self.calls], ["ResponsePlan", "draft", "DraftAssessment"])
+        self.assertIn("蓝风铃", str(self.calls))
+        self.assertNotIn("拼图", str(self.calls))
+        self.assertEqual(self.page.session_state["history"], before)
+        self.assertIsNone(self.page.session_state["pending"])
+        self.assertTrue(any("本条" in w.value for w in self.page.info))
+        self.assertEqual(acknowledgements(), visible + 1)
+        self.page.run()
+        self.assertEqual(acknowledgements(), visible)
+        self.send("继续刚才的话，只回收到")
+        self.assertNotIn("蓝风铃", str(self.calls))
+        self.assertIn("拼图", str(self.calls))
+
+    def test_temporary_turn_with_attachment_or_failure_leaves_no_retry(self):
+        page = self.page
+        page.text_area[0].input("小林：周五。")
+        next(b for b in page.button if b.label == "导入到当前对话").click().run()
+        self.send("请不要保存这条消息，代号蓝风铃，只回收到")
+        self.assertNotIn("周五", str(self.calls))
+        self.assertTrue(page.session_state["reference_lines"])
+        self.should_fail = True
+        page.chat_input[0].set_value("这条别记，代号松塔").run()
+        self.assertFalse(page.exception)
+        self.assertTrue(page.warning)
+        self.assertIsNone(page.session_state["pending"])
+        self.assertFalse(page.session_state["failure"])
+        page.run()
+        self.assertFalse(page.session_state["history"])
+        self.assertFalse(any(b.key == "retry" for b in page.button))
+        self.assertNotIn("松塔", str([w.value for w in page.markdown]))
+
     def test_failed_turn_cannot_be_retried_in_ordinary_chat(self):
         page = self.page
         page.checkbox(key="current_only").check().run()
