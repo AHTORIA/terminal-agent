@@ -82,10 +82,14 @@ def _title_owner(key: str, value: str) -> str:
     return match.group(1) if match else ""
 
 
+def _cancelled(db: sqlite3.Connection, user_id: str, key: str) -> bool:
+    return key.startswith("upcoming_task_") and db.execute(
+        "SELECT 1 FROM companion_tasks WHERE user_id=? AND key=? AND cancelled=1", (user_id, key)
+    ).fetchone() is not None
+
+
 def _check_task(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None:
-    if fact.key.startswith("upcoming_task_") and db.execute(
-        "SELECT 1 FROM companion_tasks WHERE user_id=? AND key=? AND cancelled=1", (user_id, fact.key)
-    ).fetchone():
+    if _cancelled(db, user_id, fact.key):
         raise DataConflict("这条待办已不再有效")
 
 
@@ -318,7 +322,6 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             extracted, tasks = [], []
         for task in tasks:
             extracted = [m for m in extracted if m.value not in task.quote]
-            extracted.append(MemoryEntity(key=task.key, value=task.quote, source_turn_id=turn_id))
 
         with db:
             db.execute("BEGIN IMMEDIATE")
@@ -326,9 +329,14 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             if cached is not None:
                 return cached
             retire_task(db, state, today)
-            for task in tasks:
+            for task in {item.key: item for item in tasks}.values():
+                # Repeating the same date and subject must not undo a request to
+                # stop or commit a receipt that is already invalid on replay.
+                if _cancelled(db, user_id, task.key):
+                    continue
                 db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
                            (user_id, task.key, task.due_on))
+                extracted.append(MemoryEntity(key=task.key, value=task.quote, source_turn_id=turn_id))
             for fact in extracted:
                 _save_fact(db, user_id, fact)
             # 本轮写入已包含在 extracted 中。

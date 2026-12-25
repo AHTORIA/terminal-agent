@@ -84,6 +84,24 @@ class RetiredTaskTests(unittest.TestCase):
                     self.assertEqual(db.execute("SELECT cancelled FROM companion_tasks WHERE user_id=?",
                                                 (message,)).fetchone(), (0,))
 
+    def test_repeated_text_cannot_create_a_receipt_that_is_already_invalid(self):
+        for stop in ("面试取消了。", "别再提面试了。"):
+            with self.subTest(stop=stop):
+                self.write("first", "我明天面试", stop)
+                self.write("stop", stop, stop)
+                # Same date and subject. An unrelated new task must still be saved.
+                text = "我明天面试。我后天演出。我后天演出。"
+                update = self.write("repeat", text, stop)
+                self.assertEqual([fact.value for fact in update["extracted_memories"]], ["我后天演出"])
+                self.assertEqual(self.write("repeat", text, stop), update)
+                state = AgentState(user_id=stop, turn_id="repeat", user_input=text)
+                verify_snapshot(self.db, state, update["extracted_memories"])
+                with closing(sqlite3.connect(self.db)) as db:
+                    rows = db.execute("SELECT f.source_turn_id,t.cancelled FROM companion_tasks t "
+                                      "JOIN memory_facts f USING(user_id,key) WHERE t.user_id=? ORDER BY t.due_on",
+                                      (stop,)).fetchall()
+                self.assertEqual(rows, [("first", 1), ("repeat", 0)])
+
     def test_date_targets_only_the_intended_appointment(self):
         self.write("one", "我明天面试")
         self.write("two", "我后天面试")
