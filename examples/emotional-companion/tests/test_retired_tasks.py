@@ -73,10 +73,32 @@ class RetiredTaskTests(unittest.TestCase):
         with self.assertRaises(DataConflict):
             verify_snapshot(self.db, state, [fact])
 
+    def test_an_opt_out_can_end_in_a_polite_tag_or_precede_a_question(self):
+        for text in ("别再提面试了。可以聊点别的吗？", "请不要再提面试了，好吗？",
+                     "别再提面试了，可以吗？", "以后别再提面试了行吗？", "不要再提面试好吗？"):
+            with self.subTest(text=text):
+                self.write("seed", "我明天面试", text)
+                plan = ResponsePlan(intent="闲聊", steps=["倾听"], tone="平和")
+                for turn, message in (("stop", text), ("later", "我又来啦。")):
+                    model = ScriptedModel(messages=iter([
+                        structured("ResponsePlan", plan.model_dump()),
+                        structured("MemoryProposal", {"facts": [], "lookup_terms": []}),
+                        "好的。", structured("DraftAssessment", {"base_score": 95, "max_characters": None,
+                                                              "comments": "核对"}),
+                    ]))
+                    with redirect_stdout(io.StringIO()):
+                        reply = run_turn(self.graph, PlannerContext(model, self.db, today=self.today),
+                                         TurnInput(user_id=text, turn_id=turn, user_input=message), False)
+                    self.assertEqual(reply, "好的。")
+                with closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute("SELECT cancelled,delivered_turn FROM companion_tasks WHERE user_id=?",
+                                                (text,)).fetchone(), (1, None))
+
     def test_questions_negation_other_speakers_and_unrelated_changes_do_not_retire_a_plan(self):
         for message in ("面试取消了吗？", "面试取消了？", "面试没有取消。", "我朋友的面试取消了。",
                         "如果面试取消了，我就休息。", "她说“面试取消了”。", "今天的面试取消了。",
-                        "我去面试。演出取消了。", "我不想取消面试。", "面试取消了，是真的吗？"):
+                        "我去面试。演出取消了。", "我不想取消面试。", "面试取消了，是真的吗？",
+                        "别再提面试了？", "不要再提面试了吗？", "她说“别再提面试了”。好吗？"):
             with self.subTest(message=message):
                 self.write("seed", "我明天面试", message)
                 self.write("reply", message, message)

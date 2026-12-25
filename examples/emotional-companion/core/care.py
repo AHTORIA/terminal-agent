@@ -46,13 +46,22 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
     return found
 
 
+_STOP_TOPIC = r"(?:以后|今后)?(?:请你?)?(?:别|不要)再提"
+
+
 def _retirement(text: str, today: date) -> tuple[str, str | None] | None:
     """Only an explicit, unambiguous change can invalidate a stored plan."""
+    text = text.strip()
+    if re.match(_STOP_TOPIC, text):
+        # “别再提面试了，可以吗？” asks us to stop. A question about
+        # cancellation (“面试取消了，是真的吗？”) must not change the plan.
+        text = re.split(r"[。！!；;\n]", text, maxsplit=1)[0].strip()
+        text = re.sub(r"(?:[，,]\s*)?(?:好|行|可以)吗[？?]?$", "", text)
     if re.search(r"[？?]|如果|假如|听说|可能|是否|恢复|照常", text):
         return None
     # A direct update may be followed by feelings or a change of topic.
     # Do not bind a task in one clause to a cancellation in another.
-    text = re.split(r"[，,。！!；;\n]", text.strip(), maxsplit=1)[0].strip()
+    text = re.split(r"[，,。！!；;\n]", text, maxsplit=1)[0].strip()
     if re.search(r"没|未|不想|不用|不要取消", text):
         return None
     days = _DAY.findall(text)
@@ -67,7 +76,7 @@ def _retirement(text: str, today: date) -> tuple[str, str | None] | None:
         text = text.replace(days[0], "")
     change = re.fullmatch(r"(.+?)(?:已经?|被|临时|正式)*(?:取消|结束)了?", text)
     if not change:
-        change = re.fullmatch(r"(?:请?别再提|请?不要再提|(?:我)?(?:已经?)?取消了?)(.+?)了?", text)
+        change = re.fullmatch(rf"(?:{_STOP_TOPIC}|我?(?:已经?)?取消了?)(.+?)了?", text)
     if not change:
         done = re.fullmatch(r"我?(?:已经?|刚刚?)?(面试|考)完(?:(.{0,20})了)?", text)
         if done:
