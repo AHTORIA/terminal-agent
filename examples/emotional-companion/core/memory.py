@@ -68,6 +68,29 @@ _ONE_SENTENCE = re.compile(r"(?:请)?(?:用)?一句话(?:回答|回复|说完)?�
 _ONGOING_REPLY = re.compile(r"(?:以后|今后|每次|平时|平常|默认|长期)(?:$|.{0,12}(?:回复|回答|回我))")
 _NAME_ACTION = re.compile(r"叫我|喊我|称呼我|我叫|我的(?:昵称|名字|称呼)(?:是|改为)")
 _NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)")
+_LITERAL_REQUEST = re.compile(r"^(?:请你?|你)?(?:只回(?:复)?|只说|只答(?:复)?)")
+_REJECT_NAME = re.compile(r"(?:不要|别|不用|不许)(?:再)?(?:叫我|喊我|称呼我)")
+_WITHDRAW_NAME = re.compile(
+    r"(?:请你?|你)?(?:以后|今后|从今以后|从现在起)(?:请你?|你)?"
+    + _REJECT_NAME.pattern + r"(?P<name>[^，,。！？!?；;\n]+)"
+)
+
+
+def _withdrawn_name(text: str) -> tuple[str, str] | None:
+    """Recognize a direct, lasting instruction at the start of this turn."""
+    first = re.split(r"[。！!；;\n]", text.strip(), maxsplit=1)[0]
+    parts = re.split(r"[，,]", first, maxsplit=1)
+    if re.search(r"[?？]", first) or (len(parts) > 1 and not _LITERAL_REQUEST.match(parts[1].strip())):
+        return None
+    match = _WITHDRAW_NAME.fullmatch(parts[0].strip())
+    if not match:
+        return None
+    name = match["name"].strip()
+    quoted = re.fullmatch(r'(?:"([^"]+)"|「([^」]+)」|“([^”]+)”)了?', name)
+    if quoted:
+        literal = next(group for group in quoted.groups() if group)
+        return literal, literal
+    return name, name.removesuffix("了")
 
 
 def mentioned_titles(text: str) -> list[str]:
@@ -125,7 +148,9 @@ def _extract(
                 continue
             clauses.append(clause)
             # “一句话就好”默认只限本次；“以后回复时，一句话就好”有明确长期语境。
-            if requested_tools(clause) or _TEMPORARY_STYLE.search(clause) or (_ONE_SENTENCE.fullmatch(clause) and not _ONGOING_REPLY.search(previous)):
+            if (requested_tools(clause) or _TEMPORARY_STYLE.search(clause) or _LITERAL_REQUEST.match(clause)
+                    or _REJECT_NAME.search(clause)
+                    or (_ONE_SENTENCE.fullmatch(clause) and not _ONGOING_REPLY.search(previous))):
                 temporary.append(clause)
             elif not _NAME_LOOKUP.search(clause):
                 durable_clauses.append(clause)
@@ -135,7 +160,7 @@ def _extract(
     lookup_name = any(_NAME_LOOKUP.search(c) for c in clauses)
     if lookup_name:
         terms["preferred_name"] = None
-    guarded_name = lookup_name or any(_NAME_ACTION.search(c) for c in temporary)
+    guarded_name = lookup_name or any(_NAME_ACTION.search(c) or _LITERAL_REQUEST.match(c) for c in temporary)
     for fact in proposal.facts:
         if not fact.value.strip() or fact.key.startswith("upcoming_task_"):
             continue
@@ -298,9 +323,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         if cached is not None:
             return cached
 
+        withdrawn = _withdrawn_name(state.user_input)
         extracted, terms, proposed_tasks = _extract(state, model, db)
         tasks = upcoming_tasks(state.user_input, turn_id, today or date.today(), proposed_tasks)
         if re.search(r"别记|不要记|不用记|不要保存", state.user_input):
+            withdrawn = None
             extracted, tasks = [], []
         for task in tasks:
             extracted = [m for m in extracted if m.value not in task.quote]
@@ -317,6 +344,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                            (user_id, task.key, task.due_on))
             for fact in extracted:
                 _save_fact(db, user_id, fact)
+            if withdrawn and not any(fact.key == "preferred_name" for fact in extracted):
+                # Retire only the exact current name, allowing a sentence-final 了.
+                # Prior turn receipts are historical. Retrying this turn skips the write.
+                db.execute("DELETE FROM memory_facts WHERE user_id=? AND key='preferred_name' "
+                           "AND value IN (?, ?)", (user_id, *withdrawn))
             # 本轮写入已包含在 extracted 中。
             update: MemoryUpdate = {
                 "extracted_memories": extracted,
