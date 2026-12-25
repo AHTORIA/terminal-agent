@@ -53,6 +53,12 @@ _TIME = re.compile(r"\d{1,2}[:：]\d{2}|[零一二三四五六七八九十两\d]
 _RECALL = re.compile(r"几点|几号|哪天|什么时候|何时|在哪里|在哪[个里]|哪家|谁")
 _CLOCK = re.compile(r"(\d+)[:：](\d+)")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# A later, unqualified withdrawal applies to the pending request in this
+# message only. Do not treat “不要取消” or another topic as a withdrawal.
+_WITHDRAW_REMINDER = re.compile(
+    r"(?:还是|那就)?(?:请你?)?(?:算了|(?:取消|撤销|撤回)(?:刚才的|刚刚的|这个|这条)?提醒"
+    r"|(?:别|不用|不要|无需|不必)(?:再)?(?:设(?:置)?(?:这个|这条)?|给我)?提醒我?)(?:了|吧)?"
+)
 
 
 def _requests(text: str) -> dict[str, list[str]]:
@@ -63,7 +69,7 @@ def _requests(text: str) -> dict[str, list[str]]:
             continue
         clauses = re.split(r"[，,]", sentence)
         for i, clause in enumerate(clauses):
-            if re.fullmatch(r"\s*(?:算了|(?:请)?(?:取消(?:这个)?提醒|不用提醒(?:我)?了|别提醒(?:我)?了))\s*", clause):
+            if _WITHDRAW_REMINDER.fullmatch(re.sub(r"\s+", "", clause)):
                 selected.pop("set_reminder", None)
                 continue
             for name, pattern in _INTENTS.items():
@@ -89,6 +95,21 @@ def _requests(text: str) -> dict[str, list[str]]:
 
 def requested_tools(text: str) -> list[str]:
     return list(_requests(text))
+
+
+def withdrawn_reminder_reply(text: str) -> str | None:
+    """Handle a bare time + request + withdrawal locally, without undoing earlier turns."""
+    if "提醒" not in text or re.search(r"[?？]", text):
+        return None
+    parts = [part.strip() for part in re.split(r"[，,。！!；;\n]", text) if part.strip()]
+    if len(parts) < 2 or not all(_WITHDRAW_REMINDER.fullmatch(re.sub(r"\s+", "", p)) for p in parts[1:]):
+        return None
+    prefix, marker, task = parts[0].partition("提醒我")
+    if (not marker or not task or not _TIME.search(prefix)
+            or _TIME.sub("", prefix).strip(" \t请你在到于半")
+            or requested_tools(parts[0]) != ["set_reminder"] or requested_tools(text)):
+        return None
+    return "好的，本次不设置提醒。"
 
 
 def _reminder_source(text: str) -> str | None:

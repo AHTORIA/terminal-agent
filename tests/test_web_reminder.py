@@ -47,6 +47,16 @@ class WebReminderTests(unittest.TestCase):
             model.bind_tools.assert_called_once()
 
             model.reset_mock()
+            page.chat_input[0].set_value("请在08:00提醒我带门卡。还是不要提醒我了。").run()
+            self.assertFalse(page.exception)
+            self.assertEqual(page.session_state["history"][-1].content, "好的，本次不设置提醒。")
+            model.with_structured_output.assert_not_called()
+            model.bind_tools.assert_not_called()
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute("SELECT receipt FROM companion_tools").fetchall(), saved)
+                self.assertEqual(db.execute("SELECT count(*) FROM memory_turns").fetchone(), (1,))
+
+            model.reset_mock()
             page.chat_input[0].set_value("明天25:75提醒我带包。").run()
             self.assertFalse(page.exception)
             self.assertFalse(page.session_state["failure"])

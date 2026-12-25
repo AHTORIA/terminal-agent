@@ -40,6 +40,46 @@ class ReminderScopeTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(requested_tools(text), ["set_reminder"])
 
+    def test_later_withdrawal_revokes_only_the_earlier_request_in_this_turn(self):
+        request = "请在08:00提醒我带门卡。"
+        for tail in ("还是不要提醒我了。", "请不用再提醒我。", "撤销刚才的提醒。", "算了吧。", "不用设置这个提醒了。"):
+            with self.subTest(tail=tail):
+                text = request + tail
+                self.assertEqual(requested_tools(text), [])
+                turn = AgentState(user_id="a", turn_id="withdraw", user_input=text)
+                with self.assertRaises(DataConflict):
+                    execute_mock(self.db, turn, "set_reminder", {"time": "08:00", "task": "带门卡"})
+                self.assertFalse(self.db.exists())
+
+        for tail in ("不要再提考试了。", "不要取消这个提醒。", "小林说“撤销刚才的提醒”。", "如果取消提醒会怎样？"):
+            with self.subTest(tail=tail):
+                self.assertEqual(requested_tools(request + tail), ["set_reminder"])
+
+    def test_standalone_withdrawal_is_local_but_extra_requests_still_get_replies(self):
+        for text in ("请在08:00提醒我拿水杯。还是不要提醒我了。", "明天08:00提醒我带伞，撤销刚才的提醒。"):
+            reply, calls = self.run_request(text, "08:00", "带伞")
+            self.assertEqual(calls, [])
+            self.assertFalse(self.db.exists())
+            self.assertEqual(reply, "好的，本次不设置提醒。")
+        model = ScriptedModel(messages=iter([
+            structured("ResponsePlan", {"intent": "倾听", "tone": "自然", "steps": ["倾听"]}),
+            structured("MemoryProposal", {"facts": [], "lookup_terms": []}),
+            "我在听。",
+            structured("DraftAssessment", {"base_score": 90, "max_characters": None, "comments": "通过"}),
+        ]))
+        turn = TurnInput(user_id="a", turn_id="more", user_input="明天08:00提醒我带伞。撤销刚才的提醒。我有点难受，想聊聊。")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(run_turn(build_graph(), PlannerContext(model, self.db), turn, False), "我在听。")
+        self.assertEqual(len(model.requests), 4)
+
+    def test_after_a_withdrawal_only_the_replacement_can_be_approved(self):
+        text = "请在08:00提醒我带伞。不要提醒了，改成在09:00提醒我带水。"
+        reply, calls = self.run_request(text, "09:00", "带水")
+        self.assertEqual(reply, "已模拟设置提醒：09:00，带水。")
+        self.assertNotIn("带伞", str(calls[-1]))
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM companion_tools").fetchone(), (1,))
+
     def test_only_one_positive_request_reaches_the_tool_model(self):
         text = "别在08:00提醒我带伞，请在09:30提醒我带电脑。"
         reply, calls = self.run_request(text, "09:30", "带电脑")

@@ -17,6 +17,7 @@ from pydantic import ValidationError
 
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
+from core.local_tools import withdrawn_reminder_reply
 from core.model import configured_model
 from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, InvalidReminder, MemoryEntity, TurnInput, TurnOutput
 
@@ -32,9 +33,13 @@ def run_turn(
     graph: CompiledStateGraph[AgentState, PlannerContext, TurnInput, TurnOutput],
     context: PlannerContext, turn: TurnInput, show_memory: bool, trace: bool = False,
 ) -> str | None:
-    """只执行一次图，从同一次运行中取出各稿评分和最终审查结果。"""
+    """先处理本轮已撤回的提醒请求，其余输入只执行一次图。"""
     if show_memory:
         print(f"轮次：{turn.turn_id}")
+    if reply := withdrawn_reminder_reply(turn.user_input):
+        if trace:
+            print('TRACE {"event":"withdrawn_reminder","route":"local"}')
+        return reply
     last_review: CriticUpdate | None = None
     draft_count = 0
     try:
