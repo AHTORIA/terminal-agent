@@ -1,0 +1,83 @@
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from langchain_core.messages import AIMessage
+from streamlit.testing.v1 import AppTest
+
+import app
+
+
+class CurrentOnlyPageTests(unittest.TestCase):
+    def setUp(self):
+        self.calls = []
+        self.should_fail = False
+        model = Mock()
+        model.with_structured_output.side_effect = lambda schema: Mock(
+            invoke=lambda messages: self.answer(schema.__name__, messages)
+        )
+        model.invoke.side_effect = lambda messages: self.answer("draft", messages)
+        app.st.cache_resource.clear()
+        self.addCleanup(app.st.cache_resource.clear)
+        change = patch.object(app.model_api, "configured_model", return_value=model)
+        change.start()
+        self.addCleanup(change.stop)
+        self.page = AppTest.from_file(str(Path(app.__file__)), default_timeout=20).run()
+        self.assertFalse(self.page.exception)
+        self.addCleanup(self.page.session_state["storage"].cleanup)
+
+    def answer(self, name, messages):
+        data = json.loads(messages[-1].content)
+        self.calls.append((name, data))
+        if self.should_fail:
+            raise TimeoutError
+        seed = data.get("user_input") == "我喜欢拼图，只回收到"
+        return {
+            "ResponsePlan": dict(intent="回应", tone="自然", steps=["确认"]),
+            "MemoryProposal": dict(facts=[dict(key="hobby", value="拼图")] if seed else [], lookup_terms=["hobby"]),
+            "draft": AIMessage(content="收到"),
+            "DraftAssessment": dict(base_score=90, comments="通过", Fact_Accuracy=10,
+                                    max_characters=None, fact_claims=[]),
+        }[name]
+
+    def send(self, text):
+        self.calls.clear()
+        self.page.chat_input[0].set_value(text).run()
+        self.assertFalse(self.page.exception)
+        self.assertEqual(bool(self.page.session_state["failure"]), self.should_fail)
+
+    def test_no_attachment_or_personal_database_in_either_direction(self):
+        page = self.page
+        self.send("我喜欢拼图，只回收到")
+        page.text_area[0].input("小林：周五。")
+        next(b for b in page.button if b.label == "导入到当前对话").click().run()
+        page.checkbox(key="current_only").check().run()
+        self.assertFalse(page.session_state["reference_lines"])
+        self.assertFalse(page.text_area)
+        with patch("sqlite3.connect", side_effect=AssertionError("unexpected database access")):
+            self.send("代号蓝风铃，只回收到")
+            self.assertNotIn("拼图", str(self.calls))
+            self.assertNotIn("周五", str(self.calls))
+            self.assertEqual([n for n, p in self.calls], ["ResponsePlan", "draft", "DraftAssessment"])
+            self.send("今天有点累，只回收到")
+            self.assertNotIn("蓝风铃", str(self.calls))
+            page.button(key="new_chat").click().run()
+            self.assertTrue(page.checkbox(key="current_only").value)
+            self.send("独立消息，只回收到")
+        page.checkbox(key="current_only").uncheck().run()
+        self.send("普通聊天，只回收到")
+        self.assertIn("拼图", str(self.calls))
+        self.assertNotIn("独立消息", str(self.calls))
+
+    def test_failed_turn_cannot_be_retried_in_ordinary_chat(self):
+        page = self.page
+        page.checkbox(key="current_only").check().run()
+        self.should_fail = True
+        self.send("这一条应当隔离")
+        self.assertIsNotNone(page.session_state["pending"])
+        page.checkbox(key="current_only").uncheck().run()
+        self.assertFalse(page.exception)
+        self.assertIsNone(page.session_state["pending"])
+        self.assertFalse(any(b.key == "retry" for b in page.button))
+        self.assertEqual(len(self.calls), 1)

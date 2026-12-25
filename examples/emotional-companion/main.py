@@ -86,11 +86,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--db", type=Path, default=Path("companion_memory.sqlite3"), help="SQLite 记忆库路径")
     parser.add_argument("--trace", action="store_true", help="输出本轮节点输入以外的状态更新及 Mock 工具回执")
     parser.add_argument("--show-memory", action="store_true", help="展示本轮提取、检索结果及来源轮次")
+    parser.add_argument("--current-only", action="store_true", help="逐条独立发送，不带历史、不读写记忆库、不执行模拟工具")
     args = parser.parse_args(argv)
     if not args.user_id.strip():
         parser.error("--user-id 不能为空")
     try:
-        context = PlannerContext(configured_model(), args.db)
+        context = PlannerContext(configured_model(), args.db, current_only=args.current_only)
     except ValueError as error:
         print(error_summary(error) if isinstance(error, ValidationError) else str(error), file=sys.stderr)
         return 2
@@ -136,8 +137,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("最终回复：无（稿次已耗尽）。", flush=True)
         else:
             print(f"最终回复：{reply}", flush=True)
-            history.extend([ChatMessage(role="user", content=turn.user_input),
-                            ChatMessage(role="assistant", content=reply)])
+            if not args.current_only:
+                history.extend([ChatMessage(role="user", content=turn.user_input),
+                                ChatMessage(role="assistant", content=reply)])
 
 
 if __name__ == "__main__":
