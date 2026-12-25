@@ -54,7 +54,9 @@ class V4Tests(unittest.TestCase):
                 state = self.state.model_copy(update={"user_input": "我想聊聊", "draft_response": draft, "draft_count": 1})
                 review = structured("DraftAssessment", {"max_characters": None, "base_score": 100, "comments": "测试",
                                                         "Fact_Accuracy": accuracy, "fact_claims": claims})
-                result = critic_node(state, self.runtime(review))
+                runtime = self.runtime(review)
+                runtime.context.model.statement_spans = [("你请陈墨来的", "assertion", None)]
+                result = critic_node(state, runtime)
                 self.assertLess(result["critic_feedback"].Fact_Accuracy, 10)
                 self.assertEqual(route_after_critic(state.model_copy(update=result)), "rewrite")
                 self.assertIsNone(result["final_response"])
@@ -101,6 +103,23 @@ class V4Tests(unittest.TestCase):
         self.assertIsNone(pending_care(self.db, greeting, self.today))
         with closing(sqlite3.connect(self.db)) as db:
             self.assertEqual(db.execute("SELECT cancelled, delivered_turn FROM companion_tasks").fetchone(), (1, None))
+
+    def test_exact_care_quote_cannot_hide_a_wrong_citation_or_prefix(self):
+        self.memory(self.state.model_copy(update={"turn_id": "seed", "user_input": "我明天有面试"}))
+        state = self.state.model_copy(update={"turn_id": "hello", "user_input": "我来啦", "stored_turn": True,
+                                               "draft_count": 1})
+        task = pending_care(self.db, state, self.today)
+        suffix = "你之前说过「我明天有面试」，现在感觉怎么样？"
+        for prefix, citation, expected in [("", 1, False), ("你一直在发抖。", 0, False), ("", 0, True)]:
+            grade = structured("DraftAssessment", {"base_score": 100, "comments": "通过", "max_characters": None,
+                               "fact_claims": [{"entity": "面试", "record_index": citation}]})
+            runtime = self.runtime(grade)
+            runtime.context.model.statement_spans = [("你一直在发抖", "assertion", None)]
+            result = critic_node(state.model_copy(update={"care_task": task, "draft_response": prefix + suffix}), runtime)
+            self.assertEqual(result["final_response"], prefix + suffix if expected else None)
+            with closing(sqlite3.connect(self.db)) as db:
+                self.assertEqual(db.execute("SELECT delivered_turn FROM companion_tasks").fetchone(),
+                                 ("hello" if expected else None,))
 
     def test_current_intent_controls_care_in_final_reply_and_database(self):
         seed = "我明天考高数"

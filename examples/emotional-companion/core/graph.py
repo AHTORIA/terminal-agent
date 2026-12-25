@@ -13,7 +13,7 @@ from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
 from .care import deferred_check_in, delivered_care, pending_care
-from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records
+from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records, standalone_task
 from .local_tools import requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
@@ -183,6 +183,10 @@ def _reply_context(state: AgentState, history: list[dict[str, str]]) -> dict[str
     return payload
 
 
+def _care_followup(quote: str) -> str:
+    return f"你之前说过「{quote}」，现在感觉怎么样？"
+
+
 def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> ExecutorUpdate:
     """生成初稿或按审查意见重写。草稿与递增后的稿次作为同一次局部更新返回。"""
     if runtime.context is None:
@@ -233,7 +237,7 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if not draft:
         raise ValueError("模型未生成草稿正文")
     if state.care_task and state.care_task.quote not in draft:
-        draft += f" 你之前说过「{state.care_task.quote}」，现在感觉怎么样？"
+        draft += " " + _care_followup(state.care_task.quote)
     update = ExecutorUpdate(draft_response=draft, draft_count=state.draft_count + 1)
     if receipts:
         update["tool_receipts"] = receipts
@@ -349,7 +353,26 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
             comments = f"{comments} {revision}" if score < PASS_SCORE else revision
             score = min(score, PASS_SCORE - 1)
     accuracy = assessment.Fact_Accuracy
-    unsupported = check_claims(assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts})
+    exact = personal or required is not None or any(draft == receipt.result for receipt in state.tool_receipts)
+    fact_draft = draft
+    unsupported = []
+    if state.care_task:
+        task = state.care_task
+        suffix = _care_followup(task.quote)
+        sources = {i for i, r in enumerate(evidence_rows)
+                   if (r.key, r.value, r.source_turn_id) == (task.key, task.quote, task.source_turn_id)}
+        if sources and (draft == suffix or draft.endswith(" " + suffix)):
+            # The executor renders this exact quotation from the verified task.
+            # Still reject a review that attributes the quoted fact to a different row.
+            fact_draft = draft.removesuffix(suffix).rstrip()
+            unsupported.extend(c.entity for c in assessment.fact_claims
+                               if c.entity in task.quote and c.record_index not in sources)
+    if fact_draft:
+        if not exact and state.plan.care_scope == "skip":
+            exact = standalone_task(runtime.context.model, state.user_input, fact_draft)
+        unsupported.extend(check_claims(assessment.fact_claims, fact_draft, evidence_rows,
+                                        {r.name for r in state.tool_receipts}, None if exact else runtime.context.model,
+                                        current_input=state.user_input))
     if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):
         verified_venue = (isinstance(assessment, VenueAssessment) and bool(assessment.venue_claims)
                           and venue_revision(title, draft, assessment.venue_claims, evidence) is None)
@@ -359,7 +382,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         accuracy = 0
     if accuracy < 10:
         score = min(score, PASS_SCORE - 1)
-        instruction = f"无依据时只回复「{NO_RECORD}」。" if personal else "删除无依据的具体实体，围绕当前感受和已执行的工具回应。"
+        instruction = (f"无依据时只回复「{NO_RECORD}」。" if personal else
+                       "从上一稿删去该断言。需要提及这件事时，直接引用证据中相关的一句用户原话，其余有依据的内容可以保留。")
         comments = "事实核验未通过：" + ("、".join(unsupported) or revision or assessment.comments) + "。" + instruction
     if required is None and state.stored_turn and state.plan.care_scope == "skip" and not state.care_task:
         aside = deferred_check_in(runtime.context.memory_db, state, runtime.context.today or date.today(), draft)
