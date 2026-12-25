@@ -165,6 +165,19 @@ def _sentence_kinds(model: BaseChatModel, sentences: list[str]) -> list[str]:
     return kinds
 
 
+# A suggestion can have a separate declarative tail. Keep the full sentence
+# for interpretation and never assign a new evidence index to live input.
+_COMPLETED_TAIL = re.compile(
+    r"[，,；;]\s*(你(?:们)?(?:已经|早已|早就|刚刚|刚才)"
+    # Bare degree evaluations do not name a completed action. Normal
+    # sentence and citation checks still apply to them.
+    r"(?!(?:做|表现|发挥)得(?:很|非常|相当|特别|挺))[^，,；;。.!！?？\n]+)[。.!！]*$"
+)
+_NON_DECLARATIVE = re.compile(
+    r'[?？“”「」『』‘’"]|假设|如果|要是|假如|倘若|比如|想象|也许|可能|或许|是不是|[吗呢吧][。.!！]*$'
+)
+
+
 def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntity],
                  tool_names: set[str], model: BaseChatModel | None = None, *, current_input: str = "") -> list[str]:
     unsupported = [span for span in _ANCHORS.findall(draft) if not any(span in row.value for row in evidence)]
@@ -198,7 +211,21 @@ def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntit
             if problem:
                 unsupported.append(problem)
                 continue
-        elif not sentence_claims or kinds[index] == "开放问句":
+        if kinds[index] == "开放问句":
+            continue
+        if not sentence_claims:
+            match = _COMPLETED_TAIL.search(sentence)
+            if not match or _NON_DECLARATIVE.search(sentence):
+                continue
+            # Only add a check, never rescue a failed whole-sentence audit.
+            # Read the user's own correction even if an extract kept only the
+            # first clause. Questions and conditionals are not new witnesses.
+            extra = bool(current_input) and current_input not in rows and not _NON_DECLARATIVE.search(current_input)
+            if kinds[index] != "事实" or (rows and extra):
+                sources = rows + ([current_input] if extra else [])
+                problem = _fact_problem(model, sentence, sources, match[1].strip())
+                if problem:
+                    unsupported.append(problem)
             continue
         # A cited fragment is interpreted in its full sentence, with every
         # competing row physically withheld. The same words may name another actor.

@@ -91,6 +91,79 @@ class StatementGroundingTests(unittest.TestCase):
         self.assertEqual(last, {"用户原话": [rows[1].value], "助手原文": sentence, "核对片段": "耳机"})
         self.assertTrue(any("未引到原话" in p for p in problems))
 
+    def test_advice_label_cannot_hide_an_uncited_completed_action(self):
+        reader = Mock()
+        invoke = reader.with_structured_output.return_value.invoke
+        sentence = "放松一下，你已经提交了申请。"
+        rows = [MemoryEntity(key="plan", value="明天截止", source_turn_id="earlier")]
+        invoke.side_effect = [{"kinds": ["其他"]}, {"evidence": "", "verdict": "无据", "problem": "你已经提交了申请"}]
+        problems = check_claims([], sentence, rows, set(), reader, current_input="我还没提交申请")
+        self.assertTrue(any("提交" in p for p in problems))
+        audit = json.loads(invoke.call_args.args[0][-1].content)
+        self.assertEqual(audit, {"用户原话": ["明天截止", "我还没提交申请"],
+                                 "助手原文": sentence, "核对片段": "你已经提交了申请"})
+
+        # Today's own statement can support an uncited observation alongside an unrelated row.
+        invoke.side_effect = [{"kinds": ["其他"]}, {"evidence": "我已经提交了申请", "verdict": "有据", "problem": ""}]
+        self.assertFalse(check_claims([], sentence, rows, set(), reader, current_input="我已经提交了申请"))
+        self.assertEqual(invoke.call_count, 4)
+
+    def test_uncited_fact_keeps_current_correction_alongside_saved_extracts(self):
+        sentence = "放轻松，你已经交完申请了。"
+        rows = [MemoryEntity(key="other", value="室友交了申请", source_turn_id="earlier")]
+        model = Mock()
+        invoke = model.with_structured_output.return_value.invoke
+        invoke.side_effect = [{"kinds": ["事实"]},
+                              {"evidence": rows[0].value, "verdict": "有据", "problem": ""},
+                              {"evidence": "", "verdict": "主体不符", "problem": "交完申请"}]
+        current = "室友交了申请，我还没交。"
+        self.assertTrue(check_claims([], sentence, rows, set(), model, current_input=current))
+        self.assertEqual(json.loads(invoke.call_args.args[0][-1].content)["用户原话"], [rows[0].value, current])
+
+        yes = {"evidence": "我交了申请", "verdict": "有据", "problem": ""}
+        invoke.side_effect = [{"kinds": ["事实"]}, {"evidence": rows[0].value, "verdict": "有据", "problem": ""}, yes]
+        claim = FactClaim(entity="申请", record_index=0)
+        self.assertTrue(check_claims([claim], sentence, rows, set(), model, current_input="我交了申请"))
+        self.assertEqual(json.loads(invoke.call_args.args[0][-1].content)["用户原话"], [rows[0].value])
+
+    def test_live_question_cannot_rescue_or_expand_the_verified_rows(self):
+        draft = "歇一下，你已经交了申请。"
+        rows = [MemoryEntity(key="deadline", value="明天截止", source_turn_id="other")]
+        for question in ["我交了申请吗？", "如果我交了申请，就能回家了。", "有人说“我交了申请”。"]:
+            with self.subTest(question=question):
+                model = Mock()
+                invoke = model.with_structured_output.return_value.invoke
+                invoke.side_effect = [{"kinds": ["其他"]}, {"evidence": "我交了申请", "verdict": "有据", "problem": ""}]
+                self.assertTrue(check_claims([], draft, rows, set(), model, current_input=question))
+                self.assertEqual(json.loads(invoke.call_args.args[0][-1].content)["用户原话"], [rows[0].value])
+        model = Mock()
+        invoke = model.with_structured_output.return_value.invoke
+        invoke.side_effect = [{"kinds": ["事实"]}, {"evidence": "", "verdict": "无据", "problem": "交了申请"}]
+        self.assertTrue(check_claims([], draft, rows, set(), model, current_input="我交了申请"))
+        self.assertEqual(invoke.call_count, 2)
+
+    def test_do_not_turn_options_examples_or_conditions_into_completed_actions(self):
+        for sentence in ["先休息一下，你已经提交了吗？", "试着想象，你已经做完了。", "如果累了，你可以休息一下。",
+                         "如果一切顺利，你已经交完了。", "她说“先缓缓，你已经交完了”。"]:
+            with self.subTest(sentence=sentence):
+                model = Mock()
+                invoke = model.with_structured_output.return_value.invoke
+                invoke.return_value = {"kinds": ["其他"]}
+                self.assertFalse(check_claims([], sentence, [], set(), model))
+                self.assertEqual(invoke.call_count, 1)
+
+    def test_general_praise_keeps_its_normal_review_but_an_action_still_requires_evidence(self):
+        model = Mock()
+        invoke = model.with_structured_output.return_value.invoke
+        for praise in ["别灰心，你已经表现得很稳了。", "深呼吸，你已经做得很好了。"]:
+            invoke.side_effect = [{"kinds": ["其他"]}]
+            self.assertFalse(check_claims([], praise, [], set(), model))
+        for sentence, kind in [("别担心，你已经把申请写得很清楚了。", "其他"),
+                               ("深呼吸，你已经做得很好了。", "事实")]:
+            invoke.side_effect = [{"kinds": [kind]}, {"evidence": "", "verdict": "无据", "problem": ""}]
+            self.assertTrue(check_claims([], sentence, [], set(), model))
+        self.assertEqual(invoke.call_count, 6)
+
     def test_invalid_semantic_reading_cannot_approve(self):
         for invalid in ({"kinds": []}, {"unrelated": []}):
             model = Mock()
