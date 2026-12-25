@@ -35,9 +35,8 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
         if due < today:
             continue
         quote = clause.strip()
-        subject = quote.replace(token, "").removeprefix("我").strip()
-        identity = hashlib.sha256((due.isoformat() + subject).encode()).hexdigest()[:16]
-        found.append(CareTask(key="upcoming_task_" + identity, quote=quote, source_turn_id=turn, due_on=due.isoformat()))
+        found.append(CareTask(key=_task_key(quote, token, due), quote=quote,
+                              source_turn_id=turn, due_on=due.isoformat()))
     return found
 
 
@@ -79,3 +78,27 @@ def delivered_care(path: Path, state: AgentState) -> None:
                              (state.turn_id, state.user_id, task.key, state.turn_id))
         if updated.rowcount != 1:
             raise DataConflict("这个待办已在另一轮关怀过")
+
+
+def _task_key(quote: str, token: str, due: date) -> str:
+    subject = quote.replace(token, "").removeprefix("我").strip()
+    return "upcoming_task_" + hashlib.sha256((due.isoformat() + subject).encode()).hexdigest()[:16]
+
+
+def calendar_value(key: str, quote: str, due_on: str, today: date) -> str:
+    """Resolve a single relative day against the date used to create the task."""
+    days = _DAY.findall(quote)
+    relative = ("今天", "明天", "后天")
+    if not any(day in relative for day in days):
+        return quote
+    try:
+        due = date.fromisoformat(due_on)
+    except ValueError as exc:
+        raise DataConflict("待办日期无效") from exc
+    if len(days) != 1 or key != _task_key(quote, days[0], due):
+        raise DataConflict("待办原文和日期无法唯一对应")
+    token = days[0]
+    if (due - today).days == relative.index(token):
+        return quote
+    # Frame it as the recorded plan, not as an event known to have taken place.
+    return f"你当时说「{quote}」，原定日期是 {due.isoformat()}。"
