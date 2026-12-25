@@ -130,6 +130,40 @@ class ReminderScopeTests(unittest.TestCase):
         with closing(sqlite3.connect(self.db)) as db:
             self.assertEqual(db.execute("SELECT turn_id FROM companion_tools").fetchall(), [("request",)])
 
+    def test_a_substring_can_reverse_the_reminder(self):
+        for i, (text, when, task) in enumerate((
+            ("请在08:00提醒我不买零食。", "08:00", "买零食"),
+            ("明天08:00，提醒我停止自动续费。", "明天08:00", "自动续费"),
+            ("提醒我明天08:00暂停发货。", "明天08:00", "发货"),
+            ("提醒我明天08:00不买零食。", "明天08:00不", "买零食"),
+            ("提醒我暂停明天08:00发货。", "暂停明天08:00", "发货"),
+            ("请帮我设置一个明天早上九点暂停发货的提醒。", "明天早上九点", "发货"),
+            ("请在08:00提醒我带门卡。", "08:00", "提醒"),
+        )):
+            with self.subTest(text=text):
+                self.db = self.db.with_name(f"partial-{i}.db")
+                reply, calls = self.run_request(text, when, task)
+                self.assertEqual(len(calls), 3)
+                with closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute("SELECT count(*) FROM companion_tools").fetchone(), (0,))
+                self.assertNotIn("已模拟设置", reply)
+
+    def test_keep_the_full_task_including_negative_words(self):
+        for i, (text, when, task) in enumerate((
+            ("08:00提醒我不买零食。", "08:00", "不买零食"),
+            ("明天08:00，提醒我停止自动续费。", "明天08:00", "停止自动续费"),
+            ("提醒我明天08:00暂停发货。", "明天08:00", "暂停发货"),
+            ("请帮我设置一个明天早上九点暂停发货的提醒。", "明天早上九点", "暂停发货"),
+            ("能明天08:00提醒我带伞吗？", "明天08:00", "带伞"),
+            ("请提醒我在下周三早上九点带伞。", "下周三早上九点", "带伞"),
+            ("请提醒我一下明天早上八点带伞。", "明天早上八点", "带伞"),
+            ("明天08:00提醒我带伞可以吗？", "明天08:00", "带伞"),
+        )):
+            with self.subTest(text=text):
+                self.db = self.db.with_name(f"complete-{i}.db")
+                reply, _ = self.run_request(text, when, task)
+                self.assertEqual(reply, f"已模拟设置提醒：{when}，{task}。")
+
     def test_bad_clocks_and_dates_do_not_trigger_tool_selection(self):
         for i, when in enumerate(("25:75", "08：60", "2027-02-29 08:00", "08:00或09:00")):
             with self.subTest(when=when):

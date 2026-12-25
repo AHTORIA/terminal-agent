@@ -96,6 +96,19 @@ class ToolResumeTests(unittest.TestCase):
                 self.assertEqual(self.rows(), before)
                 self.assertEqual(len(self.model.requests), 1)
 
+    def test_older_receipt_missing_a_negation_is_not_replayed_or_replaced(self):
+        turn = self.turn.model_copy(update={"user_input": "请在08:00提醒我不买零食。"})
+        with self.assertRaises(TimeoutError):
+            self.attempt(turn, PLAN, MEMORY)
+        old = dict(name="set_reminder", arguments={"time": "08:00", "task": "买零食"},
+                   result="已模拟设置提醒：08:00，买零食。")
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute("INSERT INTO companion_tools VALUES(?,?,?,?)", ("a", "same", "set_reminder", json.dumps(old)))
+        before = self.rows()
+        self.assertEqual(self.attempt(turn, PLAN), SAFE_REPLY)
+        self.assertEqual(self.rows(), before)
+        self.assertEqual(len(self.model.requests), 1)
+
     def test_inconsistent_or_corrupt_receipt_never_reaches_the_writer(self):
         with self.assertRaises(TimeoutError):
             self.attempt(self.turn, PLAN, MEMORY, MUSIC)

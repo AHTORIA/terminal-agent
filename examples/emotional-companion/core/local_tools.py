@@ -50,6 +50,8 @@ _INTENTS = {
 _SKIP = re.compile(r"别|不要|不用|无需|不想|不必|取消|怎么(?:用|设置)|如何")
 _TIME = re.compile(r"\d{1,2}[:：]\d{2}|[零一二三四五六七八九十两\d]+(?:[点时]半?|分)"
                    r"|今天|明天|后天|早上|晚上|上午|中午|下午|周[一二三四五六日天]|\d{4}-\d\d-\d\d")
+# After removing known time tokens, allow common modifiers, not action words.
+_TIME_MODIFIERS = re.compile(r"(?:\s|[本下这钟整前后]|之[前后]|左右|[今明后][早晚]|凌晨|清晨|傍晚|夜间)*")
 _RECALL = re.compile(r"几点|几号|哪天|什么时候|何时|在哪里|在哪[个里]|哪家|谁")
 _CLOCK = re.compile(r"(\d+)[:：](\d+)")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -131,6 +133,27 @@ def _reminder_source(text: str) -> str | None:
     return source
 
 
+def _complete_task(source: str, when: str, task: str) -> bool:
+    """A quoted substring such as 买零食 can reverse a request for 不买零食."""
+    before, marker, body = source.partition("提醒我")
+    if not marker:
+        shortcut = re.search(r"设(?:置)?一个(.+)的提醒", source)
+        if not shortcut:
+            # Other word orders still use the shared source and time checks.
+            return True
+        before, body = source[:shortcut.start()], shortcut[1]
+    if when not in before:
+        # The time can follow 提醒我. Don't let it consume the first word
+        # of the task, or skip words to reach a later time inside the task.
+        prefix, found, body = body.partition(when)
+        if not found or not re.fullmatch(r"(?:一下)?\s*[在到于]?", prefix.strip()):
+            return False
+        if not _TIME_MODIFIERS.fullmatch(_TIME.sub("", when)):
+            return False
+    phrase = rf"(?:一下|记得)?\s*{re.escape(task)}\s*(?:吗|吧|哦|啊|啦|好吗|可以吗|谢谢)?"
+    return re.fullmatch(phrase, body.strip()) is not None
+
+
 def _checked_arguments(state: AgentState, name: str, arguments: dict[str, str]) -> dict[str, str]:
     if name not in requested_tools(state.user_input):
         raise DataConflict("工具不在本轮请求范围内")
@@ -147,6 +170,8 @@ def _checked_arguments(state: AgentState, name: str, arguments: dict[str, str]) 
                 or not all(value in source and value in state.user_input for value in arguments.values())
                 or any(token not in when for token in _TIME.findall(source.replace(task, "", 1)))):
             raise DataConflict("提醒时间和事项需要来自同一条明确请求")
+        if not _complete_task(source, when, task):
+            raise DataConflict("提醒事项不完整")
     return arguments
 
 
