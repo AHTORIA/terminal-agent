@@ -14,6 +14,15 @@ _NON_ASSERTION = re.compile(r"他|她|听说|如果|假如|不考|不去|取消|
 _PAUSE = re.compile(r"先别|别提|不想聊|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
 
 
+def _due_date(token: str, today: date) -> date | None:
+    if token in ("今天", "明天", "后天"):
+        return today + timedelta(days=("今天", "明天", "后天").index(token))
+    try:
+        return date.fromisoformat(token)
+    except ValueError:
+        return None
+
+
 def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> list[CareTask]:
     found = []
     for clause in re.findall(r"[^，,。！？!?；;\n]+[？?]?", text):
@@ -22,17 +31,13 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
         candidate = any(q.strip() and q in clause for q in proposed)
         if not day or not (activity or candidate) or _NON_ASSERTION.search(clause):
             continue
+        if _retirement(clause, today):
+            continue  # A dated completion must not schedule a second check-in.
         if not re.match(r"^\s*(?:我|这周|提醒一下|记一下|今天|明天|后天|\d{4})", clause):
             continue
         token = day[0]
-        if token in ("今天", "明天", "后天"):
-            due = today + timedelta(days=("今天", "明天", "后天").index(token))
-        else:
-            try:
-                due = date.fromisoformat(token)
-            except ValueError:
-                continue
-        if due < today:
+        due = _due_date(token, today)
+        if due is None or due < today:
             continue
         quote = clause.strip()
         subject = quote.replace(token, "").removeprefix("我").strip()
@@ -41,15 +46,50 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
     return found
 
 
-def retire_task(db: sqlite3.Connection, state: AgentState) -> None:
-    """An explicit cancellation/completion silences the matching future check-in."""
-    if not re.search(r"取消|考完|面试完|已经结束|不要再提|别再提", state.user_input):
+def _retirement(text: str, today: date) -> tuple[str, str | None] | None:
+    """Only an explicit, unambiguous change can invalidate a stored plan."""
+    if re.search(r"[？?]|如果|假如|听说|可能|是否|恢复|照常", text):
+        return None
+    # A direct update may be followed by feelings or a change of topic.
+    # Do not bind a task in one clause to a cancellation in another.
+    text = re.split(r"[，,。！!；;\n]", text.strip(), maxsplit=1)[0].strip()
+    if re.search(r"没|未|不想|不用|不要取消", text):
+        return None
+    days = _DAY.findall(text)
+    if len(days) > 1:
+        return None
+    due = None
+    if days:
+        day = _due_date(days[0], today)
+        if day is None:
+            return None
+        due = day.isoformat()
+        text = text.replace(days[0], "")
+    change = re.fullmatch(r"(.+?)(?:已经?|被|临时|正式)*(?:取消|结束)了?", text)
+    if not change:
+        change = re.fullmatch(r"(?:请?别再提|请?不要再提|(?:我)?(?:已经?)?取消了?)(.+?)了?", text)
+    if not change:
+        done = re.fullmatch(r"我?(?:已经?|刚刚?)?(面试|考)完(?:(.{0,20})了)?", text)
+        if done:
+            return done[1] + (done[2] or ""), due
+        return None
+    subject = re.sub(r"^我?的?(?:这|那)?(?:场|次)?", "", change[1]).strip()
+    if not re.search(r"考|面试|答辩|比赛|汇报|演出|开会|作业", subject):
+        return None
+    return subject, due
+
+
+def retire_task(db: sqlite3.Connection, state: AgentState, today: date | None = None) -> None:
+    """A task can be cancelled even after the one-time check-in was delivered."""
+    today = today or date.today()
+    change = _retirement(state.user_input, today)
+    if not change:
         return
+    subject, due = change
     rows = db.execute("""SELECT t.key,f.value FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
-                         WHERE t.user_id=? AND t.delivered_turn IS NULL AND t.cancelled=0""", (state.user_id,)).fetchall()
-    matches = [(key, value) for key, value in rows if any(
-        word in value and word in state.user_input for word in ("考", "面试", "答辩", "比赛", "汇报", "演出", "开会", "作业")
-    )]
+                         WHERE t.user_id=? AND t.cancelled=0 AND t.due_on>=?
+                         AND (? IS NULL OR t.due_on=?)""", (state.user_id, today.isoformat(), due, due))
+    matches = [(key, value) for key, value in rows if subject in value or (subject == "考试" and "考" in value)]
     if len(matches) == 1:
         db.execute("UPDATE companion_tasks SET cancelled=1 WHERE user_id=? AND key=?",
                    (state.user_id, matches[0][0]))

@@ -82,6 +82,13 @@ def _title_owner(key: str, value: str) -> str:
     return match.group(1) if match else ""
 
 
+def _check_task(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None:
+    if fact.key.startswith("upcoming_task_") and db.execute(
+        "SELECT 1 FROM companion_tasks WHERE user_id=? AND key=? AND cancelled=1", (user_id, fact.key)
+    ).fetchone():
+        raise DataConflict("这条待办已不再有效")
+
+
 def _read_receipt(
     db: sqlite3.Connection, user_id: str, turn_id: str, input_hash: bytes,
 ) -> MemoryUpdate | None:
@@ -93,7 +100,10 @@ def _read_receipt(
         return None
     if row[0] != input_hash:
         raise DataConflict("同一用户的 turn_id 已被另一条输入使用")
-    return _UPDATE.validate_json(row[1])
+    update = _UPDATE.validate_json(row[1])
+    for fact in update["extracted_memories"] + update["retrieved_memories"]:
+        _check_task(db, user_id, fact)
+    return update
 
 
 def _extract(
@@ -209,6 +219,8 @@ def _recall(
           JOIN terms ON (is_title = 1 AND instr(m.value, term) > 0)
                      OR (is_title = 0 AND (m.key = term OR instr(lower(m.value), term) > 0))
          WHERE m.user_id = ? AND m.source_turn_id <> ? AND m.key <> 'reply_length'
+           AND NOT EXISTS (SELECT 1 FROM companion_tasks AS t
+                           WHERE t.user_id=m.user_id AND t.key=m.key AND t.cancelled=1)
          GROUP BY m.key, m.value, m.source_turn_id
          ORDER BY max(is_title) DESC, max(is_title = 0 AND m.key = term) DESC,
                   sum(is_title = 0) DESC, m.key, m.value
@@ -246,6 +258,7 @@ def verify_snapshot(path: Path, state: AgentState, facts: list[MemoryEntity]) ->
         db.execute("BEGIN")
         seen: dict[tuple[str, str], str] = {}
         for fact in facts:
+            _check_task(db, state.user_id, fact)
             identity = (fact.key, _title_owner(fact.key, fact.value))
             if seen.setdefault(identity, fact.value) != fact.value:
                 raise DataConflict("同一对象的同一属性出现矛盾")
@@ -299,7 +312,8 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             return cached
 
         extracted, terms, proposed_tasks = _extract(state, model, db)
-        tasks = upcoming_tasks(state.user_input, turn_id, today or date.today(), proposed_tasks)
+        today = today or date.today()
+        tasks = upcoming_tasks(state.user_input, turn_id, today, proposed_tasks)
         if re.search(r"别记|不要记|不用记|不要保存", state.user_input):
             extracted, tasks = [], []
         for task in tasks:
@@ -311,7 +325,7 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             cached = _read_receipt(db, user_id, turn_id, input_hash)
             if cached is not None:
                 return cached
-            retire_task(db, state)
+            retire_task(db, state, today)
             for task in tasks:
                 db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
                            (user_id, task.key, task.due_on))
