@@ -330,6 +330,8 @@ def main() -> None:
                '<div><strong>Echo Studio</strong><small>COMPANION CONSOLE</small></div></div>')
         st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
         use_reference = reference_panel()
+        # A retry belongs to the same attachment (or personal chat) as its first attempt.
+        scope = state.reference_epoch if use_reference else 0
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
         terminal(console)
@@ -364,23 +366,30 @@ def main() -> None:
             bubble("user", state.pending.user_input, pending_slot)
         retry = False
         if state.failure:
-            st.warning(state.failure)
-            retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
+            if state.get("pending_scope") == scope:
+                st.warning(state.failure)
+                retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
+            else:
+                st.warning("上次发送未完成。请切回原来的参考开关状态后重试，或直接发送新消息。")
     submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model is None)
     prompt = (submitted or choice or "").strip()
     if not model or not (prompt or retry):
         return
-    # Rebuild on retry as well, so turning off the attachment takes effect immediately.
-    history = [message for i, message in enumerate(state.history)
-               if i not in state.reference_messages or (use_reference and i >= state.reference_start)]
-    state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex if prompt else state.pending.turn_id,
-                                     user_input=prompt or state.pending.user_input, chat_history=history)
+    if prompt:
+        history = [message for i, message in enumerate(state.history)
+                   if (i in state.reference_messages) == use_reference
+                   and (not use_reference or i >= state.reference_start)]
+        state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex,
+                                         user_input=prompt, chat_history=history)
+        state.pending_scope = scope
     state.failure = ""
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
     response_slot.caption("正在准备回复…")
     # Explicit media commands control the page. The model never supplies an audio URL.
-    playback = player_reply(turn.user_input, state.selected_recording, choosing=state.choosing_song)
+    same_player = state.get("player_scope", 0) == scope
+    previous = state.selected_recording if same_player else None
+    playback = player_reply(turn.user_input, previous, choosing=same_player and state.choosing_song)
     try:
         if playback is not None:
             reply = playback.text
@@ -392,7 +401,6 @@ def main() -> None:
             terminal(console)
             history = graph_api._recent_history(turn.chat_history, 4096)
             reply = answer_with_transcript(model, state.reference_lines, turn.user_input, history)
-            state.reference_messages.update((len(state.history), len(state.history) + 1))
         else:
             reply = run_graph(turn, model, console)
     except Exception as error:
@@ -411,11 +419,15 @@ def main() -> None:
         state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"
         event("Graph", "稿次耗尽 · 未发布")
         st.rerun()
+    if use_reference:
+        # This includes local player commands. Neither side of the exchange
+        # should become personal history after the attachment is removed.
+        state.reference_messages.update((len(state.history), len(state.history) + 1))
     state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
                           schema.ChatMessage(role="assistant", content=reply)])
     if playback is not None:
-        if playback.recording is not None:
-            state.selected_recording = playback.recording
+        state.player_scope = scope
+        state.selected_recording = playback.recording or previous
         state.player_message = len(state.history) - 1 if playback.recording else None
     state.choosing_song = playback is not None and playback.recording is None
     state.pending = None
