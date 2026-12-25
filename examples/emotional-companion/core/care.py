@@ -9,6 +9,12 @@ from pathlib import Path
 from .schema import AgentState, CareTask, DataConflict
 
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
+_QUOTED = re.compile(r'“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|"[^"]*"')
+_OTHER_SUBJECT = re.compile(
+    r"^(?:这周|提醒一下|记一下)?(?:上午|下午|早上|晚上)?(?:我(?:的)?)?"
+    r"(?:朋友|同事|同学|室友|队友|老师|学生|同桌|闺蜜|家人|孩子|儿子|女儿|父母|父亲|母亲|"
+    r"爸|妈|哥|姐|弟|妹|老公|老婆|丈夫|妻子|男友|女友|男朋友|女朋友|对象)"
+)
 _ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
 _NON_ASSERTION = re.compile(r"他|她|听说|如果|假如|不考|不去|取消|别记|不记|不要记|据说|是否|可能|[吗？?]")
 _PAUSE = re.compile(r"先别|别提|不想聊|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
@@ -16,11 +22,25 @@ _PAUSE = re.compile(r"先别|别提|不想聊|不要|别问|只回|只说|只回
 
 def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> list[CareTask]:
     found = []
-    for clause in re.findall(r"[^，,。！？!?；;\n]+[？?]?", text):
-        day = _DAY.search(clause)
-        activity = _ACTIVITY.search(clause)
-        candidate = any(q.strip() and q in clause for q in proposed)
-        if not day or not (activity or candidate) or _NON_ASSERTION.search(clause):
+    # A first-person statement inside a quotation belongs to the quoted speaker.
+    # Mask it before splitting (including any commas inside), but retain the
+    # original offsets for the exact evidence stored with the task.
+    visible = _QUOTED.sub(lambda m: " " * len(m[0]), text)
+    conditional = False
+    for match in re.finditer(r"[^，,。！？!?；;\n]+[？?]?", visible):
+        visible_clause = match[0].strip()
+        if match.start() == 0 or visible[match.start() - 1] not in "，,":
+            conditional = False
+        if re.match(r"如果|假如|要是|万一|倘若|假设", visible_clause):
+            conditional = True
+        day = _DAY.search(visible_clause)
+        if not day or conditional or _OTHER_SUBJECT.match(_DAY.sub("", visible_clause, count=1).strip()):
+            continue
+        start = match.start() + match[0].index(visible_clause)
+        clause = text[start:start + len(visible_clause)]
+        activity = _ACTIVITY.search(visible_clause)
+        candidate = any(q.strip() and q in visible_clause for q in proposed)
+        if not (activity or candidate) or _NON_ASSERTION.search(visible_clause):
             continue
         if not re.match(r"^\s*(?:我|这周|提醒一下|记一下|今天|明天|后天|\d{4})", clause):
             continue
