@@ -89,7 +89,25 @@ def venue_evidence(state: AgentState, title: str, history: list[dict[str, str]])
     return []
 
 
-def venue_revision(title: str, draft: str, claims: list[VenueClaim], evidence: list[dict[str, str]]) -> str | None:
+def _recheck_missing_venue(state: AgentState, title: str, evidence: list[dict[str, str]]) -> bool:
+    """Allow one more selection for a single, matching room. Never authorize a reply here."""
+    if len(evidence) != 1:
+        return False
+    room = evidence[0]["venue"]
+    if not _NAMED_ROOM.fullmatch(room) or re.search(r"或|以及|待定|不是|不在", room):
+        return False
+    events = set(re.findall(_EVENT, state.user_input.replace(title, "")))
+    return any(
+        row.source_turn_id == evidence[0]["source"] and _stated_venues(row.value, title) == [room]
+        and (not events or events == set(re.findall(_EVENT, row.value.replace(title, ""))))
+        for row in (*state.extracted_memories, *state.retrieved_memories)
+    )
+
+
+def venue_revision(title: str, draft: str, claims: list[VenueClaim], evidence: list[dict[str, str]],
+                   *, first_miss: AgentState | None = None) -> str | None:
+    if first_miss is not None and _recheck_missing_venue(first_miss, title, evidence):
+        return "有可核对的场地记录，请重查所问项目和事项，只逐字摘录地点，不要组成新句子。"
     places = {item["venue"] for item in evidence}
     text = draft.replace(title, "")
     # “答辩厅号未知”描述缺失的属性。仍须核对这句话后面可能出现的具体厅名。
