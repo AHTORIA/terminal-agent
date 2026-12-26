@@ -149,6 +149,42 @@ class ReferenceScopeTests(unittest.TestCase):
         self.assertIsNone(self.page.session_state["pending"])
         self.assertFalse(any(b.key == "retry" for b in self.page.button))
 
+    def test_chatting_in_the_attachment_preserves_an_unfinished_personal_turn(self):
+        self.fail_on = "ResponsePlan"
+        self.send("普通消息，只回收到")
+        original = self.page.session_state["pending"]
+        self.attach("甲")
+        self.fail_on = None
+        self.send("她的安排是哪天？")
+        self.assertNotIn("普通消息", str(self.calls[1:]))
+        self.page.button(key="remove_reference").click().run()
+        self.assertEqual(self.page.session_state["pending"], original)
+        self.page.button(key="retry").click().run()
+        self.assertFalse(self.page.exception)
+        self.assertFalse(self.page.session_state["failure"])
+        self.assertEqual(self.calls[0], next(call for call in self.calls[1:] if call[0] == "ResponsePlan"))
+
+    def test_two_failures_can_be_retried_independently_or_cleared_together(self):
+        self.fail_on = "ResponsePlan"
+        self.send("个人消息")
+        personal = self.page.session_state["pending"]
+        self.attach("甲")
+        self.fail_on = "ReferenceAnswer"
+        self.send("附件消息")
+        reference = self.page.session_state["pending"]
+        self.assertNotEqual(personal.turn_id, reference.turn_id)
+        self.page.toggle[0].set_value(False).run()
+        self.assertEqual(self.page.session_state["pending"], personal)
+        self.fail_on = None
+        self.page.button(key="retry").click().run()
+        self.assertFalse(self.page.session_state["failure"])
+        self.page.toggle[0].set_value(True).run()
+        self.assertEqual(self.page.session_state["pending"], reference)
+        self.page.toggle[0].set_value(False).run()
+        self.page.button(key="new_chat").click().run()
+        self.assertIsNone(self.page.session_state["pending"])
+        self.assertFalse(any(b.key == "retry" for b in self.page.button))
+
     def test_retry_cannot_switch_between_reference_and_personal_memory(self):
         self.attach("甲")
         for enabled, schema in ((True, "ReferenceAnswer"), (False, "ResponsePlan")):

@@ -166,6 +166,8 @@ def initialize() -> None:
         state.player_message, state.selected_recording, state.choosing_song = None, None, False
     if "inactive_players" not in state:
         state.inactive_players = {}
+    if "inactive_retries" not in state:
+        state.inactive_retries = {}
     if "reference_epoch" not in state:
         state.reference_epoch, state.reference_lines, state.reference_start = 0, (), 0
         state.reference_messages = set()
@@ -175,12 +177,9 @@ def replace_reference(lines: tuple[Line, ...]) -> None:
     state = st.session_state
     if state.reference_epoch:
         state.inactive_players.pop(state.reference_epoch, None)
+        state.inactive_retries.pop(state.reference_epoch, None)
     state.reference_lines, state.reference_start = lines, len(state.history)
     state.reference_epoch += 1
-    # Replacing an attachment retires its retry, not a personal turn that
-    # may already have committed a tool receipt under its original ID.
-    if state.get("pending_scope") != 0:
-        state.pending, state.failure = None, ""
 
 
 def new_chat() -> None:
@@ -189,7 +188,8 @@ def new_chat() -> None:
     state.player_message, state.selected_recording, state.choosing_song = None, None, False
     state.reference_messages = set()
     state.inactive_players.clear()
-    state.player_scope = 0
+    state.inactive_retries.clear()
+    state.chat_scope = 0
     replace_reference(())
 
 
@@ -227,17 +227,24 @@ def reference_panel() -> bool:
     return False
 
 
-def select_player_scope(scope: int) -> None:
-    """Keep both the selected recording and an unfinished picker with their chat."""
+def select_chat_scope(scope: int) -> None:
+    """Keep the player and unfinished turn with the chat that owns them."""
     state = st.session_state
-    old = state.get("player_scope", 0)
+    if state.get("sending_paused", False):
+        state.inactive_retries.clear()
+    old = state.get("chat_scope", 0)
     if old == scope:
         return
+    # Zero is the personal chat. Never park state for an attachment that
+    # was removed or replaced, even when a different chat has a retry too.
     if old in (0, state.reference_epoch):
         state.inactive_players[old] = (state.player_message, state.selected_recording, state.choosing_song)
+        if state.pending and state.failure:
+            state.inactive_retries[old] = (state.pending, state.failure)
     state.player_message, state.selected_recording, state.choosing_song = state.inactive_players.pop(
         scope, (None, None, False))
-    state.player_scope = scope
+    state.pending, state.failure = state.inactive_retries.pop(scope, (None, ""))
+    state.chat_scope = scope
 
 
 def settings() -> dict[str, str]:
@@ -354,7 +361,7 @@ def main() -> None:
         use_reference = reference_panel()
         # A retry belongs to the same attachment (or personal chat) as its first attempt.
         scope = state.reference_epoch if use_reference else 0
-        select_player_scope(scope)
+        select_chat_scope(scope)
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
         terminal(console)
@@ -389,11 +396,10 @@ def main() -> None:
             bubble("user", state.pending.user_input, pending_slot)
         retry = False
         if state.failure:
-            if state.get("pending_scope") == scope:
-                st.warning(state.failure)
-                retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
-            else:
-                st.warning("上次发送未完成。请切回原来的参考开关状态后重试，或直接发送新消息。")
+            st.warning(state.failure)
+            retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
+        elif state.inactive_retries:
+            st.warning("另一个对话有未完成的消息，切回原来的参考开关状态后可以重试。")
     submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model is None)
     prompt = (submitted or choice or "").strip()
     if not model or not (prompt or retry):
@@ -404,7 +410,6 @@ def main() -> None:
                    and (not use_reference or i >= state.reference_start)]
         state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex,
                                          user_input=prompt, chat_history=history)
-        state.pending_scope = scope
     state.failure = ""
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
