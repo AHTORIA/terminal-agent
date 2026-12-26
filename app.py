@@ -26,6 +26,7 @@ PACKAGE = "examples.emotional-companion.core"
 graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
 model_api = import_module(f"{PACKAGE}.model")
+send_control = import_module(f"{PACKAGE}.send_control")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 SHORTCUTS = [
@@ -169,6 +170,13 @@ def initialize() -> None:
         state.reference_messages = set()
 
 
+def set_send_pause(paused: bool) -> None:
+    state = st.session_state
+    state.sending_paused = paused
+    # Resuming must never replay a failed request.
+    state.pending, state.failure = None, ""
+
+
 def replace_reference(lines: tuple[Line, ...]) -> None:
     state = st.session_state
     state.reference_lines, state.reference_start = lines, len(state.history)
@@ -274,10 +282,15 @@ def graph():
 
 @st.cache_resource(show_spinner=False)
 def web_model(config: dict[str, str]):
-    return model_api.configured_model(config)
+    return model_api.configured_model(config, defer=True)
+
+
+def chat_client(model):
+    return model.client if isinstance(model, model_api.PreparedChat) else model
 
 
 def run_graph(turn, model, console) -> str | None:
+    model = chat_client(model)
     state = st.session_state
     context = graph_api.PlannerContext(model, Path(state.storage.name) / "memory.sqlite3")
     draft, final, reviewed = None, None, False
@@ -320,8 +333,9 @@ def main() -> None:
     initialize()
     state = st.session_state
     markup(STYLE)
+    paused = state.get("sending_paused", False)
     try:
-        model = web_model(settings())
+        model = None if paused else web_model(settings())
     except ValueError:
         model = None
 
@@ -329,6 +343,11 @@ def main() -> None:
         markup('<div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>'
                '<div><strong>Echo Studio</strong><small>COMPANION CONSOLE</small></div></div>')
         st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
+        if paused:
+            st.button("恢复向模型发送", key="resume_sending", width="stretch", on_click=set_send_pause, args=(False,))
+        else:
+            st.button("暂停向模型发送", key="pause_sending", width="stretch", on_click=set_send_pause, args=(True,),
+                      help="仅限本次连接。清除待重试消息，保留现有记录。网页输入仍会到达应用服务器。")
         use_reference = reference_panel()
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
@@ -336,14 +355,19 @@ def main() -> None:
         markup('<div class="session-note"><div><b>会话记忆 · SQLite</b><br>新对话保留本次连接的记忆；刷新页面会开启独立会话。</div></div>')
 
     status = "对话就绪" if model else "待配置模型"
-    if isinstance(model, model_api.DeepSeekChat):
+    if paused:
+        status = "已暂停发送"
+    elif isinstance(model, model_api.DeepSeekChat) or (
+            isinstance(model, model_api.PreparedChat) and model.backend is model_api.DeepSeekChat):
         status = "DeepSeek · 对话就绪"
     dot = "dot" if model else "dot off"
     markup(f'<div class="topbar"><div>工作台<span class="slash">/</span><b>对话空间</b></div>'
            f'<span class="status"><i class="{dot}"></i>{status}</span></div>')
     markup('<section class="hero"><img alt="" src="data:image/png;base64,' + signal_art() + '">'
            '<div class="kicker">ECHO / COMPANION</div><h1>回声空间</h1><p>此刻，想从哪里聊起？</p></section>')
-    if model is None:
+    if paused:
+        st.warning(send_control.PAUSED + "本次连接内新对话仍暂停。侧栏恢复后，已有记忆和已启用的参考记录可再次使用。")
+    elif model is None:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
 
     choice = None
@@ -368,6 +392,13 @@ def main() -> None:
             retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
     submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model is None)
     prompt = (submitted or choice or "").strip()
+    veto = send_control.request(prompt)
+    if veto == "pause":
+        set_send_pause(True)
+        st.rerun()
+    if veto == "skip":
+        st.info(send_control.SKIPPED)
+        return
     if not model or not (prompt or retry):
         return
     # Rebuild on retry as well, so turning off the attachment takes effect immediately.
@@ -388,6 +419,7 @@ def main() -> None:
                   else "等待选择可播放的录音")
             terminal(console)
         elif use_reference and state.reference_lines:
+            model = chat_client(model)
             event("Reference", f"参考 {len(state.reference_lines)} 条外部发言")
             terminal(console)
             history = graph_api._recent_history(turn.chat_history, 4096)
