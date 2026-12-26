@@ -84,13 +84,15 @@ class ReferenceReview(BaseModel):
     supported: bool = Field(description="答复中的事实和说话人归属均受引文支持，且回应了提问")
 
 
+_PAIRS = {"「": "」", "『": "』", "“": "”", "‘": "’", "《": "》", '"': '"', "'": "'"}
 _SPEAKER_TOPIC = (
-    r"(?:谁|哪位)(?P<verb>说过|说了|说|提到了|提到|提过|表示|准备|想要|想|要|会|正在|在)?"
-    r"[「“《\s]*(?P<topic>[^，。？！、,.;；!?「“《」”》\s]{2,40})"
+    r"(?:谁|哪位)(?P<verb>说过|说了|说|提到了|提到|提过|表示|准备|想要|想|要|会|正在|在)?\s*"
+    r"""(?:(?P<opening>[「『“‘《"'])(?P<literal>[^「『“‘《」』”’》"'\r\n]{2,40})(?P<closing>[」』”’》"'])"""
+    r"""|(?P<topic>[^，。？！、,.;；!?「『“‘《」』”’》"'\s]{2,40})(?=[，。？！、,.;；!?\s]|$))"""
 )
 _DIRECT_LOOKUP = re.compile(
     r"(?:请问[，,]?\s*)?(?:(?:这份|这段)?(?:聊天记录|记录|对话)(?:里|中))?"
-    + _SPEAKER_TOPIC + r"[」”》]?[？?。]?"
+    + _SPEAKER_TOPIC + r"[？?。]?"
 )
 
 
@@ -104,8 +106,14 @@ def source_lookup(lines: tuple[Line, ...], question: str, *, direct_only: bool =
              else re.search(_SPEAKER_TOPIC, question))
     if not match or (direct_only and not match["verb"]):
         return NO_EVIDENCE
-    topic = match["topic"].removesuffix("吗").removesuffix("的事")
-    if len(topic) < 2:
+    if match["opening"]:
+        if _PAIRS[match["opening"]] != match["closing"]:
+            return NO_EVIDENCE
+        # The final 吗, 的事 and punctuation may be part of the quoted text.
+        topic = match["literal"]
+    else:
+        topic = match["topic"].removesuffix("吗").removesuffix("的事")
+    if len(topic.strip()) < 2:
         return NO_EVIDENCE
     matches = [(i, line) for i, line in enumerate(lines, 1) if topic in line.text]
     if not matches or len(matches) > 3 or any(len(line.text) > 240 for _, line in matches):

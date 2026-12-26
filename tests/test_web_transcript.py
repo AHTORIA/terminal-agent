@@ -76,6 +76,26 @@ class TranscriptTests(unittest.TestCase):
             self.assertIn("〔2〕穆阳：「小宁报名读书会了。」", reply)
         model.with_structured_output.assert_not_called()
 
+    def test_quoted_topics_preserve_punctuation_and_question_particles(self):
+        lines = parse_transcript("甲：你好吗？\n乙：你好，今晚见。\n丙：我只记得山里的事。\n丁：山里有雾。")
+        model = Mock()
+        for question, i in (("谁说过“你好吗”？", 1), ("谁说过「你好，今晚见。」？", 2),
+                            ("哪位提到《山里的事》？", 3), ("谁提到‘山里的事’？", 3)):
+            with self.subTest(question=question):
+                for reply in (answer_with_transcript(model, lines, question, []),
+                              source_lookup(lines, question + "请补充日期。")):
+                    self.assertIn(f"〔{i}〕", reply)
+                    self.assertEqual(reply.count("〔"), 1)
+        model.with_structured_output.assert_not_called()
+
+    def test_invalid_or_partial_quoted_topic_cannot_authorize_a_literal_answer(self):
+        lines = parse_transcript("甲：你好。")
+        for question in ("谁说过「你好”？", "谁说过“你好，明天走”？", "谁说过“你好？"):
+            with self.subTest(question=question):
+                model = self.model([])
+                self.assertEqual(answer_with_transcript(model, lines, question, []), NO_EVIDENCE)
+                model.with_structured_output.assert_called_once()
+
     def test_direct_lookup_does_not_silently_select_a_subset_of_long_or_many_matches(self):
         for raw in ("小林：面试" + "呀" * 239, "小林：面试。\n" * 4):
             model = self.model([])
