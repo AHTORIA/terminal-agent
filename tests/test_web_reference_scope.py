@@ -89,6 +89,66 @@ class ReferenceScopeTests(unittest.TestCase):
         self.assertIsNone(self.page.session_state["selected_recording"])
         self.assertEqual(self.calls, [])
 
+    def test_selecting_in_the_other_context_does_not_erase_the_first_player(self):
+        self.send("播放《帕萨卡利亚》")
+        self.attach("甲")
+        self.assertIsNone(self.page.session_state["player_message"])
+        self.send("再放一遍")
+        self.assertEqual(self.page.session_state["history"][-1].content, "你想听哪一首？")
+        self.page.toggle[0].set_value(False).run()
+        self.send("再放一遍")
+        self.assertIn("帕萨卡利亚", self.page.session_state["history"][-1].content)
+        self.page.toggle[0].set_value(True).run()
+        self.send("Passacaglia")
+        self.assertIn("帕萨卡利亚", self.page.session_state["history"][-1].content)
+        self.assertEqual(self.calls, [])
+
+    def test_answering_a_paused_picker_stays_local(self):
+        self.send("听首歌")
+        self.attach("甲")
+        self.send("谁在周五有空？")
+        before = list(self.calls)
+        self.page.toggle[0].set_value(False).run()
+        self.send("帕萨卡利亚")
+        self.assertEqual(self.calls, before)
+        self.assertIn("▶", self.page.session_state["history"][-1].content)
+        self.assertFalse((Path(self.page.session_state["storage"].name) / "memory.sqlite3").exists())
+
+    def test_removal_and_new_chat_retire_the_correct_player(self):
+        self.attach("甲")
+        self.send("播放《帕萨卡利亚》")
+        self.page.toggle[0].set_value(False).run()
+        self.send("播放《帕萨卡利亚》")
+        self.page.button(key="remove_reference").click().run()
+        self.attach("乙")
+        self.send("再放一遍")
+        self.assertIsNone(self.page.session_state["selected_recording"])
+        self.page.button(key="new_chat").click().run()
+        self.send("再放一遍")
+        self.assertIsNone(self.page.session_state["selected_recording"])
+        self.assertEqual(self.calls, [])
+
+    def test_attachment_changes_preserve_only_unrelated_personal_retries(self):
+        self.fail_on = "ResponsePlan"
+        self.send("普通消息，只回收到")
+        turn_id = self.page.session_state["pending"].turn_id
+        self.attach("甲")
+        self.assertFalse(any(b.key == "retry" for b in self.page.button))
+        self.page.button(key="remove_reference").click().run()
+        self.assertIsNotNone(self.page.session_state["pending"])
+        self.assertEqual(self.page.session_state["pending"].turn_id, turn_id)
+        self.fail_on = None
+        self.page.button(key="retry").click().run()
+        self.assertFalse(self.page.exception)
+        self.assertEqual(self.calls[0], self.calls[1])
+
+        self.attach("乙")
+        self.fail_on = "ReferenceAnswer"
+        self.send("失败的附件提问")
+        self.page.button(key="remove_reference").click().run()
+        self.assertIsNone(self.page.session_state["pending"])
+        self.assertFalse(any(b.key == "retry" for b in self.page.button))
+
     def test_retry_cannot_switch_between_reference_and_personal_memory(self):
         self.attach("甲")
         for enabled, schema in ((True, "ReferenceAnswer"), (False, "ResponsePlan")):

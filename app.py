@@ -164,6 +164,8 @@ def initialize() -> None:
         state.history, state.events, state.pending, state.failure = [], [], None, ""
     if "selected_recording" not in state:
         state.player_message, state.selected_recording, state.choosing_song = None, None, False
+    if "inactive_players" not in state:
+        state.inactive_players = {}
     if "reference_epoch" not in state:
         state.reference_epoch, state.reference_lines, state.reference_start = 0, (), 0
         state.reference_messages = set()
@@ -171,9 +173,14 @@ def initialize() -> None:
 
 def replace_reference(lines: tuple[Line, ...]) -> None:
     state = st.session_state
+    if state.reference_epoch:
+        state.inactive_players.pop(state.reference_epoch, None)
     state.reference_lines, state.reference_start = lines, len(state.history)
     state.reference_epoch += 1
-    state.pending, state.failure = None, ""
+    # Replacing an attachment retires its retry, not a personal turn that
+    # may already have committed a tool receipt under its original ID.
+    if state.get("pending_scope") != 0:
+        state.pending, state.failure = None, ""
 
 
 def new_chat() -> None:
@@ -181,6 +188,8 @@ def new_chat() -> None:
     state.history, state.events, state.pending, state.failure = [], [], None, ""
     state.player_message, state.selected_recording, state.choosing_song = None, None, False
     state.reference_messages = set()
+    state.inactive_players.clear()
+    state.player_scope = 0
     replace_reference(())
 
 
@@ -216,6 +225,19 @@ def reference_panel() -> bool:
                 replace_reference(lines)
                 st.rerun()
     return False
+
+
+def select_player_scope(scope: int) -> None:
+    """Keep both the selected recording and an unfinished picker with their chat."""
+    state = st.session_state
+    old = state.get("player_scope", 0)
+    if old == scope:
+        return
+    if old in (0, state.reference_epoch):
+        state.inactive_players[old] = (state.player_message, state.selected_recording, state.choosing_song)
+    state.player_message, state.selected_recording, state.choosing_song = state.inactive_players.pop(
+        scope, (None, None, False))
+    state.player_scope = scope
 
 
 def settings() -> dict[str, str]:
@@ -332,6 +354,7 @@ def main() -> None:
         use_reference = reference_panel()
         # A retry belongs to the same attachment (or personal chat) as its first attempt.
         scope = state.reference_epoch if use_reference else 0
+        select_player_scope(scope)
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
         terminal(console)
@@ -387,9 +410,7 @@ def main() -> None:
     bubble("user", turn.user_input, pending_slot)
     response_slot.caption("正在准备回复…")
     # Explicit media commands control the page. The model never supplies an audio URL.
-    same_player = state.get("player_scope", 0) == scope
-    previous = state.selected_recording if same_player else None
-    playback = player_reply(turn.user_input, previous, choosing=same_player and state.choosing_song)
+    playback = player_reply(turn.user_input, state.selected_recording, choosing=state.choosing_song)
     try:
         if playback is not None:
             reply = playback.text
@@ -426,8 +447,8 @@ def main() -> None:
     state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
                           schema.ChatMessage(role="assistant", content=reply)])
     if playback is not None:
-        state.player_scope = scope
-        state.selected_recording = playback.recording or previous
+        if playback.recording is not None:
+            state.selected_recording = playback.recording
         state.player_message = len(state.history) - 1 if playback.recording else None
     state.choosing_song = playback is not None and playback.recording is None
     state.pending = None
