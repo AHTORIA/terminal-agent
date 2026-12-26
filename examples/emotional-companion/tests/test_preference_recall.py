@@ -29,7 +29,11 @@ class PreferenceRecallTests(unittest.TestCase):
             "facts": [{"key": key, "value": value} for key, value in facts.items()],
             "lookup_terms": terms,
         })
-        state = AgentState(user_id=user, turn_id=turn, user_input=question or "。".join(facts.values()) or "问好", plan=self.plan)
+        # Seed a declared name just as the documented conversation does.
+        # A raw candidate value in the user's text is not a name instruction.
+        seed = "。".join(f"请叫我{value}" if key == "preferred_name" else value
+                        for key, value in facts.items())
+        state = AgentState(user_id=user, turn_id=turn, user_input=question or seed or "问好", plan=self.plan)
         model = ScriptedModel(messages=iter([proposal]))
         return memory_node(state, Runtime(context=PlannerContext(model, self.db)))
 

@@ -67,7 +67,87 @@ _TEMPORARY_STYLE = re.compile(
 _ONE_SENTENCE = re.compile(r"(?:请)?(?:用)?一句话(?:回答|回复|说完)?就(?:好|行|够)(?:了)?")
 _ONGOING_REPLY = re.compile(r"(?:以后|今后|每次|平时|平常|默认|长期)(?:$|.{0,12}(?:回复|回答|回我))")
 _NAME_ACTION = re.compile(r"叫我|喊我|称呼我|我叫|我的(?:昵称|名字|称呼)(?:是|改为)")
-_NAME_LOOKUP = re.compile(r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)")
+_NAME_PROMPT = re.compile(
+    r"(?:请问)?(?:"
+    r"(?:你(?:想|希望|喜欢)(?:让)?我|我)?(?:该|应该|可以|能|要)?(?:怎么|如何|怎样)(?:称呼|叫|喊)你(?:比较好|好)?"
+    r"|你(?:叫什么名字|的(?:名字|昵称)是什么)"
+    r"|(?i:what (?:should I call you|is your name)))"
+    r"(?:呢|呀)?[?？]"
+)
+_LITERAL_REQUEST = re.compile(r"^(?:请你?|你)?(?:只|仅)(?:需要?)?(?:回(?:复)?|说|答(?:复)?)")
+_ADDRESS = r"(?:叫我|喊我|称呼我为?|称我为)"
+_REJECT_NAME = re.compile(r"(?:不要|别|不用|不许)(?:再)?" + _ADDRESS)
+_WITHDRAW_NAME = re.compile(
+    r"(?:请你?|你)?(?:以后|今后|从今以后|从现在起)(?:请你?|你)?"
+    + _REJECT_NAME.pattern + r"(?P<name>[^，,。！？!?；;\n]+)"
+)
+_DECLARATION = re.compile(
+    r"(?:(?:以后|今后|从今以后|从现在起|我希望|我想让|请|你|可以|都|就|还是|改|直接)*"
+    + _ADDRESS + r"|(?:以后|今后)?我叫|我的(?:昵称|名字|称呼)(?:是|叫|改为)"
+    r"|(?i:(?:(?:please|you can) )?call me |my name is ))\s*(?P<name>.+)"
+)
+_QUOTED_NAME = re.compile(r"""(?:"([^"]+)"|'([^']+)'|「([^」]+)」|『([^』]+)』|“([^”]+)”|‘([^’]+)’)""")
+
+
+def _name_lookup(clause: str) -> bool:
+    """Use the clause boundary, without matching e.g. the name of the user's pet."""
+    use = re.search(r"用|按|记得", clause)
+    if use and re.search(r"(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)", clause[use.end():]):
+        return True
+    past = re.search(r"之前|以前|平时|原来", clause)
+    return bool(past and re.search(r"(?:怎么|如何)(?:称呼|叫|喊)我(?:的|来着)?(?:呢|啊|呀|吗)?$", clause[past.end():]))
+
+
+def _declared_name(state: AgentState, durable: list[str], value: str) -> bool:
+    """Only accept the last complete self-introduction or a direct name answer."""
+    text = state.user_input
+    candidate = None
+    available = set(durable)
+    # A comma or period inside reported speech must not start a new declaration.
+    unquoted = _QUOTED_NAME.sub(
+        lambda m: "…" if re.search(r"[，,。！？!?；;\n]", m[0]) else m[0], text,
+    )
+    for sentence in re.findall(r"[^。！？!?；;\n]+[？?]?", unquoted):
+        if re.match(r"\s*(?:如果|假如|假设|要是)", sentence) or re.search(r"还是.*[？?]$", sentence):
+            continue
+        for part in re.split("[，,]", sentence):
+            clause = part.strip()
+            if re.search(r"(?:说过?|写道|问|转述|翻译)$", clause):
+                break  # A following command may belong to a different speaker.
+            if clause in available and (match := _DECLARATION.fullmatch(clause)):
+                candidate = match["name"].removesuffix(".").strip()
+    if candidate is None:
+        # The proposal alone cannot make an acknowledgement into a name.
+        if not state.chat_history or state.chat_history[-1].role != "assistant":
+            return False
+        last = re.split(r"[，,。！!；;\n]", state.chat_history[-1].content.strip())[-1].strip()
+        return bool(_NAME_PROMPT.fullmatch(last) and value in available
+                    and re.split(r"[。！!；;\n]", text.strip(), maxsplit=1)[0] == value)
+    if candidate == value:
+        return True
+    literal = re.sub(r"(?:吧|就好|就行)$", "", candidate).strip()
+    quoted = _QUOTED_NAME.fullmatch(literal)
+    return value in quoted.groups() if quoted else literal == value
+
+
+def _withdrawn_name(text: str) -> tuple[str, str] | None:
+    """Recognize a direct, lasting instruction at the start of this turn."""
+    first = re.split(r"[。！!；;\n]", text.strip(), maxsplit=1)[0]
+    parts = [part.strip() for part in re.split(r"[，,]", first)]
+    match = _WITHDRAW_NAME.fullmatch(parts[0])
+    if not match:
+        return None
+    for tail in parts[1:]:
+        if re.fullmatch(r"(?:好(?:吗|不好)|可以吗|谢谢你?)[？?]?", tail):
+            continue
+        if re.search(r"[？?]", tail) or not (_LITERAL_REQUEST.match(tail) or _DECLARATION.fullmatch(tail)):
+            return None
+    name = match["name"].strip()
+    quoted = _QUOTED_NAME.fullmatch(name.removesuffix("了"))
+    if quoted:
+        literal = next(group for group in quoted.groups() if group)
+        return literal, literal
+    return name, name.removesuffix("了")
 
 
 def mentioned_titles(text: str) -> list[str]:
@@ -125,14 +205,16 @@ def _extract(
                 continue
             clauses.append(clause)
             # “一句话就好”默认只限本次；“以后回复时，一句话就好”有明确长期语境。
-            if requested_tools(clause) or _TEMPORARY_STYLE.search(clause) or (_ONE_SENTENCE.fullmatch(clause) and not _ONGOING_REPLY.search(previous)):
+            if (requested_tools(clause) or _TEMPORARY_STYLE.search(clause) or _LITERAL_REQUEST.match(clause)
+                    or _REJECT_NAME.search(clause)
+                    or (_ONE_SENTENCE.fullmatch(clause) and not _ONGOING_REPLY.search(previous))):
                 temporary.append(clause)
-            elif not _NAME_LOOKUP.search(clause):
+            elif not _name_lookup(clause):
                 durable_clauses.append(clause)
             previous = clause
     # 名称可能本身含疑问词（如《哪吒》）。在标题以外识别用户正在询问的属性。
     title_questions = [c for c in clauses if question_clause(c) or (_TITLE.search(c) and _ASKED_ATTRIBUTE.search(_TITLE.sub("", c)))]
-    lookup_name = any(_NAME_LOOKUP.search(c) for c in clauses)
+    lookup_name = any(_name_lookup(c) for c in clauses)
     if lookup_name:
         terms["preferred_name"] = None
     guarded_name = lookup_name or any(_NAME_ACTION.search(c) for c in temporary)
@@ -153,10 +235,13 @@ def _extract(
             evidence in c for c in durable_clauses
         ):
             continue
-        if fact.key == "preferred_name" and guarded_name and not any(
-            _NAME_ACTION.search(c) and evidence in c for c in durable_clauses
-        ):
-            continue
+        if fact.key == "preferred_name":
+            # Check new writes separately from verified lookups of an existing value.
+            if fact.value in state.user_input:
+                if not _declared_name(state, durable_clauses, fact.value):
+                    continue
+            elif guarded_name:
+                continue
         if fact.value not in state.user_input:
             # 模型可能把 plan 中的旧答案误报为本轮事实。只在同一用户、同一键的
             # 已存原文能印证它时按检索处理，保留数据库中的完整措辞及原始轮次。
@@ -298,9 +383,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         if cached is not None:
             return cached
 
+        withdrawn = _withdrawn_name(state.user_input)
         extracted, terms, proposed_tasks = _extract(state, model, db)
         tasks = upcoming_tasks(state.user_input, turn_id, today or date.today(), proposed_tasks)
         if re.search(r"别记|不要记|不用记|不要保存", state.user_input):
+            withdrawn = None
             extracted, tasks = [], []
         for task in tasks:
             extracted = [m for m in extracted if m.value not in task.quote]
@@ -317,6 +404,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                            (user_id, task.key, task.due_on))
             for fact in extracted:
                 _save_fact(db, user_id, fact)
+            if withdrawn and not any(fact.key == "preferred_name" for fact in extracted):
+                # Retire only the exact current name, allowing a sentence-final 了.
+                # Prior turn receipts are historical. Retrying this turn skips the write.
+                db.execute("DELETE FROM memory_facts WHERE user_id=? AND key='preferred_name' "
+                           "AND value IN (?, ?)", (user_id, *withdrawn))
             # 本轮写入已包含在 extracted 中。
             update: MemoryUpdate = {
                 "extracted_memories": extracted,
