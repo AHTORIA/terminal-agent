@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from .care import delivered_care, pending_care
 from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
-from .memory import process_memory_turn, verify_snapshot
+from .memory import calendar_recall, process_memory_turn, verify_snapshot
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
 from .schema import (
     MAX_DRAFTS, PASS_SCORE, AgentState, ChatMessage, CriticFeedback, CriticUpdate, ExecutorUpdate, MemoryUpdate,
@@ -213,7 +213,8 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         if title:
             # A different title, a style preference or assistant history cannot answer this query.
             items = [row for row in items if title in row.value]
-        draft = answer_from_records(runtime.context.model, state, items, prompt)
+        calendar = calendar_recall(runtime.context.memory_db, state, runtime.context.today)
+        draft = answer_from_records(runtime.context.model, state, items, prompt, calendar=calendar)
         return {"draft_response": draft, "draft_count": state.draft_count + 1}
 
     messages = [SystemMessage(content=prompt), HumanMessage(content=json.dumps(payload, ensure_ascii=False))]
@@ -228,7 +229,9 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if not draft:
         raise ValueError("模型未生成草稿正文")
     if state.care_task and state.care_task.quote not in draft:
-        draft += f" 你之前说过「{state.care_task.quote}」，现在感觉怎么样？"
+        labels = calendar_recall(runtime.context.memory_db, state, runtime.context.today)
+        reference = labels.get(state.care_task.key, f"你之前说过「{state.care_task.quote}」，")
+        draft += f" {reference}现在感觉怎么样？"
     update = ExecutorUpdate(draft_response=draft, draft_count=state.draft_count + 1)
     if receipts:
         update["tool_receipts"] = receipts
@@ -296,8 +299,14 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         statement = receipt_message(receipt)
         value = receipt.result if statement == receipt.result else f"{receipt.result}\n{statement}"
         evidence_rows.append(MemoryEntity(key=receipt.name, value=value, source_turn_id=state.turn_id))
-    payload["evidence"] = [r.model_dump() for r in evidence_rows]
     personal = bool(title or recall_question(state)) and "required_reply" not in payload and not requested_tools(state.user_input)
+    calendar = {}
+    if personal or state.care_task:
+        calendar = calendar_recall(runtime.context.memory_db, state, runtime.context.today)
+    if calendar:
+        evidence_rows = [r.model_copy(update={"value": calendar[r.key]}) if r.key in calendar else r
+                         for r in evidence_rows]
+    payload["evidence"] = [r.model_dump() for r in evidence_rows]
     if (state.stored_turn and len(state.tool_receipts) == 1 and state.tool_receipts[0].name == "set_reminder"
             and draft == state.tool_receipts[0].result and not state.care_task):
         return {"critic_feedback": CriticFeedback(score=100, Fact_Accuracy=10, comments="已逐字核对 SQLite 模拟提醒回执。"),
@@ -362,8 +371,16 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):
         verified_venue = (isinstance(assessment, VenueAssessment) and bool(assessment.venue_claims)
                           and venue_revision(title, draft, assessment.venue_claims, evidence) is None)
-        if not verified_venue:
+        verified_date = draft in calendar.values()
+        if not verified_venue and not verified_date:
             unsupported.append("个人事实缺少直接引用，无记录时应使用规定答复")
+    elif personal and calendar and draft != NO_RECORD and not any(
+            draft in row.value for row in recall_records(state) if row.key not in calendar):
+        unsupported.append("原话里的相对日期已经失效")
+    if state.care_task and calendar and calendar[state.care_task.key] not in draft:
+        unsupported.append("关怀中引用旧计划时需要保留原定日期")
+    if calendar and calendar != calendar_recall(runtime.context.memory_db, state, runtime.context.today):
+        raise DataConflict("审查期间待办日期已变化")
     if revision or unsupported:
         accuracy = 0
     if accuracy < 10:

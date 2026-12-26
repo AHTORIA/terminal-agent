@@ -13,7 +13,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
-from .care import retire_task, upcoming_tasks
+from .care import calendar_value, retire_task, upcoming_tasks
 from .grounding import question_clause
 from .local_tools import requested_tools
 from .schema import AgentState, DataConflict, MemoryEntity, MemoryUpdate, Text
@@ -238,6 +238,31 @@ def _save_fact(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None
         db.execute("INSERT INTO memory_facts(user_id,key,value,source_turn_id) VALUES (?,?,?,?) "
                    "ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value, source_turn_id=excluded.source_turn_id",
                    (user_id, fact.key, fact.value, fact.source_turn_id))
+
+
+def calendar_recall(path: Path, state: AgentState, today: date | None) -> dict[str, str]:
+    """Compute display text only for verified tasks whose relative day would now be wrong."""
+    rows = [r for r in (*state.extracted_memories, *state.retrieved_memories)
+            if r.key.startswith("upcoming_task_")]
+    if state.care_task:
+        active = state.care_task
+        rows = [MemoryEntity(key=active.key, value=active.quote, source_turn_id=active.source_turn_id)]
+    if not state.stored_turn or not rows:
+        return {}
+    day = today or date.today()
+    labels = {}
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("BEGIN")
+        for row in rows:
+            task = db.execute("""SELECT t.due_on FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
+                                 WHERE t.user_id=? AND t.key=? AND f.source_turn_id=? AND f.value=?
+                                 AND t.cancelled=0""", (state.user_id, row.key, row.source_turn_id, row.value)).fetchone()
+            if task is None or (state.care_task and task[0] != state.care_task.due_on):
+                raise DataConflict("待办日期缺少有效来源")
+            value = calendar_value(row.key, row.value, task[0], day)
+            if value != row.value:
+                labels[row.key] = value
+    return labels
 
 
 def verify_snapshot(path: Path, state: AgentState, facts: list[MemoryEntity]) -> None:
