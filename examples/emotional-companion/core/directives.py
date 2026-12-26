@@ -320,6 +320,11 @@ def without_reminder_requests(text: str) -> str:
                     parts[j] = ""
             pending = True
             parts[i] = ""
+        elif "提醒" in clause and (_WITHDRAW.fullmatch(re.sub(r"\s+", "", clause))
+                                 or _withdrawal_target(clause) is not None):
+            # A withdrawal is a tool instruction too, even at the start of a
+            # sentence or when a different reminder survives the cancellation.
+            parts[i] = ""
         elif pending and (_WITHDRAW.fullmatch(clause)
                           or (_CHANGE.match(clause) and _split_time(_CHANGE.sub("", clause, count=1))[0])):
             parts[i] = ""
