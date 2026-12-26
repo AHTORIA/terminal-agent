@@ -8,7 +8,7 @@ from pathlib import Path
 from langgraph.runtime import Runtime
 
 from core.graph import PlannerContext, memory_node
-from core.schema import AgentState, ResponsePlan
+from core.schema import AgentState, ChatMessage, ResponsePlan
 from test_critic_routes import ScriptedModel, structured
 
 
@@ -19,12 +19,12 @@ class NameWithdrawalTests(unittest.TestCase):
         self.path = Path(directory.name) / "test.sqlite3"
         self.turn("setup", "以后请叫我青柚七号。", "青柚七号")
 
-    def turn(self, key, text, proposed=None, *, user="one", extra=None, lookup=True):
+    def turn(self, key, text, proposed=None, *, user="one", extra=None, lookup=True, history=()):
         facts = [{"key": "preferred_name", "value": proposed}] if proposed else []
         facts.extend({"key": k, "value": v} for k, v in (extra or {}).items())
         reply = structured("MemoryProposal", {"facts": facts, "lookup_terms": ["preferred_name"] if lookup else []})
         model = ScriptedModel(messages=iter([reply]))
-        state = AgentState(user_id=user, turn_id=key, user_input=text,
+        state = AgentState(user_id=user, turn_id=key, user_input=text, chat_history=list(history),
                            plan=ResponsePlan(intent="称呼", tone="自然", steps=["回应"]))
         return memory_node(state, Runtime(context=PlannerContext(model, self.path)))
 
@@ -32,6 +32,38 @@ class NameWithdrawalTests(unittest.TestCase):
         with closing(sqlite3.connect(self.path)) as db:
             return db.execute("SELECT value,source_turn_id FROM memory_facts "
                               "WHERE user_id=? AND key='preferred_name'", (user,)).fetchone()
+
+    def test_a_bare_reply_requires_a_direct_question_about_the_users_name(self):
+        ask = ChatMessage(role="assistant", content="欢迎回来。我该怎么称呼你？")
+        other = ChatMessage(role="assistant", content="刚才你提到的小猫叫什么名字？")
+        for i, (text, proposal, history) in enumerate((
+            ("收到。", "收到", ()), ("有点累。", "有点累", ()),
+            ("团团。", "团团", (other,)), ("风铃。", "风铃", (ask, other)),
+            ("好。", "好", (ChatMessage(role="user", content="我该怎么称呼你？"),)),
+        )):
+            with self.subTest(text=text):
+                self.turn(f"answer-{i}", text, proposal, history=history)
+                self.assertEqual(self.current(), ("青柚七号", "setup"))
+        self.turn("answer", "初雪。", "初雪", history=(ask,))
+        self.assertEqual(self.current(), ("初雪", "answer"))
+        self.turn("withdraw", "以后别叫我初雪了。")
+        self.turn("ok", "收到。", "收到")
+        self.assertIsNone(self.current())
+        self.turn("first", "今天有点累。", "今天有点累", user="new")
+        self.assertIsNone(self.current("new"))
+        self.turn("bare", "晚安。以后回复简短一点。", "晚安", user="fresh",
+                  extra={"reply_length": "以后回复简短一点"})
+        self.assertIsNone(self.current("fresh"))
+        self.turn("prompt", "小林。", "小林", user="fresh",
+                  history=(ChatMessage(role="assistant", content="你希望我怎么称呼你？"),))
+        self.assertEqual(self.current("fresh"), ("小林", "prompt"))
+
+    def test_name_lookup_scope_is_a_clause_not_a_character_limit(self):
+        long_question = "你之前在我每次结束晚班回到家休息的时候是怎么称呼我的？"
+        found = self.turn("lookup", long_question, lookup=False)
+        self.assertEqual([m.value for m in found["retrieved_memories"]], ["青柚七号"])
+        other = self.turn("pet", "你以前怎么称呼我的猫？", lookup=False)
+        self.assertEqual(other["retrieved_memories"], [])
 
     def test_withdrawal_drops_only_the_matching_active_preference(self):
         self.turn("setup", "以后请叫我青柚七号。", "青柚七号", user="other")
