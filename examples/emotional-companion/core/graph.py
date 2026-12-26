@@ -13,6 +13,7 @@ from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
 from .care import delivered_care, pending_care
+from .directives import asks_for_wording
 from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, recall_question, recall_records, records
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
@@ -216,6 +217,14 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         draft = answer_from_records(runtime.context.model, state, items, prompt)
         return {"draft_response": draft, "draft_count": state.draft_count + 1}
 
+    if not names and "required_reply" not in payload and asks_for_wording(state.user_input):
+        # A plan can mistake reported speech for a tool call and even include
+        # a made-up confirmation. Give the writer the actual outcome instead.
+        payload.pop("plan", None)
+        payload["tool_receipts"] = []
+        prompt += ("\n本轮未执行提醒工具。只给措辞建议，不承诺操作。"
+                   "注意转述的说话人和接收人，直接引语中的‘我’指原说话人。"
+                   "若指代不清，先向用户澄清谁要提醒谁。不要替用户做决定、虚构理由或完成情况。")
     messages = [SystemMessage(content=prompt), HumanMessage(content=json.dumps(payload, ensure_ascii=False))]
     receipts = []
     if names:
@@ -358,7 +367,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
             score = min(score, PASS_SCORE - 1)
     accuracy = 10 if verified_music else assessment.Fact_Accuracy
     unsupported = [] if verified_music else check_claims(
-        assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts})
+        assessment.fact_claims, draft, evidence_rows, {r.name for r in state.tool_receipts},
+        wording_source=state.user_input if not personal and not state.tool_receipts else "")
     if personal and draft != NO_RECORD and not any(draft in row.value for row in recall_records(state)):
         verified_venue = (isinstance(assessment, VenueAssessment) and bool(assessment.venue_claims)
                           and venue_revision(title, draft, assessment.venue_claims, evidence) is None)

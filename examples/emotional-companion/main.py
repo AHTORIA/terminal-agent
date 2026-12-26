@@ -17,8 +17,9 @@ from pydantic import ValidationError
 
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
+from core.local_tools import withdrawn_reminder_reply
 from core.model import configured_model
-from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, MemoryEntity, TurnInput, TurnOutput
+from core.schema import AgentState, ChatMessage, CriticUpdate, DataConflict, InvalidReminder, MemoryEntity, TurnInput, TurnOutput
 
 
 def show_memories(label: str, memories: list[MemoryEntity]) -> None:
@@ -32,9 +33,13 @@ def run_turn(
     graph: CompiledStateGraph[AgentState, PlannerContext, TurnInput, TurnOutput],
     context: PlannerContext, turn: TurnInput, show_memory: bool, trace: bool = False,
 ) -> str | None:
-    """只执行一次图，从同一次运行中取出各稿评分和最终审查结果。"""
+    """先处理本轮已撤回的提醒请求，其余输入只执行一次图。"""
     if show_memory:
         print(f"轮次：{turn.turn_id}")
+    if reply := withdrawn_reminder_reply(turn.user_input):
+        if trace:
+            print('TRACE {"event":"withdrawn_reminder","route":"local"}')
+        return reply
     last_review: CriticUpdate | None = None
     draft_count = 0
     try:
@@ -48,6 +53,10 @@ def run_turn(
                 expected = draft if review["critic_feedback"].approved else None
                 if review["final_response"] != expected or draft is None:
                     raise DataConflict("终端交付与审查结果不一致")
+    except InvalidReminder:
+        if trace:
+            print('TRACE {"event":"invalid_reminder","route":"clarify"}')
+        return InvalidReminder.reply
     except (DataConflict, sqlite3.IntegrityError):
         if trace:
             print('TRACE {"event":"data_conflict","route":"safe_reply"}')

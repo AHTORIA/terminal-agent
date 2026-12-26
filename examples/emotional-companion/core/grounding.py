@@ -6,6 +6,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
+from .directives import mask_copied_time, mask_quotes, reported_speech, wording_time
 from .schema import AgentState, MemoryEntity
 
 NO_RECORD = "抱歉，我目前没有相关记录"
@@ -66,13 +67,44 @@ _ANCHORS = re.compile(
     r"《[^《》\n]{1,100}》|(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|(?<!\d)\d{1,2}[:：]\d{2}(?!\d)"
     r"|(?:[零二三四五六七八九十两\d][零一二三四五六七八九十\d]*|一(?=点半))点(?:半|[零一二三四五六七八九十\d]+分)?"
 )
-_ACTION_REPORTS = {"play_music": re.compile(r"(?:已|正在|为你|给你).{0,7}(?:播放|放了)"),
-                   "set_reminder": re.compile(r"(?:已|为你|给你).{0,8}(?:设好|设置|设了).{0,5}提醒")}
+_MUSIC_REPORT = re.compile(r"(?:已|正在|为你|给你).{0,7}(?:播放|放了)")
+# Bind completion to the action, not just to a nearby "已". Cover verb–object,
+# topic–comment and 把 constructions. Offers, instructions and reported
+# speech are not the assistant asserting that a tool already ran.
+_SPEAKER = r"(?:我(?:这边)?)?(?:刚(?:刚|才)?)?"
+_RECIPIENT = r"(?:(?:帮|给|为)[你您])?(?:模拟)?"
+_SET = r"(?:设置|设定|设(?=[好了完个])|安排|创建|添加)(?!不|失败)"
+_DONE = r"(?:已(?:经)?(?:成功)?|成功)"
+_COMPLETED = rf"(?:{_DONE}{_RECIPIENT}{_SET}|{_RECIPIENT}{_SET}(?:好了?|了|完|成功))"
+_REMINDER_REPORT = re.compile(
+    rf"(?:好的?\s*)?(?:"
+    rf"{_SPEAKER}{_COMPLETED}.*提醒|"
+    rf"(?:[你您]的)?提醒{_SPEAKER}{_COMPLETED}|"
+    rf"{_SPEAKER}{_DONE}?{_RECIPIENT}把.*提醒{_COMPLETED}|"
+    rf"我{_DONE}[^否没未不]*并(?:且)?{_COMPLETED}.*提醒)"
+)
 
 
-def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntity], tool_names: set[str]) -> list[str]:
-    unsupported = [span for span in _ANCHORS.findall(draft) if not any(span in row.value for row in evidence)]
-    unsupported.extend(name for name, pattern in _ACTION_REPORTS.items() if pattern.search(draft) and name not in tool_names)
+def _reports_reminder(draft: str) -> bool:
+    reported = False
+    for match in re.finditer(r"([^，,。！？!?；;～~\n]+)([，,。！？!?；;～~\n]|$)", mask_quotes(draft, boundary=True)):
+        clause = match[1].strip()
+        question = match[2] in ("?", "？") or clause.endswith(("吗", "么"))
+        instruction = re.match(_SET, clause) and re.search(r"提醒(?:之?后|再|就|才)", clause)
+        if not reported and not question and not instruction and _REMINDER_REPORT.match(clause):
+            return True
+        reported = match[2] in (",", "，") and (reported or reported_speech(match[0]))
+    return False
+
+
+def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntity], tool_names: set[str],
+                 *, wording_source: str = "") -> list[str]:
+    scoped = mask_copied_time(draft, wording_time(wording_source))
+    unsupported = [span for span in _ANCHORS.findall(scoped) if not any(span in row.value for row in evidence)]
+    if "play_music" not in tool_names and _MUSIC_REPORT.search(draft):
+        unsupported.append("play_music")
+    if "set_reminder" not in tool_names and _reports_reminder(draft):
+        unsupported.append("set_reminder")
     for claim in claims:
         # Some reviewers copy an entity from the plan or tool result. Audit what the user will actually see.
         if claim.entity not in draft:

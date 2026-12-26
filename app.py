@@ -27,6 +27,7 @@ graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
 model_api = import_module(f"{PACKAGE}.model")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
+withdrawn_reminder_reply = import_module(f"{PACKAGE}.local_tools").withdrawn_reminder_reply
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 SHORTCUTS = [
     ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq"),
@@ -308,6 +309,10 @@ def run_graph(turn, model, console) -> str | None:
                 terminal(console)
         if not reviewed:
             raise schema.DataConflict("missing review")
+    except schema.InvalidReminder:
+        event("Tool", "提醒输入需要确认 · 未执行")
+        terminal(console)
+        return schema.InvalidReminder.reply
     except (schema.DataConflict, sqlite3.IntegrityError):
         event("Graph", "数据冲突 · 使用安全回复")
         terminal(console)
@@ -386,6 +391,10 @@ def main() -> None:
             reply = playback.text
             event("Player", f"已提供《{playback.recording.title}》播放器" if playback.recording
                   else "等待选择可播放的录音")
+            terminal(console)
+        elif not use_reference and (withdrawn := withdrawn_reminder_reply(turn.user_input)):
+            reply = withdrawn
+            event("Tool", "本条提醒已撤回 · 未执行")
             terminal(console)
         elif use_reference and state.reference_lines:
             event("Reference", f"参考 {len(state.reference_lines)} 条外部发言")

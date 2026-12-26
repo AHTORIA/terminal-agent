@@ -24,6 +24,11 @@ class DataConflict(ValueError):
     """持久化状态或节点结果互相矛盾，终端应隐藏内部数据。"""
 
 
+class InvalidReminder(DataConflict):
+    """A local input check failed before any tool ran. Never echo raw arguments."""
+    reply = "提醒未设置。请确认一个有效的日期或时间，每次只安排一件事。"
+
+
 class ToolReceipt(BaseModel):
     name: Literal["play_music", "set_reminder"]
     arguments: dict[str, str]
