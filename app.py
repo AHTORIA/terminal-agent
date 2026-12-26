@@ -29,9 +29,10 @@ model_api = import_module(f"{PACKAGE}.model")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 SHORTCUTS = [
-    ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq"),
-    ("听首歌", "放首歌吧。", "music_note"),
-    ("记个提醒", "请帮我设置一个明天早上九点散步的提醒。", "notifications"),
+    # Label, prompt, icon, needs a personal tool receipt.
+    ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq", False),
+    ("听首歌", "放首歌吧。", "music_note", False),
+    ("记个提醒", "请帮我设置一个明天早上九点散步的提醒。", "notifications", True),
 ]
 
 
@@ -361,8 +362,8 @@ def main() -> None:
         bubble("assistant", WELCOME)
         if not state.history and not state.pending:
             with st.container(key="choices", horizontal=True):
-                for index, (label, prompt, icon) in enumerate(SHORTCUTS):
-                    if state.current_only and label == "记个提醒":
+                for index, (label, prompt, icon, needs_receipt) in enumerate(SHORTCUTS):
+                    if needs_receipt and (state.current_only or use_reference):
                         continue
                     if st.button(label, key=f"topic_{index}", icon=f":material/{icon}:", disabled=model is None):
                         choice = prompt

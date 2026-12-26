@@ -56,9 +56,13 @@ class CriticFeedback(BaseModel):
 
 
 _THIS_MESSAGE = r"(?:这一?条|本条)(?:消息|信息)?"
-_NO_SAVE = r"(?:不要|别|不用|勿)(?:保存|记录|记住|记)"
+_REFUSE = r"(?:不要|别|不用|勿)"
+_STORE = r"(?:保存|记录|记住|记|存)(?:下来)?"
+_MEMORY_DESTINATION = r"(?:到|进|入|在)(?:你的)?(?:长期|个人)?记忆[里中]?"
 _TEMPORARY = re.compile(
-    rf"^(?:请)?(?:{_THIS_MESSAGE}(?:请)?{_NO_SAVE}|{_NO_SAVE}{_THIS_MESSAGE})(?:$|[，,。.!！:：；;\n])"
+    rf"^(?:请你?)?(?:{_THIS_MESSAGE}(?:请你?)?{_REFUSE}{_STORE}"
+    rf"|{_REFUSE}(?:[把将]{_THIS_MESSAGE}{_STORE}|{_STORE}{_THIS_MESSAGE}))"
+    rf"(?:{_MEMORY_DESTINATION})?(?:$|[，,。.!！:：；;\n])"
 )
 
 

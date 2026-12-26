@@ -47,6 +47,20 @@ class CurrentOnlyPageTests(unittest.TestCase):
         self.assertFalse(self.page.exception)
         self.assertEqual(bool(self.page.session_state["failure"]), self.should_fail)
 
+    def test_only_personal_chat_offers_the_database_backed_shortcut(self):
+        page = self.page
+        self.assertEqual(page.button(key="topic_2").label, "记个提醒")
+        page.text_area[0].input("合成：周五。")
+        next(b for b in page.button if b.label == "导入到当前对话").click().run()
+        self.assertNotIn("topic_2", [b.key for b in page.button])
+        self.assertIn("topic_1", [b.key for b in page.button])
+        page.toggle[0].set_value(False).run()
+        self.assertIn("topic_2", [b.key for b in page.button])
+        page.checkbox(key="current_only").check().run()
+        self.assertNotIn("topic_2", [b.key for b in page.button])
+        self.assertIn("topic_1", [b.key for b in page.button])
+        self.assertEqual(self.calls, [])
+
     def test_no_attachment_or_personal_database_in_either_direction(self):
         page = self.page
         self.send("我喜欢拼图，只回收到")
@@ -92,6 +106,25 @@ class CurrentOnlyPageTests(unittest.TestCase):
         self.send("继续刚才的话，只回收到")
         self.assertNotIn("蓝风铃", str(self.calls))
         self.assertIn("拼图", str(self.calls))
+
+    def test_explicit_memory_destination_does_not_replay_or_read_an_attachment(self):
+        self.send("我喜欢拼图，只回收到")
+        page = self.page
+        page.text_area[0].input("合成标签：周五。")
+        next(b for b in page.button if b.label == "导入到当前对话").click().run()
+        before = list(page.session_state["history"])
+        for prompt in ("请不要把这条消息存进长期记忆。", "这条不要记下来。"):
+            with self.subTest(prompt=prompt):
+                self.send(prompt + "新代号风铃，只回收到")
+                self.assertEqual([name for name, _ in self.calls], ["ResponsePlan", "draft", "DraftAssessment"])
+                self.assertNotIn("拼图", str(self.calls))
+                self.assertNotIn("合成标签", str(self.calls))
+                self.assertEqual(page.session_state["history"], before)
+                self.assertIsNone(page.session_state["pending"])
+        page.toggle[0].set_value(False).run()
+        self.send("继续聊天，只回收到")
+        self.assertIn("拼图", str(self.calls))
+        self.assertNotIn("风铃", str(self.calls))
 
     def test_temporary_turn_with_attachment_or_failure_leaves_no_retry(self):
         page = self.page

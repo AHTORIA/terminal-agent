@@ -67,6 +67,16 @@ class CurrentOnlyTests(unittest.TestCase):
         for text in ["小林说“这条不要保存”。", "这条不要保存吗？", "这条不用记录在本子上", "这个文件不要保存"]:
             self.assertFalse(TurnInput(user_id="u", turn_id="t", user_input=text).temporary)
 
+    def test_direct_no_save_has_the_same_meaning_in_both_word_orders(self):
+        for text in ("这条信息不要记下来。", "不要把这条消息保存。", "请别把这一条存入长期记忆。",
+                     "本条消息请不要保存到记忆里。", "请勿记录本条信息。", "这条别存进你的记忆中。"):
+            with self.subTest(text=text):
+                self.assertTrue(TurnInput(user_id="u", turn_id="t", user_input=text+"你好").temporary)
+        for text in ("本条消息不要保存在文件里。", "请不要把这个文件保存到记忆里。",
+                     "这条不要记下来吗？", "“这条不要记下来”是啥意思？", "这条不用记录在日历里。"):
+            with self.subTest(text=text):
+                self.assertFalse(TurnInput(user_id="u", turn_id="t", user_input=text).temporary)
+
     def test_cli_failure_does_not_offer_to_retry_the_temporary_turn(self):
         prompts = ["这条不要保存。代号蓝风铃", "/retry", "/exit"]
         with patch("main.configured_model"), patch("main.sys.stdin.isatty", return_value=True), \
