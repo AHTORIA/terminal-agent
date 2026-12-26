@@ -9,14 +9,57 @@ from pathlib import Path
 from .schema import AgentState, CareTask, DataConflict
 
 _DAY = re.compile(r"今天|明天|后天|\d{4}-\d{2}-\d{2}")
-_QUOTED = re.compile(r'“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|"[^"]*"')
-_OTHER_SUBJECT = re.compile(
-    r"^(?:这周|提醒一下|记一下)?(?:上午|下午|早上|晚上)?(?:我(?:的)?)?"
-    r"(?:朋友|同事|同学|室友|队友|老师|学生|同桌|闺蜜|家人|孩子|儿子|女儿|父母|父亲|母亲|"
-    r"爸|妈|哥|姐|弟|妹|老公|老婆|丈夫|妻子|男友|女友|男朋友|女朋友|对象)"
+_QUOTED = re.compile(r"""“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|"[^"]*"|'[^']*'""")
+_ACTIVITY = re.compile(r"(?:考试|面试|答辩|比赛|汇报|演出|开会|交作业)(?!成绩|结果|材料)")
+_NON_ASSERTION = re.compile(r"听说|如果|假如|取消|别记|不记|不要记|据说|是否|可能|也许|提醒我|考完|结束了|[吗？?]")
+_CLOCK = re.compile(
+    r"^(?:凌晨|早上|上午|中午|下午|晚上)?"
+    r"(?:\d{1,2}[:：]\d{2}|[零一二三四五六七八九十两\d]+点(?:半|[零一二三四五六七八九十两\d]+分)?)?"
 )
-_ACTIVITY = re.compile(r"考(?:试|[一-龥A-Za-z]{1,16})|面试|答辩|比赛|汇报|演出|开会|交作业")
-_NON_ASSERTION = re.compile(r"他|她|听说|如果|假如|不考|不去|取消|别记|不记|不要记|据说|是否|可能|[吗？?]")
+_PARTICIPATION = re.compile(r"^(?:参加|出席|和|与|跟|陪|带)")
+_PREFIX = re.compile(r"^(?:这周|提醒一下|记一下)")
+_MODAL = re.compile(r"^(?:就|还|又|也|将|要|会|得|打算|准备|计划|需要|去|一起)*")
+
+
+def _personal_task(clause: str, day: str, proposed: bool) -> bool:
+    """Use the subject's position relative to the date, not a list of relatives.
+
+    A proposal may identify an unfamiliar activity. It is not evidence of who
+    is doing it. A date-first clause needs a direct action or participation.
+    """
+    text = _PREFIX.sub("", re.sub(r"\s+", "", clause))
+    subject, _, action = text.partition(day)
+    # A coordinated date belongs to the time expression, not the subject.
+    # Keep the original quote for the separate date-validity check.
+    action = re.sub(rf"^(?:或(?:者)?|和)(?:{_DAY.pattern})", "", action)
+    action = _CLOCK.sub("", action)
+    if subject.startswith("我的") and "的" not in subject[2:]:
+        return bool(_ACTIVITY.search(subject) and re.search(r"(?:是|在|定于)$", subject))
+    if subject and not re.fullmatch(r"我们?(?:要|会|准备|打算|计划)?|我(?:和|与|跟).+", subject):
+        return False
+    if not subject and action.startswith("我"):
+        action = re.sub(r"^我们?", "", action)
+    verb = _MODAL.sub("", action)
+    if not verb or _DAY.search(verb) or re.match(r"^(?:并)?(?:不|没|无需)", verb):
+        return False
+    if day == "今天" and re.match(r"^(?:刚刚?|已经?)(?:结束|完成|参加|出席)|^(?:结束|完成|参加|出席)了", verb):
+        return False
+    # 考 is a verb in 考高数, not in 思考 or 考虑. A spectator or a
+    # discussion of results does not by itself establish a scheduled event.
+    if _ACTIVITY.match(verb) or re.match(r"考(?!试|虑|察|勤|核|完).+", verb):
+        return True
+    activity = _ACTIVITY.search(verb)
+    if activity and re.match(r"^(?:正在|在)?(?:看|讨论|关注|思考)", verb):
+        return False
+    if re.match(r"有|在|给", verb) or _PARTICIPATION.match(verb):
+        return bool(activity or proposed)
+    # A qualified event (“英语考试”) can follow an explicit first person.
+    # Without that subject, the prefix could be someone else's name.
+    if subject and activity and activity.end() == len(verb) and "的" not in verb:
+        return True
+    return proposed and bool(subject or verb != action)
+
+
 _PAUSE = re.compile(r"先别|别提|不想聊|不要|别问|只回|只说|只回复|取消|考完|结束|不用关心")
 
 
@@ -26,21 +69,21 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
     # Mask it before splitting (including any commas inside), but retain the
     # original offsets for the exact evidence stored with the task.
     visible = _QUOTED.sub(lambda m: " " * len(m[0]), text)
-    conditional = False
+    indirect = False
     for match in re.finditer(r"[^，,。！？!?；;\n]+[？?]?", visible):
         visible_clause = match[0].strip()
         if match.start() == 0 or visible[match.start() - 1] not in "，,":
-            conditional = False
-        if re.match(r"如果|假如|要是|万一|倘若|假设", visible_clause):
-            conditional = True
+            indirect = False
+        raw = text[match.start():match.end()].strip()
+        if re.match(r"如果|假如|要是|万一|倘若|假设", visible_clause) or re.search(r"(?:说过?|告诉我|写道)[：:]?$", raw):
+            indirect = True
         day = _DAY.search(visible_clause)
-        if not day or conditional or _OTHER_SUBJECT.match(_DAY.sub("", visible_clause, count=1).strip()):
+        if not day or indirect or _NON_ASSERTION.search(visible_clause):
             continue
         start = match.start() + match[0].index(visible_clause)
         clause = text[start:start + len(visible_clause)]
-        activity = _ACTIVITY.search(visible_clause)
         candidate = any(q.strip() and q in visible_clause for q in proposed)
-        if not (activity or candidate) or _NON_ASSERTION.search(visible_clause):
+        if not _personal_task(visible_clause, day[0], candidate):
             continue
         if not re.match(r"^\s*(?:我|这周|提醒一下|记一下|今天|明天|后天|\d{4})", clause):
             continue
