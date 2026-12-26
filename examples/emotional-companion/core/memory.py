@@ -71,25 +71,62 @@ _NAME_LOOKUP = re.compile(
     r"(?:用|按|记得).{0,12}(?:平时|以前|之前|约定|原来|常用)的?(?:称呼|昵称|名字)"
     r"|(?:之前|以前|平时|原来).{0,12}(?:怎么|如何)(?:称呼|叫|喊)我"
 )
-_LITERAL_REQUEST = re.compile(r"^(?:请你?|你)?(?:只回(?:复)?|只说|只答(?:复)?)")
-_REJECT_NAME = re.compile(r"(?:不要|别|不用|不许)(?:再)?(?:叫我|喊我|称呼我)")
+_LITERAL_REQUEST = re.compile(r"^(?:请你?|你)?(?:只|仅)(?:需要?)?(?:回(?:复)?|说|答(?:复)?)")
+_ADDRESS = r"(?:叫我|喊我|称呼我为?|称我为)"
+_REJECT_NAME = re.compile(r"(?:不要|别|不用|不许)(?:再)?" + _ADDRESS)
 _WITHDRAW_NAME = re.compile(
     r"(?:请你?|你)?(?:以后|今后|从今以后|从现在起)(?:请你?|你)?"
     + _REJECT_NAME.pattern + r"(?P<name>[^，,。！？!?；;\n]+)"
 )
+_DECLARATION = re.compile(
+    r"(?:(?:以后|今后|从今以后|从现在起|我希望|我想让|请|你|可以|都|就|还是|改|直接)*"
+    + _ADDRESS + r"|(?:以后|今后)?我叫|我的(?:昵称|名字|称呼)(?:是|叫|改为)"
+    r"|(?i:(?:(?:please|you can) )?call me |my name is ))\s*(?P<name>.+)"
+)
+_QUOTED_NAME = re.compile(r"""(?:"([^"]+)"|'([^']+)'|「([^」]+)」|『([^』]+)』|“([^”]+)”|‘([^’]+)’)""")
+
+
+def _declared_name(text: str, durable: list[str], value: str) -> bool:
+    """Only accept the last complete self-introduction, never an arbitrary substring."""
+    candidate = None
+    available = set(durable)
+    # A comma or period inside reported speech must not start a new declaration.
+    unquoted = _QUOTED_NAME.sub(
+        lambda m: "…" if re.search(r"[，,。！？!?；;\n]", m[0]) else m[0], text,
+    )
+    for sentence in re.findall(r"[^。！？!?；;\n]+[？?]?", unquoted):
+        if re.match(r"\s*(?:如果|假如|假设|要是)", sentence) or re.search(r"还是.*[？?]$", sentence):
+            continue
+        for part in re.split("[，,]", sentence):
+            clause = part.strip()
+            if re.search(r"(?:说过?|写道|问|转述|翻译)$", clause):
+                break  # A following command may belong to a different speaker.
+            if clause in available and (match := _DECLARATION.fullmatch(clause)):
+                candidate = match["name"].removesuffix(".").strip()
+    if candidate is None:
+        # A bare answer to a name prompt can be its own sentence.
+        return value in available and re.split(r"[。！!；;\n]", text.strip(), maxsplit=1)[0] == value
+    if candidate == value:
+        return True
+    literal = re.sub(r"(?:吧|就好|就行)$", "", candidate).strip()
+    quoted = _QUOTED_NAME.fullmatch(literal)
+    return value in quoted.groups() if quoted else literal == value
 
 
 def _withdrawn_name(text: str) -> tuple[str, str] | None:
     """Recognize a direct, lasting instruction at the start of this turn."""
     first = re.split(r"[。！!；;\n]", text.strip(), maxsplit=1)[0]
-    parts = re.split(r"[，,]", first, maxsplit=1)
-    if re.search(r"[?？]", first) or (len(parts) > 1 and not _LITERAL_REQUEST.match(parts[1].strip())):
-        return None
-    match = _WITHDRAW_NAME.fullmatch(parts[0].strip())
+    parts = [part.strip() for part in re.split(r"[，,]", first)]
+    match = _WITHDRAW_NAME.fullmatch(parts[0])
     if not match:
         return None
+    for tail in parts[1:]:
+        if re.fullmatch(r"(?:好(?:吗|不好)|可以吗|谢谢你?)[？?]?", tail):
+            continue
+        if re.search(r"[？?]", tail) or not (_LITERAL_REQUEST.match(tail) or _DECLARATION.fullmatch(tail)):
+            return None
     name = match["name"].strip()
-    quoted = re.fullmatch(r'(?:"([^"]+)"|「([^」]+)」|“([^”]+)”)了?', name)
+    quoted = _QUOTED_NAME.fullmatch(name.removesuffix("了"))
     if quoted:
         literal = next(group for group in quoted.groups() if group)
         return literal, literal
@@ -164,7 +201,6 @@ def _extract(
     if lookup_name:
         terms["preferred_name"] = None
     guarded_name = lookup_name or any(_NAME_ACTION.search(c) for c in temporary)
-    literal_reply = any(_LITERAL_REQUEST.match(c) for c in temporary)
     for fact in proposal.facts:
         if not fact.value.strip() or fact.key.startswith("upcoming_task_"):
             continue
@@ -183,9 +219,11 @@ def _extract(
         ):
             continue
         if fact.key == "preferred_name":
-            # “请只说答案”限制本轮输出，不应拦下已存称呼的核对。
-            guard = guarded_name or (literal_reply and fact.value in state.user_input)
-            if guard and not any(_NAME_ACTION.search(c) and evidence in c for c in durable_clauses):
+            # Check new writes separately from verified lookups of an existing value.
+            if fact.value in state.user_input:
+                if not _declared_name(state.user_input, durable_clauses, fact.value):
+                    continue
+            elif guarded_name:
                 continue
         if fact.value not in state.user_input:
             # 模型可能把 plan 中的旧答案误报为本轮事实。只在同一用户、同一键的

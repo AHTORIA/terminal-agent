@@ -64,6 +64,44 @@ class NameWithdrawalTests(unittest.TestCase):
         self.turn("named", "以后请叫我收到。只回收到。", "收到")
         self.assertEqual(self.current(), ("收到", "named"))
 
+    def test_name_proposals_require_a_complete_self_reference(self):
+        for i, (text, value) in enumerate((
+            ("她说，今后请叫我鹿子。", "鹿子"), ("把‘叫我红云’翻译成英语。", "红云"),
+            ("如果以后叫我夏天，你觉得怎么样？", "夏天"), ("以后叫我南瓜好不好？", "南瓜"),
+            ("你以前叫我白云吗？", "白云"), ("她的猫叫阿月。", "阿月"),
+            ("我叫他小马。", "小马"), ("我叫李小北。", "小北"),
+            ("请仅回复OK。", "OK"), ("以后请叫我收到，只回收到。", "收"),
+            ("叫我冬冬，改叫我春雨。", "冬冬"),
+            ("有人写道：“您好，以后叫我红云。下周见。”", "红云"),
+            ("请叫我未来，还是叫我希望？", "未来"), ("假如我姓王，请叫我小王。", "小王"),
+        )):
+            with self.subTest(text=text):
+                self.turn(str(i), text, value)
+                self.assertEqual(self.current(), ("青柚七号", "setup"))
+
+    def test_self_introduction_and_separate_correction_still_work(self):
+        for i, (text, value) in enumerate((
+            ("我希望你以后都叫我小白。", "小白"),
+            ("我叫李小北。", "李小北"), ("我的昵称是Forest。", "Forest"),
+            ("以后请称呼我为‘小云’。", "小云"), ("对了，以后你可以叫我鹿角。", "鹿角"),
+            ("这次先别喊我鹿角。以后就喊我南瓜吧。", "南瓜"),
+            ("叫我冬冬，改叫我春雨。", "春雨"), ("Please call me Rose.", "Rose"),
+        )):
+            with self.subTest(text=text):
+                self.turn(str(i), text, value)
+                self.assertEqual(self.current(), (value, str(i)))
+
+    def test_polite_withdrawal_retires_the_old_name_even_if_replacement_is_missing(self):
+        for i, text in enumerate((
+            "今后请不要再称呼我为青柚七号了。", "以后别喊我青柚七号了，谢谢。",
+            "以后别再叫我‘青柚七号’了，好吗？", "以后别再叫我青柚七号了，改叫我津津。只回收到。",
+        )):
+            with self.subTest(text=text):
+                user = str(i)
+                self.turn("start", "以后叫我青柚七号。", "青柚七号", user=user)
+                self.turn("stop", text, "收", user=user)
+                self.assertIsNone(self.current(user))
+
     def test_quotes_mark_the_end_of_the_whole_name(self):
         self.turn("edit", "以后叫我知了。", "知了")
         self.turn("partial", "以后别叫我「知」了。")
