@@ -244,6 +244,9 @@ def calendar_recall(path: Path, state: AgentState, today: date | None) -> dict[s
     """Compute display text only for verified tasks whose relative day would now be wrong."""
     rows = [r for r in (*state.extracted_memories, *state.retrieved_memories)
             if r.key.startswith("upcoming_task_")]
+    if state.care_task:
+        active = state.care_task
+        rows = [MemoryEntity(key=active.key, value=active.quote, source_turn_id=active.source_turn_id)]
     if not state.stored_turn or not rows:
         return {}
     day = today or date.today()
@@ -254,7 +257,7 @@ def calendar_recall(path: Path, state: AgentState, today: date | None) -> dict[s
             task = db.execute("""SELECT t.due_on FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
                                  WHERE t.user_id=? AND t.key=? AND f.source_turn_id=? AND f.value=?
                                  AND t.cancelled=0""", (state.user_id, row.key, row.source_turn_id, row.value)).fetchone()
-            if task is None:
+            if task is None or (state.care_task and task[0] != state.care_task.due_on):
                 raise DataConflict("待办日期缺少有效来源")
             value = calendar_value(row.key, row.value, task[0], day)
             if value != row.value:

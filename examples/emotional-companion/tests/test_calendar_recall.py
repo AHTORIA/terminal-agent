@@ -44,6 +44,60 @@ class CalendarRecallTests(unittest.TestCase):
             answer = run_turn(self.graph, PlannerContext(model, self.db, today=when), turn, False)
         return answer, model.requests
 
+    def greet(self, when, key="hello"):
+        model = ScriptedModel(messages=iter([
+            structured("ResponsePlan", {"intent": "问候", "tone": "温和", "steps": ["回应"]}),
+            structured("MemoryProposal", {"facts": [], "lookup_terms": []}),
+            "欢迎回来。",
+            structured("DraftAssessment", {"base_score": 100, "max_characters": None, "comments": "通过"}),
+        ]))
+        turn = TurnInput(user_id="a", turn_id=key, user_input="我回来啦。")
+        with redirect_stdout(io.StringIO()):
+            return run_turn(self.graph, PlannerContext(model, self.db, today=when), turn, False), model.requests
+
+    def test_proactive_check_in_also_anchors_yesterdays_relative_quote(self):
+        self.write(date(2026, 12, 31), "我明天面试。")
+        reply, requests = self.greet(date(2027, 1, 1))
+        self.assertIn("你当时说「我明天面试」，原定日期是 2027-01-01。", reply)
+        self.assertIn("2027-01-01", requests[-1]["evidence"][0]["value"])
+        self.assertEqual(self.greet(date(2027, 1, 1), "later")[0], "欢迎回来。")
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT delivered_turn FROM companion_tasks").fetchone(), ("hello",))
+
+    def test_ambiguous_plan_does_not_prompt_or_hide_a_different_valid_check_in(self):
+        self.write(date(2026, 12, 8), "我今天或明天面试。我明天答辩。")
+        answer, _ = self.greet(date(2026, 12, 8))
+        self.assertIn("答辩", answer)
+        self.assertNotIn("面试", answer)
+        self.assertEqual(self.greet(date(2026, 12, 8), "again")[0], "欢迎回来。")
+        with closing(sqlite3.connect(self.db)) as db:
+            rows = db.execute("SELECT delivered_turn FROM companion_tasks ORDER BY due_on").fetchall()
+        self.assertEqual(rows, [(None,), ("hello",)])
+
+    def test_changed_date_is_not_announced_or_marked_as_delivered(self):
+        self.write(date(2026, 12, 8), "我明天面试。")
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute("UPDATE companion_tasks SET due_on='2026-12-10'")
+        self.assertEqual(self.greet(date(2026, 12, 9))[0], "欢迎回来。")
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT delivered_turn FROM companion_tasks").fetchone(), (None,))
+
+    def test_a_concurrent_date_change_invalidates_even_a_high_scoring_review(self):
+        self.write(date(2026, 12, 8), "我明天面试。")
+
+        def replies():
+            yield structured("ResponsePlan", self.plan.model_dump())
+            yield structured("MemoryProposal", {"facts": [], "lookup_terms": ["面试"]})
+            yield structured("RecallSelection", {"index": 0, "quote": "我明天面试"})
+            with closing(sqlite3.connect(self.db)) as db, db:
+                db.execute("UPDATE companion_tasks SET due_on='2026-12-15'")
+            yield structured("DraftAssessment", {"base_score": 100, "max_characters": None, "comments": "通过"})
+
+        ctx = PlannerContext(ScriptedModel(messages=replies()), self.db, today=date(2026, 12, 12))
+        turn = TurnInput(user_id="a", turn_id="ask", user_input="我之前的面试是哪天？")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(run_turn(self.graph, ctx, turn, False), SAFE_REPLY)
+
     def test_new_day_and_retry_use_the_committed_date_without_rewriting_quotes(self):
         self.write(date(2026, 12, 31), "我明天面试。")
         self.assertEqual(self.ask(date(2026, 12, 31), "我明天面试")[0], "我明天面试")

@@ -229,7 +229,9 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
     if not draft:
         raise ValueError("模型未生成草稿正文")
     if state.care_task and state.care_task.quote not in draft:
-        draft += f" 你之前说过「{state.care_task.quote}」，现在感觉怎么样？"
+        labels = calendar_recall(runtime.context.memory_db, state, runtime.context.today)
+        reference = labels.get(state.care_task.key, f"你之前说过「{state.care_task.quote}」，")
+        draft += f" {reference}现在感觉怎么样？"
     update = ExecutorUpdate(draft_response=draft, draft_count=state.draft_count + 1)
     if receipts:
         update["tool_receipts"] = receipts
@@ -298,7 +300,9 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         value = receipt.result if statement == receipt.result else f"{receipt.result}\n{statement}"
         evidence_rows.append(MemoryEntity(key=receipt.name, value=value, source_turn_id=state.turn_id))
     personal = bool(title or recall_question(state)) and "required_reply" not in payload and not requested_tools(state.user_input)
-    calendar = calendar_recall(runtime.context.memory_db, state, runtime.context.today) if personal else {}
+    calendar = {}
+    if personal or state.care_task:
+        calendar = calendar_recall(runtime.context.memory_db, state, runtime.context.today)
     if calendar:
         evidence_rows = [r.model_copy(update={"value": calendar[r.key]}) if r.key in calendar else r
                          for r in evidence_rows]
@@ -370,9 +374,13 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         verified_date = draft in calendar.values()
         if not verified_venue and not verified_date:
             unsupported.append("个人事实缺少直接引用，无记录时应使用规定答复")
-    elif calendar and draft != NO_RECORD and not any(
+    elif personal and calendar and draft != NO_RECORD and not any(
             draft in row.value for row in recall_records(state) if row.key not in calendar):
         unsupported.append("原话里的相对日期已经失效")
+    if state.care_task and calendar and calendar[state.care_task.key] not in draft:
+        unsupported.append("关怀中引用旧计划时需要保留原定日期")
+    if calendar and calendar != calendar_recall(runtime.context.memory_db, state, runtime.context.today):
+        raise DataConflict("审查期间待办日期已变化")
     if revision or unsupported:
         accuracy = 0
     if accuracy < 10:

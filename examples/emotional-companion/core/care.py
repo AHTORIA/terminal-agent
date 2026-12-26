@@ -55,16 +55,23 @@ def retire_task(db: sqlite3.Connection, state: AgentState) -> None:
 
 
 def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:
+    if _PAUSE.search(state.user_input):
+        return None
     with closing(sqlite3.connect(path)) as db:
-        row = db.execute(
+        rows = db.execute(
             """SELECT t.key,f.value,f.source_turn_id,t.due_on FROM companion_tasks t
                JOIN memory_facts f ON f.user_id=t.user_id AND f.key=t.key
                WHERE t.user_id=? AND t.cancelled=0 AND f.source_turn_id<>? AND t.due_on BETWEEN ? AND ?
-               AND (t.delivered_turn IS NULL OR t.delivered_turn=?) ORDER BY t.due_on,t.key LIMIT 1""",
+               AND (t.delivered_turn IS NULL OR t.delivered_turn=?) ORDER BY t.due_on,t.key""",
             (state.user_id, state.turn_id, today.isoformat(), (today+timedelta(days=1)).isoformat(), state.turn_id),
-        ).fetchone()
-    if row and not _PAUSE.search(state.user_input):
-        return CareTask(key=row[0], quote=row[1], source_turn_id=row[2], due_on=row[3])
+        )
+        for key, quote, source, due in rows:
+            try:
+                calendar_value(key, quote, due, today)
+            except DataConflict:
+                # Don't announce or consume an ambiguous task. Another one may be valid.
+                continue
+            return CareTask(key=key, quote=quote, source_turn_id=source, due_on=due)
     return None
 
 
@@ -74,8 +81,8 @@ def delivered_care(path: Path, state: AgentState) -> None:
         return
     with closing(sqlite3.connect(path)) as db, db:
         updated = db.execute("""UPDATE companion_tasks SET delivered_turn=? WHERE user_id=? AND key=?
-                                AND cancelled=0 AND (delivered_turn IS NULL OR delivered_turn=?)""",
-                             (state.turn_id, state.user_id, task.key, state.turn_id))
+                                AND due_on=? AND cancelled=0 AND (delivered_turn IS NULL OR delivered_turn=?)""",
+                             (state.turn_id, state.user_id, task.key, task.due_on, state.turn_id))
         if updated.rowcount != 1:
             raise DataConflict("这个待办已在另一轮关怀过")
 
@@ -89,8 +96,6 @@ def calendar_value(key: str, quote: str, due_on: str, today: date) -> str:
     """Resolve a single relative day against the date used to create the task."""
     days = _DAY.findall(quote)
     relative = ("今天", "明天", "后天")
-    if not any(day in relative for day in days):
-        return quote
     try:
         due = date.fromisoformat(due_on)
     except ValueError as exc:
@@ -98,6 +103,10 @@ def calendar_value(key: str, quote: str, due_on: str, today: date) -> str:
     if len(days) != 1 or key != _task_key(quote, days[0], due):
         raise DataConflict("待办原文和日期无法唯一对应")
     token = days[0]
+    if token not in relative:
+        if token != due_on:
+            raise DataConflict("待办日期与原文不一致")
+        return quote
     if (due - today).days == relative.index(token):
         return quote
     # Frame it as the recorded plan, not as an event known to have taken place.
