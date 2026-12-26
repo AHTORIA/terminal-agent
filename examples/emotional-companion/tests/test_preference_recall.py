@@ -110,6 +110,13 @@ class PreferenceRecallTests(unittest.TestCase):
                           new + "。《哪吒》几点开场？")
         self.assertEqual([m.value for m in mixed["extracted_memories"]], [new])
 
+    def test_short_venue_questions_cannot_overwrite_the_saved_location(self):
+        self.step("A", "start", {"venue": "《哪吒》的展映地点是月桂厅"}, [])
+        for i, text in enumerate(("《哪吒》的展映在哪", "《哪吒》的展映地点在哪")):
+            recall = self.step("A", f"ask{i}", {"venue": text}, [], text + "？")
+            self.assertEqual(recall["extracted_memories"], [])
+            self.assertEqual([m.source_turn_id for m in recall["retrieved_memories"]], ["start"])
+
     def test_same_attribute_on_two_titles_preserves_legacy_data_and_source(self) -> None:
         with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("CREATE TABLE memory_facts(user_id TEXT, key TEXT, value TEXT, source_turn_id TEXT, "

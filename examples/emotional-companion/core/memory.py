@@ -59,7 +59,7 @@ _UPDATE = TypeAdapter(MemoryUpdate)
 _RECALL_LIMIT = 5
 _TITLE = re.compile(r"《[^《》\r\n]{1,128}》")
 _OWNER = re.compile(r"(?:(?:更正|更新|请记住)[：:]\s*)?(《[^《》\r\n]{1,128}》)(?:项目|作品)?的")
-_ASKED_ATTRIBUTE = re.compile(r"哪(?:里|儿|个|一|天|位|间|座)|何时|何处|什么|几[点号日月]|多少|是否|吗\s*$")
+_ASKED_ATTRIBUTE = re.compile(r"在哪\s*$|哪(?:里|儿|个|一|天|位|间|座)|何时|何处|什么|几[点号日月]|多少|是否|吗\s*$")
 _TEMPORARY_STYLE = re.compile(
     r"(?:这一?轮|本轮|这次|本次).{0,12}(?:叫我|喊我|称呼我|回复(?:最多|不|要|只|时|限制|简短|详细)"
     r"|回答(?:最多|不|要|只|时)|字数|只回|[多少]说|一句话就(?:好|行|够))"

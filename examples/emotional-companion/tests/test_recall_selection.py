@@ -80,6 +80,50 @@ class SelectionTests(unittest.TestCase):
                 self.assertIsNone(report.final_response)
                 self.assertEqual(self.review(wrong, NO_RECORD).final_response, NO_RECORD)
 
+    def test_event_identity_comes_from_the_venue_field_not_a_closed_vocabulary(self):
+        for label in ("研讨会", "配音试录", "彩排"):
+            with self.subTest(label=label):
+                other = f"《云阶》的{label}场地是海棠厅"
+                q = f"《云阶》的{label}在哪个厅？"
+                state = self.state(self.room, other).model_copy(update={"user_input": q})
+                self.assertEqual(self.select(state, "海棠厅"), "海棠厅")
+                self.assertEqual(self.select(state, "枫叶厅"), NO_RECORD)
+                right = self.review(state, "海棠厅", claims=[{"venue": "海棠厅", "evidence_index": 0}])
+                self.assertEqual(right.final_response, "海棠厅")
+                wrong = self.state(self.room).model_copy(update={"user_input": q})
+                self.assertIsNone(self.review(wrong, "枫叶厅",
+                                             claims=[{"venue": "枫叶厅", "evidence_index": 0}]).final_response)
+                self.assertEqual(self.review(wrong, NO_RECORD).final_response, NO_RECORD)
+                self.assertEqual(self.select(self.state(other), "海棠厅"), NO_RECORD)
+
+    def test_extra_format_instruction_cannot_relax_the_event_check(self):
+        for query in ("《云阶》的彩排场地在哪里？请只回答地点。", "《云阶》的彩排在哪，简短回答。"):
+            with self.subTest(query=query):
+                state = self.state(self.room).model_copy(update={"user_input": query})
+                self.assertEqual(self.select(state, "枫叶厅"), NO_RECORD)
+                self.assertIsNone(self.review(state, "枫叶厅",
+                                             claims=[{"venue": "枫叶厅", "evidence_index": 0}]).final_response)
+
+    def test_negative_hypothetical_and_historical_moves_do_not_set_a_current_venue(self):
+        for text in ("《云阶》的答辩场地没改到枫叶厅", "《云阶》的答辩场地并未改为枫叶厅",
+                     "《云阶》的答辩场地从未改到枫叶厅", "《云阶》的答辩地点从来没有改为枫叶厅",
+                     "《云阶》的答辩场地不能改为枫叶厅", "《云阶》的答辩场地若改为枫叶厅",
+                     "《云阶》的答辩地点没有从海棠厅改到枫叶厅", "原先《云阶》的答辩场地是枫叶厅"):
+            with self.subTest(text=text):
+                state = self.state(text)
+                check = self.review(state, "枫叶厅", claims=[{"venue": "枫叶厅", "evidence_index": 0}])
+                self.assertIsNone(check.final_response)
+                self.assertEqual(self.review(state, NO_RECORD).final_response, NO_RECORD)
+
+    def test_recheck_reads_the_event_label_only_in_its_own_slot(self):
+        for text in ("《云阶》的答辩场地从竹厅改到枫叶厅", "《云阶》的答辩地点是第一会议厅",
+                     "《云阶》的答辩地点是枫叶厅，会议材料请自备"):
+            with self.subTest(text=text):
+                self.assertEqual(route_after_critic(self.review(self.state(text), NO_RECORD)), "rewrite")
+        for row in ("《云阶》的展映地点是海棠厅", "《云阶》的展映时间是周三。《云阶》的展映场地是海棠厅"):
+            state = self.state(row).model_copy(update={"user_input": "《云阶》的答辩在哪？"})
+            self.assertEqual(self.select(state, "海棠厅"), NO_RECORD)
+
     def test_generic_or_conflicting_venues_remain_ambiguous(self):
         claim = [{"venue": "枫叶厅", "evidence_index": 0}]
         for other, query in [("《云阶》的答辩场地是海棠厅", self.query),
