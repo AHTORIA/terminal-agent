@@ -124,6 +124,56 @@ class RetiredTaskTests(unittest.TestCase):
                                       (stop,)).fetchall()
                 self.assertEqual(rows, [("first", 1), ("repeat", 0)])
 
+    def test_confirmation_questions_are_distinct_from_seeking_support_after_a_change(self):
+        for i, (message, retired) in enumerate((
+            ("面试取消了。我该怎么办？", 1), ("面试取消了，你能陪我聊会儿吗？", 1),
+            ("别再提面试了，可以聊聊别的吗？", 1), ("面试取消了，真的假的", 0),
+            ("面试取消了，真的么", 0), ("面试取消了。你确定吗？", 0),
+            ("面试取消了，不过后来又恢复了。", 0),
+            ("面试取消了，还是延期了？", 0), ("面试取消了，我没听错吧？", 0),
+            ("面试取消了，但我还不确定。", 0), ("面试取消了，这消息属实吗？", 0),
+            ("面试取消了，是不是？", 0), ("面试取消了，我想聊聊，可以吗？", 1),
+            ("面试取消了，我真的很失落。", 1), ("面试取消了，我还是很难过。", 1),
+            ("面试取消了，我该怎么恢复心情？", 1), ("面试取消了，下一步怎么办？", 1),
+            ("面试取消了，答辩没有取消。", 1), ("面试取消了，开会照常进行。", 1),
+            ("面试取消了，不，刚发现是谣言。", 0), ("面试取消了，面试后来恢复了。", 0),
+        )):
+            with self.subTest(message=message):
+                user = str(i)
+                self.write("plan", "我明天面试", user)
+                self.write("change", message, user)
+                with closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute("SELECT cancelled FROM companion_tasks WHERE user_id=?",
+                                                (user,)).fetchone(), (retired,))
+
+    def test_retirement_matches_the_scheduled_activity_including_model_proposals(self):
+        for i, (plan, change, retired) in enumerate((
+            ("我明天去复诊", "明天的复诊取消了。", 1),
+            ("我明天要参加陶艺课", "以后别再提陶艺课了。", 1),
+            ("我明天去复诊", "我妹妹的复诊取消了。", 0),
+            ("我明天去复诊", "后天复诊取消了。", 0),
+            ("我明天准备面试材料", "面试取消了。", 0),
+            ("我明天要开会", "明天的会取消了。", 1),
+            ("我明天要开会", "会议取消了。", 1),
+            ("我的面试是明天", "面试取消了。", 1),
+            ("我的面试安排在明天", "明天的面试取消了。", 1),
+            ("我的毕业答辩在后天", "后天的毕业答辩取消了。", 1),
+            ("我的毕业答辩在后天", "明天的毕业答辩取消了。", 0),
+            ("我明天考英语", "英语考试取消了。", 1),
+            ("我今天有一场英语考试", "我今天考完英语了。", 1),
+            ("我明天考英语", "数学考试取消了。", 0),
+        )):
+            with self.subTest(plan=plan, change=change):
+                user = str(i)
+                proposal = structured("MemoryProposal", {"facts": [], "lookup_terms": [], "important_tasks": [plan]})
+                runtime = Runtime(context=PlannerContext(ScriptedModel(messages=iter([proposal])), self.db,
+                                                         today=self.today))
+                memory_node(AgentState(user_id=user, turn_id="plan", user_input=plan, plan=self.plan), runtime)
+                self.write("change", change, user)
+                with closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute("SELECT cancelled FROM companion_tasks WHERE user_id=?",
+                                                (user,)).fetchall(), [(retired,)])
+
     def test_date_targets_only_the_intended_appointment(self):
         self.write("one", "我明天面试")
         self.write("two", "我后天面试")

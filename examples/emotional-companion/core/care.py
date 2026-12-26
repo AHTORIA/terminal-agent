@@ -47,22 +47,39 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
 
 
 _STOP_TOPIC = r"(?:以后|今后)?(?:请你?)?(?:别|不要)再提"
+_CATEGORIES = {"考试", "面试", "比赛", "答辩", "演出", "汇报", "开会"}
 
 
 def _retirement(text: str, today: date) -> tuple[str, str | None] | None:
     """Only an explicit, unambiguous change can invalidate a stored plan."""
-    text = text.strip()
+    # A question about the update isn't confirmation. A separate request for
+    # support (“面试取消了，我该怎么办？”) does not undo a clear statement.
+    parts = re.split(r"[，,。！!；;\n]", text.strip(), maxsplit=1)
+    text = parts[0].strip()
     if re.match(_STOP_TOPIC, text):
-        # “别再提面试了，可以吗？” asks us to stop. A question about
-        # cancellation (“面试取消了，是真的吗？”) must not change the plan.
-        text = re.split(r"[。！!；;\n]", text, maxsplit=1)[0].strip()
-        text = re.sub(r"(?:[，,]\s*)?(?:好|行|可以)吗[？?]?$", "", text)
-    if re.search(r"[？?]|如果|假如|听说|可能|是否|恢复|照常", text):
-        return None
-    # A direct update may be followed by feelings or a change of topic.
-    # Do not bind a task in one clause to a cancellation in another.
-    text = re.split(r"[，,。！!；;\n]", text, maxsplit=1)[0].strip()
-    if re.search(r"没|未|不想|不用|不要取消", text):
+        text = re.sub(r"(?:好|行|可以)吗[？?]?$", "", text)
+    elif len(parts) > 1:
+        follow = parts[1].strip()
+        # A reversal about the same event (or an unclear subject) is a veto.
+        # A separately named event may still go ahead.
+        for part in re.split(r"[，,。！!；;\n]", follow):
+            reversal = re.search(r"恢复(?:了|正常|原定|$)|照常(?:进行|举办|$)|没(?:有)?取消", part)
+            if reversal:
+                other = _activity_name(part[:reversal.start()])
+                if other not in _CATEGORIES or other in text.replace("会议", "开会"):
+                    return None
+        # Resolve the immediate qualification only. Alternatives or expressions
+        # of doubt leave the original event intact.
+        qualifier = re.split(r"[，,。！!；;\n]", follow, maxsplit=1)[0]
+        if (re.fullmatch(r"不|不对|说错了", qualifier)
+                or re.search(r"不(?:太|能)?确定|真假|真的假|真的还是|听错|是不是", qualifier)
+                or re.fullmatch(r"(?:这|是)?(?:确定|真的|属实|对|是)(?:吗|么|吧)?[？?]?", qualifier)):
+            return None
+        if re.search(r"[？?]", qualifier) and (
+                re.search(r"确定|确认|属实", qualifier)
+                or not (re.match(r"我|你|请|能|可以", qualifier) or re.search(r"怎么|如何", qualifier))):
+            return None
+    if re.search(r"[？?]|如果|假如|听说|可能|是否|恢复|照常|没|未|不想|不用|不要取消", text):
         return None
     days = _DAY.findall(text)
     if len(days) > 1:
@@ -78,14 +95,39 @@ def _retirement(text: str, today: date) -> tuple[str, str | None] | None:
     if not change:
         change = re.fullmatch(rf"(?:{_STOP_TOPIC}|我?(?:已经?)?取消了?)(.+?)了?", text)
     if not change:
-        done = re.fullmatch(r"我?(?:已经?|刚刚?)?(面试|考)完(?:(.{0,20})了)?", text)
+        done = re.fullmatch(r"我?(?:已经?|刚刚?)?(面试|考)完(?:(.*?)了)?", text)
         if done:
             return done[1] + (done[2] or ""), due
         return None
-    subject = re.sub(r"^我?的?(?:这|那)?(?:场|次)?", "", change[1]).strip()
-    if not re.search(r"考|面试|答辩|比赛|汇报|演出|开会|作业", subject):
-        return None
-    return subject, due
+    subject = change[1].strip()
+    return (subject, due) if subject else None
+
+
+def _activity_name(text: str) -> str:
+    """Remove scheduling syntax from both sides. Keep the actual activity and owner."""
+    value = re.sub(r"\s+", "", text)
+    # A date can also be the predicate (“我的面试安排在明天”).
+    value = re.sub(rf"(?:安排在|定在|定于|在|是)(?:{_DAY.pattern})$", "", value)
+    value = _DAY.sub("", value)
+    value = re.sub(r"^(?:我)?的?(?:这|那)?(?:场|次)?", "", value)
+    value = re.sub(r"^(?:早上|上午|下午|中午|晚上)?(?:\d{1,2}[:：]\d{2}|[零一二三四五六七八九十两\d]+点半?)?的?", "", value)
+    value = re.sub(r"^(?:要|将|去|参加|有(?:一)?(?:场|次|个)?)+", "", value).removesuffix("的计划")
+    # An exam can be stated in verb-object or noun form.
+    if value in ("考", "考试"):
+        return "考试"
+    if re.match(r"考(?!试|虑|察|勤|核|完).+", value):
+        return value[1:] + "考试"
+    return "开会" if value in ("会", "会议") else value
+
+
+def _same_activity(wanted: str, quote: str) -> bool:
+    activity = _activity_name(quote)
+    if activity == wanted:
+        return True
+    # A generic category can identify a unique qualified event. An activity
+    # mentioned only inside another task (e.g. 准备面试材料) cannot.
+    return (wanted in _CATEGORIES and activity.endswith(wanted)
+            and not activity.startswith(("陪", "带", "帮", "给", "看")))
 
 
 def retire_task(db: sqlite3.Connection, state: AgentState, today: date | None = None) -> None:
@@ -98,7 +140,10 @@ def retire_task(db: sqlite3.Connection, state: AgentState, today: date | None = 
     rows = db.execute("""SELECT t.key,f.value FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
                          WHERE t.user_id=? AND t.cancelled=0 AND t.due_on>=?
                          AND (? IS NULL OR t.due_on=?)""", (state.user_id, today.isoformat(), due, due))
-    matches = [(key, value) for key, value in rows if subject in value or (subject == "考试" and "考" in value)]
+    wanted = _activity_name(subject)
+    if not wanted:
+        return
+    matches = [(key, value) for key, value in rows if _same_activity(wanted, value)]
     if len(matches) == 1:
         db.execute("UPDATE companion_tasks SET cancelled=1 WHERE user_id=? AND key=?",
                    (state.user_id, matches[0][0]))
