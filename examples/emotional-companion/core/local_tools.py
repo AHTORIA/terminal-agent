@@ -4,7 +4,6 @@ import json
 import re
 import sqlite3
 from contextlib import closing
-from datetime import date
 from pathlib import Path
 
 from langchain_core.language_models import BaseChatModel
@@ -12,6 +11,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
+from .directives import Reminder, requests, withdrawn_reminder_reply
 from .schema import AgentState, DataConflict, InvalidReminder, ToolReceipt
 
 
@@ -42,116 +42,17 @@ def set_reminder(time: str, task: str) -> str:
 
 
 TOOLS = {t.name: t for t in (play_music, set_reminder)}
-_INTENTS = {
-    "play_music": re.compile(r"(?:放|播|播放|听)(?:一|点|段|首|个|些|轻|舒缓|放松|音乐|歌){0,8}(?:歌|音乐|曲)|来首歌"),
-    "set_reminder": re.compile(r"提醒我|帮我.{0,6}提醒|设置.{0,6}提醒|设(?:一)?个提醒"
-                               r"|^\s*(?:请你?|麻烦你?)?(?:帮|给)我设(?:置)?一个.{1,32}的提醒"),
-}
-_SKIP = re.compile(r"别|不要|不用|无需|不想|不必|取消|怎么(?:用|设置)|如何")
-_TIME = re.compile(r"\d{1,2}[:：]\d{2}|[零一二三四五六七八九十两\d]+(?:[点时]半?|分)"
-                   r"|今天|明天|后天|早上|晚上|上午|中午|下午|周[一二三四五六日天]|\d{4}-\d\d-\d\d")
-# After removing known time tokens, allow common modifiers, not action words.
-_TIME_MODIFIERS = re.compile(r"(?:\s|[本下这钟整前后]|之[前后]|左右|[今明后][早晚]|凌晨|清晨|傍晚|夜间)*")
-_RECALL = re.compile(r"几点|几号|哪天|什么时候|何时|在哪里|在哪[个里]|哪家|谁")
-_CLOCK = re.compile(r"(\d+)[:：](\d+)")
-_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-# A later, unqualified withdrawal applies to the pending request in this
-# message only. Do not treat “不要取消” or another topic as a withdrawal.
-_WITHDRAW_REMINDER = re.compile(
-    r"(?:还是|那就)?(?:请你?)?(?:算了|(?:取消|撤销|撤回)(?:刚才的|刚刚的|这个|这条)?提醒"
-    r"|(?:别|不用|不要|无需|不必)(?:再)?(?:设(?:置)?(?:这个|这条)?|给我)?提醒我?)(?:了|吧)?"
-)
-
-
-def _requests(text: str) -> dict[str, list[str]]:
-    text = re.sub(r'“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|"[^"]*"', " ", text)
-    selected: dict[str, list[str]] = {}
-    for sentence in re.split(r"[。！？!?；;\n]", text):
-        if re.search(r"假如|如果|他说|她说|他让我|她让我|举例|比如说", sentence):
-            continue
-        clauses = re.split(r"[，,]", sentence)
-        for i, clause in enumerate(clauses):
-            if _WITHDRAW_REMINDER.fullmatch(re.sub(r"\s+", "", clause)):
-                selected.pop("set_reminder", None)
-                continue
-            for name, pattern in _INTENTS.items():
-                match = pattern.search(clause)
-                if not match or _SKIP.search(clause):
-                    continue
-                scope = clause.strip()
-                if name == "set_reminder":
-                    # “提醒我明天的面试是几点” is recall, not permission to schedule.
-                    if _RECALL.search(clause) and not _TIME.search(clause[:match.start()]):
-                        continue
-                    if re.search(r"不是|没(?:有)?(?:叫你|让你|要你|要求)", clause):
-                        continue
-                    # Accept an adjacent time on its own, not another action or a veto.
-                    previous = clauses[i - 1].strip() if i else ""
-                    if _TIME.search(previous) and not _TIME.sub("", previous).strip(" \t请在到于半"):
-                        scope = previous + "，" + scope
-                    if not _TIME.search(scope) and not re.search(r"设置|设个|设一个", clause):
-                        continue
-                selected.setdefault(name, []).append(scope)
-    return selected
 
 
 def requested_tools(text: str) -> list[str]:
-    return list(_requests(text))
+    return list(requests(text))
 
 
-def withdrawn_reminder_reply(text: str) -> str | None:
-    """Handle a bare time + request + withdrawal locally, without undoing earlier turns."""
-    if "提醒" not in text or re.search(r"[?？]", text):
-        return None
-    parts = [part.strip() for part in re.split(r"[，,。！!；;\n]", text) if part.strip()]
-    if len(parts) < 2 or not all(_WITHDRAW_REMINDER.fullmatch(re.sub(r"\s+", "", p)) for p in parts[1:]):
-        return None
-    prefix, marker, task = parts[0].partition("提醒我")
-    if (not marker or not task or not _TIME.search(prefix)
-            or _TIME.sub("", prefix).strip(" \t请你在到于半")
-            or requested_tools(parts[0]) != ["set_reminder"] or requested_tools(text)):
-        return None
-    return "好的，本次不设置提醒。"
-
-
-def _reminder_source(text: str) -> str | None:
-    requests = _requests(text).get("set_reminder", [])
-    if len(requests) != 1 or not _TIME.search(requests[0]):
-        return None
-    source = requests[0]
-    clocks, days = _CLOCK.findall(source), _DATE.findall(source)
-    if len(clocks) > 1 or len(days) > 1:
-        return None
-    for hours, minutes in clocks:
-        if len(hours) > 2 or len(minutes) != 2 or int(hours) > 23 or int(minutes) > 59:
-            return None
-    try:
-        for day in days:
-            date.fromisoformat(day)
-    except ValueError:
-        return None
-    return source
-
-
-def _complete_task(source: str, when: str, task: str) -> bool:
-    """A quoted substring such as 买零食 can reverse a request for 不买零食."""
-    before, marker, body = source.partition("提醒我")
-    if not marker:
-        shortcut = re.search(r"设(?:置)?一个(.+)的提醒", source)
-        if not shortcut:
-            # Other word orders still use the shared source and time checks.
-            return True
-        before, body = source[:shortcut.start()], shortcut[1]
-    if when not in before:
-        # The time can follow 提醒我. Don't let it consume the first word
-        # of the task, or skip words to reach a later time inside the task.
-        prefix, found, body = body.partition(when)
-        if not found or not re.fullmatch(r"(?:一下)?\s*[在到于]?", prefix.strip()):
-            return False
-        if not _TIME_MODIFIERS.fullmatch(_TIME.sub("", when)):
-            return False
-    phrase = rf"(?:一下|记得)?\s*{re.escape(task)}\s*(?:吗|吧|哦|啊|啦|好吗|可以吗|谢谢)?"
-    return re.fullmatch(phrase, body.strip()) is not None
+def _one_reminder(text: str) -> Reminder | None:
+    candidates = requests(text).get("set_reminder", [])
+    if len(candidates) == 1 and candidates[0].when and candidates[0].task:
+        return candidates[0]
+    return None
 
 
 def _checked_arguments(state: AgentState, name: str, arguments: dict[str, str]) -> dict[str, str]:
@@ -164,14 +65,9 @@ def _checked_arguments(state: AgentState, name: str, arguments: dict[str, str]) 
         task = arguments["task"].split("提醒我", 1)[1].strip(" ，,。")
         arguments = {**arguments, "task": task.removeprefix(arguments["time"]).strip()}
     if name == "set_reminder":
-        source = _reminder_source(state.user_input)
-        when, task = arguments["time"], arguments["task"]
-        if (not source or not task or task in when or when in task or not _TIME.search(when)
-                or not all(value in source and value in state.user_input for value in arguments.values())
-                or any(token not in when for token in _TIME.findall(source.replace(task, "", 1)))):
-            raise DataConflict("提醒时间和事项需要来自同一条明确请求")
-        if not _complete_task(source, when, task):
-            raise DataConflict("提醒事项不完整")
+        request = _one_reminder(state.user_input)
+        if not request or not request.accepts(arguments["time"], arguments["task"]):
+            raise DataConflict("提醒时间和完整事项需要来自同一条明确请求")
     return arguments
 
 
@@ -241,9 +137,10 @@ def tool_draft(model: BaseChatModel, messages: list[BaseMessage], state: AgentSt
     receipts = _previous_receipts(db_path, state, names)
     reminder = None
     if "set_reminder" in names and not any(r.name == "set_reminder" for r in receipts):
-        reminder = _reminder_source(state.user_input)
-        if not reminder:
+        request = _one_reminder(state.user_input)
+        if not request:
             raise InvalidReminder
+        reminder = request.source
     for name in names:
         if any(item.name == name for item in receipts):
             continue

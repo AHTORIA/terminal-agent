@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
 from .care import retire_task, upcoming_tasks
 from .grounding import question_clause
+from .directives import without_reminder_requests
 from .local_tools import requested_tools
 from .schema import AgentState, DataConflict, MemoryEntity, MemoryUpdate, Text
 
@@ -302,6 +303,10 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
         tasks = upcoming_tasks(state.user_input, turn_id, today or date.today(), proposed_tasks)
         if re.search(r"别记|不要记|不用记|不要保存", state.user_input):
             extracted, tasks = [], []
+        elif "提醒" in state.user_input:
+            assertions = without_reminder_requests(state.user_input)
+            extracted = [m for m in extracted if m.value in assertions]
+            tasks = [t for t in tasks if t.quote in assertions]
         for task in tasks:
             extracted = [m for m in extracted if m.value not in task.quote]
             extracted.append(MemoryEntity(key=task.key, value=task.quote, source_turn_id=turn_id))
