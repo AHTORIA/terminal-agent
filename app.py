@@ -282,10 +282,15 @@ def graph():
 
 @st.cache_resource(show_spinner=False)
 def web_model(config: dict[str, str]):
-    return model_api.configured_model(config)
+    return model_api.configured_model(config, defer=True)
+
+
+def chat_client(model):
+    return model.client if isinstance(model, model_api.PreparedChat) else model
 
 
 def run_graph(turn, model, console) -> str | None:
+    model = chat_client(model)
     state = st.session_state
     context = graph_api.PlannerContext(model, Path(state.storage.name) / "memory.sqlite3")
     draft, final, reviewed = None, None, False
@@ -352,7 +357,8 @@ def main() -> None:
     status = "对话就绪" if model else "待配置模型"
     if paused:
         status = "已暂停发送"
-    elif isinstance(model, model_api.DeepSeekChat):
+    elif isinstance(model, model_api.DeepSeekChat) or (
+            isinstance(model, model_api.PreparedChat) and model.backend is model_api.DeepSeekChat):
         status = "DeepSeek · 对话就绪"
     dot = "dot" if model else "dot off"
     markup(f'<div class="topbar"><div>工作台<span class="slash">/</span><b>对话空间</b></div>'
@@ -413,6 +419,7 @@ def main() -> None:
                   else "等待选择可播放的录音")
             terminal(console)
         elif use_reference and state.reference_lines:
+            model = chat_client(model)
             event("Reference", f"参考 {len(state.reference_lines)} 条外部发言")
             terminal(console)
             history = graph_api._recent_history(turn.chat_history, 4096)
