@@ -35,7 +35,10 @@ class TranscriptTests(unittest.TestCase):
         for cites, passed in (([],True), ([{"line":3,"quote":"面试"}],True), ([{"line":2,"quote":"面试"}],True),
                               ([{"line":1,"quote":"面试"}],False)):
             with self.subTest(cites=cites):
-                result = answer_with_transcript(self.model(cites,passed),lines,"谁要面试？",[])
+                model = self.model(cites, passed)
+                # A compound request still goes through generation and citation checks.
+                result = answer_with_transcript(model, lines, "谁要面试？是哪一天？", [])
+                self.assertGreaterEqual(model.with_structured_output.call_count, 1)
                 self.assertIn("〔1〕小林：「我周五面试。」", result)
                 self.assertNotIn("小林周五面试。", result)  # unverified generated prose is discarded
 
@@ -46,6 +49,68 @@ class TranscriptTests(unittest.TestCase):
         self.assertIn("〔2〕小雨：「是我去面试。」", result)
         self.assertEqual(source_lookup(lines, "谁要旅行？"), NO_EVIDENCE)
         self.assertEqual(source_lookup(lines, "面试在几号楼？"), NO_EVIDENCE)
+
+    def test_direct_lookup_cannot_invent_another_participant_from_an_ambiguous_reply(self):
+        lines = parse_transcript("小林：我周三参加木工课。\n小雨：我晚一点来。")
+        model = Mock()
+        model.with_structured_output.side_effect = [
+            Mock(invoke=Mock(return_value={
+                "answer": "小林和小雨要参加木工课。",
+                "citations": [{"line": 1, "quote": lines[0].text}, {"line": 2, "quote": lines[1].text}],
+            })),
+            Mock(invoke=Mock(return_value={"supported": True})),
+        ]
+        reply = answer_with_transcript(model, lines, "谁要参加木工课？", [])
+        self.assertIn("〔1〕小林：「我周三参加木工课。」", reply)
+        self.assertNotIn("小雨", reply)
+        model.with_structured_output.assert_not_called()
+
+    def test_direct_lookup_preserves_denials_and_mentions_of_other_people(self):
+        lines = parse_transcript("青禾：我没报名读书会。\n穆阳：小宁报名读书会了。")
+        model = Mock()
+        model.with_structured_output.side_effect = AssertionError("literal lookup should not call the model")
+        for question in ("谁提到了读书会？", "记录里谁说过「读书会」？"):
+            reply = answer_with_transcript(model, lines, question, [])
+            self.assertIn("仅标明发言人", reply)
+            self.assertIn("〔1〕青禾：「我没报名读书会。」", reply)
+            self.assertIn("〔2〕穆阳：「小宁报名读书会了。」", reply)
+        model.with_structured_output.assert_not_called()
+
+    def test_quoted_topics_preserve_punctuation_and_question_particles(self):
+        lines = parse_transcript("甲：你好吗？\n乙：你好，今晚见。\n丙：我只记得山里的事。\n丁：山里有雾。")
+        model = Mock()
+        for question, i in (("谁说过“你好吗”？", 1), ("谁说过「你好，今晚见。」？", 2),
+                            ("哪位提到《山里的事》？", 3), ("谁提到‘山里的事’？", 3)):
+            with self.subTest(question=question):
+                for reply in (answer_with_transcript(model, lines, question, []),
+                              source_lookup(lines, question + "请补充日期。")):
+                    self.assertIn(f"〔{i}〕", reply)
+                    self.assertEqual(reply.count("〔"), 1)
+        model.with_structured_output.assert_not_called()
+
+    def test_invalid_or_partial_quoted_topic_cannot_authorize_a_literal_answer(self):
+        lines = parse_transcript("甲：你好。")
+        for question in ("谁说过「你好”？", "谁说过“你好，明天走”？", "谁说过“你好？"):
+            with self.subTest(question=question):
+                model = self.model([])
+                self.assertEqual(answer_with_transcript(model, lines, question, []), NO_EVIDENCE)
+                model.with_structured_output.assert_called_once()
+
+    def test_direct_lookup_does_not_silently_select_a_subset_of_long_or_many_matches(self):
+        for raw in ("小林：面试" + "呀" * 239, "小林：面试。\n" * 4):
+            model = self.model([])
+            result = answer_with_transcript(model, parse_transcript(raw), "谁要面试？", [])
+            self.assertEqual(result, NO_EVIDENCE)
+            model.with_structured_output.assert_called_once()
+
+    def test_nonliteral_and_multipart_requests_keep_the_reviewed_route(self):
+        lines = parse_transcript("小林：我周五面试。")
+        for question in ("谁要去应聘？", "谁要面试？请替我写句祝福。", "请帮我概括这段对话。"):
+            with self.subTest(question=question):
+                model = self.model([{"line": 1, "quote": "我周五面试。"}])
+                reply = answer_with_transcript(model, lines, question, [])
+                self.assertTrue(reply.startswith("小林周五面试。"))
+                self.assertEqual(model.with_structured_output.call_count, 2)
 
     def test_web_reference_session_and_personal_memory_isolation(self):
         model = self.model([{"line":1,"quote":"我周五面试。"}])
@@ -60,6 +125,7 @@ class TranscriptTests(unittest.TestCase):
             view.chat_input[0].set_value("谁要面试？").run()
             self.assertFalse(view.exception)
             self.assertIn("〔1〕小林：「我周五面试。」", view.session_state["history"][-1].content)
+            model.with_structured_output.assert_not_called()
             with closing(sqlite3.connect(db_file)) as db:
                 self.assertEqual(db.execute("SELECT * FROM memory_facts").fetchall(), [])
                 self.assertEqual(db.execute("SELECT name FROM sqlite_master").fetchall(), [("memory_facts",)])
