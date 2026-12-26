@@ -164,6 +164,10 @@ def initialize() -> None:
         state.history, state.events, state.pending, state.failure = [], [], None, ""
     if "selected_recording" not in state:
         state.player_message, state.selected_recording, state.choosing_song = None, None, False
+    if "inactive_players" not in state:
+        state.inactive_players = {}
+    if "inactive_retries" not in state:
+        state.inactive_retries = {}
     if "reference_epoch" not in state:
         state.reference_epoch, state.reference_lines, state.reference_start = 0, (), 0
         state.reference_messages = set()
@@ -171,9 +175,11 @@ def initialize() -> None:
 
 def replace_reference(lines: tuple[Line, ...]) -> None:
     state = st.session_state
+    if state.reference_epoch:
+        state.inactive_players.pop(state.reference_epoch, None)
+        state.inactive_retries.pop(state.reference_epoch, None)
     state.reference_lines, state.reference_start = lines, len(state.history)
     state.reference_epoch += 1
-    state.pending, state.failure = None, ""
 
 
 def new_chat() -> None:
@@ -181,6 +187,9 @@ def new_chat() -> None:
     state.history, state.events, state.pending, state.failure = [], [], None, ""
     state.player_message, state.selected_recording, state.choosing_song = None, None, False
     state.reference_messages = set()
+    state.inactive_players.clear()
+    state.inactive_retries.clear()
+    state.chat_scope = 0
     replace_reference(())
 
 
@@ -216,6 +225,26 @@ def reference_panel() -> bool:
                 replace_reference(lines)
                 st.rerun()
     return False
+
+
+def select_chat_scope(scope: int) -> None:
+    """Keep the player and unfinished turn with the chat that owns them."""
+    state = st.session_state
+    if state.get("sending_paused", False):
+        state.inactive_retries.clear()
+    old = state.get("chat_scope", 0)
+    if old == scope:
+        return
+    # Zero is the personal chat. Never park state for an attachment that
+    # was removed or replaced, even when a different chat has a retry too.
+    if old in (0, state.reference_epoch):
+        state.inactive_players[old] = (state.player_message, state.selected_recording, state.choosing_song)
+        if state.pending and state.failure:
+            state.inactive_retries[old] = (state.pending, state.failure)
+    state.player_message, state.selected_recording, state.choosing_song = state.inactive_players.pop(
+        scope, (None, None, False))
+    state.pending, state.failure = state.inactive_retries.pop(scope, (None, ""))
+    state.chat_scope = scope
 
 
 def settings() -> dict[str, str]:
@@ -330,6 +359,9 @@ def main() -> None:
                '<div><strong>Echo Studio</strong><small>COMPANION CONSOLE</small></div></div>')
         st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
         use_reference = reference_panel()
+        # A retry belongs to the same attachment (or personal chat) as its first attempt.
+        scope = state.reference_epoch if use_reference else 0
+        select_chat_scope(scope)
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
         terminal(console)
@@ -366,15 +398,18 @@ def main() -> None:
         if state.failure:
             st.warning(state.failure)
             retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
+        elif state.inactive_retries:
+            st.warning("另一个对话有未完成的消息，切回原来的参考开关状态后可以重试。")
     submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model is None)
     prompt = (submitted or choice or "").strip()
     if not model or not (prompt or retry):
         return
-    # Rebuild on retry as well, so turning off the attachment takes effect immediately.
-    history = [message for i, message in enumerate(state.history)
-               if i not in state.reference_messages or (use_reference and i >= state.reference_start)]
-    state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex if prompt else state.pending.turn_id,
-                                     user_input=prompt or state.pending.user_input, chat_history=history)
+    if prompt:
+        history = [message for i, message in enumerate(state.history)
+                   if (i in state.reference_messages) == use_reference
+                   and (not use_reference or i >= state.reference_start)]
+        state.pending = schema.TurnInput(user_id=state.visitor, turn_id=uuid4().hex,
+                                         user_input=prompt, chat_history=history)
     state.failure = ""
     turn = state.pending
     bubble("user", turn.user_input, pending_slot)
@@ -392,7 +427,6 @@ def main() -> None:
             terminal(console)
             history = graph_api._recent_history(turn.chat_history, 4096)
             reply = answer_with_transcript(model, state.reference_lines, turn.user_input, history)
-            state.reference_messages.update((len(state.history), len(state.history) + 1))
         else:
             reply = run_graph(turn, model, console)
     except Exception as error:
@@ -411,6 +445,10 @@ def main() -> None:
         state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"
         event("Graph", "稿次耗尽 · 未发布")
         st.rerun()
+    if use_reference:
+        # This includes local player commands. Neither side of the exchange
+        # should become personal history after the attachment is removed.
+        state.reference_messages.update((len(state.history), len(state.history) + 1))
     state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
                           schema.ChatMessage(role="assistant", content=reply)])
     if playback is not None:
