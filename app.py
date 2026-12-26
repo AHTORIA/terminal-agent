@@ -29,9 +29,10 @@ model_api = import_module(f"{PACKAGE}.model")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 WELCOME = "我在。你可以说说今天的心情，也可以从一件想记住的小事聊起。"
 SHORTCUTS = [
-    ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq"),
-    ("听首歌", "放首歌吧。", "music_note"),
-    ("记个提醒", "请帮我设置一个明天早上九点散步的提醒。", "notifications"),
+    # Label, prompt, icon, needs a personal tool receipt.
+    ("聊聊心情", "今天有点累，想找个人聊聊。", "graphic_eq", False),
+    ("听首歌", "放首歌吧。", "music_note", False),
+    ("记个提醒", "请帮我设置一个明天早上九点散步的提醒。", "notifications", True),
 ]
 
 
@@ -186,6 +187,10 @@ def new_chat() -> None:
 
 def reference_panel() -> bool:
     state = st.session_state
+    isolated = st.checkbox("逐条独立对话", key="current_only", on_change=new_chat)
+    st.caption("切换会清空本页聊天、附件和待重试消息，保留已有个人记忆。只想独立处理一条，可用「这条不要保存。」开头。")
+    if isolated:
+        return False
     epoch = state.reference_epoch
     if state.reference_lines:
         enabled = st.toggle(f"参考已导入的 {len(state.reference_lines)} 条消息", value=True,
@@ -279,7 +284,10 @@ def web_model(config: dict[str, str]):
 
 def run_graph(turn, model, console) -> str | None:
     state = st.session_state
-    context = graph_api.PlannerContext(model, Path(state.storage.name) / "memory.sqlite3")
+    context = graph_api.PlannerContext(model, Path(state.storage.name) / "memory.sqlite3",
+                                       current_only=turn.temporary or getattr(state, "current_only", False))
+    if context.current_only:
+        turn = turn.model_copy(update={"chat_history": []})
     draft, final, reviewed = None, None, False
     event("Graph", "开始本轮")
     terminal(console)
@@ -346,13 +354,17 @@ def main() -> None:
     if model is None:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
 
+    if state.current_only and model is not None:
+        st.info("逐条独立对话已开启。消息仍在本页显示，模型只收到当前一条。不会读写个人记忆、参考附件或创建提醒。")
     choice = None
     with st.container(key="room"):
         markup('<div class="roomhead"><b>实时对话</b><span class="micro">CONVERSATION</span></div>')
         bubble("assistant", WELCOME)
         if not state.history and not state.pending:
             with st.container(key="choices", horizontal=True):
-                for index, (label, prompt, icon) in enumerate(SHORTCUTS):
+                for index, (label, prompt, icon, needs_receipt) in enumerate(SHORTCUTS):
+                    if needs_receipt and (state.current_only or use_reference):
+                        continue
                     if st.button(label, key=f"topic_{index}", icon=f":material/{icon}:", disabled=model is None):
                         choice = prompt
         for index, message in enumerate(state.history):
@@ -377,6 +389,20 @@ def main() -> None:
                                      user_input=prompt or state.pending.user_input, chat_history=history)
     state.failure = ""
     turn = state.pending
+    if turn.temporary:
+        # Clear before any model I/O. Never retain either side for replay.
+        state.pending = None
+        bubble("user", turn.user_input, pending_slot)
+        st.info("本条仍发送给模型。跳过历史、个人记忆和附件，问答只显示到下次页面更新。服务商可能留存请求。")
+        try:
+            reply = run_graph(turn, model, console)
+        except Exception:
+            reply = None
+        if reply is None:
+            st.warning("本条未能完成，未保留重试内容。")
+        else:
+            publish(reply, response_slot)
+        return
     bubble("user", turn.user_input, pending_slot)
     response_slot.caption("正在准备回复…")
     # Explicit media commands control the page. The model never supplies an audio URL.

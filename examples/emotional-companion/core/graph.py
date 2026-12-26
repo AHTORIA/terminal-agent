@@ -31,6 +31,12 @@ class PlannerContext:
     memory_db: Path = Path("companion_memory.sqlite3")
     history_budget_bytes: int = 4096  # 仅限历史的 JSON 字节，给本轮资料、模型模板和输出留出空间。
     today: date | None = None
+    current_only: bool = False
+
+    def __post_init__(self) -> None:
+        # All three model-facing nodes share this budget, including on rewrites.
+        if self.current_only:
+            object.__setattr__(self, "history_budget_bytes", 0)
 
 
 def _recent_history(history: list[ChatMessage], byte_budget: int) -> list[dict[str, str]]:
@@ -98,12 +104,16 @@ def memory_node(state: AgentState, runtime: Runtime[PlannerContext]) -> MemoryUp
     """提取本轮事实并检索当前用户的历史记忆，重复调用返回首次提交的结果。"""
     if runtime.context is None:
         raise ValueError("请在图的运行上下文中传入 PlannerContext(model=...)")
+    if runtime.context.current_only:
+        return {"extracted_memories": [], "retrieved_memories": []}
     return process_memory_turn(state, runtime.context.model, Path(runtime.context.memory_db), runtime.context.today)
 
 
 def proactive_check(state: AgentState, runtime: Runtime[PlannerContext]) -> dict[str, CareTask | bool | None]:
     if runtime.context is None:
         raise ValueError("主动关怀需要运行上下文")
+    if runtime.context.current_only:
+        return {"care_task": None, "stored_turn": False}
     if recall_question(state) or venue_question(state.user_input) or requested_tools(state.user_input):
         return {"care_task": None, "stored_turn": True}
     task = pending_care(runtime.context.memory_db, state, runtime.context.today or date.today())
@@ -208,6 +218,9 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
         raise ValueError("初稿状态与已有草稿或审查意见不一致")
 
     names = requested_tools(state.user_input) if "required_reply" not in payload else []
+    if runtime.context.current_only:
+        names = []
+        prompt += "\n逐条独立模式下只回应当前消息，不能保存信息、调用工具或设置提醒。需要时如实说明这些限制。"
     if (title or recall_question(state)) and not names and "required_reply" not in payload:
         items = recall_records(state)
         if title:
