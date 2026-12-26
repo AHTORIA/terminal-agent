@@ -17,6 +17,7 @@ from .grounding import NO_RECORD, FactClaim, answer_from_records, check_claims, 
 from .local_tools import music_confirmation, receipt_message, requested_tools, tool_draft
 from .memory import process_memory_turn, verify_snapshot
 from .venue_grounding import VenueClaim, venue_evidence, venue_question, venue_revision
+from .venue_grounding import venue_scope
 from .schema import (
     MAX_DRAFTS, PASS_SCORE, AgentState, ChatMessage, CriticFeedback, CriticUpdate, ExecutorUpdate, MemoryUpdate,
     CareTask, DataConflict, MemoryEntity, PlannerUpdate, ResponsePlan, TurnInput, TurnOutput,
@@ -209,7 +210,16 @@ def executor_node(state: AgentState, runtime: Runtime[PlannerContext]) -> Execut
 
     names = requested_tools(state.user_input) if "required_reply" not in payload else []
     if (title or recall_question(state)) and not names and "required_reply" not in payload:
-        items = recall_records(state)
+        # The selector copies evidence. Dialogue instructions (including a
+        # polished no-record reply) can turn an exact quote into a paraphrase.
+        prompt = (
+            "你是证据摘录器，任务是填写 index 和 quote。question 只用于判断所问的主体和属性。"
+            "按 records 数组从 0 开始编号，source_turn_id 只是标识符，不代表时间或顺序。"
+            "从直接支持答案的那一行 value 复制最短且足以回答问题的连续原文。"
+            "更正过的内容取更正后的值，保留否定、日期和时间限定。"
+            "不能拼接、改写、添加标点或撰写对话回复。找不到唯一依据时 index 为 null，quote 为空串。"
+        )
+        items = recall_records(venue_scope(state, title) if title else state)
         if title:
             # A different title, a style preference or assistant history cannot answer this query.
             items = [row for row in items if title in row.value]
@@ -317,7 +327,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
     evidence = []
     if title is not None:
         schema = VenueAssessment
-        evidence = venue_evidence(state.model_copy(update={"user_input": ""}), title, [])
+        scoped = venue_scope(state, title)
+        evidence = venue_evidence(scoped.model_copy(update={"user_input": ""}), title, [])
         payload["venue_evidence"] = evidence
         prompt += (
             "\n本轮核对用户询问的项目场地。逐一摘录草稿给出的完整地点到 venue_claims，即使没有依据也要摘录。"
@@ -352,7 +363,8 @@ def critic_node(state: AgentState, runtime: Runtime[PlannerContext]) -> CriticUp
         comments = f"{comments} {instruction}" if limit is not None and length > limit else instruction
     revision = None
     if title is not None and isinstance(assessment, VenueAssessment):
-        revision = venue_revision(title, draft, assessment.venue_claims, evidence)
+        first_miss = state if draft == NO_RECORD and state.draft_count == 1 else None
+        revision = venue_revision(title, draft, assessment.venue_claims, evidence, first_miss=first_miss)
         if revision:
             comments = f"{comments} {revision}" if score < PASS_SCORE else revision
             score = min(score, PASS_SCORE - 1)
