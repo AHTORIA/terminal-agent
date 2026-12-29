@@ -46,8 +46,14 @@ def upcoming_tasks(text: str, turn: str, today: date, proposed: list[str]) -> li
     return found
 
 
-_STOP_TOPIC = r"(?:以后|今后)?(?:请你?)?(?:别|不要)再提"
+_ASK = r"你?(?:能不能|能否|可以)"
+_STOP_TOPIC = rf"(?:但(?:是)?|不过)?(?:{_ASK})?(?:以后|今后|现在|之后)?(?:请你?)?(?:别|不要)再提"
+_DEPENDENT = re.compile(
+    r"(?:(?<!听我)说|问|告诉|写道|转述)(?:了|过)?[我你]?[：:]?$|(?:提醒我|不知道|不确定)[：:]?$"
+    r"|举例|例子|假设|(?:^|请|帮我|替我|怎么)(?:翻译|解释|写)|(?:请|帮我|替我).*(?:翻译|解释|写)"
+)
 _CATEGORIES = {"考试", "面试", "比赛", "答辩", "演出", "汇报", "开会"}
+_REVERSAL = re.compile(r"恢复(?:了|正常|原定|$)|照常(?:进行|举办|$)|没(?:有)?取消")
 
 
 def _retirement(text: str, today: date) -> tuple[str, str | None] | None:
@@ -58,16 +64,18 @@ def _retirement(text: str, today: date) -> tuple[str, str | None] | None:
     text = parts[0].strip()
     if re.match(_STOP_TOPIC, text):
         text = re.sub(r"(?:好|行|可以)吗[？?]?$", "", text)
+        if re.match(_ASK, text):
+            text = re.sub(r"吗?[？?]?$", "", text)
     elif len(parts) > 1:
         follow = parts[1].strip()
         # A reversal about the same event (or an unclear subject) is a veto.
         # A separately named event may still go ahead.
-        for part in re.split(r"[，,。！!；;\n]", follow):
-            reversal = re.search(r"恢复(?:了|正常|原定|$)|照常(?:进行|举办|$)|没(?:有)?取消", part)
-            if reversal:
-                other = _activity_name(part[:reversal.start()])
-                if other not in _CATEGORIES or other in text.replace("会议", "开会"):
-                    return None
+        if _REVERSAL.search(follow):
+            for part in re.split(r"[，,。！!；;\n]", follow):
+                if reversal := _REVERSAL.search(part):
+                    other = _activity_name(part[:reversal.start()])
+                    if other not in _CATEGORIES or other in text.replace("会议", "开会"):
+                        return None
         # Resolve the immediate qualification only. Alternatives or expressions
         # of doubt leave the original event intact.
         qualifier = re.split(r"[，,。！!；;\n]", follow, maxsplit=1)[0]
@@ -130,23 +138,61 @@ def _same_activity(wanted: str, quote: str) -> bool:
             and not activity.startswith(("陪", "带", "帮", "给", "看")))
 
 
-def retire_task(db: sqlite3.Connection, state: AgentState, today: date | None = None) -> None:
-    """A task can be cancelled even after the one-time check-in was delivered."""
+def _changes(text: str, today: date) -> dict[tuple[str, str | None, bool], int]:
+    """Find independent changes, including after another request or a greeting."""
+    # A quoted speaker's punctuation must never create a new user instruction.
+    visible = re.sub(r"""“[^”]*(?:”|$)|「[^」]*(?:」|$)|『[^』]*(?:』|$)|‘[^’]*(?:’|$)|"[^"]*"|'[^']*'""",
+                     lambda m: "·" * len(m[0]), text)
+    changes = {}
+    dependent = False
+    for part in re.finditer(r"[^，,。！？!?；;\n]+[？?]?", visible):
+        if not part.start() or visible[part.start() - 1] not in "，,":
+            dependent = False
+        clause = part[0].strip()
+        if dependent:
+            continue
+        # A reporting verb or condition governs the following comma clauses.
+        # It cannot invalidate the name of the activity in the current clause.
+        if not _retirement(clause, today):
+            conditional = re.match(r"如果|假如|要是|万一|倘若", clause)
+            dependent = bool(_DEPENDENT.search(clause) or
+                             (conditional and not re.fullmatch(r"如果你?方便(?:的话)?", clause)))
+            continue
+        stop = bool(re.match(_STOP_TOPIC, clause))
+        # Keep the original continuation for doubt, questions and reversals.
+        change = _retirement(visible[part.start():], today)
+        if change:
+            subject, due = change
+            wanted = _activity_name(subject)
+            if wanted:
+                changes[wanted, due, stop] = part.start()
+    return changes
+
+
+def retire_task(db: sqlite3.Connection, state: AgentState, today: date | None = None,
+                proposed: tuple[CareTask, ...] = ()) -> set[str]:
+    """Retire stored events and suppress matching writes in the same transaction."""
     today = today or date.today()
-    change = _retirement(state.user_input, today)
-    if not change:
-        return
-    subject, due = change
-    rows = db.execute("""SELECT t.key,f.value FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
-                         WHERE t.user_id=? AND t.cancelled=0 AND t.due_on>=?
-                         AND (? IS NULL OR t.due_on=?)""", (state.user_id, today.isoformat(), due, due))
-    wanted = _activity_name(subject)
-    if not wanted:
-        return
-    matches = [(key, value) for key, value in rows if _same_activity(wanted, value)]
-    if len(matches) == 1:
-        db.execute("UPDATE companion_tasks SET cancelled=1 WHERE user_id=? AND key=?",
-                   (state.user_id, matches[0][0]))
+    changes = _changes(state.user_input, today)
+    retired: set[str] = set()
+    if not changes:
+        return retired
+    rows = db.execute("""SELECT t.key,f.value,t.due_on FROM companion_tasks t JOIN memory_facts f USING(user_id,key)
+                         WHERE t.user_id=? AND t.cancelled=0 AND t.due_on>=?""", (state.user_id, today.isoformat()))
+    candidates = {key: (value, day, -1) for key, value, day in rows}
+    for task in proposed:
+        candidates.setdefault(task.key, (task.quote, task.due_on, state.user_input.rfind(task.quote)))
+    for (wanted, due, stop), offset in changes.items():
+        # A factual cancellation needs a unique preceding event. A request to
+        # stop discussing a topic covers all matching plans in the current scope.
+        matches = {key for key, (quote, day, position) in candidates.items()
+                   if (stop or position < offset) and (not due or day == due)
+                   and _same_activity(wanted, quote)}
+        if stop or len(matches) == 1:
+            retired.update(matches)
+    db.executemany("UPDATE companion_tasks SET cancelled=1 WHERE user_id=? AND key=?",
+                   ((state.user_id, key) for key in retired))
+    return retired
 
 
 def pending_care(path: Path, state: AgentState, today: date) -> CareTask | None:

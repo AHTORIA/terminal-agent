@@ -174,6 +174,65 @@ class RetiredTaskTests(unittest.TestCase):
                     self.assertEqual(db.execute("SELECT cancelled FROM companion_tasks WHERE user_id=?",
                                                 (user,)).fetchall(), [(retired,)])
 
+    def test_a_later_statement_can_retire_a_task_without_treating_quotes_as_consent(self):
+        for i, (text, retired) in enumerate((
+            ("谢谢你，请别再提面试了。", True),
+            ("你还在吗？以后别再提明天的面试了。", True),
+            ("明天08:00提醒我交表。我的面试取消了。", True),
+            ("我想聊别的，面试取消了，我该怎么办？", True),
+            ("谢谢，能不能以后别再提面试了？", True),
+            ("帮我翻译一下，面试取消了。", False),
+            ("我妈说了，面试取消了。", False),
+            ("她说面试很难。以后别再提面试了。", True),
+            ("同事说，别再提面试了。", False),
+            ("我听说，面试取消了。", False),
+            ("她写道：“我累了。以后别再提面试了。”", False),
+            ("我在写故事。假如明天下雨，面试取消了。", False),
+            ("明天八点提醒我，取消面试。", False),
+            ("有新消息，面试取消了，是真的吗？", False),
+            ("我很担心，面试取消了，还是延期了？", False),
+            ("好吧。面试取消了，不过又恢复了。", False),
+            ("谢谢你，别再提后天的面试了。", False),
+        )):
+            with self.subTest(text=text):
+                user = f"clause-{i}"
+                self.write("seed", "我明天面试。", user)
+                self.write("update", text, user)
+                self.write("update", text, user)
+                state = AgentState(user_id=user, turn_id="later", user_input="早上好")
+                pending = pending_care(self.db, state, date(2026, 12, 9))
+                self.assertEqual(pending is None, retired)
+                with closing(sqlite3.connect(self.db)) as db:
+                    rows = db.execute("SELECT cancelled FROM companion_tasks WHERE user_id=?", (user,)).fetchall()
+                self.assertEqual(rows, [(int(retired),)])
+
+    def test_stop_also_covers_the_same_write_and_retains_an_independent_plan(self):
+        for i, end in enumerate(("别再提面试了。", "但以后请不要再提面试了。", "面试取消了。")):
+            with self.subTest(end=end):
+                user = f"plan-{i}"
+                result = self.write("one", "我明天面试，我明天开会。" + end, user)
+                self.assertEqual([row.value for row in result["extracted_memories"]], ["我明天开会"])
+                state = AgentState(user_id=user, turn_id="later", user_input="你好")
+                self.assertEqual(pending_care(self.db, state, self.today).quote, "我明天开会")
+        # Completing an earlier event must not retire a later plan in the same turn.
+        result = self.write("new", "我今天面试完了。明天我还要面试。")
+        self.assertEqual([r.value for r in result["extracted_memories"]], ["明天我还要面试"])
+
+    def test_reporting_words_in_the_activity_name_are_not_a_speaker_change(self):
+        self.write("seed", "我明天参加翻译考试。")
+        self.write("stop", "别再提翻译考试了。")
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT cancelled FROM companion_tasks").fetchall(), [(1,)])
+
+    def test_topic_boundary_silences_the_explicit_category_only_for_this_user(self):
+        self.write("one", "我明天面试。")
+        self.write("two", "我后天面试。")
+        self.write("other", "我明天面试。", "b")
+        self.write("stop", "谢谢你。以后别再提面试了。")
+        with closing(sqlite3.connect(self.db)) as db:
+            rows = db.execute("SELECT user_id, sum(cancelled) FROM companion_tasks GROUP BY user_id ORDER BY user_id")
+            self.assertEqual(rows.fetchall(), [("a", 2), ("b", 0)])
+
     def test_date_targets_only_the_intended_appointment(self):
         self.write("one", "我明天面试")
         self.write("two", "我后天面试")

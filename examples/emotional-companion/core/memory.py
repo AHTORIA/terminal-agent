@@ -328,11 +328,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             cached = _read_receipt(db, user_id, turn_id, input_hash)
             if cached is not None:
                 return cached
-            retire_task(db, state, today)
+            retired = retire_task(db, state, today, tuple(tasks))
             for task in {item.key: item for item in tasks}.values():
                 # Repeating the same date and subject must not undo a request to
                 # stop or commit a receipt that is already invalid on replay.
-                if _cancelled(db, user_id, task.key):
+                if task.key in retired or _cancelled(db, user_id, task.key):
                     continue
                 db.execute("INSERT OR IGNORE INTO companion_tasks(user_id,key,due_on) VALUES(?,?,?)",
                            (user_id, task.key, task.due_on))
