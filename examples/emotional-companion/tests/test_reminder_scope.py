@@ -282,6 +282,95 @@ class ReminderScopeTests(unittest.TestCase):
         self.assertEqual(reply, "已模拟设置提醒：09:00，交表。")
         self.assertNotIn("拿水杯", str(calls[-1]))
 
+    def test_withdrawal_can_omit_the_day_or_clock_but_not_change_it(self):
+        for i, (when, target, other) in enumerate((
+            ("明天08:00", "8:00", "18:00"),
+            ("明天08:00", "八点", "八点半"),
+            ("后天八点半", "08:30", "八点"),
+            ("周二早上七点半", "早上七点半", "晚上七点半"),
+            ("明晚八点", "20:00", "08:00"),
+            ("明晚八点", "明天晚上八点", "明天早上八点"),
+            ("周一下午三点", "15:00", "03:00"),
+            ("周一下午三点", "三点", "下午三点半"),
+            ("08:00", "早上八点", "晚上八点"),
+            ("后天下午三点", "后天", "明天"),
+            ("2028-02-29 20:15", "20：15", "2028-03-01 20:15"),
+            ("明天上午09:05", "上午", "下午"),
+            ("下周一09:00", "下周一", "周一"),
+            ("半小时后", "半小时后", "一小时后"),
+        )):
+            with self.subTest(when=when, target=target):
+                self.db = self.db.with_name(f"slot-{i}.db")
+                start = f"请在{when}提醒我取件。"
+                for tail in (f"取消{target}的提醒。", f"别在{target}提醒我取件。"):
+                    reply, calls = self.run_request(start + tail, when, "取件")
+                    self.assertEqual((reply, calls), ("好的，本次不设置提醒。", []))
+                    self.assertFalse(self.db.exists())
+                for tail in (f"取消{other}的提醒。", f"别在{target}提醒我交表。", f"她说，取消{target}的提醒。"):
+                    self.assertEqual(requested_tools(start + tail), ["set_reminder"])
+
+    def test_withdrawals_use_the_same_scope_in_local_and_tool_paths(self):
+        start = "明天08:00提醒我取件。"
+        for tail in ("算了不用提醒了。", "不要再设置了。", "撤销八点的提醒吧。", "别在08:00提醒我这件事了。",
+                     "明天08:00的提醒取消吧。", "我不想被提醒了。"):
+            with self.subTest(tail=tail):
+                self.assertEqual(requested_tools(start + tail), [])
+                reply, calls = self.run_request(start + tail, "明天08:00", "取件")
+                self.assertEqual((reply, calls), ("好的，本次不设置提醒。", []))
+        self.assertFalse(self.db.exists())
+        self.assertEqual(requested_tools("放首歌。" + start + "不用设置了。"), ["play_music"])
+        for tail in ("我同事说，不用设置了。", "不要取消八点的提醒。", "别提醒我去取件以外的事。"):
+            self.assertEqual(requested_tools(start + tail), ["set_reminder"])
+        for task in ("取消提醒", "不要取消提醒"):
+            self.assertEqual(requested_tools(f"08:00提醒我{task}。"), ["set_reminder"])
+
+    def test_uncertain_withdrawal_or_incomplete_change_never_selects_a_tool(self):
+        for i, tail in enumerate(("取消25:00的提醒。", "别在25:00提醒我取件。", "提醒时间改到九点。",
+                                  "取消明早的提醒。")):
+            with self.subTest(tail=tail):
+                self.db = self.db.with_name(f"ambiguous-{i}.db")
+                reply, calls = self.run_request("明天08:00提醒我取件。" + tail, "明天08:00", "取件")
+                self.assertIn("请确认", reply)
+                self.assertEqual(len(calls), 2)
+                with closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute("SELECT count(*) FROM companion_tools").fetchone(), (0,))
+
+    def test_only_a_copied_request_boundary_can_overlap_the_task(self):
+        for i, (text, proposed, expected) in enumerate((
+            ("明天10:00提醒我还书。", "我还书", "还书"),
+            ("明天10:00提醒我不要开车。", "提醒我不要开车", "不要开车"),
+            ("请提醒我明天10:00交表。", "提醒我明天10:00交表", "交表"),
+            ("明天10:00提醒我提醒我妈吃饭。", "提醒我妈吃饭", "提醒我妈吃饭"),
+            ("明天10:00提醒我我写的卡片要带上。", "我写的卡片要带上", "我写的卡片要带上"),
+        )):
+            with self.subTest(proposed=proposed):
+                self.db = self.db.with_name(f"overlap-{i}.db")
+                reply, _ = self.run_request(text, "明天10:00", proposed)
+                self.assertEqual(reply, f"已模拟设置提醒：明天10:00，{expected}。")
+
+        for text, task in (
+            ("明天10:00提醒我还书。", "别提醒我还书"),
+            ("明天10:00提醒我还书。", "她让我提醒我还书"),
+            ("明天10:00提醒我不要开车。", "我开车"),
+            ("请提醒我明天10:00交表。", "我交表"),
+            ("请提醒我明天10:00交表。", "提醒我10:00交表"),
+        ):
+            state = AgentState(user_id="a", turn_id="bad", user_input=text)
+            with self.assertRaises(DataConflict, msg=task):
+                execute_mock(self.db, state, "set_reminder", {"time": "明天10:00", "task": task})
+
+    def test_withdrawal_by_clock_retains_only_a_different_full_request(self):
+        text = "明天08:00提醒我拿钥匙。明天10:00提醒我还书。请取消 08:00 的提醒。"
+        reply, calls = self.run_request(text, "明天10:00", "还书")
+        self.assertEqual(reply, "已模拟设置提醒：明天10:00，还书。")
+        self.assertNotIn("拿钥匙", str(calls[-1]))
+        for when, task in (("明天08:00", "拿钥匙"), ("10:00", "还书")):
+            state = AgentState(user_id="a", turn_id="retry", user_input=text)
+            with self.assertRaises(DataConflict):
+                execute_mock(self.db, state, "set_reminder", {"time": when, "task": task})
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM companion_tools").fetchone(), (1,))
+
     def test_standalone_withdrawal_is_local_but_extra_requests_still_get_replies(self):
         for text in ("请在08:00提醒我拿水杯。还是不要提醒我了。", "明天08:00提醒我带伞，撤销刚才的提醒。"):
             reply, calls = self.run_request(text, "08:00", "带伞")

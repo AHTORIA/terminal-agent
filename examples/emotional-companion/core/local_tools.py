@@ -61,13 +61,12 @@ def _checked_arguments(state: AgentState, name: str, arguments: dict[str, str]) 
     expected = {"mood"} if name == "play_music" else {"time", "task"}
     if set(arguments) != expected or not all(isinstance(v, str) and 0 < len(v.strip()) <= 160 for v in arguments.values()):
         raise DataConflict("工具参数无效")
-    if name == "set_reminder" and "提醒我" in arguments["task"]:
-        task = arguments["task"].split("提醒我", 1)[1].strip(" ，,。")
-        arguments = {**arguments, "task": task.removeprefix(arguments["time"]).strip()}
     if name == "set_reminder":
         request = _one_reminder(state.user_input)
-        if not request or not request.accepts(arguments["time"], arguments["task"]):
+        task = request.tool_task(arguments["time"], arguments["task"]) if request else None
+        if not task:
             raise DataConflict("提醒时间和完整事项需要来自同一条明确请求")
+        arguments = {**arguments, "task": task}
     return arguments
 
 

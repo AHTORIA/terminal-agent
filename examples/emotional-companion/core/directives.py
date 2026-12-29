@@ -25,6 +25,19 @@ class Reminder:
         return bool(task and when and when == self.when and when not in self.task
                     and re.fullmatch(phrase, self.task))
 
+    def tool_task(self, when: str, proposed: str) -> str | None:
+        """Allow a verbatim overlap with the addressee, preserving the entire action."""
+        if self.accepts(when, proposed):
+            return proposed
+        # The tool may copy 我 from 提醒我. Only consume it if the whole span,
+        # including any intervening time, is contiguous in this very request.
+        if not self.source.endswith(proposed) or not proposed.endswith(self.task):
+            return None
+        overlap = proposed.removesuffix(self.task).strip().removesuffix(when).strip()
+        if overlap in ("我", "提醒我") and self.accepts(when, self.task):
+            return self.task
+        return None
+
 
 # A day, part of day and clock are optional individually. A match with none of
 # them is not a time. Never use a substring of "下周二" or "明早08:00".
@@ -35,8 +48,9 @@ _TIME = re.compile(
     rf"(?<![\d{_DIGITS}])"  # Do not restart a clock search inside a numeral.
     r"(?P<day>\d{4}-\d{2}-\d{2}|今天|明天|后天|[今明后][早晚]|(?:本|这|下下?)?(?:周|星期)[一二三四五六日天])?\s*"
     r"(?P<period>凌晨|清晨|早上|上午|中午|下午|傍晚|晚上|夜间)?\s*"
-    rf"(?:(?P<h>\d+)[:：](?P<m>\d+)|(?P<hour>{_NUMBER})[点时]钟?(?:半|(?P<minute>{_NUMBER})分|(?P<short>\d\d)(?!\d))?)?"
-    r"(?:之前|之后|左右|前|后|整)?"
+    rf"(?:(?P<h>\d+)[:：](?P<m>\d+)|(?P<hour>{_NUMBER})[点时]钟?"
+    rf"(?:(?P<half>半)|(?P<minute>{_NUMBER})分|(?P<short>\d\d)(?!\d))?)?"
+    r"(?P<modifier>之前|之后|左右|前|后|整)?"
 )
 _POLITE = r"(?:请你?|麻烦你?|帮我|给我|帮忙|记得)"
 _LEAD = re.compile(
@@ -49,13 +63,17 @@ _QUESTION = re.compile(r"几点|几号|哪天|什么时候|何时|在哪(?:[个�
 # 我 can be a possessive. A different recipient isn't a supported action.
 _OTHER_RECIPIENT = re.compile(r"^(?:家[人里]?|同[事学]|朋友|父亲|母亲|[爸妈哥姐弟妹])")
 _PAUSE = r"(?:还是|那就|然后|其实)?(?:请你?)?(?:现在|暂时|目前)?(?:先)?"
+_ABORT = re.compile(_PAUSE + r"(?:算了(?:不用)?|不用了|不要了)(?:了|吧)?")
+_CANCEL = r"(?:取消|撤销|撤回)"
+_NEGATIVE = r"(?:别|不用|不要|无需|不必)(?:再)?"
 _WITHDRAW = re.compile(
-    _PAUSE + r"(?:算了(?:不用)?|不用了|不要了|(?:取消|撤销|撤回)(?:刚才的|刚刚的|这个|这条)?提醒"
-    r"|(?:别|不用|不要|无需|不必)(?:再)?(?:设(?:置)?(?:这个|这条)?|给我)?提醒我?)(?:了|吧)?"
+    _PAUSE + rf"(?:算了)?(?:{_CANCEL}(?:刚才的|刚刚的|这个|这条)?提醒"
+    rf"|{_NEGATIVE}(?:(?:设(?:置)?(?:这个|这条)?|给我)?提醒我?|设(?:置)?了)"
+    r"|不(?:再)?提醒我?了|我?不想(?:再)?被提醒)(?:了|吧)?"
 )
 _QUOTED = re.compile(r"""“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|"[^"]*"|'[^']*'""")
 _CLAUSE = re.compile(r"[^，,]+")
-_CHANGE = re.compile(r"(?:还是|那就|请)?(?:改到|改为|改成|换到|调整到)")
+_CHANGE = re.compile(r"(?:还是|那就|请)?(?:提醒(?:时间)?)?(?:改到|改为|改成|换到|调整到)")
 _CORRECTION = re.compile(r"(?:不|不对|说错了|算了改.+)$")
 _REPORT = re.compile(r"(?:说过?|(?<!请)问|转达|发来|告诉我|让我)[：:]?\s*[，,]")
 _WORDING = re.compile(r"(?:怎么|怎样|如何|帮我|替我)[^，,。！？!?；;\n]*(?:回|答|写|说)")
@@ -66,17 +84,34 @@ _MUSIC = re.compile(
 _STOP_MUSIC = re.compile(_PAUSE + r"(?:算了)?(?:别|不用|不要)(?:再)?(?:播|播放|放)(?:音乐|歌)?(?:了|吧)?")
 
 
-def _in_range(value: str | None, maximum: int) -> bool:
-    if not value:
-        return True
-    if value.isdecimal():
-        return len(value) <= 2 and int(value) <= maximum
+def _has_time(match: re.Match[str]) -> bool:
+    return bool(match["day"] or match["period"] or match["h"] or match["hour"])
+
+
+def _number(value: str) -> int | None:
+    """Read a bounded clock field, including Chinese tens."""
+    if len(value) > 3:
+        return None
     value = value.translate(str.maketrans("〇零一二三四五六七八九两", "001234567892"))
     tens, sep, units = value.partition("十")
     if not sep:
-        return len(value) <= 2 and int(value) <= maximum
-    return (len(tens) <= 1 and len(units) <= 1 and units != "十"
-            and 10 * int(tens or 1) + int(units or 0) <= maximum)
+        return int(value) if len(value) <= 2 else None
+    if len(tens) > 1 or len(units) > 1 or units == "十":
+        return None
+    return 10 * int(tens or 1) + int(units or 0)
+
+
+def _clock(match: re.Match[str], period: str = "") -> tuple[int, int] | None:
+    hour = _number(match["h"] or match["hour"] or "0")
+    minutes = match["m"] or match["minute"] or match["short"] or "0"
+    minute = 30 if match["half"] else _number(minutes)
+    if (match["m"] and len(minutes) != 2) or hour is None or minute is None or hour > 23 or minute > 59:
+        return None
+    if 0 < hour < 12 and period in ("下午", "傍晚", "晚上", "夜间"):
+        hour += 12
+    elif hour == 12 and period in ("凌晨", "晚上", "夜间"):
+        hour = 0
+    return hour, minute
 
 
 def _split_time(text: str) -> tuple[str, str]:
@@ -85,7 +120,7 @@ def _split_time(text: str) -> tuple[str, str]:
     if relative:
         return relative[0], text[relative.end():].strip()
     match = _TIME.match(text)
-    if not any(match.groups()):
+    if not _has_time(match):
         return "", text
     tail = text[match.end():].strip()
     day = match["day"] or ""
@@ -94,9 +129,7 @@ def _split_time(text: str) -> tuple[str, str]:
             date.fromisoformat(day)
         except ValueError:
             return "", tail
-    if ((match["m"] and len(match["m"]) != 2)
-            or not _in_range(match["h"] or match["hour"], 23)
-            or not _in_range(match["m"] or match["minute"] or match["short"], 59)):
+    if _clock(match) is None:
         return "", tail
     return match[0].strip(), tail
 
@@ -168,38 +201,96 @@ def _parse(source: str, previous: str) -> Reminder | None:
     return Reminder(source, when, body)
 
 
-def _withdrawal_target(clause: str) -> tuple[str, str] | None:
-    """Read an optional time and/or action from an explicit, scoped veto."""
+@dataclass(frozen=True)
+class _Withdrawal:
+    when: str = ""
+    task: str = ""
+    all_tools: bool = False
+    invalid: bool = False
+
+    def matches(self, item: Reminder) -> bool | None:
+        """None means we need clarification before acting on any candidate."""
+        if self.invalid:
+            return None
+        if self.task and not item.accepts(item.when, self.task):
+            return False
+        return _matches_time(item.when, self.when)
+
+
+def _withdrawal(clause: str) -> _Withdrawal | None:
+    """Use the same scope for routing, fact filtering and local acknowledgement."""
+    compact = re.sub(r"\s+", "", clause)
+    if _ABORT.fullmatch(compact):
+        return _Withdrawal(all_tools=True)
+    if _WITHDRAW.fullmatch(compact):
+        return _Withdrawal()
     if "提醒" not in clause:
         return None
-    command = re.sub("^" + _PAUSE, "", clause, count=1).removesuffix("了").strip()
-    cancelled = re.fullmatch(r"(?:取消|撤销|撤回)(.+?)的?提醒", command)
-    if cancelled:
-        return _split_time(cancelled[1].strip())
+    command = re.sub("^" + _PAUSE, "", clause, count=1).removesuffix("吧").removesuffix("了").strip()
     lead, marker, task = command.partition("提醒我")
-    if not marker:
-        return None
-    # The veto must govern the reminder itself. “提醒我别…” is an action.
-    veto = re.search(r"(?:别|不用|不要|无需|不必)(?:再)?", lead)
-    if not veto:
-        return None
-    slot = (lead[:veto.start()] + lead[veto.end():]).strip().removeprefix("在")
-    when, rest = _split_time(slot)
-    if rest or (slot and not when):
-        return None
-    task = task.strip()
-    if not when:
-        when, task = _split_time(task)
-    return when, "" if task in ("这件事", "这个", "这件事情") else task
+    slot = ""
+    if marker:
+        # The veto must govern the reminder itself. “提醒我取消…” is an action.
+        veto = re.search(_NEGATIVE, lead)
+        if not veto:
+            return None
+        slot = (lead[:veto.start()] + lead[veto.end():]).strip().removeprefix("在").strip()
+        task = task.strip()
+    else:
+        cancelled = (re.fullmatch(rf"{_CANCEL}(.+?)(?:的|那个|这个)?提醒", command)
+                     or re.fullmatch(rf"(.+?)(?:的|那个|这个)?提醒{_CANCEL}", command)
+                     or re.fullmatch(rf"(.+?){_CANCEL}提醒", command))
+        if not cancelled:
+            return None
+        task = cancelled[1].strip()
+    if slot:
+        when, rest = _split_time(slot)
+        if rest:
+            return None
+        if not when:
+            return _Withdrawal(invalid=True)
+    else:
+        when, rest = _split_time(task)
+        # Never let an invalid date or clock turn into an unscoped withdrawal.
+        if not when and rest != task:
+            return _Withdrawal(invalid=True)
+        task = rest
+    return _Withdrawal(when, "" if task in ("这件事", "这个", "这件事情") else task)
 
 
-def _matches_veto(item: Reminder, target: tuple[str, str]) -> bool:
-    def clock(value: str) -> str:
-        return re.sub(r"(?<!\d)0(?=\d:)", "", value.replace("：", ":"))
+def _date_period(match: re.Match[str]) -> tuple[str, str]:
+    day, period = match["day"] or "", match["period"] or ""
+    if day.endswith(("早", "晚")):
+        return day[0] + "天", period or day[1] + "上"
+    return day, period
 
-    when, task = target
-    return ((not when or clock(when) == clock(item.when))
-            and (not task or item.accepts(item.when, task)))
+
+def _matches_time(when: str, target: str) -> bool | None:
+    """A veto may omit details. Every supplied field must match as a unit."""
+    if not target or target == when:
+        return True
+    slot, veto = _TIME.fullmatch(when), _TIME.fullmatch(target)
+    if not slot or not veto:  # Relative durations require an exact match.
+        return False
+    day, period = _date_period(slot)
+    target_day, target_period = _date_period(veto)
+    if target_day and target_day != day:
+        return False
+    if veto["modifier"] and veto["modifier"] != slot["modifier"]:
+        return False
+    if not (veto["h"] or veto["hour"]):
+        # Avoid guessing which exact clocks a broad period like 明早 covers.
+        if target_period and not period and (slot["h"] or slot["hour"]):
+            return None
+        return not target_period or target_period == period
+    if not (slot["h"] or slot["hour"]):
+        return False
+    if target_period and target_period != period and (period or not slot["h"]):
+        return False
+    # A bare 三点 can refer back to 下午三点. An explicit 03:00 cannot.
+    if veto["hour"] and not target_period:
+        target_period = period
+    return _clock(veto, target_period) == _clock(slot, period)
 
 
 def _play_now(clause: str) -> bool:
@@ -226,17 +317,18 @@ def requests(text: str) -> dict[str, list[Reminder]]:
         for match in _CLAUSE.finditer(visible, sentence.start(), sentence.end()):
             clause = text[match.start():match.end()].strip()
             plain = match[0].strip()
-            if _WITHDRAW.fullmatch(re.sub(r"\s+", "", plain)):
-                if "提醒" in plain:
-                    selected.pop("set_reminder", None)
-                else:
-                    selected.clear()  # “算了” without an object withdraws the pending request.
-            elif selected.get("set_reminder") and (target := _withdrawal_target(plain)):
-                kept = [item for item in selected["set_reminder"] if not _matches_veto(item, target)]
-                if kept:
-                    selected["set_reminder"] = kept
-                else:
-                    selected.pop("set_reminder")
+            if veto := _withdrawal(plain):
+                if veto.all_tools:
+                    selected.clear()
+                elif "set_reminder" in selected:
+                    pending = selected["set_reminder"]
+                    decisions = [veto.matches(item) for item in pending]
+                    if None in decisions:
+                        pending.clear()  # ask for clarification, like an incomplete replacement
+                    elif all(decisions):
+                        selected.pop("set_reminder")
+                    else:
+                        selected["set_reminder"] = [r for r, drop in zip(pending, decisions) if not drop]
             elif _STOP_MUSIC.fullmatch(plain):
                 selected.pop("play_music", None)
             else:
@@ -308,7 +400,7 @@ def without_reminder_requests(text: str) -> str:
         clause = parts[i].strip()
         marker = _find_marker(clause)
         if marker and (marker[0] != "提醒我" or not _LEAD.sub("", clause[:marker.start()], count=1)
-                       or any(any(m.groups()) for m in _TIME.finditer(clause)) or _DURATION.search(clause)):
+                       or any(_has_time(m) for m in _TIME.finditer(clause)) or _DURATION.search(clause)):
             # Include a standalone adjacent time or the body of “设个提醒，…”,
             # never a different assertion such as “我明天考试，提醒我…”.
             for j in (i - 2, i + 2):
@@ -320,13 +412,9 @@ def without_reminder_requests(text: str) -> str:
                     parts[j] = ""
             pending = True
             parts[i] = ""
-        elif "提醒" in clause and (_WITHDRAW.fullmatch(re.sub(r"\s+", "", clause))
-                                 or _withdrawal_target(clause) is not None):
-            # A withdrawal is a tool instruction too, even at the start of a
-            # sentence or when a different reminder survives the cancellation.
+        elif (veto := _withdrawal(clause)) and (pending or not veto.all_tools):
             parts[i] = ""
-        elif pending and (_WITHDRAW.fullmatch(clause)
-                          or (_CHANGE.match(clause) and _split_time(_CHANGE.sub("", clause, count=1))[0])):
+        elif pending and _CHANGE.match(clause) and _split_time(_CHANGE.sub("", clause, count=1))[0]:
             parts[i] = ""
         elif clause and i and parts[i - 1] not in "，,":
             pending = False
@@ -341,10 +429,8 @@ def withdrawn_reminder_reply(text: str) -> str | None:
     if len(parts) < 2 or not (item := _parse(parts[0], "")):
         return None
     for part in parts[1:]:
-        if _WITHDRAW.fullmatch(re.sub(r"\s+", "", part)):
-            continue
-        target = _withdrawal_target(part)
-        if not target or not _matches_veto(item, target):
+        veto = _withdrawal(part)
+        if not veto or not veto.matches(item):
             return None
     if not requests(text):
         return "好的，本次不设置提醒。"
