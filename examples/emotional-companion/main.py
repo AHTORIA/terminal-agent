@@ -15,6 +15,7 @@ from langgraph.graph.state import CompiledStateGraph
 from openai import APIConnectionError, APIStatusError
 from pydantic import ValidationError
 
+from core import send_control
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
 from core.model import configured_model
@@ -98,9 +99,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     graph = build_graph()
     history: list[ChatMessage] = []
     pending: TurnInput | None = None
+    paused = False
     interactive = sys.stdin.isatty()
     if interactive:
-        print("输入消息开始对话，/exit 退出。")
+        print("输入消息开始对话，/pause 暂停发送，/resume confirm 恢复，/exit 退出。")
     while True:
         try:
             text = input("你： " if interactive else "").strip()
@@ -112,6 +114,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             continue
         if text == "/exit":
             return int(pending is not None)
+        if text == "/resume confirm":
+            paused = False
+            print("已恢复发送。原有对话历史和记忆可再次使用。")
+            continue
+        if paused or text == "/resume":
+            print("已暂停发送。输入 /resume confirm 恢复。" if paused else "当前未暂停。")
+            continue
+        veto = send_control.request(text)
+        if veto == "pause":
+            paused, pending = True, None
+            print(send_control.PAUSED + "仅限本次运行，已清除待重试消息。输入 /resume confirm 恢复。")
+            continue
+        if veto == "skip":
+            print(send_control.SKIPPED)
+            continue
         if text == "/retry":
             if pending is None:
                 print("当前没有待重试的轮次。")

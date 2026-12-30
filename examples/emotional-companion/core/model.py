@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Mapping
+from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
@@ -44,7 +46,18 @@ class DeepSeekChat(ChatOpenAI):
             retry_if_exception_type=(OutputParserException,), stop_after_attempt=2, wait_exponential_jitter=False)
 
 
-def configured_model(settings: Mapping[str, str] | None = None) -> ChatOpenAI:
+@dataclass(frozen=True)
+class PreparedChat:
+    """Validated settings for a web session. Local actions need no SDK client."""
+    backend: type[ChatOpenAI]
+    options: dict[str, Any] = field(repr=False)
+
+    @cached_property
+    def client(self) -> ChatOpenAI:
+        return self.backend(**self.options)
+
+
+def configured_model(settings: Mapping[str, str] | None = None, *, defer: bool = False) -> ChatOpenAI | PreparedChat:
     config = os.environ if settings is None else settings
     name = config.get("OPENAI_MODEL", "").strip()
     if not name:
@@ -60,9 +73,12 @@ def configured_model(settings: Mapping[str, str] | None = None) -> ChatOpenAI:
         model=name, base_url=base_url, api_key=SecretStr(key),
         use_responses_api=False, timeout=120, max_retries=1,
     )
+    backend = ChatOpenAI
     if base_url and urlsplit(base_url).hostname == "api.deepseek.com":
         # DeepSeek accepts named tools in non-thinking mode. Use the same mode
         # across the graph, including the Executor's explicit music/reminder tools.
-        return DeepSeekChat(**options, extra_body={"thinking": {"type": "disabled"}},
-                            disabled_params={"parallel_tool_calls": None})
-    return ChatOpenAI(**options)
+        backend = DeepSeekChat
+        options.update(extra_body={"thinking": {"type": "disabled"}},
+                       disabled_params={"parallel_tool_calls": None})
+    prepared = PreparedChat(backend, options)
+    return prepared if defer else prepared.client
