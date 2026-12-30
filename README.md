@@ -13,7 +13,7 @@ A useful first experiment takes two sessions. Tell the assistant “I prefer sho
 
 ## V4.0 grounded companion and mock tools
 
-**Echo Studio** brings the V4 graph into the browser with session-isolated SQLite memory, live node events, and typewriter playback after review. [Web entry point](app.py) · [Deploy on Streamlit Community Cloud with screenshots (中文)](docs/streamlit-cloud.md)
+**Echo Studio** brings the V4 graph into the browser with session-isolated SQLite memory, live node events, and typewriter playback after review. [Optional account continuity (中文)](docs/account-memory.md) requires OIDC and server storage. [Web entry point](app.py) · [Deploy on Streamlit Community Cloud with screenshots (中文)](docs/streamlit-cloud.md)
 
 点击「听首歌」，应用会先问「你想听哪一首？」。输入「帕萨卡利亚」后，点回复下方的 ▶ 即可播放。也可以直接发送「今天想听帕萨卡利亚」。在同一对话里说「再放一遍」会调出自己上次点的歌。打开新会话或点击「新对话」后需要重新选歌。[录音来源与授权](assets/audio/README.md)
 

@@ -6,6 +6,8 @@
 
 ## V4.0 情感陪伴
 
+Echo Studio 网页默认使用访客会话。配置登录和持久化存储后，用户可以选择开启[账号续聊](docs/account-memory.md)，在不同设备查看、更正和移除记忆。
+
 进入 `examples/emotional-companion` 运行五节点版本。它使用 SQLite 原文回答回忆问题，按 `Fact_Accuracy` 拦截无据实体，并可模拟播放音乐、设置提醒，在后续对话中关怀待办。[运行与架构](examples/emotional-companion/README.md) · [真实对话记录](examples/emotional-companion/tests/results/v4-live.txt)
 
 ## 在这台 Windows 电脑上直接运行

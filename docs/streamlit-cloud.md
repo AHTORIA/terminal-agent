@@ -40,6 +40,6 @@ OPENAI_BASE_URL = "https://api.deepseek.com"
 
 ![Python 版本和 Secrets 配置面板](https://docs.streamlit.io/images/streamlit-community-cloud/deploy-an-app-advanced.png)
 
-打开应用，输入「只回收到」。应看到右侧用户气泡、左侧回复「收到」，以及侧栏 Critic 的分数和通过记录。手机上点左上角箭头展开终端。每个浏览器连接有独立 SQLite 记忆；同一连接点击「新对话」保留记忆，刷新会开启新会话。音乐和提醒沿用 V4 的本地模拟工具。
+打开应用，输入「只回收到」。应看到右侧用户气泡、左侧回复「收到」，以及侧栏 Critic 的分数和通过记录。手机上点左上角箭头展开终端。默认访客的每个浏览器连接有独立 SQLite 记忆，同一连接点击「新对话」保留记忆，刷新会开启新会话。跨设备恢复需要另行配置[账号续聊](account-memory.md)并由用户开启。音乐和提醒沿用 V4 的本地模拟工具。
 
 截图来自 [Streamlit 官方部署指南](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)。密钥只填在部署设置中。[Secrets 官方说明](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
