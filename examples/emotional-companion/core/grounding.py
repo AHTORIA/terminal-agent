@@ -182,16 +182,23 @@ def _reports_reminder(draft: str) -> bool:
 def check_claims(claims: list[FactClaim], draft: str, evidence: list[MemoryEntity], tool_names: set[str],
                  *, wording_source: str = "") -> list[str]:
     scoped = mask_copied_time(draft, wording_time(wording_source))
-    def supported(span: str, row: MemoryEntity) -> bool:
-        if span in row.value:
-            return True
-        # Chinese title marks may be added by the writer. Accept them only
-        # around the entire current utterance AND the entire cited value.
-        # A substring, an old title or a personal lookup cannot opt in.
-        return (bool(re.fullmatch(r"《[^《》\n]{1,100}》", span))
-                and span[1:-1] == row.value and wording_source.strip() in (row.value, span))
+    current = wording_source.strip()
 
-    unsupported = [span for span in _ANCHORS.findall(scoped) if not any(supported(span, row) for row in evidence)]
+    def echoes_title(span: str) -> bool:
+        # The caller withholds wording_source for lookups and tool results.
+        # Quoting the entire current message needs no memory write. This
+        # exception applies only to matching title marks, never dates/times.
+        return (bool(re.fullmatch(r"《[^《》\n]{1,100}》", span))
+                and current in (span[1:-1], span))
+
+    def supported(span: str, row: MemoryEntity) -> bool:
+        # Explicit claims below still need a correct record and index.
+        return span in row.value or (echoes_title(span) and span[1:-1] == row.value)
+
+    unsupported = [
+        span for span in _ANCHORS.findall(scoped)
+        if not echoes_title(span) and not any(span in row.value for row in evidence)
+    ]
     if "play_music" not in tool_names and _MUSIC_REPORT.search(draft):
         unsupported.append("play_music")
     if "set_reminder" not in tool_names and _reports_reminder(draft):

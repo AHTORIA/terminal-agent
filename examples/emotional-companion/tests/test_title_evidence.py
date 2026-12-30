@@ -30,3 +30,34 @@ class TitleEvidenceTests(unittest.TestCase):
     def test_other_claims_and_tools_are_still_checked(self):
         for added in ("《陌生作品》", "08:30", "我已为你播放。", "我已经设置提醒。"):
             self.assertTrue(self.check(draft="《星光剧场》。" + added))
+
+    def test_literal_echo_need_not_be_saved_but_assertions_still_need_a_record(self):
+        question = "想聊聊《星光剧场》里的哪一段？"
+        for source in ("星光剧场", "《星光剧场》"):
+            self.assertEqual(check_claims([], question, [], set(), wording_source=source), [])
+            for extra in ("《星光剧场续集》", "08:30", "已经播放了。", "我已设置提醒。"):
+                self.assertTrue(check_claims([], question + extra, [], set(), wording_source=source))
+            for index in (None, -1, 0):
+                claim = FactClaim(entity="《星光剧场》", record_index=index)
+                self.assertTrue(check_claims([claim], question, [], set(), wording_source=source))
+        for other in ("", "星光", "不想聊星光剧场", "星光剧场续集", "《星光剧场》和别的片子"):
+            self.assertTrue(check_claims([], question, [], set(), wording_source=other))
+        self.assertTrue(check_claims([], "我们约在08:30。", [], set(), wording_source="08:30"))
+
+    def test_current_only_can_echo_the_title_without_reading_or_writing(self):
+        from unittest.mock import patch
+
+        from core.graph import PlannerContext, build_graph
+        from core.schema import TurnInput
+        from test_critic_routes import ScriptedModel, structured
+
+        question = "《星光剧场》里，哪一幕让你最难忘？"
+        plan = structured("ResponsePlan", dict(intent="交流", tone="自然", steps=["回应"]))
+        review = structured("DraftAssessment", dict(base_score=96, max_characters=None, comments="询问用户感受"))
+        model = ScriptedModel(messages=iter([plan] + [question, review] * 3))
+        turn = TurnInput(user_id="a", turn_id="one", user_input="星光剧场")
+        with patch("sqlite3.connect", side_effect=AssertionError("storage accessed")):
+            result = build_graph().invoke(turn, context=PlannerContext(model, current_only=True))
+        self.assertEqual(result["final_response"], question)
+        self.assertEqual(len(model.requests), 3)
+        self.assertEqual(model.requests[-1]["evidence"], [])
