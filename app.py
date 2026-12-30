@@ -497,6 +497,7 @@ def main() -> None:
         else:
             reply = run_graph(turn, model, console)
     except Exception as error:
+        response_slot.empty()
         state.failure = "本轮未完成。可以用原消息重试，或直接发送新消息。"
         if isinstance(error, APIStatusError):
             state.failure = {
@@ -509,6 +510,7 @@ def main() -> None:
         event("Graph", f"执行中断 · {category} · 可重试")
         st.rerun()
     if reply is None:
+        response_slot.empty()
         state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"
         event("Graph", "稿次耗尽 · 未发布")
         st.rerun()
