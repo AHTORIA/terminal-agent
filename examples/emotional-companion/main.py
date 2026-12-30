@@ -16,7 +16,7 @@ from langgraph.graph.state import CompiledStateGraph
 from openai import APIConnectionError, APIStatusError
 from pydantic import ValidationError
 
-from core import send_control
+from core import name_control, send_control
 from core.graph import PlannerContext, build_graph
 from core.grounding import SAFE_REPLY
 from core.local_tools import withdrawn_reminder_reply
@@ -65,7 +65,10 @@ def run_turn(
         return SAFE_REPLY
     for update in updates:
         if trace:
-            print("TRACE " + json.dumps(update, ensure_ascii=False, default=lambda value: value.model_dump()))
+            # History filtering is an internal update. Never echo transcripts to traces.
+            trace_update = {node: {k: v for k, v in data.items() if k != "chat_history"}
+                            for node, data in update.items()}
+            print("TRACE " + json.dumps(trace_update, ensure_ascii=False, default=lambda value: value.model_dump()))
         if "memory" in update and show_memory:
             show_memories("提取记忆", update["memory"]["extracted_memories"])
             show_memories("检索命中", update["memory"]["retrieved_memories"])
@@ -157,7 +160,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             if temporary:
                 reply = run_turn(graph, replace(context, current_only=True), turn, False)
             else:
-                reply = run_turn(graph, context, turn, args.show_memory, args.trace)
+                observation = None if args.current_only else name_control.Observation(turn, retire_lookups=True)
+                reply = run_turn(graph, replace(context, observation=observation), turn, args.show_memory, args.trace)
+                if observation:
+                    observation.finish(args.db)
         except KeyboardInterrupt:
             return 130
         except Exception as error:
@@ -176,8 +182,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(f"最终回复：{reply}", flush=True)
             if not (args.current_only or temporary):
-                history.extend([ChatMessage(role="user", content=turn.user_input),
-                                ChatMessage(role="assistant", content=reply)])
+                history.extend(
+                    ChatMessage(role=role, content=value, name_version=turn.history_version or 0,
+                                memory_id=turn.turn_id)
+                    for role, value in (("user", turn.user_input), ("assistant", reply))
+                )
 
 
 if __name__ == "__main__":

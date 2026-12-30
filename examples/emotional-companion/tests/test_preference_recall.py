@@ -159,3 +159,50 @@ class PreferenceRecallTests(unittest.TestCase):
                 self.assertEqual([r["critic_feedback"].score for r in reviews], expected)
                 self.assertEqual(reviews[-1]["final_response"], drafts[len(expected) - 1])
                 self.assertEqual(sum("memory" in event for event in events), 1)
+
+    def test_explicit_recall_needs_evidence_even_when_planner_misses_it(self) -> None:
+        from core.grounding import NO_RECORD, recall_question
+
+        question = "你还记得我说比赛前希望你怎么做吗？"
+        for text in (question, "你记得我提到乘夜车时喜欢怎样安排吗", "还记得我想如何过生日？"):
+            self.assertTrue(recall_question(AgentState(user_id="A", turn_id="q", user_input=text, plan=self.plan)))
+        for text in ("记得我喜欢听歌。", "你还记得我说的那场比赛，今天我赢了！", "她问：你记得我说过这句话吗？",
+                     "这句话怎么改：『你还记得我希望怎样过节吗？』", "你觉得我应该怎么做？"):
+            self.assertFalse(recall_question(AgentState(user_id="A", turn_id="q", user_input=text, plan=self.plan)))
+        responses = [
+            structured("ResponsePlan", self.plan.model_dump()),
+            structured("MemoryProposal", dict(facts=[], lookup_terms=[])),
+            "我记得你想听鼓励。",
+            structured("DraftAssessment", dict(base_score=100, comments="通过", max_characters=None)),
+        ]
+        model = ScriptedModel(messages=iter(responses))
+        result = build_graph().invoke(TurnInput(user_id="A", turn_id="ask", user_input=question),
+                                      context=PlannerContext(model, self.db))
+        self.assertEqual(result["final_response"], NO_RECORD)
+        self.assertEqual(len(model.requests), 2)
+
+    def test_recover_one_specific_user_quote_when_model_term_is_too_long(self) -> None:
+        value = "如果我坐夜班车，请让我自己选歌"
+        self.step("A", "one", dict(travel=value), [])
+        self.step("B", "two", dict(travel="夜班车上我喜欢听雨"), [])
+        question = "你还记得我提到坐夜班车时希望你怎么做吗？"
+        for i, terms in enumerate([[], ["坐夜班车时希望你怎么做"]]):
+            hits = self.step("A", f"read-{i}", {}, terms, question)["retrieved_memories"]
+            self.assertEqual([(row.value, row.source_turn_id) for row in hits], [(value, "one")])
+        self.assertFalse(self.step("C", "other", {}, [], question)["retrieved_memories"])
+        self.assertFalse(self.step("A", "share", {}, [], "今天坐夜班车。")["retrieved_memories"])
+        self.step("A", "second", dict(another="我坐夜班车时喜欢看书"), [])
+        self.assertFalse(self.step("A", "ambiguous", {}, [], question)["retrieved_memories"])
+
+    def test_recall_question_cannot_install_its_own_suggested_answer(self) -> None:
+        initial = "我周末喜欢打球"
+        self.step("A", "one", dict(hobby=initial), [])
+        update = self.step("A", "two", dict(hobby="骑马"), ["hobby"],
+                           "你记得我说周末爱骑马，还是喜欢打球吗？")
+        self.assertFalse(update["extracted_memories"])
+        self.assertEqual([f.value for f in update["retrieved_memories"]], [initial])
+        # A comma inside the lookup is not a separate assertion.
+        update = self.step("A", "three", dict(hobby="露营"), ["hobby"],
+                           "你还记得我提到周末去露营，后来怎样了吗？")
+        self.assertFalse(update["extracted_memories"])
+        self.assertEqual([f.value for f in update["retrieved_memories"]], [initial])

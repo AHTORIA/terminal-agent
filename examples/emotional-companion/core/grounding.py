@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from .directives import mask_copied_time, mask_quotes, reported_speech, wording_time
+from .name_control import direct_question
 from .schema import AgentState, MemoryEntity
 
 NO_RECORD = "抱歉，我目前没有相关记录"
@@ -15,8 +16,30 @@ _RECALL = re.compile(r"(?:上次|那次|之前|当时|昨天|原先|记得|我�
 _QUERY = re.compile(r"哪[家个位天里儿间]|几点|谁|什么时候|叫什么|多少|何时|何处")
 
 
+# An explicit question about the user's earlier statements is a lookup even
+# when the planner calls it small talk. Do not promote a quoted example, a
+# statement or the second half of a mixed correction to a read-only turn.
+_PRIOR = re.compile(
+    r"(?:请问[，, ]*)?(?:你|您)?(?:还)?记(?:不记)?得(?:我们?|咱们?)"
+    r"(?:以前|之前|当时|上次|曾经)?(?:说过?|提到过?|提过|告诉过?你)?"
+    r"(?P<body>[^。！？!?；;\n]{1,160})(?P<end>[？?]?)"
+)
+
+
+def prior_question(text: str) -> str:
+    """Return query text, never a usable fact or an inferred answer."""
+    match = _PRIOR.fullmatch(text.strip())
+    if not match:
+        return ""
+    body = match["body"]
+    if match["end"] or body.endswith(("吗", "么")) or re.search(r"怎么|怎样|如何", body):
+        return body
+    return ""
+
+
 def recall_question(state: AgentState) -> bool:
-    return bool((state.plan and state.plan.personal_fact_query) or _RECALL.search(state.user_input))
+    return bool((state.plan and state.plan.personal_fact_query) or _RECALL.search(state.user_input)
+                or prior_question(state.user_input) or direct_question(state.user_input))
 
 
 def question_clause(clause: str) -> bool:
@@ -88,6 +111,60 @@ _REMINDER_REPORT = re.compile(
     rf"{_SPEAKER}{_DONE}?{_RECIPIENT}把.*提醒{_COMPLETED}|"
     rf"我{_DONE}[^否没未不]*并(?:且)?{_COMPLETED}.*提醒)"
 )
+
+
+# Chat has no authority to cancel foreground items or deliver notifications.
+# Scope to positive completion reports in the speaker's own voice. In particular,
+# "I deleted the draft" and "she said the reminder was cancelled" are not actions.
+_MEMORY_OBJECT = r"(?:记忆|记录|偏好|称呼|昵称)"
+_ACTION_OBJECT = rf"(?:{_MEMORY_OBJECT}|提醒)"
+_REMOVED = r"(?:删除|删掉|清空|移除|清除|抹去|忘掉)"
+_DELIVERY = r"(?:取消|撤销|发出|送达|发送|推送)"
+_WRITTEN = r"(?:保存|写入|存入|更新|修改|记住|记下)"
+# In reply to a storage request a bare "saved" can also assert a write.
+_REQUEST_WRITE = re.compile(r"(?:请|帮我|麻烦你|给我|^)(?:你)?(?:记住|记下|保存|存入|写入)")
+_ACK_WRITE = re.compile(
+    rf"{_SPEAKER}(?:{_DONE}{_RECIPIENT}{_WRITTEN}(?:了|成功)?|{_RECIPIENT}{_WRITTEN}(?:了|好[了啦]?|成功))"
+)
+_ACTION = rf"(?:{_REMOVED}|{_DELIVERY}|{_WRITTEN})"
+_FINISHED = re.compile(
+    # A marker like 已收到 or 已看过 does not assert a subsequent action.
+    # For an object-first sentence require a bare topic or a user-specific one.
+    rf"(?:{_SPEAKER}{_DONE}|(?:(?:[你您](?:之前)?的|这条|那条).{{0,20}})?{_ACTION_OBJECT}{_DONE})"
+    rf"{_RECIPIENT}(?:(?:把|将)(?!{_ACTION}).{{1,48}}?)?(?P<verb>{_ACTION})"
+)
+
+
+def unsupported_report(draft: str, *, user_input: str, name_removed: bool,
+                       written_keys: set[str], isolated: bool, confirmed_only: bool = False) -> str | None:
+    reported = False
+    save_requested = isolated or confirmed_only or _REQUEST_WRITE.search(mask_quotes(user_input))
+    for match in re.finditer(r"([^，,。！？!?；;～~\n]+)([，,。！？!?；;～~\n]|$)", mask_quotes(draft)):
+        clause = match[1].strip()
+        own_claim = (not reported and match[2] not in ("?", "？")
+                     and not clause.endswith(("吗", "么")) and not reported_speech(clause))
+        if own_claim and not written_keys and save_requested and _ACK_WRITE.fullmatch(clause):
+            return "本轮没有写入个人记忆"
+        prefix = _FINISHED.match(clause)
+        if own_claim and prefix:
+            verb = prefix["verb"]
+            tail = clause[prefix.end():]
+            if not re.search(r"没|未|无法|不能|失败|不了", tail):
+                if (confirmed_only or isolated) and not written_keys and verb in {"记住", "记下", "保存", "存入", "写入"}:
+                    return "本轮没有写入个人记忆"
+                if "提醒" in clause and re.fullmatch(_DELIVERY, verb):
+                    return "聊天不能取消本页提醒或确认通知送达"
+                if re.search(_MEMORY_OBJECT, clause):
+                    about_name = re.search(r"称呼|昵称", clause)
+                    if re.fullmatch(_WRITTEN, verb):
+                        if not written_keys:
+                            return "本轮没有写入个人记忆"
+                        if about_name and "preferred_name" not in written_keys:
+                            return "本轮没有写入称呼"
+                    if re.fullmatch(_REMOVED, verb) and not (name_removed and about_name):
+                        return "没有执行这项记忆移除操作"
+        reported = match[2] in (",", "，") and (reported or reported_speech(match[0]))
+    return None
 
 
 def _reports_reminder(draft: str) -> bool:
