@@ -98,6 +98,43 @@ def _name_lookup(clause: str) -> bool:
     return bool(past and re.search(r"(?:怎么|如何)(?:称呼|叫|喊)我(?:的|来着)?(?:呢|啊|呀|吗)?$", clause[past.end():]))
 
 
+# A bare answer can be an acknowledgement or a refusal even immediately after
+# a question. Ambiguous terms still work after an explicit naming instruction.
+_SAME_NAME = re.compile(
+    r"(?:(?:还是|仍然|仍|就|照|按|像|继续|用)*"
+    r"(?:原来|以前|之前|上次|老样子|旧|原先|一开始|原本)(?:的|那个|这个|样子|称呼|名字|一样|就好|就行|吧)*"
+    r"|(?:照旧|不改|不换|保持不变|不用改|不用换)(?:了|吧)?)"
+)
+_NON_ANSWER = re.compile(
+    r"(?:(?:我|现在|暂时|先|请|还|就|真的|目前|今天)*"
+    r"(?:(?:不(?:太)?(?:想|愿意|方便|要|用|必|能|知道|告诉|说|讲)|别(?:再)?(?:问|说|提|叫|喊|称呼)).*"
+    r"|(?:算了|随便|都行|跳过|无所谓)[吧了]?)"
+    r"|(?:好[的啊]?|收到|知道了|明白了|谢谢你?|对不起|嗯+|哦+|行|可以|没关系)[呀啊吧啦]?"
+    r"|(?i:(?:no|not now|yes|ok(?:ay)?|thanks|no thanks|skip|rather not)))"
+)
+
+
+def _after_name_question(state: AgentState) -> bool:
+    if not state.chat_history or state.chat_history[-1].role != "assistant":
+        return False
+    # Keep attribution across commas ("she asked, ..."). Do not take the first
+    # phrase of a multi-sentence reply as permanent consent.
+    last = re.split(r"[。！!；;\n]", state.chat_history[-1].content.strip())[-1].strip()
+    return bool(_NAME_PROMPT.fullmatch(last))
+
+
+def declined_name(state: AgentState) -> bool:
+    """Only an unambiguous single answer belongs to the prior name question."""
+    text = state.user_input.strip().rstrip("。.!！").strip()
+    return bool(_after_name_question(state) and not re.search(r"[。，,;；？！?!\n]", text)
+                and (_SAME_NAME.fullmatch(text) or _NON_ANSWER.fullmatch(text)))
+
+
+def _direct_name_answer(state: AgentState, value: str) -> bool:
+    return bool(_after_name_question(state) and state.user_input.strip().rstrip("。.!！").strip() == value
+                and not declined_name(state))
+
+
 def _declared_name(state: AgentState, durable: list[str], value: str) -> bool:
     """Only accept the last complete self-introduction or a direct name answer."""
     text = state.user_input
@@ -115,14 +152,12 @@ def _declared_name(state: AgentState, durable: list[str], value: str) -> bool:
             if re.search(r"(?:说过?|写道|问|转述|翻译)$", clause):
                 break  # A following command may belong to a different speaker.
             if clause in available and (match := _DECLARATION.fullmatch(clause)):
+                # In 我叫你…, 叫 can introduce the addressee of an instruction.
+                if re.fullmatch(r"(?:以后|今后)?我叫[你您他她它].+", clause):
+                    continue
                 candidate = match["name"].removesuffix(".").strip()
     if candidate is None:
-        # The proposal alone cannot make an acknowledgement into a name.
-        if not state.chat_history or state.chat_history[-1].role != "assistant":
-            return False
-        last = re.split(r"[，,。！!；;\n]", state.chat_history[-1].content.strip())[-1].strip()
-        return bool(_NAME_PROMPT.fullmatch(last) and value in available
-                    and re.split(r"[。！!；;\n]", text.strip(), maxsplit=1)[0] == value)
+        return value in available and _direct_name_answer(state, value)
     if candidate == value:
         return True
     literal = re.sub(r"(?:吧|就好|就行)$", "", candidate).strip()
@@ -148,6 +183,47 @@ def _withdrawn_name(text: str) -> tuple[str, str] | None:
         literal = next(group for group in quoted.groups() if group)
         return literal, literal
     return name, name.removesuffix("了")
+
+
+def _active_name(db: sqlite3.Connection, user_id: str) -> tuple[str, str] | None:
+    return db.execute("SELECT value,source_turn_id FROM memory_facts WHERE user_id=? AND key='preferred_name'",
+                      (user_id,)).fetchone()
+
+
+def _retire_name_receipts(db: sqlite3.Connection, user_id: str) -> None:
+    """Invalidate whole responses. Preserve their IDs so old clients cannot repeat a write."""
+    pending = []
+    rows = db.execute("SELECT turn_id,result FROM memory_turns WHERE user_id=? AND length(input_hash)>0 "
+                      "AND instr(CAST(result AS TEXT),'preferred_name')>0", (user_id,))
+    for turn, raw in rows:
+        try:
+            prior = _UPDATE.validate_json(raw)
+        except ValueError as error:
+            raise DataConflict("旧称呼回执无法核实，未更改。") from error
+        if any(f.key == "preferred_name" for f in prior["extracted_memories"] + prior["retrieved_memories"]):
+            pending.append((user_id, turn))
+    if pending:
+        result = db.executemany(
+            """UPDATE memory_turns SET input_hash=x'',
+               result=CAST('{"extracted_memories":[],"retrieved_memories":[]}' AS BLOB)
+               WHERE user_id=? AND turn_id=?""", pending)
+        if result.rowcount != len(pending):
+            raise DataConflict("旧称呼回执未能停用，未更改。")
+
+
+def _live_receipt(
+    db: sqlite3.Connection, user_id: str, turn_id: str, input_hash: bytes,
+) -> MemoryUpdate | None:
+    receipt = _read_receipt(db, user_id, turn_id, input_hash)
+    if receipt is None:
+        return None
+    # Legacy databases can already contain a superseded read or write.
+    for fact in receipt["extracted_memories"] + receipt["retrieved_memories"]:
+        if fact.key == "preferred_name":
+            current = _active_name(db, user_id)
+            if not current or current[0] != fact.value:
+                raise DataConflict("称呼已变更，请重新查询。")
+    return receipt
 
 
 def mentioned_titles(text: str) -> list[str]:
@@ -218,6 +294,17 @@ def _extract(
     if lookup_name:
         terms["preferred_name"] = None
     guarded_name = lookup_name or any(_NAME_ACTION.search(c) for c in temporary)
+    # A declaration grants permission to write the address field, not an
+    # arbitrary number of copies under model-assigned keys. For a bare answer,
+    # reserve the clause only when the proposal also identifies an authorized
+    # name. A user can answer a name question by changing the topic instead.
+    address = {c for c in durable_clauses if _DECLARATION.fullmatch(c)
+               and not re.fullmatch(r"(?:以后|今后)?我叫[你您他她它].+", c)}
+    for item in proposal.facts:
+        if (item.key == "preferred_name" and item.value in durable_clauses
+                and _direct_name_answer(state, item.value)):
+            address.add(item.value)
+    independent = [c for c in durable_clauses if c not in address]
     for fact in proposal.facts:
         if not fact.value.strip() or fact.key.startswith("upcoming_task_"):
             continue
@@ -234,6 +321,9 @@ def _extract(
         if any(evidence in c or c in evidence for c in temporary) and not any(
             evidence in c for c in durable_clauses
         ):
+            continue
+        if (fact.key != "preferred_name" and any(evidence in c or c in evidence for c in address)
+                and not any(evidence in c for c in independent)):
             continue
         if fact.key == "preferred_name":
             # Check new writes separately from verified lookups of an existing value.
@@ -379,10 +469,11 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 SELECT user_id, key, value, source_turn_id FROM memory_facts UNION ALL
                 SELECT user_id, key, value, source_turn_id FROM memory_title_facts;
         """)
-        cached = _read_receipt(db, user_id, turn_id, input_hash)
+        cached = _live_receipt(db, user_id, turn_id, input_hash)
         if cached is not None:
             return cached
 
+        before_name = _active_name(db, user_id)
         withdrawn = _withdrawn_name(state.user_input)
         extracted, terms, proposed_tasks = _extract(state, model, db)
         tasks = upcoming_tasks(state.user_input, turn_id, today or date.today(), proposed_tasks)
@@ -393,9 +484,13 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
             extracted = [m for m in extracted if m.value not in task.quote]
             extracted.append(MemoryEntity(key=task.key, value=task.quote, source_turn_id=turn_id))
 
+        edits_name = bool(withdrawn) or any(f.key == "preferred_name" for f in extracted)
+        db.execute("PRAGMA secure_delete=ON")
         with db:
             db.execute("BEGIN IMMEDIATE")
-            cached = _read_receipt(db, user_id, turn_id, input_hash)
+            cached = _live_receipt(db, user_id, turn_id, input_hash)
+            if cached is None and edits_name and _active_name(db, user_id) != before_name:
+                raise DataConflict("称呼在提取期间已更改，请重新核对。")
             if cached is not None:
                 return cached
             retire_task(db, state)
@@ -406,9 +501,12 @@ def process_memory_turn(state: AgentState, model: BaseChatModel, database_path: 
                 _save_fact(db, user_id, fact)
             if withdrawn and not any(fact.key == "preferred_name" for fact in extracted):
                 # Retire only the exact current name, allowing a sentence-final 了.
-                # Prior turn receipts are historical. Retrying this turn skips the write.
                 db.execute("DELETE FROM memory_facts WHERE user_id=? AND key='preferred_name' "
                            "AND value IN (?, ?)", (user_id, *withdrawn))
+            if edits_name and before_name:
+                active = _active_name(db, user_id)
+                if active is None or active[0] != before_name[0]:
+                    _retire_name_receipts(db, user_id)
             # 本轮写入已包含在 extracted 中。
             update: MemoryUpdate = {
                 "extracted_memories": extracted,
