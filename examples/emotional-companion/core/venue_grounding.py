@@ -5,7 +5,7 @@ import re
 from pydantic import BaseModel, Field
 
 from .memory import mentioned_titles
-from .schema import AgentState
+from .schema import AgentState, MemoryEntity
 
 
 class VenueClaim(BaseModel):
@@ -19,9 +19,12 @@ _WHERE = re.compile(
     rf"在哪(?:[里儿]|(?=[？?。，,\s]|$))|哪[个间座家栋]\w{{0,3}}(?:厅|馆|楼|室|中心|酒店)|"
     rf"{_LOCATION}.{{0,8}}(?:哪|什么|[？?])|(?:告诉我|提醒我).{{0,6}}{_LOCATION}"
 )
+# Completed relocation verbs may end in the aspect particle 了. Consume it
+# only within this verb, never by stripping the start of all location names.
+_RELOCATE = r"(?:改为|改到|改成|调整为|调整到|更改为)了?"
 _ASSIGN = re.compile(
     rf"^\s*(?:项目|作品)?(?:的)?(?:{_EVENT}(?:的)?{_LOCATION}?|{_LOCATION})?"
-    r"(?:现在|目前|最终|已)?(?:改为|改到|改在|改成|调整为|调整到|更改为|定在|安排在|设在|位于|是在|在|是|为|[:：])"
+    rf"(?:现在|目前|最终|已)?(?:{_RELOCATE}|改在|定在|安排在|设在|位于|是在|在|是|为|[:：])"
 )
 # Capture the label before a venue field or locative verb. Never scan room
 # names, the title itself, or a later sentence for words like 会议.
@@ -30,7 +33,7 @@ _SLOT = re.compile(
     rf"(?P<field>{_LOCATION}|(?:现在|目前|最终|已)?(?:改在|定在|安排在|设在|位于|是在|在|改到|改为))"
 )
 _MOVE_FROM = re.compile(
-    rf"^{_LOCATION}(?:现在|目前|最终|已)?从(?P<old>[\w-]+?)(?:改为|改到|改成|调整为|调整到|更改为)"
+    rf"^{_LOCATION}(?:现在|目前|最终|已)?从(?P<old>[\w-]+?){_RELOCATE}"
 )
 _NONFACT = re.compile(r"吗|是否|假设|如果|可能|也许|好像|听说|不确定|据说")
 _UNCERTAIN = re.compile(r"还没|尚未|未定|待定|不确定|不清楚|不知道|无法确认|不能确认|没有|能.{0,8}(?:确认|告诉|补充)|请.{0,8}(?:确认|提供|告诉)|请问|哪个|哪里")
@@ -125,6 +128,25 @@ def venue_scope(state: AgentState, title: str) -> AgentState:
         field: [row for row in getattr(state, field) if _venue_event(row.value, title) in (None, event)]
         for field in ("extracted_memories", "retrieved_memories")
     })
+
+
+_ONLY_PLACE = re.compile(
+    rf"(?:^|[，,。？?；;\n])\s*(?:请你?)?只(?:需|要)?(?:说|答|回答|回复|给出|返回)(?:具体)?"
+    rf"(?:{_LOCATION}|厅名|场地名称|地点名称)(?:就好|即可)?[。！!]?\s*$"
+)
+
+
+def requested_venue_only(state: AgentState, title: str, items: list[MemoryEntity], draft: str) -> str:
+    """Narrow an exact quote only when it contains a unique, separately verified assignment."""
+    if not _ONLY_PLACE.search(state.user_input):
+        return draft
+    places = {name for item in items for name in _stated_venues(item.value, title)}
+    if len(places) != 1:
+        return draft
+    place, = places
+    if place in draft and any(draft in i.value and place in _stated_venues(i.value, title) for i in items):
+        return place
+    return draft
 
 
 def venue_evidence(state: AgentState, title: str, history: list[dict[str, str]]) -> list[dict[str, str]]:

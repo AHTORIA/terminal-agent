@@ -4,4 +4,6 @@ pydantic==2.14.4
 python-dotenv==1.2.4
 langchain-openai==1.7.4; python_version < "3.11"
 langchain-openai==1.8.8; python_version >= "3.11"
-streamlit==1.52.2
+streamlit[auth]==1.52.2
+cryptography==51.0.1
+httpx>=0.27,<1

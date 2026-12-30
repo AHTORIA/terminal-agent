@@ -7,6 +7,7 @@ import math
 import os
 import sqlite3
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from html import escape
 from importlib import import_module
@@ -18,6 +19,9 @@ import streamlit as st
 from openai import APIStatusError
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from streamlit.errors import StreamlitSecretNotFoundError
+from account_memory import panel as accounts
+from account_memory import profile, session as resume
+from account_memory.identity import AccessError
 from web_music import Recording, player_reply
 from web_transcript import MAX_BYTES, Line, answer_with_transcript, parse_transcript
 
@@ -26,6 +30,10 @@ PACKAGE = "examples.emotional-companion.core"
 graph_api = import_module(f"{PACKAGE}.graph")
 schema = import_module(f"{PACKAGE}.schema")
 model_api = import_module(f"{PACKAGE}.model")
+name_control = import_module(f"{PACKAGE}.name_control")
+address_objection = import_module(f"{PACKAGE}.memory").address_objection
+fact_panel = import_module(f"{PACKAGE}.fact_panel")
+fact_control = import_module(f"{PACKAGE}.fact_control")
 send_control = import_module(f"{PACKAGE}.send_control")
 SAFE_REPLY = import_module(f"{PACKAGE}.grounding").SAFE_REPLY
 withdrawn_reminder_reply = import_module(f"{PACKAGE}.local_tools").withdrawn_reminder_reply
@@ -179,6 +187,7 @@ def initialize() -> None:
 def set_send_pause(paused: bool) -> None:
     state = st.session_state
     state.sending_paused = paused
+    resume.mark()
     # Resuming must never replay a failed request.
     state.pending, state.failure = None, ""
 
@@ -200,6 +209,11 @@ def new_chat() -> None:
     state.inactive_players.clear()
     state.inactive_retries.clear()
     state.chat_scope = 0
+    if resume.active():
+        resume.mark(clear=True)
+        state.pop("name_seen", None)
+        state.reset_name_form = True
+        fact_panel.clear()
     replace_reference(())
 
 
@@ -219,7 +233,7 @@ def reference_panel() -> bool:
         return enabled
     with st.expander("导入聊天记录"):
         st.caption("可粘贴与朋友或其他 AI 的对话。提问时，记录会交给当前配置的模型。仅在本次会话使用。")
-        with st.form(f"reference_form_{epoch}"):
+        with st.form(f"reference_form_{state.visitor}_{epoch}"):
             pasted = st.text_area("粘贴聊天记录", placeholder="小林：我周五面试。\n小雨：加油！",
                                   height=100, max_chars=32000)
             upload = st.file_uploader("或上传 TXT / JSON", type=["txt", "json"],
@@ -261,6 +275,93 @@ def select_chat_scope(scope: int) -> None:
     state.chat_scope = scope
 
 
+def update_name(remove: bool) -> None:
+    """Run before rendering any widgets so a successful edit closes the old form."""
+    state = st.session_state
+    if state.current_only or state.reference_lines or not state.get("manage_memory") or "name_seen" not in state:
+        return
+    if remove and not state.get("confirm_name_remove"):
+        return
+    path = Path(state.storage.name) / "memory.sqlite3"
+    try:
+        value = None if remove else state.get("preferred_name_input", "")
+        name_control.change(path, state.visitor, state.name_seen, value)
+    except schema.DataConflict:
+        state.name_error = "记录已变化，未提交本次更改。请关闭后重新查看。"
+    except ValueError:
+        state.name_error = "请填写与当前记录不同的称呼，限 1 至 48 个字符。"
+    except (OSError, sqlite3.Error):
+        state.name_error = "无法核对称呼记录。请稍后重新查看，确认后再操作。"
+    else:
+        state.pop("address_wait", None)
+        new_chat()
+        state.name_notice = "已移除称呼。" if remove else "已保存称呼。"
+
+
+def review_address(use_reference: bool) -> None:
+    """Check a standalone refusal before rendering any previous form or retry."""
+    state = st.session_state
+    if (not resume.active() or state.current_only or use_reference or state.get("sending_paused") or state.get("address_wait")
+            or state.get("fact_inline")):
+        return
+    prompt = (state.get(f"chat_message_{state.visitor}") or "").strip()
+    if profile.temporary_request(prompt) or send_control.request(prompt) or not (targets := address_objection(prompt)):
+        return
+    path = Path(state.storage.name) / "memory.sqlite3"
+    try:
+        current = name_control.read(path, state.visitor)
+    except (OSError, sqlite3.Error, ValueError):
+        state.address_problem = "暂时无法核对称呼。本条未发给模型，也没有修改记录，请稍后在称呼面板核对。"
+        return
+    if not current.value or current.value not in targets:
+        return
+    # Store a decision flag, not the command or a second copy of the rejected name.
+    state.address_wait = True
+    resume.mark()
+    state.pending, state.failure = None, ""
+    state.pop("name_seen", None)
+    state.reset_name_form = True
+
+
+def keep_address() -> None:
+    st.session_state.pop("address_wait", None)
+    resume.mark()
+    st.session_state.reset_name_form = True
+
+
+def name_panel() -> None:
+    state = st.session_state
+    if note := state.pop("name_notice", ""):
+        st.success(note)
+    if update := state.pop("name_update", ""):
+        st.info(update)
+    if error := state.pop("name_error", ""):
+        st.warning(error)
+    if state.current_only or state.reference_lines or not st.checkbox("查看或更改称呼", key="manage_memory"):
+        state.pop("name_seen", None)
+        return
+    path = Path(state.storage.name) / "memory.sqlite3"
+    if "name_seen" not in state:
+        try:
+            state.name_seen = name_control.read(path, state.visitor)
+        except (OSError, sqlite3.Error, ValueError):
+            st.warning("无法读取称呼记录，请稍后重试。")
+            return
+    seen = state.name_seen
+    if seen.value:
+        st.caption("打开时保存的称呼")
+        st.text(seen.value)
+    else:
+        st.caption("还没有保存称呼。你希望我怎么称呼你？")
+    st.caption("此处管理当前称呼，不调用模型。改动会清空本页聊天、续聊片段、选曲和重试。"
+               "其他事实、模拟工具记录、已发出的请求和备份不受影响。")
+    st.text_input("新称呼", max_chars=48, key="preferred_name_input")
+    st.button("保存称呼", key="apply_name", on_click=update_name, args=(False,))
+    if seen.value:
+        approved = st.checkbox("确认移除这个称呼", key="confirm_name_remove")
+        st.button("移除称呼", key="remove_name", disabled=not approved, on_click=update_name, args=(True,))
+
+
 def settings() -> dict[str, str]:
     keys = ("OPENAI_MODEL", "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_BASE")
     result = {key: os.environ[key] for key in keys if key in os.environ}
@@ -287,10 +388,12 @@ def terminal(slot) -> None:
            + rows + '<span class="cursor">&gt; ▌</span></div></div></section>', slot)
 
 
-def bubble(role: str, text: str, slot=None) -> None:
+def bubble(role: str, text: str, slot=None, *, restored_day: str | None = None) -> None:
     user = role == "user"
     avatar = "" if user else '<span class="avatar" aria-hidden="true">∿</span>'
     speaker = "你" if user else "ECHO"
+    if restored_day:
+        speaker += f" · 续聊片段 · {escape(restored_day)}"
     markup(f'<div class="row {role}">{avatar}<div class="msg"><span class="speaker">{speaker}</span>'
            f'<div class="bubble">{escape(text)}</div></div></div>', slot)
 
@@ -320,15 +423,29 @@ def web_model(config: dict[str, str]):
     return model_api.configured_model(config, defer=True)
 
 
-def chat_client(model):
-    return model.client if isinstance(model, model_api.PreparedChat) else model
+@contextmanager
+def chat_client(model, access):
+    if isinstance(model, model_api.PreparedChat):
+        with access.model(model) as client:
+            yield client
+    else:
+        yield model
 
 
-def run_graph(turn, model, console) -> str | None:
-    model = chat_client(model)
+def run_graph(turn, model, console, observation=None, used=None) -> str | None:
     state = st.session_state
-    context = graph_api.PlannerContext(model, Path(state.storage.name) / "memory.sqlite3",
-                                       current_only=turn.temporary or getattr(state, "current_only", False))
+    record = getattr(state, "resume_record", None) if observation else None
+    isolated = turn.temporary or getattr(state, "current_only", False)
+    if not isolated and getattr(state, "resume_record", None):
+        isolated = profile.temporary_request(turn.user_input)
+    context = graph_api.PlannerContext(
+        model, Path(state.storage.name) / "memory.sqlite3", current_only=isolated,
+        observation=observation, today=profile.today() if record else None,
+        reported_on={f.pair: f.day.isoformat() for f in record.facts} if record else None,
+        personal_pairs=tuple((p.day, p.user) for p in record.recent) if record else (),
+        confirmed_only=bool(record and record.confirmed_only),
+        allow_checkins=state.get("allow_checkins", False) if record else True,
+    )
     if context.current_only:
         turn = turn.model_copy(update={"chat_history": []})
     draft, final, reviewed = None, None, False
@@ -340,6 +457,9 @@ def run_graph(turn, model, console) -> str | None:
                 if node == "planner":
                     event("Planner", f"规划完成 · {len(data['plan'].steps)} 个步骤")
                 elif node == "memory":
+                    if used is not None:
+                        for fact in (*data["retrieved_memories"], *data["extracted_memories"]):
+                            used.add((fact.key, fact.value))
                     event("Memory", f"提取 {len(data['extracted_memories'])} · 召回 {len(data['retrieved_memories'])}")
                 elif node == "Proactive_Check":
                     event("Proactive_Check", "有关怀待办" if data.get("care_task") else "无待跟进事项")
@@ -372,32 +492,74 @@ def run_graph(turn, model, console) -> str | None:
 
 def main() -> None:
     st.set_page_config(page_title="Echo Studio · 回声", page_icon="🎧", layout="wide")
+    if "account_blocked" in st.session_state:
+        accounts.blocked()
     initialize()
-    state = st.session_state
     markup(STYLE)
+    # Clear both surfaces even if a rerun stops during identity/version checks.
+    room, sidebar = st.empty(), st.sidebar.empty()
+    try:
+        with resume.enter() as access:
+            if access.enabled:
+                with room.container():
+                    render_room(access, sidebar)
+            else:
+                render_room(access, st.sidebar)
+    except AccessError as error:
+        room.empty()
+        sidebar.empty()
+        accounts.blocked(error)
+
+
+def render_room(access, sidebar_slot) -> None:
+    state = st.session_state
     paused = state.get("sending_paused", False)
     try:
         model = None if paused else web_model(settings())
     except ValueError:
         model = None
 
-    with st.sidebar:
+    with sidebar_slot.container():
         markup('<div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>'
                '<div><strong>Echo Studio</strong><small>COMPANION CONSOLE</small></div></div>')
+        accounts.panel(access)
         st.button("新对话", icon=":material/add:", key="new_chat", width="stretch", on_click=new_chat)
         if paused:
             st.button("恢复向模型发送", key="resume_sending", width="stretch", on_click=set_send_pause, args=(False,))
         else:
             st.button("暂停向模型发送", key="pause_sending", width="stretch", on_click=set_send_pause, args=(True,),
-                      help="仅限本次连接。清除待重试消息，保留现有记录。网页输入仍会到达应用服务器。")
+                      help="清除待重试消息，保留现有记录。账号续聊会同步暂停状态，访客只限本次连接。网页输入仍会到达应用服务器。")
         use_reference = reference_panel()
         # A retry belongs to the same attachment (or personal chat) as its first attempt.
         scope = state.reference_epoch if use_reference else 0
         select_chat_scope(scope)
+        deciding = editing = False
+        if resume.active():
+            if state.pop("reset_name_form", False):
+                state.manage_memory = False
+                state.pop("preferred_name_input", None)
+                state.pop("confirm_name_remove", None)
+            st.checkbox("允许本页追加待办关怀", key="allow_checkins",
+                        disabled=paused or state.current_only or use_reference,
+                        help="仅在本次连接中追加待办跟进，不创建通知。")
+            deciding = state.get("address_wait", False) and not state.current_only and not use_reference
+            if not deciding:
+                name_panel()
+            editing = fact_panel.inline_open()
+            with st.empty().container():
+                if not editing:
+                    fact_panel.panel(new_chat, retention=accounts.retention)
+                    accounts.add_preference(access)
         markup('<div class="side-label">极客终端 / HACKER TERMINAL</div>')
         console = st.empty()
         terminal(console)
-        markup('<div class="session-note"><div><b>会话记忆 · SQLite</b><br>新对话保留本次连接的记忆；刷新页面会开启独立会话。</div></div>')
+        if resume.active():
+            if state.resume_record.confirmed_only:
+                st.caption("仅同步称呼和已确认的事实。其他记录可在「查看或更改其他记忆」中确认。")
+            else:
+                st.caption("新对话清空续聊片段，保留个人事实。临时内容请用「这条不要保存。」开头。")
+        else:
+            markup('<div class="session-note"><div><b>会话记忆 · SQLite</b><br>新对话保留本次连接的记忆；刷新页面会开启独立会话。</div></div>')
 
     status = "对话就绪" if model else "待配置模型"
     if paused:
@@ -415,13 +577,15 @@ def main() -> None:
     elif model is None:
         st.info("模型尚未配置。请在部署设置的 Secrets 中填写 OPENAI_MODEL 和 OPENAI_API_KEY。")
 
+    if resume.active():
+        fact_panel.display_result()
     if state.current_only and model is not None:
         st.info("逐条独立对话已开启。消息仍在本页显示，模型只收到当前一条。不会读写个人记忆、参考附件或创建提醒。")
     choice = None
     with st.container(key="room"):
         markup('<div class="roomhead"><b>实时对话</b><span class="micro">CONVERSATION</span></div>')
         bubble("assistant", WELCOME)
-        if not state.history and not state.pending:
+        if not editing and not deciding and not state.history and not state.pending:
             with st.container(key="choices", horizontal=True):
                 for index, (label, prompt, icon, needs_receipt) in enumerate(SHORTCUTS):
                     if needs_receipt and (state.current_only or use_reference):
@@ -429,7 +593,7 @@ def main() -> None:
                     if st.button(label, key=f"topic_{index}", icon=f":material/{icon}:", disabled=model is None):
                         choice = prompt
         for index, message in enumerate(state.history):
-            bubble(message.role, message.content)
+            bubble(message.role, message.content, restored_day=message.prior_day if message.from_handoff else None)
             if index == state.player_message and state.selected_recording is not None:
                 render_player(state.selected_recording)
         pending_slot, response_slot = st.empty(), st.empty()
@@ -438,10 +602,28 @@ def main() -> None:
         retry = False
         if state.failure:
             st.warning(state.failure)
-            retry = st.button("重试本轮", key="retry", icon=":material/refresh:", disabled=model is None)
+            retry = st.button("重试本轮", key="retry", icon=":material/refresh:",
+                              disabled=model is None or editing or deciding)
         elif state.inactive_retries:
             st.warning("另一个对话有未完成的消息，切回原来的参考开关状态后可以重试。")
-    submitted = st.chat_input("写下你想说的话…", max_chars=4096, disabled=model is None)
+    if editing:
+        with st.empty().container():
+            fact_panel.panel(new_chat, retention=accounts.retention)
+    if deciding:
+        st.info("这条没有发给模型，也没有移除称呼。你可以更改或移除称呼，或者保留记录。")
+        if state.reference_lines:
+            st.caption("请先移除参考记录，再更改或移除称呼。")
+        else:
+            name_panel()
+        st.button("保留现有称呼", key="keep_address", on_click=keep_address)
+    submitted = st.chat_input("写下你想说的话…", max_chars=4096, key=f"chat_message_{state.visitor}",
+                              disabled=model is None or editing or deciding,
+                              on_submit=review_address, args=(use_reference,))
+    if problem := state.pop("address_problem", ""):
+        st.warning(problem)
+        return
+    if editing or deciding:
+        return
     prompt = (submitted or choice or "").strip()
     veto = send_control.request(prompt)
     if veto == "pause":
@@ -449,6 +631,9 @@ def main() -> None:
         st.rerun()
     if veto == "skip":
         st.info(send_control.SKIPPED)
+        return
+    if resume.active() and fact_control.request(prompt):
+        fact_panel.offer()
         return
     if not model or not (prompt or retry):
         return
@@ -460,13 +645,16 @@ def main() -> None:
                                          user_input=prompt, chat_history=history)
     state.failure = ""
     turn = state.pending
-    if turn.temporary:
+    if turn.temporary or (resume.active() and profile.temporary_request(turn.user_input)):
         # Clear before any model I/O. Never retain either side for replay.
         state.pending = None
         bubble("user", turn.user_input, pending_slot)
         st.info("本条仍发送给模型。跳过历史、个人记忆和附件，问答只显示到下次页面更新。服务商可能留存请求。")
         try:
-            reply = run_graph(turn, model, console)
+            with chat_client(model, access) as client:
+                reply = run_graph(turn, client, console)
+        except AccessError:
+            raise
         except Exception:
             reply = None
         if reply is None:
@@ -489,14 +677,41 @@ def main() -> None:
             event("Tool", "本条提醒已撤回 · 未执行")
             terminal(console)
         elif use_reference and state.reference_lines:
-            model = chat_client(model)
             event("Reference", f"参考 {len(state.reference_lines)} 条外部发言")
             terminal(console)
             history = graph_api._recent_history(turn.chat_history, 4096)
-            reply = answer_with_transcript(model, state.reference_lines, turn.user_input, history)
+            with chat_client(model, access) as client:
+                reply = answer_with_transcript(client, state.reference_lines, turn.user_input, history)
         else:
-            reply = run_graph(turn, model, console)
+            observation = None if state.current_only else name_control.Observation(turn, retire_lookups=True)
+            used = set()
+            with resume.reviewed_turn() as approve:
+                with chat_client(model, access) as client:
+                    reply = run_graph(turn, client, console, observation, used)
+                if reply not in (None, SAFE_REPLY, schema.InvalidReminder.reply):
+                    if observation:
+                        notice = observation.finish(Path(state.storage.name) / "memory.sqlite3")
+                        if resume.active():
+                            access.complete(turn, reply, used=used,
+                                            ordinary=not graph_api.requested_tools(turn.user_input))
+                            if notice:
+                                state.pop("name_seen", None)
+                                state.reset_name_form = True
+                                state.name_update = notice
+                    approve()
+        access.check()
+    except AccessError:
+        raise
+    except resume.ReviewRequired as error:
+        response_slot.empty()
+        state.pending = None
+        if isinstance(error, resume.UnsupportedProposal):
+            st.warning("本轮包含无法同步的记录或已达到记忆上限，未保存。请在侧栏核对记忆，或使用临时消息。")
+        else:
+            st.warning("这条与已确认的记忆有出入，本轮没有保存。请在侧栏「查看或更改其他记忆」中核对后手动修改。")
+        return
     except Exception as error:
+        response_slot.empty()
         state.failure = "本轮未完成。可以用原消息重试，或直接发送新消息。"
         if isinstance(error, APIStatusError):
             state.failure = {
@@ -509,6 +724,7 @@ def main() -> None:
         event("Graph", f"执行中断 · {category} · 可重试")
         st.rerun()
     if reply is None:
+        response_slot.empty()
         state.failure = "本轮草稿均未通过审查。可以重试，或换一种说法。"
         event("Graph", "稿次耗尽 · 未发布")
         st.rerun()
@@ -516,8 +732,12 @@ def main() -> None:
         # This includes local player commands. Neither side of the exchange
         # should become personal history after the attachment is removed.
         state.reference_messages.update((len(state.history), len(state.history) + 1))
-    state.history.extend([schema.ChatMessage(role="user", content=turn.user_input),
-                          schema.ChatMessage(role="assistant", content=reply)])
+    day = profile.today().isoformat() if resume.active() and not use_reference and not state.current_only else None
+    state.history.extend(
+        schema.ChatMessage(role=role, content=text, name_version=turn.history_version or 0,
+                           memory_id=turn.turn_id, prior_day=day)
+        for role, text in (("user", turn.user_input), ("assistant", reply))
+    )
     if playback is not None:
         if playback.recording is not None:
             state.selected_recording = playback.recording
