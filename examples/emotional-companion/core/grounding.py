@@ -40,7 +40,8 @@ class RecallSelection(BaseModel):
     quote: str = Field(description="足以回答问题的连续原文，无答案时为空串。")
 
 
-def answer_from_records(model: BaseChatModel, state: AgentState, items: list[MemoryEntity], prompt: str) -> str:
+def answer_from_records(model: BaseChatModel, state: AgentState, items: list[MemoryEntity], prompt: str,
+                        *, calendar: dict[str, str] | None = None) -> str:
     if not items:
         return NO_RECORD
     payload = {"question": state.user_input, "records": [row.model_dump() for row in items]}
@@ -54,7 +55,11 @@ def answer_from_records(model: BaseChatModel, state: AgentState, items: list[Mem
     if answer.index is None or not 0 <= answer.index < len(items):
         return NO_RECORD
     quote = answer.quote.strip()
-    return quote if quote and quote in items[answer.index].value else NO_RECORD
+    source = items[answer.index]
+    if not quote or quote not in source.value:
+        return NO_RECORD
+    # Attach the date only after the selection has passed the original quote check.
+    return calendar.get(source.key, quote) if calendar else quote
 
 
 class FactClaim(BaseModel):
