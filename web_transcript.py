@@ -84,26 +84,53 @@ class ReferenceReview(BaseModel):
     supported: bool = Field(description="答复中的事实和说话人归属均受引文支持，且回应了提问")
 
 
-def source_lookup(lines: tuple[Line, ...], question: str) -> str:
+_PAIRS = {"「": "」", "『": "』", "“": "”", "‘": "’", "《": "》", '"': '"', "'": "'"}
+_SPEAKER_TOPIC = (
+    r"(?:谁|哪位)(?P<verb>说过|说了|说|提到了|提到|提过|表示|准备|想要|想|要|会|正在|在)?\s*"
+    r"""(?:(?P<opening>[「『“‘《"'])(?P<literal>[^「『“‘《」』”’》"'\r\n]{2,40})(?P<closing>[」』”’》"'])"""
+    r"""|(?P<topic>[^，。？！、,.;；!?「『“‘《」』”’》"'\s]{2,40})(?=[，。？！、,.;；!?\s]|$))"""
+)
+_DIRECT_LOOKUP = re.compile(
+    r"(?:请问[，,]?\s*)?(?:(?:这份|这段)?(?:聊天记录|记录|对话)(?:里|中))?"
+    + _SPEAKER_TOPIC + r"[？?。]?"
+)
+
+
+def source_lookup(lines: tuple[Line, ...], question: str, *, direct_only: bool = False) -> str:
     """If a speaker question names a topic verbatim, surface the original utterances.
 
     Never infer that the speaker is also the subject of the utterance. Multiple
     matching speakers and negative statements retain their original wording.
     """
-    match = re.search(r"(?:谁|哪位)(?:说过|说了|说|提到了|提到|提过|表示|准备|想要|想|要|会|正在|在)?"
-                      r"[「“《\s]*([^，。？！、,.;!?」”》\s]{2,40})", question)
-    if not match:
+    match = (_DIRECT_LOOKUP.fullmatch(question.strip()) if direct_only
+             else re.search(_SPEAKER_TOPIC, question))
+    if not match or (direct_only and not match["verb"]):
         return NO_EVIDENCE
-    topic = match[1].removesuffix("的事").removesuffix("吗")
-    matches = [(i, line) for i, line in enumerate(lines, 1) if topic and topic in line.text]
+    if match["opening"]:
+        if _PAIRS[match["opening"]] != match["closing"]:
+            return NO_EVIDENCE
+        # The final 吗, 的事 and punctuation may be part of the quoted text.
+        topic = match["literal"]
+    else:
+        topic = match["topic"].removesuffix("吗").removesuffix("的事")
+    if len(topic.strip()) < 2:
+        return NO_EVIDENCE
+    matches = [(i, line) for i, line in enumerate(lines, 1) if topic in line.text]
     if not matches or len(matches) > 3 or any(len(line.text) > 240 for _, line in matches):
         return NO_EVIDENCE
-    return "记录中提到这件事的原话如下。\n" + "\n".join(
+    return f"以下是包含「{topic}」的原话，仅标明发言人。\n" + "\n".join(
         f"〔{i}〕{line.speaker}：「{line.text}」" for i, line in matches)
 
 
 def answer_with_transcript(model: BaseChatModel, lines: tuple[Line, ...], question: str,
                            history: list[dict[str, str]]) -> str:
+    # A correct quote from a second speaker ("I'll arrive later") does not
+    # establish that they also took part. For a single literal lookup, show
+    # the matching utterances without inferring a list of participants.
+    quotes = source_lookup(lines, question, direct_only=True)
+    if quotes != NO_EVIDENCE:
+        return quotes
+
     transcript = [dict(line=i, speaker=m.speaker, text=m.text) for i, m in enumerate(lines, 1)]
     prompt = (
         "你在陪用户讨论一份外部聊天记录。按当前提问做摘要、分析、续聊或建议，使用提问者的语言。"
