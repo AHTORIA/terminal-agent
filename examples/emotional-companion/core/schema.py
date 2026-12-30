@@ -42,6 +42,7 @@ class ResponsePlan(BaseModel):
     tone: Text            # 回复应采用的基调
     steps: list[Text] = Field(min_length=1)
     personal_fact_query: bool = False  # 回忆已发生的具体事实，与寻求建议或倾诉分开
+    care_scope: Literal["skip", "same_topic", "open_chat"] = "skip"
 
 
 class CriticFeedback(BaseModel):
