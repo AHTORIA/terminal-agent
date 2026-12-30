@@ -241,7 +241,9 @@ def _save_fact(db: sqlite3.Connection, user_id: str, fact: MemoryEntity) -> None
 
 
 def verify_snapshot(path: Path, state: AgentState, facts: list[MemoryEntity]) -> None:
-    """Revalidate provenance before review; concurrent corrections invalidate the draft."""
+    """Validate the facts and receipts still in use without locking across model calls."""
+    if not facts and not state.tool_receipts:
+        return
     with closing(sqlite3.connect(path)) as db:
         db.execute("BEGIN")
         seen: dict[tuple[str, str], str] = {}
