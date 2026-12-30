@@ -13,17 +13,25 @@ class VenueClaim(BaseModel):
     evidence_index: int | None = Field(strict=True, description="venue_evidence 中支持该地点的下标（从 0 开始），无依据填 null。")
 
 
-_LOCATION = r"(?:场地|地点|场馆|会场|地址)"
+_LOCATION = r"(?:场地|地点|场馆|会场(?!地)|地址)"
 _EVENT = r"(?:答辩|展览|展映|会议|比赛|活动)"
 _WHERE = re.compile(
-    rf"在哪[里儿]|哪[个间座家栋]\w{{0,3}}(?:厅|馆|楼|室|中心|酒店)|"
+    rf"在哪(?:[里儿]|(?=[？?。，,\s]|$))|哪[个间座家栋]\w{{0,3}}(?:厅|馆|楼|室|中心|酒店)|"
     rf"{_LOCATION}.{{0,8}}(?:哪|什么|[？?])|(?:告诉我|提醒我).{{0,6}}{_LOCATION}"
 )
 _ASSIGN = re.compile(
     rf"^\s*(?:项目|作品)?(?:的)?(?:{_EVENT}(?:的)?{_LOCATION}?|{_LOCATION})?"
     r"(?:现在|目前|最终|已)?(?:改为|改到|改在|改成|调整为|调整到|更改为|定在|安排在|设在|位于|是在|在|是|为|[:：])"
 )
-_CORRECTION = re.compile(r"(?:改为|改到|改在|改成|调整为|调整到|更改为)")
+# Capture the label before a venue field or locative verb. Never scan room
+# names, the title itself, or a later sentence for words like 会议.
+_SLOT = re.compile(
+    rf"^\s*(?:项目|作品)?的?\s*(?P<label>[\w-]*?)"
+    rf"(?P<field>{_LOCATION}|(?:现在|目前|最终|已)?(?:改在|定在|安排在|设在|位于|是在|在|改到|改为))"
+)
+_MOVE_FROM = re.compile(
+    rf"^{_LOCATION}(?:现在|目前|最终|已)?从(?P<old>[\w-]+?)(?:改为|改到|改成|调整为|调整到|更改为)"
+)
 _NONFACT = re.compile(r"吗|是否|假设|如果|可能|也许|好像|听说|不确定|据说")
 _UNCERTAIN = re.compile(r"还没|尚未|未定|待定|不确定|不清楚|不知道|无法确认|不能确认|没有|能.{0,8}(?:确认|告诉|补充)|请.{0,8}(?:确认|提供|告诉)|请问|哪个|哪里")
 # Ignore generic venue vocabulary in clarification questions, keeping named/numbered rooms.
@@ -52,15 +60,23 @@ def _stated_venues(text: str, title: str) -> list[str]:
     for sentence in re.findall(r"[^。！？!?；;\n]+[。！？!?；;]?", text):
         if sentence.endswith(("?", "？")) or _NONFACT.search(sentence) or mentioned_titles(sentence) != [title]:
             continue
-        tail = sentence.partition(title)[2].rstrip("。！!；;")
+        before, _, tail = sentence.partition(title)
+        if re.search(r"(?:原先|最初|原来|以前|之前)\s*$", before):
+            continue
+        tail = tail.rstrip("。！!；;")
         if _WHERE.search(tail):
             continue
         tail = re.split(r"[，,]", tail, maxsplit=1)[0]
+        slot = _SLOT.match(tail)
+        if slot and re.fullmatch(_LOCATION, slot["field"]):
+            # Explicit fields also cover new activities not listed in _EVENT.
+            tail = tail[slot.start("field"):]
         if not re.match(rf"^(?:项目|作品)?的?(?:{_EVENT}|{_LOCATION}|在|位于)", tail):
             continue
-        change = _CORRECTION.split(tail)
-        if len(change) > 1 and re.match(rf"^(?:项目|作品)?的?(?:{_EVENT}的?)?{_LOCATION}", tail):
-            value = change[-1]  # e.g. 场地从旧址改到新址
+        if move := _MOVE_FROM.match(tail):
+            if re.search(r"(?:未|没|没有|不|不能|不曾)$", move["old"]):
+                continue  # 从未改到… is not a move from a previous room.
+            value = tail[move.end():]
         elif match := _ASSIGN.match(tail):
             if re.fullmatch(rf"(?:项目|作品)?的?{_EVENT}(?:是|为)", match[0]):
                 continue  # “活动是迎新” does not assign a venue.
@@ -71,6 +87,44 @@ def _stated_venues(text: str, title: str) -> list[str]:
         if value and not _UNCERTAIN.search(value):
             values.append(value)
     return values
+
+
+def _venue_event(text: str, title: str) -> str | None:
+    labels = set()
+    for tail in text.split(title)[1:]:
+        if not (slot := _SLOT.match(tail)):
+            continue
+        label = slot["label"].removesuffix("的")
+        if not label or label == "活动":
+            return None
+        labels.add(label)
+    return labels.pop() if len(labels) == 1 else None
+
+
+def _multiple_events(text: str, title: str) -> bool:
+    tail = text.partition(title)[2].strip()
+    slot = _SLOT.match(tail)
+    if slot and re.search(r"和|以及|或者", slot["label"]):
+        return True
+    # A second question about a room/event is ambiguous. An instruction on
+    # answer format should never make a different event eligible.
+    first, *rest = re.split(r"[？?，,、；;。]", tail)
+    return bool(_WHERE.search(first) and any(re.search("哪|呢|何处", part) for part in rest))
+
+
+def venue_scope(state: AgentState, title: str) -> AgentState:
+    """Exclude only a positively identified *different* event, on both reads."""
+    if _multiple_events(state.user_input, title):
+        return state.model_copy(update={"extracted_memories": [], "retrieved_memories": []})
+    event = _venue_event(state.user_input, title)
+    if not event:
+        return state
+    # Do not change general fact indices or use the turn ID to distinguish
+    # events. A single turn can mention two rooms for the same project.
+    return state.model_copy(update={
+        field: [row for row in getattr(state, field) if _venue_event(row.value, title) in (None, event)]
+        for field in ("extracted_memories", "retrieved_memories")
+    })
 
 
 def venue_evidence(state: AgentState, title: str, history: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -89,7 +143,25 @@ def venue_evidence(state: AgentState, title: str, history: list[dict[str, str]])
     return []
 
 
-def venue_revision(title: str, draft: str, claims: list[VenueClaim], evidence: list[dict[str, str]]) -> str | None:
+def _recheck_missing_venue(state: AgentState, title: str, evidence: list[dict[str, str]]) -> bool:
+    """Allow one more selection for a single, matching room. Never authorize a reply here."""
+    if len(evidence) != 1:
+        return False
+    room = evidence[0]["venue"]
+    if not _NAMED_ROOM.fullmatch(room) or re.search(r"或|以及|待定|不是|不在", room):
+        return False
+    event = _venue_event(state.user_input, title)
+    return any(
+        row.source_turn_id == evidence[0]["source"] and _stated_venues(row.value, title) == [room]
+        and (not event or event == _venue_event(row.value, title))
+        for row in (*state.extracted_memories, *state.retrieved_memories)
+    )
+
+
+def venue_revision(title: str, draft: str, claims: list[VenueClaim], evidence: list[dict[str, str]],
+                   *, first_miss: AgentState | None = None) -> str | None:
+    if first_miss is not None and _recheck_missing_venue(first_miss, title, evidence):
+        return "有可核对的场地记录，请重查所问项目和事项，只逐字摘录地点，不要组成新句子。"
     places = {item["venue"] for item in evidence}
     text = draft.replace(title, "")
     # “答辩厅号未知”描述缺失的属性。仍须核对这句话后面可能出现的具体厅名。
